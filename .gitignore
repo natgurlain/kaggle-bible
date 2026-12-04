@@ -23,3 +23,6 @@ pnpm-debug.log*
 # Python exercise runtime artifacts
 __pycache__/
 *.pyc
+
+# local authoring worktrees
+.worktrees/

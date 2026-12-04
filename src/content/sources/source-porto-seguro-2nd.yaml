@@ -1,0 +1,17 @@
+schema_version: 1
+id: source-porto-seguro-2nd
+title: "Porto Seguro 2nd place solution writeup (三个臭皮匠 team)"
+url: https://www.kaggle.com/competitions/porto-seguro-safe-driver-prediction/writeups/s-approach-s
+kind: author-writeup
+authors:
+  - Little Boat (xiaozhouwang)
+  - qianqian (qqgeogor)
+  - Kele (kelexu)
+published_at: '2017-11-30'
+accessed_at: '2026-12-04'
+revision: null
+locator_notes: "Header 'Solution Writeup · 2nd place · Nov 30, 2017'; numbered NN recipe; Update section with lightgbm/GitHub links; comment thread by Kele and qianqian describing their parts"
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Fetched through the r.jina.ai rendering proxy on 2026-12-04. The leaderboard's rank-2 row links to this writeup. The topic author is the Kaggle user 'xiaozhouwang' (display name 'Little Boat', marked '2nd in this Competition'); qianqian and Kele contribute named comments describing the categorical-count features and the target-encoder/stacking experiments. The author notes the post covers 'just the NN part' and links to the released NN and lightgbm Kaggle kernels and to GitHub repo xiaozhouwang/kaggle-porto-seguro."

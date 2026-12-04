@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-porto-seguro-discovery
+title: "EliotAndres/kaggle-past-solutions competitions.yaml (porto-seguro entry)"
+url: https://raw.githubusercontent.com/EliotAndres/kaggle-past-solutions/master/competitions.yaml
+kind: discovery-index
+authors:
+  - Eliot Andres
+published_at: null
+accessed_at: '2026-12-04'
+revision: null
+locator_notes: "Entry with competitionId 7082: solution links labeled 1st place (discussion/44629), 2nd place (xiaozhouwang kernel), 3rd place (discussion/44608)"
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Fetched the raw YAML from raw.githubusercontent.com on 2026-12-04 and searched for the porto-seguro entry. Used only as a discovery lead to locate primary writeups; per the content model, discovery-index sources do not establish ranks, gains, or reproducibility, and no claim in this guide relies on this source. The listed 2nd-place URL points to the author page of the kernel and resolves to the kernel comments page."
