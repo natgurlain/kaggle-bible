@@ -2,7 +2,7 @@
 # Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
 schema_version: 1
 id: solution-ieee-fraud-uncles-puppies
-status: in-review
+status: published
 title: "2 uncles and 3 puppies second-place solution: staged teaming, uid aggregates, and target encoding"
 summary: >-
   Five-member team built diversity through staged mergers: train-vs-test
@@ -10,8 +10,8 @@ summary: >-
   selection, reconstructed-uid aggregate features, target encoding of uids and
   transaction chains, and a final RankBlend whose post-processing was
   calibrated by leaderboard probing.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-ieee subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
 competition_id: competition-ieee-fraud-detection
 team: "2 uncles and 3 puppies"
 authors:

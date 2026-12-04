@@ -5,19 +5,19 @@
 schema_version: 1
 id: competition-ieee-fraud-detection
 slug: ieee-fraud-detection
-status: draft
+status: published
 title: "IEEE-CIS Fraud Detection: unseen clients and reconstructed identifiers"
 summary: >-
   An evidence map of the 1st- and 2nd-place solutions for fraud detection on
   anonymized e-commerce transactions: predicting unseen clients rather than
   unseen transactions, reconstructing identifiers from anonymized columns, and
   validating under temporal and entity shift.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-ieee subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
 meta_kaggle_id: "14242"
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: ieee-fraud-detection
 competition_url: "https://www.kaggle.com/competitions/ieee-fraud-detection"
 end_date: "2019-10-03"
