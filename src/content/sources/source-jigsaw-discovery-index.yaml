@@ -1,0 +1,24 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-jigsaw-discovery-index
+title: "EliotAndres/kaggle-past-solutions — discovery index (lead source only)"
+url: "https://github.com/EliotAndres/kaggle-past-solutions"
+kind: discovery-index
+authors:
+  - "EliotAndres"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Community-maintained index of past-competition solution write-ups. Used
+  only to discover official Kaggle discussion/write-up URLs for this
+  competition. Its metadata for this competition (metric label "Overall AUC",
+  deadline 2019-06-26) conflicts with the official pages and inventory; no
+  claim in this guide relies on it.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Discovery lead only. Not treated as authoritative for metric, deadline, or
+  solution content; official pages and the write-ups themselves are the
+  registered evidence.
