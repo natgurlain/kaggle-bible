@@ -1,0 +1,353 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
+schema_version: 1
+id: solution-ieee-fraud-fraudsquad
+status: in-review
+title: "FraudSquad first-place solution: client-level modeling with reconstructed identifiers"
+summary: >-
+  Two-person team framed the task as predicting unseen clients rather than
+  unseen transactions, reconstructed client identifiers from anonymized
+  columns, converted them into leakage-safe aggregate features, and combined
+  three independently engineered gradient-boosting models with stacking,
+  blending, and client-average post-processing.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-ieee-fraud-detection
+team: "FraudSquad"
+authors:
+  - "Konstantin Yakovlev (kyakovlev)"
+  - "Chris Deotte (cdeotte)"
+source_ids:
+  - source-ieee-fraud-fraudsquad-part1
+  - source-ieee-fraud-fraudsquad-part2
+  - source-ieee-fraud-official-leaderboard
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-ieee-fraud-official-leaderboard
+scores:
+  - metric_id: auc
+    value: 0.9639
+    split: public-lb
+    configuration: "CatBoost single model"
+    fold_summary: null
+    claim_id: final-model-01
+  - metric_id: auc
+    value: 0.9408
+    split: private-lb
+    configuration: "CatBoost single model"
+    fold_summary: null
+    claim_id: final-model-01
+  - metric_id: auc
+    value: 0.9617
+    split: public-lb
+    configuration: "LGBM single model"
+    fold_summary: null
+    claim_id: final-model-01
+  - metric_id: auc
+    value: 0.9384
+    split: private-lb
+    configuration: "LGBM single model"
+    fold_summary: null
+    claim_id: final-model-01
+  - metric_id: auc
+    value: 0.9602
+    split: public-lb
+    configuration: "XGB single model"
+    fold_summary: null
+    claim_id: final-model-01
+  - metric_id: auc
+    value: 0.9324
+    split: private-lb
+    configuration: "XGB single model"
+    fold_summary: null
+    claim_id: final-model-01
+  - metric_id: auc
+    value: 0.945884
+    split: private-lb
+    configuration: "Final submission: stack (LGBM on CAT+XGB predictions) with client-average post-processing; official first place"
+    fold_summary: null
+    claim_id: final-submission-01
+  - metric_id: auc
+    value: 0.9245
+    split: local-cv
+    configuration: "FE kernel without UIDs (kyakovlev/ieee-fe-for-local-test)"
+    fold_summary: null
+    claim_id: fe-kernels-01
+  - metric_id: auc
+    value: 0.9485
+    split: public-lb
+    configuration: "FE kernel without UIDs (kyakovlev/ieee-fe-for-local-test)"
+    fold_summary: null
+    claim_id: fe-kernels-01
+  - metric_id: auc
+    value: 0.9377
+    split: local-cv
+    configuration: "FE kernel with UIDs (kyakovlev/ieee-basic-fe-part-1)"
+    fold_summary: null
+    claim_id: fe-kernels-01
+  - metric_id: auc
+    value: 0.9617
+    split: public-lb
+    configuration: "FE kernel with UIDs (kyakovlev/ieee-basic-fe-part-1)"
+    fold_summary: null
+    claim_id: fe-kernels-01
+  - metric_id: auc
+    value: 0.99723
+    split: local-cv
+    configuration: "XGB on known-UID holdout (train first 5 months, predict last month)"
+    fold_summary: null
+    claim_id: validation-strategy-01
+  - metric_id: auc
+    value: 0.92117
+    split: local-cv
+    configuration: "LGBM on unknown-UID holdout (train first 5 months, predict last month)"
+    fold_summary: null
+    claim_id: validation-strategy-01
+  - metric_id: auc
+    value: 0.98834
+    split: local-cv
+    configuration: "CAT on questionable-UID holdout (train first 5 months, predict last month)"
+    fold_summary: null
+    claim_id: validation-strategy-01
+validation:
+  strategy: temporal-holdout
+  details: >-
+    Multiple forward-in-time holdouts (train first 4 months, skip 1, predict
+    last; also 2-2-2 and 1-4-1 variants; the leaderboard itself equals train 6
+    / skip 1 / predict 1), GroupKFold with month as group, and known/
+    unknown/questionable-client analysis by script UIDs. The team never
+    trusted a single strategy and preferred forward-in-time holdouts over
+    GroupKFold when the two disagreed, because GroupKFold includes backwards
+    in time folds.
+  source_ids:
+    - source-ieee-fraud-fraudsquad-part2
+techniques:
+  - groupby-aggregation
+  - gradient-boosting
+  - dense-neural-network
+  - stacking
+  - blending
+  - pca
+resources: []
+reproducibility:
+  code_url: "https://www.kaggle.com/cdeotte/xgb-fraud-with-magic-0-9600"
+  code_revision: null
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The write-ups link four public kernels: UID-detection script
+    (kyakovlev/ieee-uid-detection-v6), FE kernels (kyakovlev/ieee-fe-for-local-test
+    and kyakovlev/ieee-basic-fe-part-1), and the XGB model kernel
+    (cdeotte/xgb-fraud-with-magic-0-9600, named here as the most
+    self-contained). None were executed during review; code_url records
+    availability, not a reproduction.
+claims:
+  - id: final-model-01
+    statement: >-
+      The final model was a combination of three high-scoring single
+      gradient-boosting models — CatBoost (public/private LB 0.9639/0.9408),
+      LGBM (0.9617/0.9384), and XGB (0.9602/0.9324) — diversified because
+      Konstantin built CAT and LGB while Chris built XGB and NN, with features
+      engineered independently; the NN (LB 0.9432) was built but not used.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-fraudsquad-part2
+        locator: "'Final Model' section"
+        support_summary: >-
+          "Our final model was a combination of 3 high scoring single models.
+          CatBoost (Public/Private LB of 0.9639/0.9408), LGBM (0.9617/0.9384),
+          and XGB (0.9602/0.9324)... Konstantin built the CAT and LGB while I
+          built the XGB and NN... (In the end we didn't use the NN which had LB
+          0.9432)."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Final competition submission pipeline; public/private LB scores as reported by the authors."
+    limitations: "Per-model hyperparameters are not given in the write-up; the NN exclusion is stated without tuning detail."
+  - id: final-submission-01
+    statement: >-
+      One final submission was a stack where LGBM was trained on top of the
+      predictions of CAT and XGB, the other an equal-weight ensemble; both
+      were post-processed by replacing all predictions from a single client
+      with that client's average, which increased LB by 0.001. A community
+      reproduction reported finalmodelblend (stack plus post-processing) at
+      0.967722/0.945884, matching the official first-place private score.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-fraudsquad-part2
+        locator: "'Final Model' section"
+        support_summary: >-
+          "One final submission was a stack where LGBM was trained on top of
+          the predictions of CAT and XGB and the other final submission was an
+          ensemble with equal weights. Both submissions were post processed by
+          taking all predictions from a single client (credit card) and
+          replacing them with that client's average prediction. This PP
+          increased LB by 0.001."
+      - source_id: source-ieee-fraud-fraudsquad-part2
+        locator: "Comment thread (kxd1994419 reproduction; kyakovlev reply)"
+        support_summary: >-
+          kxd1994419 reported 'final_model_blend.csv' gets 0.967722/0.945884;
+          kyakovlev replied that finalmodelblend is "a result of blend with
+          'Stacking model' and postprocess over final blend", while the plain
+          equal-weight ensemble is without postprocess.
+      - source_id: source-ieee-fraud-official-leaderboard
+        locator: "Final leaderboard, 1st place row"
+        support_summary: "FraudSquad final score 0.945884 (354 entries)."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Final two submissions of the competition; private-LB figure is the official final score."
+    limitations: "The community reproduction is a comment-thread report, not an executed artifact of this record; exact stack hyperparameters unreported."
+  - id: uid-reconstruction-01
+    statement: >-
+      Clients were identified by the card1, addr1, and D1 columns, where D1 is
+      "days since client (credit card) began"; D1n = TransactionDay − D1 gives
+      the day the card began. UIDs were found both by a dedicated script and
+      by model-based discovery; the script's UIDs served only EDA, special
+      validation tests, and post-processing and were not added to the models,
+      because machine learning found UIDs better on its own.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-fraudsquad-part1
+        locator: "'Fraudulent Clients' section"
+        support_summary: >-
+          "The key to identifying clients are the three columns card1, addr1,
+          and D1... if we create D1n = TransactionDay minus D1, we get the day
+          the card began."
+      - source_id: source-ieee-fraud-fraudsquad-part2
+        locator: "'How to Find UIDs' section"
+        support_summary: >-
+          "The purpose of producing UIDs by a script was for EDA, special
+          validation tests, and post process. We did not add the script's UIDs
+          to our models. Machine learning did better finding them on its own."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Anonymized competition columns; D1 semantics are competitor-inferred, not host-documented."
+    limitations: "The exact UID discovery script heuristics are only partially described; column semantics could not be verified against the host."
+  - id: group-aggregation-01
+    statement: >-
+      Because 68.2% of private-test clients do not appear in the training set,
+      the team did not use client UIDs or client-identifying columns directly
+      in models; instead they built aggregated group features (for example
+      groupby uid over the C and M columns with mean aggregation) and then
+      deleted the uid column, so models could classify clients never seen in
+      training.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-fraudsquad-part1
+        locator: "'Preventing Overfitting' and 'Time is not most important' sections"
+        support_summary: >-
+          "68.2% of the data are clients we do not see in train dataset... We
+          cannot add UID as a new column because 68.2% of clients in private
+          test dataset are not in the training dataset. Instead we must create
+          aggregated group features... Then we delete the column uid."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Private test set composition as computed by the team; aggregation choices are illustrative examples from the write-up."
+    limitations: "The 68.2% figure is team-computed, not host-verified; which aggregates fed which models is not fully enumerated."
+  - id: fe-kernels-01
+    statement: >-
+      Konstantin's public FE kernel without UIDs achieved local validation AUC
+      0.9245 and public LB 0.9485; his FE kernel with UIDs achieved local
+      validation AUC 0.9377 and public LB 0.9617.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-fraudsquad-part2
+        locator: "'How to Find UIDs' section"
+        support_summary: >-
+          "Konstantin's original public FE kernel... without UIDs achieves
+          local validation AUC = 0.9245 and public LB 0.9485. His new FE
+          kernel... achieves local validation AUC = 0.9377 and public LB
+          0.9617 by finding and using UIDs."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported kernel scores at competition time; local validation is the team's forward holdout."
+    limitations: "Kernels were not executed during review; local validation definition differs across team members' pipelines."
+  - id: feature-selection-01
+    statement: >-
+      The team applied forward feature selection, recursive feature elimination,
+      permutation importance, adversarial validation, correlation analysis,
+      time consistency, client consistency, and train/test distribution
+      analysis. The time-consistency test (train one feature on the first month
+      of train, predict the last month) found 95% of columns time-consistent
+      and 5% harmful (training AUC around 0.60 versus validation around 0.40;
+      example: id_38 at 0.61/0.36), leading to removal of 19 features that
+      improved the model.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-fraudsquad-part2
+        locator: "'Feature Selection' section"
+        support_summary: >-
+          The eight selection tricks are listed; "95% were but we found 5% of
+          columns hurt our models. They had training AUC around 0.60 and
+          validation AUC 0.40."
+      - source_id: source-ieee-fraud-fraudsquad-part2
+        locator: "Comment thread (time-consistency code reply)"
+        support_summary: >-
+          Chris Deotte's reply gives the test code and results: C3 0.5/0.5, C7
+          0.65/0.67, id_38 0.61/0.36, and "we found and removed 19 features
+          and resultantly improved our model."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Single-feature tests double-checked against other tests; feature list is competition-specific."
+    limitations: "Interaction effects complicate single-feature conclusions (acknowledged by the authors); exact selected feature list unreported."
+  - id: validation-strategy-01
+    statement: >-
+      The team used many validation strategies rather than trusting one:
+      forward-in-time holdouts (train first 4 months, skip 1, predict last;
+      2-2-2; 1-4-1; the leaderboard equals train 6 / skip 1 / predict 1),
+      GroupKFold by month, and known/unknown/questionable-client analysis by
+      script UIDs. Training on the first 5 months and predicting the last
+      month, XGB did best on known UIDs (AUC 0.99723), LGBM best on unknown
+      UIDs (0.92117), and CAT best on questionable UIDs (0.98834); the
+      ensemble/stack excelled in all three categories.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-fraudsquad-part2
+        locator: "'Validation Strategy' section"
+        support_summary: >-
+          "We never trusted a single validation strategy so we used lots of
+          validation strategies..." plus the three per-model AUCs on the
+          5-month-train / last-month holdout.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Holdout splits defined over train-set months; questionable UIDs are transactions the script could not confidently link."
+    limitations: "Exact fold construction details beyond the description are unreported; script-UID quality bounds the known/unknown analysis."
+  - id: v-columns-01
+    statement: >-
+      V columns were grouped by similar NaN structure and then reduced per
+      group using one of three methods — PCA on each group, a maximum-sized
+      subset of uncorrelated columns, or replacing the group with the average
+      of its columns; the block V322-V339 failed time consistency and was
+      removed.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-fraudsquad-part2
+        locator: "'EDA' section"
+        support_summary: >-
+          "First groups of V columns were found that shared similar NAN
+          structure, next we used 1 of 3 methods: PCA... maximum sized subset
+          of uncorrelated columns... all columns averaged... the block
+          V322-V339 failed 'time consistency' and was removed."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Reduction applied before the feature-selection suite; EDA referenced alijs1/ieee-transaction-columns-reference and cdeotte/eda-for-columns-v-and-id."
+    limitations: "Which groups received which method is not enumerated in the write-up."
+unsuccessful_attempts:
+  - description: >-
+      Neural-network stream built but excluded from the final combination
+      because its LB (0.9432) was below all three gradient-boosting models.
+    claim_id: final-model-01
+    conditions: "Final-combination selection; the write-up reports the NN score without tuning detail."
+transfer_limits:
+  - >-
+    Client-level label propagation (a reported chargeback marks posterior
+    linked transactions as fraud within a 120-day window) is specific to this
+    dataset's construction.
+  - >-
+    Reconstructed client identifiers rely on anonymized columns (card1, addr1,
+    D1) whose exact semantics were inferred by competitors, not documented by
+    the host.
+  - >-
+    Public kernels were not executed during review; intermediate scores are
+    author-reported, and only the final rank and private score are
+    leaderboard-verified.

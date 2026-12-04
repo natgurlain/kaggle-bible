@@ -1,0 +1,27 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ieee-fraud-meta-inventory
+title: "Kaggle meta-Kaggle competition inventory — IEEE-CIS Fraud Detection row"
+url: "https://www.kaggle.com/datasets/kaggle/meta-kaggle"
+kind: official-competition
+authors:
+  - "Kaggle (meta-Kaggle dataset)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: "dataset version 2322 (inventory snapshot 2026-09-22)"
+locator_notes: >-
+  data/competition-inventory.csv row id=14242 in this repository, backed by
+  data/competition-inventory.manifest.json (meta-Kaggle Competitions.csv
+  version 2322, snapshot 2026-09-22, sha256 fbc760cd…67aab). The Kaggle
+  dataset page itself was not re-fetched during this review; the repository
+  inventory is the registered artifact.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Inventory facts used here: metric AUC ("Area Under Receiver Operating
+  Characteristic Curve"), direction maximize; enabled 2019-07-15T20:47:11Z;
+  deadline 2019-10-03T23:59:00Z; record state closed; final leaderboard
+  verified; reward USD 20,000 across 3 prizes; maximum team size 5; 6,351
+  teams; 7,389 competitors; 125,219 submissions. Registered following the
+  home-credit precedent (source-home-credit-meta-inventory pattern).
