@@ -1,0 +1,29 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ieee-fraud-official-data
+title: "IEEE-CIS Fraud Detection — official data description"
+url: "https://www.kaggle.com/competitions/ieee-fraud-detection/data"
+kind: official-competition
+authors:
+  - "IEEE Computational Intelligence Society / Vesta Corporation (via Kaggle)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Kaggle pages are JS-rendered; inspected on 2026-12-04 through the r.jina.ai
+  rendering proxy. Data tab: dataset description, categorical feature lists,
+  TransactionDT note, file list, Data Explorer summary (1.35 GB, 5 files,
+  871 columns). Row counts are not shown because the data files are gated
+  behind rules acceptance.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official data facts used here: binary target isFraud; two file families
+  (identity, transaction) joined by TransactionID; not all transactions have
+  corresponding identity information; TransactionDT is a timedelta from a given
+  reference datetime, not an actual timestamp; files train_{transaction,
+  identity}.csv, test_{transaction, identity}.csv, sample_submission.csv. The
+  page links the competition host's data post (discussion 101203) for further
+  detail; that post did not fully render during review (see guide Source
+  limitations).

@@ -1,0 +1,28 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ieee-fraud-official-rules
+title: "IEEE-CIS Fraud Detection — official competition rules"
+url: "https://www.kaggle.com/competitions/ieee-fraud-detection/rules"
+kind: official-competition
+authors:
+  - "Kaggle (competition rules page)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Kaggle pages are JS-rendered; inspected on 2026-12-04 through the r.jina.ai
+  rendering proxy. Rules tab: team-size limit, submission limits, competition
+  dates, prize breakdown.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Rules facts recorded at access: maximum team size 5; 5 submissions per day
+  with up to 2 final submissions for judging; competition ran from 2019-07-15
+  with entry and final deadline 2019-10-03 23:59 UTC; TOTAL PRIZES $20,000
+  (First $10,000, Second $7,000, Third $3,000); winners were required to
+  submit a write-up for the IEEE CIS Conference and license winning code
+  open-source; automated ML tools permitted but AMLT teams ineligible for
+  prizes; winners determined solely by private-leaderboard ranking. Prize
+  total, deadline, and team limit are cross-checked against the meta-Kaggle
+  inventory record (source-ieee-fraud-meta-inventory).
