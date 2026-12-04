@@ -3,7 +3,7 @@
   "id": "solution-house-thinkrunner",
   "status": "published",
   "title": "Stacked regressors and target encoding",
-  "summary": "thinkrunner combines boosted and regularized linear regressors in a stacking model after feature engineering and target encoding.",
+  "summary": "thinkrunner combines boosted and regularized linear regressors in a stacking model after feature engineering and target encoding; the README reports public 0.12031 and author-reported rank 324.",
   "reviewed_by": "GPT-6 Luna Max",
   "reviewed_at": "2026-09-30",
   "competition_id": "competition-house-prices-advanced-regression-techniques",
@@ -12,19 +12,38 @@
     "thinkrunner"
   ],
   "source_ids": [
-    "source-house-thinkrunner"
+    "source-house-thinkrunner",
+    "source-house-thinkrunner-readme"
   ],
   "rank": {
-    "value": null,
-    "basis": "unknown",
-    "source_id": null
+    "value": 324,
+    "basis": "author-report",
+    "source_id": "source-house-thinkrunner-readme"
   },
-  "scores": [],
+  "scores": [
+    {
+      "metric_id": "log-rmse",
+      "value": 0.12031,
+      "split": "public-lb",
+      "configuration": "Final stacking submission per README header and step table; the notebook header at the same revision says 0.12033",
+      "fold_summary": null,
+      "claim_id": "score-public-01"
+    },
+    {
+      "metric_id": "log-rmse",
+      "value": 0.1107,
+      "split": "local-cv",
+      "configuration": "cross_validate of the StackingRegressor (cv=5) over 79 importance-selected features with a log1p target; preprocessing and target encoding fitted before CV",
+      "fold_summary": "Printed mean 0.1107; per-fold values not recorded in the inspected output",
+      "claim_id": "score-cv-01"
+    }
+  ],
   "validation": {
     "strategy": "custom",
-    "details": "The inspected thinkrunner notebook fits target encoding, preprocessing and feature selection before cross_validate(cv=5) on the transformed features, despite the README claiming fold-only fitting. The printed CV result cannot be treated as an end-to-end fold-isolated estimate. The target uses log1p while official evaluation uses log.",
+    "details": "The inspected thinkrunner notebook fits target encoding (smoothing=10 on Neighborhood, Exterior1st, Exterior2nd, MSSubClass), StandardScaler/OneHotEncoder preprocessing, and a four-model importance feature selection on the full training set, then runs cross_validate(cv=5) on the transformed features and fits the final StackingRegressor on all training rows. The README describes KFold(n_splits=5, shuffle=True, random_state=42) and claims fold-only encoder fitting; the inspected CV call records no shuffle or seed and no fold assignments are published. The printed CV result cannot be treated as an end-to-end fold-isolated estimate. The target uses log1p while official evaluation uses log.",
     "source_ids": [
-      "source-house-thinkrunner"
+      "source-house-thinkrunner",
+      "source-house-thinkrunner-readme"
     ]
   },
   "techniques": [
@@ -87,11 +106,166 @@
       "reproduction_ids": [],
       "conditions": "Code-order inspection, not execution.",
       "limitations": "The printed CV result cannot be treated as an end-to-end fold-isolated estimate. The target uses log1p while official evaluation uses log."
+    },
+    {
+      "id": "score-public-01",
+      "statement": "The README reports a final Kaggle public score of 0.12031 for the stacking submission; the notebook header at the same revision says 0.12033.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-thinkrunner-readme",
+          "locator": "Header score line; Project Summary step table",
+          "support_summary": "The README header states 'Kaggle Public Score: 0.12031 | (324th place)' and the step table ends at 0.12057 after target encoding."
+        },
+        {
+          "source_id": "source-house-thinkrunner",
+          "locator": "Markdown cell 0 header",
+          "support_summary": "The notebook header states 'Kaggle Public Score: 0.12033 | 324th place'."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported historical submission at the pinned revisions.",
+      "limitations": "The README and notebook differ by 0.00002; the guide records both without reconciling, and no official leaderboard check was performed."
+    },
+    {
+      "id": "rank-01",
+      "statement": "The README reports 324th place for the stacking submission.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-thinkrunner-readme",
+          "locator": "Header score line",
+          "support_summary": "The header pairs the 0.12031 public score with '(324th place)'."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported placement; basis is author-report only.",
+      "limitations": "The placement was not verified against an official leaderboard snapshot and may refer to a historical public-standings view."
+    },
+    {
+      "id": "progression-01",
+      "statement": "The README step table reports public scores of 0.13640 (baseline), 0.12652 (Optuna-tuned LightGBM), 0.12257 (five-model stacking), and 0.12057 (adding target encoding), with a final header score of 0.12031.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-thinkrunner-readme",
+          "locator": "Project Summary step table",
+          "support_summary": "The table lists Baseline 0.13640, Optuna Tuning 0.12652, Stacking 0.12257, Target Encoding 0.12057."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Sequential author submissions at different times, not fold-isolated ablations.",
+      "limitations": "Each step bundles changes (tuning, stacking, encoding) and the steps share no recorded common split."
+    },
+    {
+      "id": "score-cv-01",
+      "statement": "The notebook prints 'Stacking CV RMSLE: 0.1107' for cross_validate of the StackingRegressor over 79 selected features, and the README model table lists the same 0.1107 local CV next to Kaggle 0.12031, with per-model rows LightGBM 0.1169/0.12647, XGBoost 0.1128/0.12970, GBM 0.1124/0.13080, CatBoost 0.1104/0.12974, and ElasticNet 0.1125/0.13493.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-thinkrunner",
+          "locator": "Stacking ensemble cell: cross_validate call and printed output",
+          "support_summary": "The cell prints 'Stacking CV RMSLE: 0.1107'."
+        },
+        {
+          "source_id": "source-house-thinkrunner-readme",
+          "locator": "Model Performance table",
+          "support_summary": "The table lists local CV and Kaggle scores for each single model and the stacking."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "CV computed after target encoding, preprocessing, and feature selection on the full training set.",
+      "limitations": "Not fold-isolated; per-model Kaggle scores are sequential submissions rather than a controlled comparison."
+    },
+    {
+      "id": "unsuccessful-ridge-01",
+      "statement": "The README reports Ridge as a standalone model reaching public 0.13550, which the author attributes to linear-model limits on non-linear data.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-thinkrunner-readme",
+          "locator": "What Didn't Work",
+          "support_summary": "The section lists 'Ridge as standalone model -> 0.13550'."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported baseline comparison.",
+      "limitations": "No isolated protocol; the 0.13550 is a single historical submission."
+    },
+    {
+      "id": "unsuccessful-xgb-01",
+      "statement": "The README reports XGBoost with aggressive feature selection overfitting: local about 0.112 versus Kaggle 0.133, which the author attributes to train-specific patterns not generalizing.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-thinkrunner-readme",
+          "locator": "What Didn't Work",
+          "support_summary": "The section lists 'XGBoost with aggressive feature selection -> overfitting (local 0.112 vs Kaggle 0.133)'."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported diagnosis of one selection variant.",
+      "limitations": "The exact selection thresholds are not recorded in the README."
+    },
+    {
+      "id": "unsuccessful-neighbor-01",
+      "statement": "The README reports adding neighbor-domain features worsened the public score to 0.12144 versus 0.12031, which the author attributes to added noise outweighing signal.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-thinkrunner-readme",
+          "locator": "What Didn't Work",
+          "support_summary": "The section lists 'Adding neighbor's domain features -> 0.12144 (worse than current 0.12031)'."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported external-data attempt.",
+      "limitations": "The external feature set and its permission context are not described in the README."
+    },
+    {
+      "id": "environment-01",
+      "statement": "The README Environment section lists Python 3.11.15, LightGBM 4.6.0, XGBoost 3.2.0, CatBoost 1.2.10, scikit-learn 1.8.0, category_encoders 2.9.0, and optuna 4.8.0; no hardware, memory, or runtime is reported.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-thinkrunner-readme",
+          "locator": "Environment",
+          "support_summary": "The Environment block lists the seven package versions only."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Dependency scope reported by the author.",
+      "limitations": "No hardware class, wall time, or accelerator hours are recorded, so resource scope remains unknown."
     }
   ],
-  "unsuccessful_attempts": [],
+  "unsuccessful_attempts": [
+    {
+      "description": "Ridge as a standalone model reached public 0.13550, which the author attributes to linear-model limits on non-linear data.",
+      "claim_id": "unsuccessful-ridge-01",
+      "conditions": "Author-reported baseline comparison at the pinned revision."
+    },
+    {
+      "description": "XGBoost with aggressive feature selection overfitted: local about 0.112 versus Kaggle 0.133, attributed by the author to train-specific patterns not generalizing.",
+      "claim_id": "unsuccessful-xgb-01",
+      "conditions": "Author-reported diagnosis; exact selection thresholds not recorded."
+    },
+    {
+      "description": "Adding neighbor-domain features worsened the public score to 0.12144 versus 0.12031, attributed by the author to added noise outweighing signal.",
+      "claim_id": "unsuccessful-neighbor-01",
+      "conditions": "Author-reported external-data attempt."
+    }
+  ],
   "transfer_limits": [
     "Model or preprocessing presence does not establish its isolated gain on a common split.",
-    "No independent leaderboard or full-pipeline resource verification; no historical reproduction."
+    "No independent leaderboard or full-pipeline resource verification; no historical reproduction.",
+    "Public score 0.12031 and rank 324 are author-reported historical submissions; no official leaderboard re-verification or noise estimate exists."
   ]
 }
