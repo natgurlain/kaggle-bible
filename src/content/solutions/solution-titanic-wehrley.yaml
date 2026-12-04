@@ -19,10 +19,27 @@
     "basis": "unknown",
     "source_id": null
   },
-  "scores": [],
+  "scores": [
+    {
+      "metric_id": "accuracy",
+      "value": 0.7799,
+      "split": "public-lb",
+      "configuration": "glm.tune.5 logistic-regression submission; author-reported as of late January 2014, roughly middle of the pack",
+      "fold_summary": null,
+      "claim_id": "lb-01"
+    },
+    {
+      "metric_id": "accuracy",
+      "value": 0.79426,
+      "split": "public-lb",
+      "configuration": "Author's best model at the time; author-reported as of late January 2014, trailing just 17% of the 1150+ participants",
+      "fold_summary": null,
+      "claim_id": "lb-01"
+    }
+  ],
   "validation": {
     "strategy": "custom",
-    "details": "Wehrley creates an 80/20 stratified split with seed 23 and describes three repeats of ten-fold cross-validation, selecting models by ROC AUC. Data munging precedes the holdout. SVM center/scale is passed to caret for resampling, but this does not establish that every transformation is isolated. ROC AUC differs from competition accuracy.",
+    "details": "Wehrley creates an 80/20 stratified split with seed 23 and describes three repeats of ten-fold cross-validation, selecting models by ROC AUC. All imputation and feature construction run on the full training frame before createDataPartition, so holdout rows inform imputation statistics. The four model families are fitted with the same seed-35 resampling control and evaluated on the same holdout, which the author calls an apple-to-apples comparison. SVM center/scale is passed to caret for resampling, but this does not establish that every transformation is isolated. ROC AUC differs from competition accuracy.",
     "source_ids": [
       "source-titanic-wehrley"
     ]
@@ -53,7 +70,7 @@
     "code_revision": "06ecaaa6ccb77793545df3e85d0fe24ec3d5b7b2",
     "status": "code-available",
     "reproduction_ids": [],
-    "notes": "Source availability was checked; this historical tutorial was not run. Dependency compatibility, original data rights and exact outputs are unverified."
+    "notes": "Source availability was checked and the pinned text was re-inspected on 2026-12-04; this historical tutorial was not run. Dependency compatibility, original data rights and exact outputs are unverified."
   },
   "claims": [
     {
@@ -87,11 +104,135 @@
       "reproduction_ids": [],
       "conditions": "caret default fold count is described by the author; no environment rerun was performed.",
       "limitations": "Data munging precedes the holdout. SVM center/scale is passed to caret for resampling, but this does not establish that every transformation is isolated. ROC AUC differs from competition accuracy."
+    },
+    {
+      "id": "preprocessing-01",
+      "statement": "Wehrley performs all munging — Title extraction, per-title median Age imputation, per-class Fare imputation, and the Family, Fare.pp, Boat.dibs, Deck and Side features — on the full training frame before the 80/20 createDataPartition split, so imputation statistics come from data that includes the holdout rows.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-titanic-wehrley",
+          "locator": "Data Munging (getTitle, imputeMedian, featureEngrg applied to df.train); Fitting a Model (createDataPartition split into train.batch/test.batch)",
+          "support_summary": "The tutorial imputes and engineers features on df.train before splitting it into train.batch and test.batch."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Describes the pinned tutorial's documented order of operations.",
+      "limitations": "Whether this changes the author's results is not measured here; the caveat is about protocol, not an observed failure."
+    },
+    {
+      "id": "progression-01",
+      "statement": "Across Wehrley's logistic-regression variants on train.batch, adding Title terms and collapsing Embarked to Southampton-or-not cut residual deviance from 621.52 to 588.32 (AIC 637.52 to 610.32), and a Mr-in-Third-class interaction reached 561.11 deviance (AIC 579.11); the author tracks deviance per step rather than holdout accuracy.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-titanic-wehrley",
+          "locator": "Fitting a Model; glm.tune.1 through glm.tune.5 outputs (coefficients, residual deviance, AIC)",
+          "support_summary": "The printed model summaries give the deviance and AIC values for each logistic-regression variant."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "All fits use the same 3x10-fold repeated-CV control with seed 35 on train.batch; deviance is a training-fit statistic.",
+      "limitations": "Each step bundles a feature change or two and none is an ablation against the competition accuracy metric."
+    },
+    {
+      "id": "results-01",
+      "statement": "Wehrley reports 3x10-fold repeated-CV ROC AUC on train.batch (714 samples, seed 35) of 0.856 for the baseline logistic formula, 0.871 for the best tuned ada (iter 100, maxdepth 4, nu 0.1), 0.866 for random forest (mtry 2), and 0.835 for the SVM (C 2, sigma 0.22).",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-titanic-wehrley",
+          "locator": "Fitting a Model; glm.tune.1 resampling results; ada.tune, rf.tune and svm.tune tuning tables",
+          "support_summary": "The printed caret outputs give the ROC values for each model and its tuning selection."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "ROC AUC is the author's model-selection metric, not the competition accuracy metric; all models share the seed-35 resampling control.",
+      "limitations": "Values are author-reported from the pinned text; they were not rerun and do not measure leaderboard accuracy."
+    },
+    {
+      "id": "holdout-01",
+      "statement": "On the same 20 percent holdout (test.batch), Wehrley reports accuracy of 0.8249 (glm.tune.5), 0.8192 (ada), 0.8136 (random forest) and 0.8023 (SVM), and holdout ROC AUC of 0.8609, 0.8759, 0.8713 and 0.8077 respectively; he concludes the four models are not significantly better or worse than each other and would pick the logistic regression.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-titanic-wehrley",
+          "locator": "Model Evaluation; confusionMatrix outputs and ROC curve comments; closing paragraph of the comparison",
+          "support_summary": "The confusion matrices give holdout accuracy per model, the ROC comments give holdout AUC, and the author states no model is significantly better."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Holdout accuracies and AUCs come from the author's pinned text on one 20 percent split of the munged training frame.",
+      "limitations": "The holdout is small and author-processed; no confidence-interval comparison is rerun here and the numbers are not competition leaderboard results."
+    },
+    {
+      "id": "lb-01",
+      "statement": "Wehrley reports that his logistic-regression model (glm.tune.5) scored 0.77990 on the Kaggle leaderboard, roughly middle of the pack as of late January 2014, and that his best model at the time reached 0.79426, trailing just 17 percent of the 1150-plus participants.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-titanic-wehrley",
+          "locator": "Cast Your Votes; closing paragraphs on Kaggle scores",
+          "support_summary": "The author states both leaderboard values with their as-of date and cohort context."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported public leaderboard values as of late January 2014; the competition metric is accuracy.",
+      "limitations": "These are public-split values from 2014, not final private results, and were not verified against any leaderboard record here."
+    },
+    {
+      "id": "unsuccessful-01",
+      "statement": "Wehrley documents that replacing the Title terms with a single Boat.dibs flag (female or male under 15) produced a residual deviance of 565 and no improvement, so he abandoned the variant.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-titanic-wehrley",
+          "locator": "Fitting a Model; paragraph after glm.tune.5 (variant \"didn't bear fruit ... residual deviance of 565\")",
+          "support_summary": "The author reports the Boat.dibs variant's deviance and abandons it."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Logistic-regression formula variant on train.batch with the seed-35 repeated-CV control; judged on training deviance.",
+      "limitations": "The comparison is deviance-based, not a holdout or leaderboard result."
+    },
+    {
+      "id": "unsuccessful-02",
+      "statement": "Wehrley withdraws the Deck and Side features because they shaved only a few points off the deviance and were derived from a small subset of training records (cabin data covered about 23 percent of the training frame).",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-titanic-wehrley",
+          "locator": "Fitting a Model; paragraph after glm.tune.5 (Deck/Side withdrawal); featureEngrg commentary on Cabin coverage",
+          "support_summary": "The author states the two reasons for withdrawing Deck and Side and gives the cabin-coverage fraction."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Feature candidates evaluated on training deviance within the same modeling run.",
+      "limitations": "No holdout or leaderboard outcome is reported for these features; \"a few points\" is not quantified."
     }
   ],
-  "unsuccessful_attempts": [],
+  "unsuccessful_attempts": [
+    {
+      "description": "Replacing the Title terms with a single Boat.dibs flag (female or male under 15) produced a residual deviance of 565 and no improvement; the author abandoned the variant.",
+      "claim_id": "unsuccessful-01",
+      "conditions": "Logistic-regression formula variant fitted on train.batch with the seed-35 repeated-CV control; judged on training deviance, not a holdout or leaderboard result."
+    },
+    {
+      "description": "The Deck and Side features derived from cabin numbers were withdrawn after shaving only a few deviance points while covering about 23 percent of training records.",
+      "claim_id": "unsuccessful-02",
+      "conditions": "Feature candidates evaluated on training deviance within the same modeling run; no isolated holdout or leaderboard outcome was reported."
+    }
+  ],
   "transfer_limits": [
     "Source model families are hypotheses for a fixed split, not demonstrated gains on other data.",
-    "Passenger relations may constrain a transferable split; random-row performance does not establish family-held-out behavior."
+    "Passenger relations may constrain a transferable split; random-row performance does not establish family-held-out behavior.",
+    "Author-reported leaderboard values date from late January 2014 and describe the author's chosen submissions; they are not final private results and were not verified here."
   ]
 }

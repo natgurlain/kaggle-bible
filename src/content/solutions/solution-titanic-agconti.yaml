@@ -52,7 +52,7 @@
     "code_revision": "a7bbe5952178c669bf0c0d590b72036c0174c19f",
     "status": "code-available",
     "reproduction_ids": [],
-    "notes": "Source availability was checked; this historical tutorial was not run. Dependency compatibility, original data rights and exact outputs are unverified."
+    "notes": "Source availability was checked and the pinned text was re-inspected on 2026-12-04; this historical tutorial was not run. Dependency compatibility, original data rights and exact outputs are unverified."
   },
   "claims": [
     {
@@ -86,11 +86,98 @@
       "reproduction_ids": [],
       "conditions": "This locator describes the SVM block, not every model in the notebook.",
       "limitations": "Cleaning/design-matrix work precedes this split; a fold-isolated end-to-end protocol and untouched model-selection test are not established."
+    },
+    {
+      "id": "cleaning-01",
+      "statement": "Conti drops the Ticket and Cabin columns and then removes every row with a missing value before any split, leaving the 712 observations on which his logistic-regression summary is fitted.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-titanic-agconti",
+          "locator": "Data Handling cells (drop Ticket/Cabin, then dropna); Logistic Regression summary (No. Observations: 712)",
+          "support_summary": "The notebook removes rows with missing values before modeling, and the fitted logistic regression reports 712 observations."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Describes the pinned notebook's cleaning order, not a validated preprocessing recipe.",
+      "limitations": "Row deletion changes the training distribution; the notebook does not quantify how many rows were removed or test an alternative imputation."
+    },
+    {
+      "id": "logit-01",
+      "statement": "Conti fits the statsmodels logistic regression on the full cleaned frame with formula 'Survived ~ C(Pclass) + C(Sex) + Age + SibSp + C(Embarked)' and plots predictions against the same fitted rows; test-set predictions run through the external KaggleAux helper.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-titanic-agconti",
+          "locator": "Logistic Regression cells (formula, sm.Logit fit, summary); prediction-vs-actual plot cell; KaggleAux predict and output cells",
+          "support_summary": "The inspected code fits one logistic regression on all cleaned rows and shows in-sample fitted values; only the test predictions leave the fit step."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "This describes the notebook's logistic-regression block, not every model it contains.",
+      "limitations": "The shown evaluation is in-sample; no holdout or resampling result is reported for the logistic regression itself."
+    },
+    {
+      "id": "kaggle-score-01",
+      "statement": "After writing the logistic-regression submission, the author's notebook commentary states \"Results as scored by Kaggle: RMSE = 0.77033\".",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-titanic-agconti",
+          "locator": "Markdown cell after the logit output cell (\"Results as scored by Kaggle: RMSE = 0.77033\")",
+          "support_summary": "The author reports a Kaggle-scored value labeled RMSE for the logistic-regression submission."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author statement about his own submission; no submission entry, date, or metric page is identified.",
+      "limitations": "The official competition metric is accuracy, not RMSE; this guide does not reconcile the label or verify the value against any leaderboard record."
+    },
+    {
+      "id": "rf-01",
+      "statement": "Conti fits a 100-tree random forest and prints its score on the same data used to fit it (0.945224719101 mean accuracy), then writes that the forest \"did not stumble on the true structure of the data\" and that random guessing would do almost as well on average.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-titanic-agconti",
+          "locator": "Random Forest cell (RandomForestClassifier(n_estimators=100) fitted and scored on x, y; printed output 0.945224719101) and following markdown commentary",
+          "support_summary": "The notebook scores the forest in-sample and the author's commentary dismisses the result."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "The 0.9452 value is an in-sample training score on the cleaned full frame.",
+      "limitations": "An in-sample score measures no generalization; the author's interpretation is his own, and no held-out or leaderboard result is reported for the forest."
+    },
+    {
+      "id": "compute-note-01",
+      "statement": "The SVM block's code comments warn that some feature-pair configurations, for example columns [7,3], \"could take over an hour to calculate\".",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-titanic-agconti",
+          "locator": "SVM cell comments listing feature-pair options and their approximate cost",
+          "support_summary": "The author warns that certain SVM feature combinations may take over an hour."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "A qualitative warning written by the author; no hardware, environment, or measurement is stated.",
+      "limitations": "This is not a measured runtime and cannot establish a resource scope for the notebook."
     }
   ],
-  "unsuccessful_attempts": [],
+  "unsuccessful_attempts": [
+    {
+      "description": "The author scored the random forest in-sample at 0.945224719101 and concluded it \"did not stumble on the true structure of the data\"; no held-out or leaderboard result was reported for the forest.",
+      "claim_id": "rf-01",
+      "conditions": "100-tree RandomForestClassifier fitted and scored on the full cleaned frame; in-sample accuracy only, with the hyperparameters stated in the pinned notebook."
+    }
+  ],
   "transfer_limits": [
     "Source model families are hypotheses for a fixed split, not demonstrated gains on other data.",
-    "Passenger relations may constrain a transferable split; random-row performance does not establish family-held-out behavior."
+    "Passenger relations may constrain a transferable split; random-row performance does not establish family-held-out behavior.",
+    "Neither reported number is a validation result on the official accuracy metric: the logistic-regression note is labeled RMSE and the random-forest score is in-sample."
   ]
 }
