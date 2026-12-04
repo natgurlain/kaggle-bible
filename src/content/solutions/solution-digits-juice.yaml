@@ -19,7 +19,16 @@
     "basis": "unknown",
     "source_id": null
   },
-  "scores": [],
+  "scores": [
+    {
+      "metric_id": "accuracy",
+      "value": 0.9945,
+      "split": "local-cv",
+      "configuration": "Best-epoch validation accuracy (0.9945) on the 10% random holdout (seed 2) over 10 epochs, batch 112; no leaderboard score is reported.",
+      "fold_summary": null,
+      "claim_id": "result-val-01"
+    }
+  ],
   "validation": {
     "strategy": "custom",
     "details": "juicebocks27 creates a random 10% holdout with seed 2, without explicit stratification, and passes it as validation data during ten training epochs. No multi-fold stability or independently untouched model-selection test is established; hardware and total resource use are unknown.",
@@ -35,15 +44,15 @@
     {
       "id": "full-pipeline",
       "scope": "full-pipeline",
-      "hardware_class": "unknown",
+      "hardware_class": "cpu-only",
       "accelerator_model": null,
       "accelerator_count": null,
       "vram_gb_per_device": null,
       "ram_gb": null,
       "wall_hours": null,
       "accelerator_hours": null,
-      "basis": "unknown",
-      "claim_id": null
+      "basis": "source-reported",
+      "claim_id": "resource-hardware-01"
     }
   ],
   "reproducibility": {
@@ -85,6 +94,70 @@
       "reproduction_ids": [],
       "conditions": "Inspected split and fitting blocks.",
       "limitations": "No multi-fold stability or independently untouched model-selection test is established; hardware and total resource use are unknown."
+    },
+    {
+      "id": "architecture-01",
+      "statement": "juicebocks27 builds a LeNet-5-like CNN: two 5x5 Conv2D(32) layers with MaxPool and Dropout 0.25, two 3x3 Conv2D(64) layers with MaxPool and Dropout, then Flatten, Dense 256 with Dropout, and a 10-unit softmax head; pixels are divided by 255, reshaped to (-1, 28, 28, 1) and one-hot encoded.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-digits-juice",
+          "locator": "notebook preprocessing and model-definition cells",
+          "support_summary": "The notebook normalizes by 255, reshapes to 28x28x1, one-hot encodes labels and defines the stacked convolution and dense layers."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Pinned author implementation.",
+      "limitations": "Layer presence does not isolate each layer's contribution."
+    },
+    {
+      "id": "training-01",
+      "statement": "Training uses RMSprop (lr 0.001, rho 0.9, eps 1e-08), categorical_crossentropy and accuracy, with ReduceLROnPlateau on validation accuracy (patience 3, factor 0.5, min_lr 1e-5), 10 epochs, batch size 112 (steps_per_epoch 337), and datagen.flow with rotation 10, zoom 0.1 and width/height shift 0.1 but no flips.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-digits-juice",
+          "locator": "notebook compile, callbacks, ImageDataGenerator and fit cells",
+          "support_summary": "The notebook sets the optimizer, loss, metric, learning-rate callback, epoch/batch counts and the augmentation generator used by datagen.flow."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Inspected training configuration.",
+      "limitations": "The augmentation settings are applied to training images only; the recorded run does not isolate their gain."
+    },
+    {
+      "id": "result-val-01",
+      "statement": "The notebook output shows validation accuracy rising from 0.9790 to 0.9945 over ten epochs at about 77-84 seconds per epoch; no leaderboard score is reported.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-digits-juice",
+          "locator": "notebook per-epoch training output and final evaluation cell",
+          "support_summary": "The notebook prints per-epoch validation accuracy reaching 0.9945 and per-epoch timing; no submission/leaderboard score appears."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported notebook output at the pinned revision.",
+      "limitations": "Single holdout; not multi-fold and not independently verified."
+    },
+    {
+      "id": "resource-hardware-01",
+      "statement": "The notebook prints 'CUDA not Available.. May the force be with you.', indicating the recorded run used a CPU; no GPU model or total wall time is stated.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-digits-juice",
+          "locator": "notebook runtime output cell",
+          "support_summary": "The notebook output reports CUDA unavailability, so training proceeded on the CPU; no accelerator model or aggregate wall time is given."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Notebook output as recorded by the author.",
+      "limitations": "Total wall time is not stated, so only per-epoch timing is available."
     }
   ],
   "unsuccessful_attempts": [],

@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "id": "solution-digits-guptajay",
+  "status": "published",
+  "title": "LeNet-5 variants with batch norm and augmentation",
+  "summary": "Jay Gupta trains a LeNet-5 baseline and two variants (v1.0, v2.0) with BatchNorm, L2 and Dropout, reporting per-variant validation accuracy plus a 99.557% Kaggle-test entry at rank 351.",
+  "reviewed_by": "Claude Sonnet high-effort",
+  "reviewed_at": "2026-12-05",
+  "competition_id": "competition-digit-recognizer",
+  "team": "Independent approach author",
+  "authors": [
+    "Jay Gupta"
+  ],
+  "source_ids": [
+    "source-digits-guptajay"
+  ],
+  "rank": {
+    "value": 351,
+    "basis": "author-report",
+    "source_id": "source-digits-guptajay"
+  },
+  "scores": [
+    {
+      "metric_id": "accuracy",
+      "value": 0.9962,
+      "split": "local-cv",
+      "configuration": "LeNet-5 v2 highest dev-set (validation) accuracy reported in the README; single random 5% holdout (seed 2), 30 epochs, batch 64. Not cross-validation and not a leaderboard score.",
+      "fold_summary": null,
+      "claim_id": "result-v2-01"
+    }
+  ],
+  "validation": {
+    "strategy": "custom",
+    "details": "Jay Gupta holds out int(len*0.05)=2100 rows (5%) with train_test_split(test_size=2100, random_state=2) and no explicit stratification, then standardizes per split. This is a single holdout, not multi-fold; no independently untouched model-selection test is established.",
+    "source_ids": [
+      "source-digits-guptajay"
+    ]
+  },
+  "techniques": [
+    "convolutional-network",
+    "dense-neural-network"
+  ],
+  "resources": [
+    {
+      "id": "training-run",
+      "scope": "training",
+      "hardware_class": "unknown",
+      "accelerator_model": null,
+      "accelerator_count": null,
+      "vram_gb_per_device": null,
+      "ram_gb": null,
+      "wall_hours": null,
+      "accelerator_hours": null,
+      "basis": "source-reported",
+      "claim_id": "resource-timing-01"
+    }
+  ],
+  "reproducibility": {
+    "code_url": "https://github.com/guptajay/Kaggle-Digit-Recognizer",
+    "code_revision": "7ff97625b1ae0e55db8b330f108893c38d5ca08e",
+    "status": "code-available",
+    "reproduction_ids": [],
+    "notes": "Pinned README and notebook inspected as text; not executed. No competition data, pretrained weights or foreign dependencies were downloaded for this guide."
+  },
+  "claims": [
+    {
+      "id": "approach-01",
+      "statement": "Jay Gupta trains a LeNet-5 baseline and two variants (v1.0, v2.0); v2.0 adds BatchNorm, L2 regularization (0.0005) and Dropout 0.25 to a two-convolution-block CNN, trained with Adam and ReduceLROnPlateau on validation loss.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-digits-guptajay",
+          "locator": "README Results & Ranking and architecture notes; Digit_Recognizer_MNIST.ipynb model definition and compile",
+          "support_summary": "The README table and notebook show the three variants, their layer counts, BatchNorm/L2/Dropout and the Adam + ReduceLROnPlateau(val_loss) training setup."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Pinned author implementation.",
+      "limitations": "Presence of these layers does not isolate each one's contribution; budgets differ across variants."
+    },
+    {
+      "id": "validation-01",
+      "statement": "Jay Gupta holds out 2100 rows (5%) with train_test_split(test_size=2100, random_state=2) and no explicit stratification, standardizes per split, and validates on that holdout across 30 epochs.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-digits-guptajay",
+          "locator": "Digit_Recognizer_MNIST.ipynb split cell (int(len*0.05)) and train_test_split call",
+          "support_summary": "The notebook creates a 5% random holdout with seed 2 and uses it for validation during training."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Inspected split block.",
+      "limitations": "Single holdout; no multi-fold stability or independently untouched model-selection test is established."
+    },
+    {
+      "id": "result-v2-01",
+      "statement": "The README reports LeNet-5 v2 with the highest dev-set validation accuracy of 0.9962 (train 0.9982, val 0.9962) over 30 epochs, and separately states the best entry scored 99.557% on 'the test set given by Kaggle' with worldwide rank 351 as of May 2020.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-digits-guptajay",
+          "locator": "README Results & Ranking table and narrative",
+          "support_summary": "The README table lists per-variant train/validation accuracy and the narrative states the 99.557% Kaggle-test score and rank 351."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported numbers at the pinned revision.",
+      "limitations": "The split behind 'the test set given by Kaggle' is not specified (the competition test.csv is unlabeled), so 99.557% is not mapped to a local-cv, public-lb or private-lb split; rank 351 is author-reported and not independently verified."
+    },
+    {
+      "id": "resource-timing-01",
+      "statement": "The notebook reports roughly 4 seconds per epoch and about 6 milliseconds per step over 30 epochs, but does not state the hardware used.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-digits-guptajay",
+          "locator": "Digit_Recognizer_MNIST.ipynb training cell output",
+          "support_summary": "The notebook output shows per-epoch timing; no GPU/CPU hardware is named."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Notebook output as recorded by the author.",
+      "limitations": "Hardware class is unstated, so the timing is not a reproducible resource benchmark."
+    },
+    {
+      "id": "augmentation-01",
+      "statement": "The notebook defines an ImageDataGenerator with rotation 10, zoom 0.1 and width/height shift 0.1 (no flips) and calls datagen.fit(X_train), but the recorded final fit passes X_train directly rather than datagen.flow, so whether augmentation was applied in the reported run is unclear.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-digits-guptajay",
+          "locator": "Digit_Recognizer_MNIST.ipynb augmentation cell and final model.fit call",
+          "support_summary": "The augmentation generator is constructed and fit, but the fit call shown uses X_train, not the generator."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Code inspection of the pinned notebook.",
+      "limitations": "The README attributes variance reduction to augmentation, while the recorded fit does not visibly use the generator; the discrepancy is preserved rather than resolved."
+    }
+  ],
+  "unsuccessful_attempts": [
+    {
+      "description": "The README states the original model overfitted when trained for 30 epochs; the author reduced this with augmentation, learning-rate decay, Dropout 0.25, BatchNorm and L2 0.0005.",
+      "claim_id": "approach-01",
+      "conditions": "Author-reported bias/variance notes in the README; the exact pre-fix accuracy is not given."
+    }
+  ],
+  "transfer_limits": [
+    "Variant accuracies come from different budgets and a single 5% holdout, so they do not isolate architecture gains on a common split.",
+    "The 99.557% Kaggle-test score and rank 351 are author-reported with an unspecified split and are not independently verified.",
+    "Hardware is unstated, so the reported per-epoch timing is not a reproducible resource benchmark."
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "id": "solution-digits-chinmayrane16",
+  "status": "published",
+  "title": "BatchNorm CNN with augmentation and exponential learning-rate decay",
+  "summary": "Chinmay Rane trains a BatchNorm CNN with data augmentation via fit_generator and an exponential learning-rate scheduler, reporting 0.9952 validation accuracy and a claimed 99.66% public-leaderboard score.",
+  "reviewed_by": "Claude Sonnet high-effort",
+  "reviewed_at": "2026-12-05",
+  "competition_id": "competition-digit-recognizer",
+  "team": "Independent approach author",
+  "authors": [
+    "Chinmay Rane"
+  ],
+  "source_ids": [
+    "source-digits-chinmayrane16"
+  ],
+  "rank": {
+    "value": null,
+    "basis": "unknown",
+    "source_id": null
+  },
+  "scores": [
+    {
+      "metric_id": "accuracy",
+      "value": 0.9952,
+      "split": "local-cv",
+      "configuration": "Final model.evaluate accuracy on the single 10% random holdout (seed 66); 20 epochs, batch 64. Not cross-validation and not a leaderboard score.",
+      "fold_summary": null,
+      "claim_id": "result-val-01"
+    },
+    {
+      "metric_id": "accuracy",
+      "value": 0.9966,
+      "split": "public-lb",
+      "configuration": "Author-reported public-leaderboard accuracy stated in the README; the notebook title says 99.67%, a discrepancy preserved here.",
+      "fold_summary": null,
+      "claim_id": "result-lb-01"
+    }
+  ],
+  "validation": {
+    "strategy": "custom",
+    "details": "Chinmay Rane creates a random 10% holdout with seed 66 (train_test_split(test_size=0.1, random_state=66)) and no explicit stratification, passing it as validation_data during fit_generator over 20 epochs. This is a single holdout, not multi-fold; no independently untouched model-selection test is established.",
+    "source_ids": [
+      "source-digits-chinmayrane16"
+    ]
+  },
+  "techniques": [
+    "convolutional-network",
+    "dense-neural-network",
+    "training-augmentation"
+  ],
+  "resources": [
+    {
+      "id": "training-run",
+      "scope": "training",
+      "hardware_class": "unknown",
+      "accelerator_model": null,
+      "accelerator_count": null,
+      "vram_gb_per_device": null,
+      "ram_gb": null,
+      "wall_hours": null,
+      "accelerator_hours": null,
+      "basis": "source-reported",
+      "claim_id": "resource-timing-01"
+    }
+  ],
+  "reproducibility": {
+    "code_url": "https://github.com/Chinmayrane16/MNIST-Digit-Recognizer-CNN-Keras-99.66",
+    "code_revision": "06f947ce53e58723adbdc64b86f0d48d49d348be",
+    "status": "code-available",
+    "reproduction_ids": [],
+    "notes": "Pinned README and notebook inspected as text; not executed. The repository also bundles train.csv and test.csv competition files; they were not downloaded. No pretrained weights or foreign dependencies were installed for this guide."
+  },
+  "claims": [
+    {
+      "id": "approach-01",
+      "statement": "Chinmay Rane trains a CNN with two 3x3 convolution blocks (32 then 64 filters) interleaved with BatchNorm, MaxPool and Dropout 0.25, followed by Dense 512 and 1024 layers with BatchNorm and Dropout, ending in a 10-unit softmax head; training uses Adam, an exponential LearningRateScheduler (1e-3 * 0.9^epoch) and fit_generator with an ImageDataGenerator.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-digits-chinmayrane16",
+          "locator": "MNIST-Digit-Recognizer-CNN-Keras.ipynb model definition, LearningRateScheduler and fit_generator call",
+          "support_summary": "The notebook defines the BatchNorm CNN, the exponential LR scheduler and the fit_generator training loop with augmentation."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Pinned author implementation.",
+      "limitations": "Presence of these layers does not isolate each one's contribution."
+    },
+    {
+      "id": "validation-01",
+      "statement": "Chinmay Rane creates a random 10% holdout with seed 66 (train_test_split(test_size=0.1, random_state=66)) and no explicit stratification, passing it as validation_data during fit_generator over 20 epochs.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-digits-chinmayrane16",
+          "locator": "MNIST-Digit-Recognizer-CNN-Keras.ipynb split cell (random_state=66) and fit_generator validation_data",
+          "support_summary": "The notebook creates a 10% random holdout with seed 66 and uses it for validation during training."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Inspected split and fitting blocks.",
+      "limitations": "Single holdout; no multi-fold stability or independently untouched model-selection test is established."
+    },
+    {
+      "id": "result-val-01",
+      "statement": "The notebook's evaluate output reports a final validation loss of about 0.0216 and accuracy of 0.9952 on the 10% holdout, with early epochs reaching 0.9895 by epoch 2.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-digits-chinmayrane16",
+          "locator": "MNIST-Digit-Recognizer-CNN-Keras.ipynb training output and evaluate cell",
+          "support_summary": "The notebook output shows per-epoch validation accuracy and a final [loss, accuracy] of about [0.0216, 0.9952]."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported notebook output at the pinned revision.",
+      "limitations": "Single holdout; not multi-fold and not independently verified."
+    },
+    {
+      "id": "result-lb-01",
+      "statement": "The README claims 99.66% accuracy on the public leaderboard, while the notebook title says 99.67%; both are author-reported and no leaderboard screenshot or rank is provided.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-digits-chinmayrane16",
+          "locator": "README '99.66% Accuracy on its Public Leaderboard'; notebook title 'Accuracy - 99.67%'",
+          "support_summary": "The README and notebook title give slightly different author-reported leaderboard accuracies."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported at the pinned revision.",
+      "limitations": "The difference between README (99.66%) and notebook title (99.67%) is unresolved; no rank or screenshot verifies either number."
+    },
+    {
+      "id": "resource-timing-01",
+      "statement": "The notebook reports roughly 19-26 seconds per epoch over 20 epochs but does not state the hardware used.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-digits-chinmayrane16",
+          "locator": "MNIST-Digit-Recognizer-CNN-Keras.ipynb training cell output",
+          "support_summary": "The notebook output shows per-epoch timing; no GPU/CPU hardware is named."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Notebook output as recorded by the author.",
+      "limitations": "Hardware class is unstated, so the timing is not a reproducible resource benchmark."
+    }
+  ],
+  "unsuccessful_attempts": [],
+  "transfer_limits": [
+    "The validation accuracy comes from a single 10% holdout, so it does not establish multi-fold stability.",
+    "The README (99.66%) and notebook title (99.67%) leaderboard claims disagree slightly and are not independently verified.",
+    "Hardware is unstated, so the reported per-epoch timing is not a reproducible resource benchmark."
+  ]
+}

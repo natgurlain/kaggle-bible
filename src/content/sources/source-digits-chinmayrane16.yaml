@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "source-digits-chinmayrane16",
+  "title": "Chinmay Rane BatchNorm CNN with augmentation for Digit Recognizer",
+  "url": "https://github.com/Chinmayrane16/MNIST-Digit-Recognizer-CNN-Keras-99.66",
+  "kind": "author-writeup",
+  "authors": [
+    "Chinmay Rane"
+  ],
+  "published_at": null,
+  "accessed_at": "2026-12-05",
+  "revision": "06f947ce53e58723adbdc64b86f0d48d49d348be",
+  "locator_notes": "README public-leaderboard claim; notebook MNIST-Digit-Recognizer-CNN-Keras.ipynb (seed-66 split, BatchNorm CNN, augmentation via fit_generator, LearningRateScheduler, evaluate output)",
+  "access_status": "accessible",
+  "content_reviewed": true,
+  "license": "MIT",
+  "notes": "Original README and notebook inspected as text at the pinned revision, not executed. The README claims 99.66% on the public leaderboard while the notebook title says 99.67%; the notebook evaluate output shows 0.9952 validation accuracy. Notebook hardware is not stated. The repository also bundles train.csv and test.csv competition files; they were not downloaded."
+}
