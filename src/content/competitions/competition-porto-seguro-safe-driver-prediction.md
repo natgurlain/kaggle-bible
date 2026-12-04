@@ -247,7 +247,7 @@ The three systems agree on removing `calc` features and on keeping ensembling si
 
 The first-place author used 5-fold CV with a fixed seed and no stratification, per-model random seeds, and fold-averaged test predictions (`solution-porto-seguro-1st#validation-01`). The second-place team's released kernel uses StratifiedKFold (5 folds, seed 218) repeated over 5 numpy seeds with rank-averaged predictions, and the team selected submissions by weighted-average local CV after nonlinear stacking failed (`solution-porto-seguro-2nd#validation-01`). The third-place author used 5-fold CV with a fixed seed on pre-shuffled data (5 consecutive blocks), averaging 4-8 seed runs (`solution-porto-seguro-3rd#validation-01`).
 
-No shared split, seed, or metric configuration exists between these reports, so their CV values must not be ranked against each other. The leakage boundary that mattered most in the documented attempts is target-derived features: Kele (second-place team) found that a target encoder overfit and destroyed local CV until encoding stayed inside training folds with rank-averaged predictions (`solution-porto-seguro-2nd#unsuccessful-01`).
+No shared split, seed, or metric configuration exists between these reports, so their CV values must not be ranked against each other. The leakage boundary that mattered most in the documented attempts is target-derived features: Kele (second-place team) reported that after adding a target encoder, "the local CV did not work at all" because it induced overfitting (`solution-porto-seguro-2nd#unsuccessful-01`).
 
 ## Decisive techniques and evidence
 
@@ -259,7 +259,7 @@ No shared split, seed, or metric configuration exists between these reports, so 
 
 ## Unsuccessful approaches
 
-Documented attempts that did not work: first place — GANs (weak CV, low 0.28x), upsampling, deeper/wider autoencoders, KNN (raw and on DAE features), nonlinear stacking, PCA, factor models, and xgboost in the final blend; bagging helped only marginally. Second place — nonlinear stacking team-wide, and a target encoder that broke local CV until fixed. Third place — feature interactions and target encoding "did not work", and CatBoost "could not scrape anything from the categorical features". These are author-reported negatives without published ablation tables; other participants reported success with some of the same methods.
+Documented attempts that did not work: first place — GANs (weak CV, low 0.28x), upsampling, deeper/wider autoencoders, KNN (raw and on DAE features), nonlinear stacking, PCA, factor models, and xgboost in the final blend; bagging helped only marginally. Second place — nonlinear stacking team-wide ("without success"), and a target encoder that broke local CV ("the local CV did not work at all"). Third place — feature interactions and target encoding "didn't work", and CatBoost "couldn't scrape anything from categorical features". These are author-reported negatives without published ablation tables; other participants reported success with some of the same methods.
 
 ## Compute and reproducibility
 

@@ -61,7 +61,6 @@ techniques:
   - dense-neural-network
   - gradient-boosting
   - groupby-aggregation
-  - stacking
   - blending
 resources:
   - id: run-01
@@ -136,23 +135,26 @@ claims:
     conditions: "Author-reported selection protocol plus inspected kernel code."
     limitations: "Fold-to-model weighting details and the full component set behind the final 0.29413 are not documented in the writeup."
   - id: unsuccessful-01
-    statement: "Documented unsuccessful attempts: nonlinear stacking (team-wide, 'without success'); a target encoder that made Kele's local CV unusable ('After adding target encoder, the local CV did not work at all'), later fixed by keeping target encoding inside training folds and using rank-averaged predictions."
+    statement: "Documented unsuccessful attempts: nonlinear stacking (team-wide, 'without success'); a target encoder that made Kele's local CV unusable ('After adding target encoder, the local CV did not work at all') because it induced overfitting."
     kind: source-reported
     evidence:
       - source_id: source-porto-seguro-2nd
-        locator: "Opening paragraph; Kele comment thread"
-        support_summary: "The author reports nonlinear stacking failed; Kele reports target encoding broke CV due to overfitting and describes the fold-isolated fix."
+        locator: "Post body opening ('we tried very hard on nonlinear stacking (without success) so we relied on weighted average cv score and only submitted when there was an improvement on local cv')"
+        support_summary: "The author reports nonlinear stacking failed team-wide and that submission selection relied on weighted-average local CV."
+      - source_id: source-porto-seguro-2nd
+        locator: "Kele comment ('the target encoder is quite bad for the CV, and induce overfitting. After adding target encoder, the local CV did not work at all.')"
+        support_summary: "Kele reports the target encoder induced overfitting and broke local CV."
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: "Kele's experiments used 5x2000-row folds; conditions differ from the full team setup."
-    limitations: "No configuration details are published for the failed stacking experiments."
+    conditions: "Kele's report describes his own experiments; conditions differ from the full team setup."
+    limitations: "No configuration details are published for the failed stacking experiments or the target-encoder failure; the inspectable text describes the failure but no fix."
 unsuccessful_attempts:
   - description: "Nonlinear stacking of component models did not work for the team; they fell back to weighted-average CV selection."
     claim_id: unsuccessful-01
     conditions: "Team-wide attempt described in the writeup opening."
-  - description: "A target encoder overfit and destroyed local CV until target encoding was moved inside training folds with rank-averaged predictions."
+  - description: "A target encoder overfit and broke local CV ('the local CV did not work at all')."
     claim_id: unsuccessful-01
-    conditions: "Kele's NN experiments with 5x2000-row folds."
+    conditions: "Kele's experiments; the inspectable text describes the failure but no fix."
 transfer_limits:
   - "Cross-group XGB prediction features require an out-of-fold construction and a group partition that the writeup does not fully specify; naive in-fold versions would leak."
   - "The released kernels score below the team's official final, so they are component demonstrations, not the final system."

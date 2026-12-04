@@ -79,11 +79,11 @@ claims:
     evidence:
       - source_id: source-porto-seguro-3rd
         locator: "Comment-thread reply describing the NN architecture"
-        support_summary: "The author describes the layers, dropout, sparsity, optimizer, epoch count, and the near-equivalent single-layer variant."
+        support_summary: "The author describes the layers, dropout, sparsity, optimizer, epoch count, and the near-equivalent single-layer variant; in the same thread he states the framework ('I use PyTorch')."
     supports_claim_refs: []
     reproduction_ids: []
     conditions: "Author-reported architecture; no code or training logs published."
-    limitations: "The framework, activation function, and loss are not stated in the inspected text."
+    limitations: "The framework is stated in the comment thread ('I use PyTorch'); the activation function and loss are not stated in the inspected text."
   - id: validation-01
     statement: "The author used 5-fold CV with a fixed seed on pre-shuffled data (5 consecutive blocks) and averaged 4-8 runs with different random seeds for stability."
     kind: source-reported
@@ -96,23 +96,29 @@ claims:
     conditions: "Author-reported protocol; exact fold boundaries are not published."
     limitations: "CV scores are not quoted in the writeup, so validation quality cannot be compared numerically with the other teams."
   - id: unsuccessful-01
-    statement: "The author reports feature interactions and target encoding did not work, and that CatBoost could not extract additional signal from the categorical features; anomaly detection via autoencoder reconstruction error (about 0.60 AUC on a held-out validation set) was noted as promising but not explored."
+    statement: "The author reports that feature interactions and target encoding did not work — replying to Jacek Poplawski: 'Hi, no, it didn't work. Even CatBoost couldn't scrape anything from categorical features' — and separately describes anomaly detection via autoencoder reconstruction error as promising but under-explored: 'if we train a basic autoencoder, AUC score of sample-wise reconstruction error would be ~0.60, which is pretty high.'"
     kind: source-reported
     evidence:
       - source_id: source-porto-seguro-3rd
-        locator: "Post body ('Feature interactions. I tried this but it did not work.'; 'CatBoost. I was unable to scrape anything from the categorical features'; anomaly-detection paragraph); Jacek Poplawski comment reply"
-        support_summary: "The author and a commenter discuss the failed interaction/target-encoding attempts and the ~0.60 AUC reconstruction-error anomaly experiment."
+        locator: "utility's comment reply to Jacek Poplawski's question ('hello utility, so no feature interactions or target encoding were used?')"
+        support_summary: "The author replies verbatim: 'Hi, no, it didn't work. Even CatBoost couldn't scrape anything from categorical features.'"
+      - source_id: source-porto-seguro-3rd
+        locator: "Post body, anomaly-detection paragraph ('Another thing that I unfortunately haven't explored well is anomaly detection on train+test datasets')"
+        support_summary: "The author states that a basic autoencoder's sample-wise reconstruction error would give an AUC of ~0.60 ('would be ~0.60'), calls it pretty high, and believes more thorough analysis could make the approach really useful."
+      - source_id: source-porto-seguro-3rd
+        locator: "CPMP comment quoting the author's anomaly-detection paragraph"
+        support_summary: "The commenter quotes the author's autoencoder paragraph and concurs: 'I concur, I spent time on this but could not leverage it effectively.'"
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: "The anomaly-detection figure comes from a commenter's experiment, not the author's final system."
-    limitations: "No configurations are published for the failed attempts; 'did not work' is not quantified."
+    conditions: "The failed-attempt statement is the author's verbatim reply to a commenter's question; no configurations are published. The ~0.60 AUC figure is the author's own estimate in the post body ('would be ~0.60'), presented as an under-explored idea rather than a completed experiment; commenter CPMP quotes the paragraph and concurs."
+    limitations: "No configurations are published for the failed attempts; 'didn't work' is not quantified. The ~0.60 figure is hypothetical in the source and no evaluation protocol (such as a held-out validation set) is described."
 unsuccessful_attempts:
   - description: "Feature interactions and target encoding were tried and did not work."
     claim_id: unsuccessful-01
-    conditions: "Author's experiments; configurations not published."
+    conditions: "Author's verbatim reply to Jacek Poplawski's question; configurations not published."
   - description: "CatBoost could not add signal from the categorical features."
     claim_id: unsuccessful-01
-    conditions: "Author's attempt; details not published."
+    conditions: "Same author reply ('Even CatBoost couldn't scrape anything from categorical features.'); details not published."
 transfer_limits:
   - "Greedy feature elimination judged on one model's CV can overfit the selection split; the dropped-feature list is dataset-specific."
   - "The simple 1+1 average is documented without component scores or code, so its tradeoff against larger blends is not measurable from the source."
