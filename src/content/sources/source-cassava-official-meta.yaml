@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-cassava-official-meta
+title: Cassava Leaf Disease Classification — official competition metadata (Kaggle API)
+url: https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionName=cassava-leaf-disease-classification
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-04'
+revision: null
+locator_notes: "JSON fields: evaluationAlgorithm (name 'Categorization Accuracy', isMax true), leaderboardPercentage (31), finalLeaderboardHasBeenVerified (true), maxDailySubmissions (5), numScoredSubmissions (2), maxTeamSize (5), deadline (2021-02-18T23:59:00Z), reward (USD 18000), totalTeams (3900), totalCompetitors (4792), totalSubmissions (81524), onlyAllowKernelSubmissions (true), categories (image; multiclass classification). Fetched directly with curl on 2026-12-04 (not via a rendering proxy); this endpoint backs the official competition page."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Kaggle's official competition service endpoint returning the metadata behind the competition page for id 13836. Used as the official source for the evaluation algorithm name and direction ('Categorization Accuracy', maximize), the public/private split percentage (31% public, i.e. ~69% private), submission limits, deadline, prize total, and participation counts. Recorded because the rendered overview page does not expose an Evaluation section to the inspection tooling."

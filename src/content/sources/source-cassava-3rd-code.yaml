@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-cassava-3rd-code
+title: TomYanabe/Cassava-Leaf-Disease-Classification — 3rd place solution code repository
+url: https://github.com/TomYanabe/Cassava-Leaf-Disease-Classification
+kind: code
+authors:
+  - TomYanabe
+published_at: '2021-02-25'
+accessed_at: '2026-12-04'
+revision: 180c8c30ea6d5e91ae784b211746e466708a4df1
+locator_notes: "Repository README (states '3rd Place Solution', links the Kaggle write-up discussion 221150 and inference notebooks/weights); file tree (main.py, config.yaml, src/, data/, requirements.txt); GitHub API metadata (created 2021-02-25, last push 2021-03-04, 32 stars, no license file). Inspected via the GitHub REST API and raw README on 2026-12-04."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Code repository accompanying the 3rd-place write-up by T0m (tomyanabe); repository description on GitHub reads '[kaggle] 3rd place solution'. Inspected on 2026-12-04: README, top-level tree, and API metadata (default branch master, head commit 180c8c3 dated 2021-03-04). Contains a training/inference pipeline (main.py, config.yaml, src/) and links Kaggle inference notebooks and saved-weight datasets. The repository declares no license file, so reuse terms are unclear; code was inspected but not executed."

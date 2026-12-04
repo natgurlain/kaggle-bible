@@ -1,0 +1,110 @@
+schema_version: 1
+id: solution-cassava-devon-stanfield-2nd
+status: draft
+title: Cassava Leaf Disease Classification — 2nd place solution (Devon Stanfield)
+summary: >-
+  A single fine-tuned instance of Google's CropNet MobileNetV3 cassava checkpoint (cassava_disease_V1/2), trained on a TPU with minimal resize/rescale preprocessing, labels extended from 5 to 6 to match the model's 'background' output, and early-stopping callbacks ending training around 30 epochs. The author reports only three submissions, a public score of 0.9025 (660th), and surprise at the official final rank of 2nd (private 0.9043).
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-cassava-leaf-disease-classification
+team: Devon Stanfield
+authors:
+  - Devon Stanfield
+source_ids:
+  - source-cassava-2nd
+  - source-cassava-leaderboard
+rank:
+  value: 2
+  basis: official-final-private
+  source_id: source-cassava-leaderboard
+scores:
+  - metric_id: categorization-accuracy
+    value: 0.9043
+    split: private-lb
+    configuration: Final official leaderboard entry for team Devon Stanfield
+    fold_summary: null
+    claim_id: result-01
+  - metric_id: categorization-accuracy
+    value: 0.9025
+    split: public-lb
+    configuration: Author-reported public leaderboard score for the fine-tuned CropNet model
+    fold_summary: null
+    claim_id: result-01
+validation:
+  strategy: null
+  details: "The write-up reports no validation split, cross-validation, or held-out selection protocol; it describes early-stopping and ReduceLROnPlateau callbacks during training and three leaderboard submissions. Any model-selection signal beyond the leaderboard is undocumented."
+  source_ids:
+    - source-cassava-2nd
+techniques:
+  - convolutional-network
+resources:
+  - id: run-train-tpu
+    scope: training
+    hardware_class: tpu
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: compute-01
+reproducibility:
+  code_url: https://www.kaggle.com/devonstanfield/cassava-train
+  code_revision: null
+  status: code-available
+  reproduction_ids: []
+  notes: "The write-up links a training notebook (devonstanfield/cassava-train), an inference notebook (devonstanfield/cassava-infer), a saved-weights dataset (devonstanfield/cassava-model), and a cached TF Hub layer dataset (devonstanfield/cassava-layer), because TPU inference and internet access were unavailable at submission time. Historical Kaggle notebooks from 2021 may have dependency drift; code was inspected only as links, not executed."
+claims:
+  - id: approach-01
+    statement: "The author fine-tuned Google's CropNet MobileNetV3 classifier (TensorFlow Hub checkpoint cassava_disease_V1/2) on a TPU after searching for cassava-specific pretrained models. Preprocessing was minimal (a quick resize and rescale, with the data pipeline mostly handling TFRecords); training labels were extended from 5 to 6 to match the model's output, which includes a 'background' class, by appending a zero so the model could learn to ignore the sixth label on competition images; EarlyStopping and ReduceLROnPlateau callbacks cut training off around 30 epochs."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-2nd
+        locator: "Approach paragraphs; comment reply explaining the 5-to-6 label extension"
+        support_summary: "The write-up describes the checkpoint choice, TPU setup, label extension, preprocessing, and callbacks."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Single-competition report by the entrant; the write-up does not state whether the whole network or only added layers were fine-tuned."
+    limitations: "No hyperparameters beyond the callbacks are documented; no augmentation strategy is described."
+  - id: result-01
+    statement: "The author reports that the model placed 660th on the public leaderboard with a score of 0.9025 and that he was surprised to place 2nd overall, calling the approach 'pretty much by-the-book basic'. The official final leaderboard confirms rank 2 with a private score of 0.9043 after only 3 entries."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-2nd
+        locator: "Closing paragraph"
+        support_summary: "The write-up states the public score, public rank, author's surprise, and self-description of the approach."
+      - source_id: source-cassava-leaderboard
+        locator: "Rank 2 row of the final standings table"
+        support_summary: "The leaderboard row confirms rank 2, private score 0.9043, and 3 entries."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Public score is author-reported; private score and rank come from the verified final leaderboard."
+    limitations: "The large public-to-final rank difference reflects the competition's private-split shakeup and is not explained by the write-up."
+  - id: concern-01
+    statement: "Commenters on the write-up questioned whether the Makerere AI Lab's CropNet pretraining included the private test set, with one commenter saying they had 'a very hard time believing that a MobileNetV3-based model performed so well'; another commenter pointed to a related discussion (220904#1211915). The write-up and the host do not resolve the question."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-2nd
+        locator: "Comment thread (eschibli, chankhavu, sparakhin replies)"
+        support_summary: "The comment thread contains the leakage question and the pointer to the related discussion; no host or author resolution appears in the inspected page."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Community speculation recorded on the write-up page; not an official finding."
+    limitations: "Whether the CropNet pretraining data overlapped the private test set was not established by any source inspected for this guide."
+  - id: compute-01
+    statement: "Training ran on a Kaggle TPU using TensorFlow's TPU setup guides; the author could not perform inference on the TPU and had no internet access at inference time, so model weights and a cached version of the TF Hub layer were saved to datasets and reloaded for the inference notebook."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-2nd
+        locator: "Training and inference paragraphs"
+        support_summary: "The write-up states the TPU training setup and the caching workarounds forced by the competition's offline inference requirement."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "TPU generation, count, and runtimes are not reported."
+    limitations: "No quantitative compute figures are available."
+unsuccessful_attempts: []
+transfer_limits:
+  - "Single-model result with no reported validation protocol; the rank-2 outcome coexists with a mid-pack public score (660th), so the result depends heavily on the private split and on leaderboard shakeup."
+  - "The approach depends on the availability of a domain-specific pretrained checkpoint (CropNet); its pretraining provenance and possible test-set overlap are unresolved."
+  - "Historical notebooks may not run against current library versions without dependency work."
