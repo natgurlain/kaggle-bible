@@ -1,0 +1,179 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
+schema_version: 1
+id: solution-jigsaw-odsai
+status: draft
+title: "First place — ods.ai team: transformer ensemble with a bias-aware mimic loss"
+summary: >-
+  The first-place ods.ai team (Nikolay Prokoptsev, Gennady Shtekh, Yury
+  Bolkonskiy) trained BERT, XLNet, and GPT-2 models with custom heads and a
+  bucket-sequencing collator, added auxiliary classification tasks, and
+  replaced the plain loss with a custom "mimic" loss that approximates the
+  competition's composite bias metric via subgroup/BPSN/BNSP-masked BCE and
+  a power-mean aggregation. Models were stabilized with SWA and checkpoint
+  ensembling, and the final submission was a rank average of 2x XLNet, 2x
+  BERT, and GPT-2 medium. The team reports first place on both the public
+  and private leaderboards; the official leaderboard capture is missing the
+  top rows, so the rank is author-reported.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-jigsaw-unintended-bias-in-toxicity-classification
+team: "ods.ai team (1st place; team display name on the final leaderboard was not captured)"
+authors:
+  - "Nikolay Prokoptsev"
+  - "Gennady Shtekh"
+  - "Yury Bolkonskiy"
+source_ids:
+  - source-jigsaw-odsai-writeup
+  - source-jigsaw-odsai-slides
+  - source-jigsaw-official-leaderboard
+  - source-jigsaw-official-data
+rank:
+  value: 1
+  basis: author-report
+  source_id: source-jigsaw-odsai-slides
+scores: []
+validation:
+  strategy: null
+  details: >-
+    No validation-split strategy is documented in the reviewed sources. The
+    slides report a 0.9441 -> 0.9452 improvement from the metric-approximation
+    loss without stating whether it was measured on local validation or the
+    public leaderboard, so no score entry is recorded.
+  source_ids:
+    - source-jigsaw-odsai-slides
+techniques:
+  - transformer
+  - rank-averaging
+  - blending
+resources: []
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    No code was published in the reviewed sources; the write-up links the
+    team's conference slides only. code_url records availability, not a
+    reproduction, and nothing was executed during this review.
+claims:
+  - id: final-system-01
+    statement: >-
+      The final submission was a rank-average ensemble of 2x XLNet, 2x BERT,
+      and GPT-2 medium, built from models with custom heads, a
+      bucket-sequencing collator, auxiliary tasks, a custom mimic loss, and
+      SWA/checkpoint ensembling; the team reports first place on both the
+      public and private leaderboards.
+    kind: source-reported
+    evidence:
+      - source_id: source-jigsaw-odsai-writeup
+        locator: "'Solution' list, items 1-6"
+        support_summary: >-
+          "Custom head for BERT, XLNet and GPT2 and Bucket Sequencing
+          Collator"; "Auxiliary tasks for models"; "Custom mimic loss";
+          "SWA and checkpoint ensemble"; "Rank average ensemble of 2x XLNet,
+          2x BERT and GPT2 medium" (final submission item).
+      - source_id: source-jigsaw-odsai-slides
+        locator: "'Final standing' slide"
+        support_summary: >-
+          "Solution — blending of 2x XLNet, 2x BERT and GPT2 medium. Result —
+          1st place in Public and Private Leaderboard."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Final competition submission as described by the team after the competition closed."
+    limitations: >-
+      Rank is self-reported: the official leaderboard capture is missing rows
+      1-6, and the write-up and slides do not show a final private-LB score
+      value.
+  - id: metric-approximation-01
+    statement: >-
+      The team approximated the competition metric during training with a
+      custom "mimic" loss: per-example BCE masked into subgroup/BPSN/BNSP
+      slices aggregated with a power-mean (power = 5.0 in the published code
+      snippet), plus auxiliary tasks predicting 15 binary labels (target,
+      identities, and toxicity subtypes). The slides attribute an improvement
+      "0.9441 => 0.9452" to this approximation, without stating the
+      evaluation split.
+    kind: source-reported
+    evidence:
+      - source_id: source-jigsaw-odsai-writeup
+        locator: "mimic-loss code block"
+        support_summary: >-
+          Published snippet computes subgroup, BPSN, and BNSP masks over
+          identity columns, applies BCE to each slice, combines them with a
+          power mean (power = 5.0) to penalize the worst-performing groups.
+      - source_id: source-jigsaw-odsai-slides
+        locator: "'Approximating metric' slide"
+        support_summary: >-
+          "AUC -> BCE. Use positive exponent in power mean to penalize the
+          worst performing group in terms of BCE. 0.9441 => 0.9452."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Training-time objective approximating the evaluation metric; the slides' improvement figure does not name its split."
+    limitations: >-
+      The competition metric uses p = -5 for its generalized mean while the
+      published loss snippet uses a positive power (5.0) to emphasize the
+      worst group; the two are not claimed to be identical. The split for
+      0.9441/0.9452 is not stated.
+  - id: training-recipe-01
+    statement: >-
+      The BERT pipeline pretrained the language model on train plus test
+      data, added artificial tokens for auxiliary classes, trained 2-3 epochs
+      with a warmup linear schedule, bucketed sequences by length, and used
+      mixed precision; the custom head read CLS vectors from the last four
+      transformer layers, replaced the head with a two-layer DNN with batch
+      normalization, and was fine-tuned separately on the resulting dataset of
+      roughly 4k vectors; SWA and checkpoint ensembling stabilized training.
+    kind: source-reported
+    evidence:
+      - source_id: source-jigsaw-odsai-slides
+        locator: "'BERT: main steps', 'Training', and 'Custom head' slides"
+        support_summary: >-
+          "Pretraining LM on train+test; Adding artificial tokens for
+          additional classes; Training on the classification task; SWA!;
+          Changing classification head; Freeze BERT and train head
+          separately"; "Predict 15 binary labels... Train 2-3 epochs with
+          Warmup Linear Schedule; Bucket sequences by length; Use mixed
+          precision"; "Predict from last 4 layers for CLS token... Replace
+          model head with 2 layer DNN with BN; Finetune model on resulted
+          dataset of 4k vectors with large batch size".
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Team-reported recipe from conference slides; hyperparameters beyond those listed are not given."
+    limitations: "No code or full hyperparameter listing is available in the reviewed sources."
+  - id: reported-data-sizes-01
+    statement: >-
+      The team's slides report approximately 1.8M training samples and 97K
+      test samples, with the public test set replaced by a withheld private
+      test set for final scoring. The same slide's phrase "42 toxicity
+      labels" does not match the official column list (target plus six
+      toxicity subtypes plus identity columns).
+    kind: source-reported
+    evidence:
+      - source_id: source-jigsaw-odsai-slides
+        locator: "'Data' slide"
+        support_summary: >-
+          "Train — 1.8M samples; consist of target, comment_text, and 42
+          toxicity labels. Test — 97K samples; on final was replaced with
+          withheld private test set."
+      - source_id: source-jigsaw-official-data
+        locator: "Data page column list"
+        support_summary: >-
+          Official columns are target plus severe_toxicity, obscene,
+          identity_attack, insult, threat, sexual_explicit plus identity
+          attributes and Civil Comments metadata; no "42 labels" list exists.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported dataset sizes; the official data page is gated and shows no row counts."
+    limitations: "The '42 toxicity labels' phrasing is unreconciled with the official column list; treat as imprecise author wording."
+unsuccessful_attempts: []
+transfer_limits:
+  - >-
+    The mimic loss and subgroup/BPSN/BNSP masks are defined against this
+    competition's evaluated identity subgroups and composite scoring;
+    transfer to another task requires redefining the bias slices and
+    re-deriving the loss.
+  - >-
+    No final private-LB score value or code is recorded in the reviewed
+    sources, so the first-place result cannot be independently re-verified
+    from the leaderboard capture used for this record.

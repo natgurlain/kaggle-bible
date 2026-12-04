@@ -1,0 +1,32 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-jigsaw-vecxoz-writeup
+title: "5th place solution — vecxoz write-up (discussion 100718)"
+url: "https://www.kaggle.com/c/jigsaw-unintended-bias-in-toxicity-classification/discussion/100718"
+kind: author-writeup
+authors:
+  - "vecxoz"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Official competition discussion post rendered with the r.jina.ai reader
+  proxy on 2026-12-04. Capture contains the full post: final solution as a
+  weighted average of 9 models (BERT Base uncased/cased, BERT Large
+  uncased/cased, BERT Large uncased/cased whole-word-masking, BiLSTM with
+  FastText + GloVe embeddings, GPT-2 Large, XLNet Large); best single model
+  BERT Large Cased at public LB 0.94482; all models except the LSTM trained
+  on raw text without cleaning, preprocessing, or feature engineering;
+  weighted sigmoid cross-entropy (BCEWithLogitsLoss) with various weight
+  sets and target variants including the six toxicity subtypes; 95% train /
+  5% cold holdout validation with exhaustive ensemble-weight search on the
+  holdout plus public-LB tuning; hardware "P100 (Kernels), V100 (GCP)".
+  The capture's comment section shows the author's rank badge "5th in this
+  Competition".
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Fifth-place team write-up, single author. Rank is self-reported (post
+  title/slug plus the on-page rank badge); no final private-LB score appears
+  in the write-up, so no private score is recorded for this solution.
