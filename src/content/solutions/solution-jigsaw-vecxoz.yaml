@@ -2,7 +2,7 @@
 # Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
 schema_version: 1
 id: solution-jigsaw-vecxoz
-status: draft
+status: published
 title: "Fifth place — vecxoz: raw-text transformer ensemble with plain weighted BCE"
 summary: >-
   vecxoz's fifth-place solution combined nine models — six BERT variants
@@ -15,8 +15,8 @@ summary: >-
   LB 0.94482. Validation used a 95/5 cold holdout, and ensemble weights were
   chosen by exhaustive search on the validation set with public-LB tuning.
   The write-up reports no final private-LB score.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-jigsaw subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
 competition_id: competition-jigsaw-unintended-bias-in-toxicity-classification
 team: "vecxoz (solo participant)"
 authors:

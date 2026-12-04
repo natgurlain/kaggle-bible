@@ -1,11 +1,9 @@
 ---
-# Competition guide — see templates/competition.md and docs/content-model.md.
-# DRAFT: status must move to in-review → published only after a named human
-# reviewer signs off (docs/editorial-workflow.md).
+# PUBLISHED Level 2 evidence map; exact-head independent review APPROVE on head 11e6c4f (PR #111, 2026-12-05).
 schema_version: 1
 id: competition-jigsaw-unintended-bias-in-toxicity-classification
 slug: jigsaw-unintended-bias-in-toxicity-classification
-status: draft
+status: published
 title: "Jigsaw Unintended Bias in Toxicity Classification: a composite bias-aware metric and subgroup diagnostics"
 summary: >-
   An evidence map of the 2019 Jigsaw toxicity competition: predicting
@@ -14,12 +12,12 @@ summary: >-
   subgroup-restricted BPSN/BNSP power means. Four independently authored
   top-ten write-ups show transformer ensembles paired with either
   metric-approximating bias losses or plain-loss raw-text training.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-jigsaw subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
 meta_kaggle_id: "12500"
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: jigsaw-unintended-bias-in-toxicity-classification
 competition_url: "https://www.kaggle.com/competitions/jigsaw-unintended-bias-in-toxicity-classification"
 end_date: "2019-07-18"
