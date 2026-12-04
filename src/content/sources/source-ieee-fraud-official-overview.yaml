@@ -1,0 +1,24 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ieee-fraud-official-overview
+title: "IEEE-CIS Fraud Detection — official competition overview"
+url: "https://www.kaggle.com/competitions/ieee-fraud-detection/overview"
+kind: official-competition
+authors:
+  - "IEEE Computational Intelligence Society / Vesta Corporation (via Kaggle)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Kaggle pages are JS-rendered; inspected on 2026-12-04 through the r.jina.ai
+  rendering proxy. Overview tab: task framing, host acknowledgements, dataset
+  provenance. The rendered page contains no evaluation/metric section, so the
+  metric is sourced from the meta-Kaggle inventory record instead.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official task framing: benchmark machine-learning models on a large-scale
+  dataset of Vesta's real-world e-commerce transactions; features range from
+  device type to product features; hosts are IEEE-CIS and Vesta Corporation.
+  Used for task definition and host attribution only.

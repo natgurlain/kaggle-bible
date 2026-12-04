@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ieee-fraud-official-leaderboard
+title: "IEEE-CIS Fraud Detection — official final leaderboard"
+url: "https://www.kaggle.com/competitions/ieee-fraud-detection/leaderboard"
+kind: official-competition
+authors:
+  - "Kaggle (final leaderboard page)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Kaggle pages are JS-rendered; inspected on 2026-12-04 through the r.jina.ai
+  rendering proxy. Final leaderboard rows show team, final score, entry count,
+  and — for several teams — a link to their solution write-up.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Final verified leaderboard facts recorded at access: 1st FraudSquad 0.945884
+  (354 entries, links to writeups/fraudsquad-1st-place-solution-part-2); 2nd
+  "2 uncles and 3 puppies" 0.944210 (363 entries, links to
+  writeups/2-uncles-and-3-puppies-2nd-solution-cpmp-view); 3rd Young for you
+  0.943769; 4th T.U.V 0.942580; 5th Lions 0.942453; 6th The Zoo 0.942391;
+  7th Grand Rookie 0.942314; 8th S.A.R.M.A 0.942268; 9th AlKo 0.942129; 11th
+  Flying Whales 0.941638 (no 10th-place row was visible in the rendered page).
+  The listed top teams are within roughly 0.005 AUC of each other.
+  Write-up links for 5th, 6th, 8th, 9th, 11th-18th, 20th-21st,
+  23rd-27th, 34th-35th, 41st-43rd place were visible but not fetched; only the
+  two winning-team write-ups are registered as sources.

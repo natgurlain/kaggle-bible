@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-porto-seguro-3rd
+title: "Porto Seguro 3rd place solution (utility)"
+url: https://www.kaggle.com/c/porto-seguro-safe-driver-prediction/discussion/44608
+kind: author-writeup
+authors:
+  - utility
+published_at: null
+accessed_at: '2026-12-04'
+revision: null
+locator_notes: "Post labeled '3rd place solution' by topic author 'utility · 3rd in this Competition'; numbered solution items 1-4; comment thread including the NN architecture reply and a commenter's address of the author as 'Dmitry'"
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Fetched through the r.jina.ai rendering proxy on 2026-12-04. The official leaderboard's rank-3 row links to the canonical writeup 'utility-3rd-place-solution' with the same content. The author posts under the Kaggle username 'utility'; a commenter addresses him as 'Dmitry', but no legal name is asserted from the page. No publication date was rendered in the capture. No code link appears in the inspected post."

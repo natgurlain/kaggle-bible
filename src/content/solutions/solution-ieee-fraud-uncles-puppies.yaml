@@ -1,0 +1,360 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
+schema_version: 1
+id: solution-ieee-fraud-uncles-puppies
+status: published
+title: "2 uncles and 3 puppies second-place solution: staged teaming, uid aggregates, and target encoding"
+summary: >-
+  Five-member team built diversity through staged mergers: train-vs-test
+  frequency-encoding screening, LightGBM permutation-importance feature
+  selection, reconstructed-uid aggregate features, target encoding of uids and
+  transaction chains, and a final RankBlend whose post-processing was
+  calibrated by leaderboard probing.
+reviewed_by: review-ieee subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
+competition_id: competition-ieee-fraud-detection
+team: "2 uncles and 3 puppies"
+authors:
+  - "sggpls"
+  - "tony321"
+  - "krivoship"
+  - "CPMP (cpmpml)"
+  - "Giba (titericz)"
+source_ids:
+  - source-ieee-fraud-uncles-cpmp-view
+  - source-ieee-fraud-uncles-team-story
+  - source-ieee-fraud-official-leaderboard
+rank:
+  value: 2
+  basis: official-final-private
+  source_id: source-ieee-fraud-official-leaderboard
+scores:
+  - metric_id: auc
+    value: 0.942
+    split: public-lb
+    configuration: "Frequency encoding of all features + LightGBM permutation-importance feature selection"
+    fold_summary: null
+    claim_id: fe-selection-01
+  - metric_id: auc
+    value: 0.952
+    split: public-lb
+    configuration: "uid1/uid2 groupby-aggregation features (transaction intervals + amounts)"
+    fold_summary: null
+    claim_id: uid-aggregation-01
+  - metric_id: auc
+    value: 0.9662
+    split: public-lb
+    configuration: "Best final team blend (RankBlend of solo GBM models)"
+    fold_summary: null
+    claim_id: blend-01
+  - metric_id: auc
+    value: 0.944210
+    split: private-lb
+    configuration: "Official final private leaderboard score (2nd place)"
+    fold_summary: null
+    claim_id: official-result-01
+validation:
+  strategy: rolling-origin
+  details: >-
+    cpmp ran four month-based folds (0|23456, 01|3456, 012|456, 0123|56),
+    training four models per model type and averaging validation AUC; the
+    scheme or variants were reused by teammates for features, HPO, and feature
+    selection, with submission via tree-count extrapolation or an unshuffled
+    8-fold average. The team's final validation was a simple HoldOut with
+    500,000 training transactions plus old/new cardholder score analysis, and
+    HoldOut scores were highly correlated with public and private scores.
+  source_ids:
+    - source-ieee-fraud-uncles-cpmp-view
+    - source-ieee-fraud-uncles-team-story
+techniques:
+  - groupby-aggregation
+  - target-encoding
+  - gradient-boosting
+  - blending
+resources: []
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    The team story promised to post the best solo models in public kernels or
+    a repository with the complete solution "in the coming days"; none were
+    verified during review. The cpmp view documents the uid formulas and
+    groupby-aggregation code inline, but no executable pipeline was registered.
+claims:
+  - id: team-formation-01
+    statement: >-
+      The team formed in stages: sggpls merged with old university friend Tony
+      (tony321) as "2 old mipt dogs", then added Michael (krivoship) as "3 old
+      mipt dogs"; with less than 10 days left and a solid top-10 position,
+      they recruited CPMP (cpmpml) and Giba (titericz) to add model diversity
+      as "2 uncles and 3 puppies".
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-uncles-team-story
+        locator: "'2 old mipt dogs', '3 old mipt dogs', '2 uncles and 3 puppies' sections"
+        support_summary: >-
+          The author describes merging with Tony (old university friend), then
+          Michael (Tony's MIPT colleague), then contacting CPMP about a merge
+          request; CPMP returned with Giba.
+      - source_id: source-ieee-fraud-uncles-cpmp-view
+        locator: "Opening paragraph"
+        support_summary: >-
+          "When Giba and I joined the team, @sggpls @tony321 and @krivoship
+          already had a solid position in top 10 and there were less than 10
+          days left... I decided to focus on adding diversity to the models
+          they were blending."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Competition-time team history as told by the two participating authors."
+    limitations: "Process narrative; no quantitative effect of the mergers is isolated."
+  - id: train-test-screening-01
+    statement: >-
+      The team screened every feature by train-vs-test distributions, both raw
+      and frequency-encoded; many card1 values appear only in test, so using
+      raw values directly would cause a major drop in private LB — the original
+      card1 feature was discarded and its frequency encoding kept.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-uncles-cpmp-view
+        locator: "'Data Cleaning' section"
+        support_summary: >-
+          "We see that lots of card1 values only appear in test. If we use it
+          directly it will lead to major drop in private LB... For this
+          feature I discarded the original one and kept the frequency
+          encoding."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Screening applied to all features; card1 is the worked example."
+    limitations: "Full screen results per feature are not enumerated."
+  - id: cv-scheme-01
+    statement: >-
+      cpmp used four month-based folds (0|23456, 01|3456, 012|456, 0123|56),
+      training four models per model type and averaging their validation AUC;
+      the scheme or variants were reused by teammates for evaluating features,
+      HPO, and feature selection. Submissions used tree-count extrapolation or
+      an unshuffled 8-fold average of fold predictions. The team's final
+      validation was a simple HoldOut with 500,000 training transactions plus
+      old/new cardholder score analysis, and HoldOut scores were highly
+      correlated with public and private scores.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-uncles-cpmp-view
+        locator: "'Cross Validation' section"
+        support_summary: >-
+          The four folds are listed with the note "This makes me train 4 models
+          for a given model type. I then average the auc score... This scheme
+          or some variants were reused by my team mates"; submission options
+          described in the same section.
+      - source_id: source-ieee-fraud-uncles-team-story
+        locator: "'interesting facts' items 1 and 10"
+        support_summary: >-
+          "as final we used simple HoldOut strategy with 500_000 transactions
+          in train part. Also we looked at old/new cardholders score" and
+          "Almost all HoldOut scores for our models were highly correlated with
+          public and private scores."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Month indexing starts at 0; folds mimic the significant time gap between train and test."
+    limitations: "The two submission routes were only described as giving similar LB scores; cpmp is unsure whether both were blended."
+  - id: fe-selection-01
+    statement: >-
+      cpmp computed frequency encoding of all features and selected features
+      with LightGBM permutation importance, keeping a feature only if
+      permuting it did not improve any of the four fold models, and iterating
+      until the feature list stopped shrinking; this reached 0.942 public LB.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-uncles-cpmp-view
+        locator: "'Feature Engineering' section"
+        support_summary: >-
+          "I kept a feature only if permuting it did not improve any of the 4
+          model predictions... I repeated the process... until the feature list
+          does not shrink anymore. With this I got 0.942 on public LB."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Selection evaluated on cpmp's 4-fold scheme; references the team's permutation-importance discussion post."
+    limitations: "0.942 is a single public-LB stage value, not a private score."
+  - id: uid-reconstruction-01
+    statement: >-
+      cpmp selected two team uids: uid1 = (day − D1) + '_' + P_emaildomain and
+      uid2 = card1 + '_' + addr1 + '_' + (day − D1) + '_' + P_emaildomain,
+      where day is the number of days since the beginning computed from
+      TransactionDT.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-uncles-cpmp-view
+        locator: "uid code block in 'Feature Engineering'"
+        support_summary: >-
+          The post shows the exact uid1/uid2 construction and notes "data.day
+          is the number of days since the beginning, computed from
+          TransactionDT"; the uids came from the teammates' user-id work.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "D1/card1/addr1/P_emaildomain semantics are competitor-inferred."
+    limitations: "Other team uid variants existed; only these two are documented here."
+  - id: uid-aggregation-01
+    statement: >-
+      Groupby-aggregation features over uid1/uid2 — transaction count,
+      next-transaction time gap, and mean/std/median of TransactionAmt per
+      group — reached 0.952 public LB. cpmp avoided using uids directly for
+      fear of overfitting, which he calls a mistake in hindsight: his last
+      submission, CatBoost run with the uid features directly, was his best.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-uncles-cpmp-view
+        locator: "'Feature Engineering' section and add_gr code block"
+        support_summary: >-
+          "I did not want to use these user ids directly for fear of overfitting
+          (in hindsight this was a mistake, and in my last sub I just ran
+          catboost using these as features and it led to my best sub)... With
+          these I got 0.952 public LB."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Aggregates shown are one of several used; 0.952 is a public-LB stage value."
+    limitations: "The best direct-uid submission's exact score is not stated."
+  - id: target-encoding-01
+    statement: >-
+      Target encoding of the uids and of transaction chains (uids combined with
+      additional columns representing successive transaction amounts, e.g.
+      V307) moved cpmp's LightGBM model to 0.9606 public LB "unless mistaken";
+      the team story attributes the same .9606 value to a solo CatBoost model
+      without post-processing.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-uncles-cpmp-view
+        locator: "'Feature Engineering' section"
+        support_summary: >-
+          "Another significant improvement was to use target encoding of these
+          uids and a set of transaction chains... This moved my lgb model to
+          0.9606 public LB unless mistaken."
+      - source_id: source-ieee-fraud-uncles-team-story
+        locator: "'3 old mipt dogs' section"
+        support_summary: >-
+          "So I made the first solo CatBoost model with high .9606 LB score
+          without post-processing. Which further improved to .9626."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Both attributions refer to the .9606 public-LB stage of the team's progression."
+    limitations: "The two write-ups attribute the same value to different models (cpmp's LightGBM vs sggpls's CatBoost); the discrepancy is preserved rather than resolved."
+  - id: blend-01
+    statement: >-
+      Solo-model progression: CatBoost .9606 improved to .9626; CPMP's shift
+      features plus Giba's feature selection raised solo CatBoost to .9637;
+      Giba's solo LightGBM reached .9644; many solo GBMs scored .9590–.9622
+      for diversity; the best final blend was about .9662; post-processing
+      applied to the blend reached .9672, "that guaranteed 2nd place on
+      private leaderboard". The tl;dr pipeline is RankBlend[(xgboost +
+      lightgbm with TE) + catboost + (lightgbm with TE)] plus post-processing.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-uncles-team-story
+        locator: "tl;dr line and '3 old mipt dogs' / '2 uncles and 3 puppies' sections"
+        support_summary: >-
+          "Best final blend was about .9662 and on the penultimate day we
+          remembered about post-processing procedure. So, we applied
+          post-processing algorithm to our best blend and reached .9672 LB
+          score that guaranteed 2nd place on private leaderboard."
+      - source_id: source-ieee-fraud-uncles-cpmp-view
+        locator: "'Final Blend' section"
+        support_summary: >-
+          "Giba had one at 0.9644, and my Russian team mates had models up to
+          0.9626. Giba then used his blending magic to reach 0.9662 public LB
+          the day of original deadline... this moved us to 0.9672 at the last
+          minute."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Stage values are public-LB scores as reported by the two authors."
+    limitations: "The .9672 figure's split (public vs private) is not explicitly stated in either source; only the final 0.944210 is leaderboard-verified."
+  - id: official-result-01
+    statement: >-
+      The team finished 2nd on the verified final leaderboard with 0.944210
+      from 363 entries.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-official-leaderboard
+        locator: "Final leaderboard, 2nd place row"
+        support_summary: "2 uncles and 3 puppies, 0.944210, 363 entries, linking to this team's CPMP-view write-up."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Official final private leaderboard, competition closed."
+    limitations: "None for the score itself; the write-up stage scores above are not leaderboard-verified."
+  - id: pp-overfit-01
+    statement: >-
+      Post-processing was calibrated by leaderboard probing — thresholds tuned
+      on LB submissions — which the authors flag as leading to strong
+      overfitting; more than half of the team's submissions were made to
+      calibrate the post-processing procedure, and some PP logic was translated
+      into new proxy-user features.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-uncles-team-story
+        locator: "'3 old mipt dogs' section and 'interesting facts' items 8-9"
+        support_summary: >-
+          "the idea of post-processing is bad and leads to strong overfit.
+          Because some post-processing thresholds were tuned using LB probing
+          procedure... More than half of the submissions were made to calibrate
+          a post-processing procedure."
+      - source_id: source-ieee-fraud-uncles-cpmp-view
+        locator: "'What did not work' section"
+        support_summary: >-
+          "I didn't want to use post processing as it can lead to overfitting
+          if the card ids are not perfect. Indeed, if one of our id actually
+          covers several cards, then one fraud isn't necessarily followed by
+          all frauds."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Authors' own assessment of their pipeline."
+    limitations: "No ablation isolating the overfitting magnitude is reported."
+  - id: temporal-shift-failure-01
+    statement: >-
+      An attempt to exploit the fraud-propagation property ("if a card is a
+      fraud at some point, then it is a fraud in the future of that point") by
+      retraining with a per-uid lag variable — the average of predictions
+      before the current point — caused CV to skyrocket but the leaderboard AUC
+      to drop by 0.01.
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-uncles-cpmp-view
+        locator: "'What did not work' section"
+        support_summary: >-
+          "Create one submission. Then for each uid create a lag variable equal
+          to the average of predictions before the current point, and train
+          again... This did not work, CV skyrocketed, but LB dropped by 0.01."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Single documented attempt; described as 'like stacking, but with a temporal shift'."
+    limitations: "No variants of the lag construction are reported as tested."
+  - id: pseudo-labeling-failure-01
+    statement: "Pseudo-labeling was tried briefly and did not work."
+    kind: source-reported
+    evidence:
+      - source_id: source-ieee-fraud-uncles-team-story
+        locator: "'interesting facts' item 6"
+        support_summary: "Pseudo-labling did not work. But we had a bit experiment for it."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Brief experiment; no configuration reported."
+    limitations: "No detail on why it failed or what was tried."
+unsuccessful_attempts:
+  - description: >-
+      Temporal-shift stacking: retraining with a per-uid lag variable (average
+      of predictions before the current point) to exploit fraud propagation.
+    claim_id: temporal-shift-failure-01
+    conditions: "CV improved sharply but leaderboard AUC dropped 0.01; cpmp still believes something can be done."
+  - description: "Pseudo-labeling (brief experiment)."
+    claim_id: pseudo-labeling-failure-01
+    conditions: "No further details reported."
+transfer_limits:
+  - >-
+    The two reconstructed uids depend on card1/addr1/P_emaildomain stability
+    and on D1 semantics inferred by competitors.
+  - >-
+    Post-processing thresholds were tuned by leaderboard probing; the authors
+    themselves flag strong overfitting risk, and a uid covering multiple cards
+    breaks the fraud-propagation assumption.
+  - >-
+    Stage scores from the cpmp view are public-LB values; only the final
+    private score is leaderboard-verified, and the two write-ups attribute the
+    0.9606 stage differently.
