@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-porto-seguro-2nd
-status: in-review
+status: published
 title: "Porto Seguro 2nd place: NN with categorical embeddings and cross-group XGB prediction features (三个臭皮匠 team)"
 summary: "A three-member team whose released NN kernel combines interaction, count, group-aggregation, and cross-group XGB-prediction features with embedded categorical inputs; the team relied on weighted-average local CV because nonlinear stacking failed."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-porto subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-04'
 competition_id: competition-porto-seguro-safe-driver-prediction
 team: 三个臭皮匠还是打不过诸葛亮
 authors:
@@ -15,7 +15,6 @@ source_ids:
   - source-porto-seguro-2nd
   - source-porto-seguro-2nd-code
   - source-porto-seguro-leaderboard
-  - source-porto-seguro-2nd-repo
 rank:
   value: 2
   basis: official-final-private

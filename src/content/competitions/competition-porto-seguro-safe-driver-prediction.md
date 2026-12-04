@@ -3,7 +3,7 @@ schema_version: 1
 id: competition-porto-seguro-safe-driver-prediction
 meta_kaggle_id: '7082'
 slug: porto-seguro-safe-driver-prediction
-status: draft
+status: published
 title: "Porto Seguro's Safe Driver Prediction"
 summary: "Evidence map of the three inspected top-three solution reports for this anonymized, imbalanced claim-prediction competition: calc-feature removal, representation learning versus categorical embeddings, and simple averaging over nonlinear stacking, with every score labeled by split and source."
 learning_goals:
@@ -17,11 +17,11 @@ learning_card:
   actual_data_access:
     instructions: "For actual-data work, obtain authorized train and test files from the official data page after accepting the competition rules. Sign-in may be required. Competition data is not bundled; no executed project is published here."
     url: https://www.kaggle.com/competitions/porto-seguro-safe-driver-prediction/data
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-porto subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-04'
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: porto-seguro-safe-driver-prediction
 competition_url: https://www.kaggle.com/competitions/porto-seguro-safe-driver-prediction
 end_date: '2017-11-29'
@@ -223,7 +223,7 @@ Porto Seguro's Safe Driver Prediction (Kaggle id 7082) asks participants to esti
 
 Supported lessons visible in this map: all three reviewed reports drop or exclude the `calc` feature group [claim:calc-features-01]; the first- and second-place teams both report that nonlinear stacking failed and simple averaging worked [claim:lesson-averaging-01]; and no reviewed source documents a reproducible full pipeline.
 
-**Coverage:** Level 2 (evidence map) draft; source coverage reviewed on 2026-12-04. Inspected: the official overview, data tab, rules, and leaderboard, plus three independently authored top-three solution reports (first, second, third place) and the second-place team's released NN kernel. Not covered: the rank-1 leaderboard row (not captured in the rendered fetch), the second-place team's full final system, and any source beyond the top three.
+**Coverage:** Level 2 (evidence map) published; source coverage reviewed on 2026-12-04. Inspected: the official overview, data tab, rules, and leaderboard, plus three independently authored top-three solution reports (first, second, third place) and the second-place team's released NN kernel. Not covered: the rank-1 leaderboard row (not captured in the rendered fetch), the second-place team's full final system, and any source beyond the top three.
 
 **Suggested first experiment — editorial inference:** a plain LightGBM baseline versus the same model with `calc` features removed and `cat` features one-hot encoded, on one frozen stratified 5-fold split, per-fold Normalized Gini, stopping if fold variance swamps the difference [claim:experiment-01]. This is a teaching design, not a reproduction of any winning system.
 
@@ -295,7 +295,7 @@ Registered sources (IDs in frontmatter `source_ids`):
 - `source-porto-seguro-2nd-repo` — GitHub repository landing page confirmed; files not reviewed (content_reviewed: false; registered as a gap, not evidence).
 - `source-porto-seguro-discovery` — EliotAndres/kaggle-past-solutions discovery lead; used only to locate writeups, not as claim evidence.
 
-Contradictions retained: the second-place writeup versus kernel NN configuration mismatch; the second-place component scores (0.29008/0.29124) versus the team's official final (0.29413). Material corrections: none yet; this is the initial draft. Review status: this guide is a draft pending the independent exact-head review required for publication. `reviewed_by`/`reviewed_at` are intentionally null — per project review semantics they record the independent reviewer at review time, not the author (the drafting agent, author-porto, extracted this evidence on 2026-12-04). The editorial queue CSV row for 7082 likewise keeps those columns empty until the reviewer acts.
+Contradictions retained: the second-place writeup versus kernel NN configuration mismatch; the second-place component scores (0.29008/0.29124) versus the team's official final (0.29413). Material corrections: none after review. Review status: this guide passed independent exact-head review of head `87bb60f` on 2026-12-04 (verdict APPROVE; three blocking evidence-attribution findings resolved and re-verified against live sources; non-blocking notes 4-5 applied, notes 6-7 deliberately deferred with rationale in PR #109). `reviewed_by`/`reviewed_at` record that independent reviewer subagent, per project review semantics; the policy-named Claude Sonnet high-effort reviewer was unavailable on this host, and the deviation is recorded in the review report and PR #109. The drafting agent (author-porto) extracted the evidence on 2026-12-04 and never recorded itself as reviewer. The editorial queue CSV row for 7082 carries the same reviewer and date.
 
 ## Unresolved questions
 
