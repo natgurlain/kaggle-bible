@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-porto-seguro-2nd-repo
+title: "xiaozhouwang/kaggle-porto-seguro GitHub repository"
+url: https://github.com/xiaozhouwang/kaggle-porto-seguro
+kind: code
+authors:
+  - xiaozhouwang
+published_at: null
+accessed_at: '2026-12-04'
+revision: null
+locator_notes: "Repository landing page title and description: '2nd Place Solution for Kaggle Porto Seguro's Safe Driver Prediction'"
+access_status: accessible
+content_reviewed: false
+license: null
+notes: "Accessed the GitHub landing page directly on 2026-12-04 (not through the rendering proxy). The landing page title confirms the repository presents itself as the 2nd-place solution code referenced by the second-place writeup, but individual files, revisions, and licenses were not reviewed. Content is therefore not treated as inspected evidence; recorded here to document the code-availability gap. The second-place writeup links this repository as 'best nn code'."

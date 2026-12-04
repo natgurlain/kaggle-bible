@@ -1,0 +1,138 @@
+schema_version: 1
+id: solution-porto-seguro-1st
+status: in-review
+title: "Porto Seguro 1st place: representation learning with denoising autoencoders (Michael Jahrer)"
+summary: "An equal-weight blend of one LightGBM and five neural networks trained on denoising-autoencoder hidden activations over a minimal feature set; the author reports nonlinear stacking, GANs, and several feature-engineering routes failed."
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-porto-seguro-safe-driver-prediction
+team: Michael Jahrer
+authors:
+  - Michael Jahrer
+source_ids:
+  - source-porto-seguro-1st
+rank:
+  value: 1
+  basis: author-report
+  source_id: source-porto-seguro-1st
+scores:
+  - metric_id: normalized-gini
+    value: 0.2965
+    split: private-lb
+    configuration: "Final equal-weight blend of 6 models: 1 LightGBM on raw features plus 5 neural networks on denoising-autoencoder hidden activations"
+    fold_summary: null
+    claim_id: score-01
+  - metric_id: normalized-gini
+    value: 0.2969
+    split: private-lb
+    configuration: "Author's later blend adding nBag=32 bagging versions of the same 6 models plus another participant's script at weight 0.05"
+    fold_summary: null
+    claim_id: score-01
+validation:
+  strategy: random-kfold
+  details: "5-fold CV with a fixed seed and no stratification; each model used its own random seed inside the CV (nn weight init, lightgbm data_random_seed); test predictions were arithmetic averages of the fold models. The author calls this 'standard as I would use for any other task'."
+  source_ids:
+    - source-porto-seguro-1st
+techniques:
+  - dense-neural-network
+  - gradient-boosting
+  - blending
+resources:
+  - id: run-01
+    scope: training
+    hardware_class: single-gpu
+    accelerator_model: NVIDIA GTX 1080 Ti
+    accelerator_count: 1
+    vram_gb_per_device: null
+    ram_gb: 32
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: resource-01
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: "No public code was found in the reviewed sources. The author states the only attached file is a model console log, and the second-place writeup's comment thread notes the first place published no code. The implementation was custom C/C++/CUDA (theano-style computation graphs). Nothing was executed for this guide."
+claims:
+  - id: approach-01
+    statement: "The author's final solution is an equal-weight blend of 6 models — 1 LightGBM on raw data plus 5 neural networks trained on denoising-autoencoder hidden activations — over one shared feature set ('f0') built by removing all *calc features and one-hot-encoding *cat features, yielding exactly 221 dense features."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-1st
+        locator: "Opening paragraph and 'feature engineering' section"
+        support_summary: "The author describes 'a blend of 6 models. 1x lightgbm, 5x nn', states 'I just removed *calc and added 1-hot on *cat', that the neural nets are trained on denoising autoencoder hidden activations, that lightgbm runs on raw data, and that the featureset ends up in 'exactly 221 dense features'."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported description of the final submitted system; no code was available to verify the pipeline."
+    limitations: "The writeup does not fully specify each of the 5 network architectures or the exact autoencoder topologies used in the final blend."
+  - id: score-01
+    statement: "The author reports a private-leaderboard Normalized Gini of 0.2965 for the final 6-model equal-weight blend, and 0.2969 after adding nBag=32 bagging versions of the same 6 models plus another participant's script at weight 0.05."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-1st
+        locator: "Opening paragraph ('Thats the final .2965 solution'; '.2965 -> .2969 gain')"
+        support_summary: "The author states the blend of 6 models scored private 0.2965 and that adding bagged variants and a third-party script at weight 0.05 moved private from 0.2965 to 0.2969."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported private leaderboard scores for the competition's final (private) phase; rank 1 per the author's own label and the discovery index."
+    limitations: "The official rank-1 leaderboard row was not captured in the rendered leaderboard fetch, so these values are not independently confirmed here; bagging gave only a marginal gain by the author's own assessment."
+  - id: validation-01
+    statement: "Local validation was 5-fold CV with a fixed seed and no stratification, with per-model random seeds; test predictions were arithmetic averages of all fold models."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-1st
+        locator: "'local validation' section"
+        support_summary: "The author writes '5-fold CV as usual. Fixed seed. No stratification. Each model has own rand seed in CV' and 'Test predictions are arithm. averages of all fold models.'"
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "This is the validation protocol the author describes for model selection."
+    limitations: "Fold assignments and seeds are not published, so the CV values cannot be exactly reproduced from the writeup alone."
+  - id: representation-01
+    statement: "Denoising autoencoders with swap-noise corruption (inputSwapNoise=0.15) were trained on train+test features; in the author's control experiment, removing the test features from the autoencoder made model #2's CV gini weaker (0.2890 vs the with-test run) and lowered public from 0.28970 to 0.28508 while private stayed similar (0.29298 vs 0.29235)."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-1st
+        locator: "'unsupervised learning' section (DAE noise settings; control-experiment paragraph)"
+        support_summary: "The author describes train+test DAE training, the swap-noise augmentation, and reports: 'With exactly same params it ends up in a slightly weaker CV gini:0.2890. public:0.28508, private:0.29235' for the no-test-feature variant versus public 0.28970/private 0.29298 with it."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "The control comparison concerns one specific model (#2) and the author's own parameterization; the transductive train+test autoencoder relies on test features being available at fit time."
+    limitations: "The author does not isolate the gain of every DAE variant; the competition rules prohibit non-Kaggle data but the writeup does not analyze the rules status of test-feature usage."
+  - id: resource-01
+    statement: "The author ran all neural-net work on a single GTX 1080 Ti and states all models can run on a 32GB RAM machine with clever data swapping."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-1st
+        locator: "'hardware used' section"
+        support_summary: "The author writes 'All models above can be run on a 32GB RAM machine with clever data swapping. Next to that I use a GTX 1080 Ti card for all neural net stuff.'"
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported hardware for the described models; total experimentation time is deliberately not quantified ('Some exaflops and kilowatts ... were wasted')."
+    limitations: "No wall-clock hours, accelerator hours, or VRAM figures are given; total compute cost across all failed experiments is unknown."
+  - id: unsuccessful-01
+    statement: "The author documents that upsampling, deeper/wider autoencoders, KNN (raw and on DAE features), nonlinear stacking, PCA, bagging (beyond a marginal gain), factor models, and xgboost-as-blend-member did not work for this solution, and that a GAN experiment produced weak CV (low 0.28x)."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-1st
+        locator: "'what did not work' section; opening paragraph ('Nonlinear stacking failed, simple averaging works best'); GAN paragraph"
+        support_summary: "The author lists the failed methods verbatim, states nonlinear stacking failed and simple averaging with all weights=1 worked best, and reports the GAN model produced 'a weak CV (low 0.28x)'."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "These are the author's own negative results on this dataset under the author's configurations; some methods (xgboost, factor models) reportedly worked for other participants."
+    limitations: "No ablation table or configuration is published for the negative results; absence of a gain is not proof the methods cannot help elsewhere."
+unsuccessful_attempts:
+  - description: "GAN-based unsupervised learning produced weak CV (low 0.28x) and was not pursued further."
+    claim_id: unsuccessful-01
+    conditions: "Author's GAN configuration on the same f0 featureset."
+  - description: "Nonlinear stacking of the component models failed; simple equal-weight averaging performed better."
+    claim_id: unsuccessful-01
+    conditions: "Author's stacking setup over the 6-model blend."
+  - description: "Upsampling, deeper/wider autoencoders, KNN, KNN on DAE features, PCA, factor models, and xgboost in the blend did not work; bagging improved the score only marginally."
+    claim_id: unsuccessful-01
+    conditions: "Author's experiments; other participants reported success with xgboost and factor models."
+transfer_limits:
+  - "The transductive autoencoder (train+test features) is a specific condition; competitions or rules that forbid test-time fitting cannot use it as described."
+  - "Equal-weight averaging beat nonlinear stacking for this author on this dataset; that ordering is not established as a general ensembling law."
+  - "The custom C/C++/CUDA implementation means exact configurations are not directly portable without reimplementation."

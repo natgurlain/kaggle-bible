@@ -1,0 +1,159 @@
+schema_version: 1
+id: solution-porto-seguro-2nd
+status: in-review
+title: "Porto Seguro 2nd place: NN with categorical embeddings and cross-group XGB prediction features (三个臭皮匠 team)"
+summary: "A three-member team whose released NN kernel combines interaction, count, group-aggregation, and cross-group XGB-prediction features with embedded categorical inputs; the team relied on weighted-average local CV because nonlinear stacking failed."
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-porto-seguro-safe-driver-prediction
+team: 三个臭皮匠还是打不过诸葛亮
+authors:
+  - Little Boat (xiaozhouwang)
+  - qianqian (qqgeogor)
+  - Kele (kelexu)
+source_ids:
+  - source-porto-seguro-2nd
+  - source-porto-seguro-2nd-code
+  - source-porto-seguro-leaderboard
+  - source-porto-seguro-2nd-repo
+rank:
+  value: 2
+  basis: official-final-private
+  source_id: source-porto-seguro-leaderboard
+scores:
+  - metric_id: normalized-gini
+    value: 0.29413
+    split: private-lb
+    configuration: "Official final private score of the rank-2 team as rendered on the competition leaderboard"
+    fold_summary: null
+    claim_id: score-01
+  - metric_id: normalized-gini
+    value: 0.29008
+    split: private-lb
+    configuration: "Released NN kernel header: 'part of 2nd place solution NN'; the writeup's best-NN private score"
+    fold_summary: null
+    claim_id: score-02
+  - metric_id: normalized-gini
+    value: 0.29124
+    split: private-lb
+    configuration: "Released LightGBM kernel referenced in the writeup's Update section"
+    fold_summary: null
+    claim_id: score-02
+  - metric_id: normalized-gini
+    value: 0.294
+    split: local-cv
+    configuration: "Author-reported best-NN 5-fold local CV gini (writeup)"
+    fold_summary: null
+    claim_id: score-02
+  - metric_id: normalized-gini
+    value: 0.284
+    split: public-lb
+    configuration: "Author-reported best-NN public leaderboard score (writeup and kernel header)"
+    fold_summary: null
+    claim_id: score-02
+validation:
+  strategy: stratified-kfold
+  details: "The released NN kernel uses StratifiedKFold(n_splits=5, shuffle=True, random_state=218) repeated over 5 numpy seeds, averaging rank-transformed fold predictions. The team states it trusted local CV, tried nonlinear stacking without success, and submitted only when the weighted-average local CV improved."
+  source_ids:
+    - source-porto-seguro-2nd-code
+    - source-porto-seguro-2nd
+techniques:
+  - dense-neural-network
+  - gradient-boosting
+  - groupby-aggregation
+  - stacking
+  - blending
+resources:
+  - id: run-01
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: https://github.com/xiaozhouwang/kaggle-porto-seguro
+  code_revision: null
+  status: code-available
+  reproduction_ids: []
+  notes: "The writeup links this GitHub repository as the best-NN code and two Kaggle kernels (NN and lightgbm) are published. The repository landing page was confirmed on 2026-12-04, but its files and revision were not reviewed and nothing was executed. The NN kernel imports a user-defined 'util' module (Gini, interaction_features, proj_num_on_cat) that commenters report was never uploaded, so the released kernel is not self-contained."
+claims:
+  - id: score-01
+    statement: "The official leaderboard ranks the team 三个臭皮匠还是打不过诸葛亮 second with a final private Normalized Gini of 0.29413, and links its solution writeup."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-leaderboard
+        locator: "Rendered leaderboard row 2 (score 0.29413, writeup link 's-approach-s')"
+        support_summary: "The leaderboard capture shows rank 2 with score 0.29413 for the team, linking to the writeup."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Official final private leaderboard at competition close."
+    limitations: "The rendered capture began at rank 2; the rank-1 row was not present, so surrounding ranks were not double-checked against this capture."
+  - id: score-02
+    statement: "The writeup reports the best NN at 5-fold local CV 0.294, public LB 0.284, and private 0.290; the released NN kernel header states public 0.284 / private 0.29008, and the Update section reports the released LightGBM kernel at private 0.29124."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-2nd
+        locator: "Numbered recipe intro ('my best NN had a 5 fold local CV 0.294, and public LB 0.284 and private 0.290'); Update section (lightgbm private 0.29124)"
+        support_summary: "The author reports these component scores for the NN and the separately released LightGBM kernel."
+      - source_id: source-porto-seguro-2nd-code
+        locator: "Kernel header comment"
+        support_summary: "The kernel header reads 'part of 2nd place solution NN, public lb 0.284 private lb 0.29008'."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported component scores; the kernels are labeled 'part of' the 2nd-place solution."
+    limitations: "These component scores are below the team's official final private 0.29413, so the released artifacts do not reproduce the team's final selection; the final combination recipe is only partially documented."
+  - id: approach-01
+    statement: "The team's NN recipe combines: interactions of important numeric features; categorical count features; cross-group XGBoost prediction features (split features into car/ind/reg groups and use two groups as features to predict the third, out-of-fold); group-by aggregation (mean/std/max/min/median of one feature grouped by another for top features); categorical embedding layers; and a 2-layer NN with large dropout."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-2nd
+        locator: "Numbered recipe items 1-7"
+        support_summary: "The writeup lists the seven ingredients, including XGBoost cross-group prediction features and embedding layers (stated as dimension 4, dropout 0.25) and a '2 layer with relu activation and big dropout (512 with dropout 0.8, and 64 with 0.8)'."
+      - source_id: source-porto-seguro-2nd-code
+        locator: "Interaction loop over ps_car_13/ps_ind_03/ps_reg_03/ps_ind_15/ps_reg_01/ps_ind_01; count-encoding block; proj_num_on_cat/interaction_features imports; nn_model definition; training loop"
+        support_summary: "The kernel implements the interaction features, count encodings, category counts, and an embedding NN with BatchNorm, PReLU, adam, 20 epochs, batch size 512, 5 folds (seed 218) and 5 seeds."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "The writeup describes the NN part only ('just the NN part, and leave the rest to my teammates'); qianqian's comment adds that she created several categorical count features."
+    limitations: "The writeup and the released kernel disagree on details (embedding dimension 4 vs 6 in code; dropout 0.8 vs 0.75/0.5; relu vs PReLU+BatchNorm), so the exact final NN configuration is ambiguous. The kernel's XGB feature generation depends on a missing 'util' module and a precomputed fea0 pickle that is not published with it."
+  - id: validation-01
+    statement: "The team relied on weighted-average local CV over component models and submitted only when local CV improved, after nonlinear stacking failed; the released kernel uses 5-fold stratified CV (seed 218) repeated over 5 seeds with rank-averaged predictions."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-2nd
+        locator: "Opening paragraphs; Kele comment reply on stacking stability"
+        support_summary: "The author writes 'we tried very hard on nonlinear stacking (without success) so we relied on weighted average cv score and only submitted when there was an improvement on local cv'."
+      - source_id: source-porto-seguro-2nd-code
+        locator: "kfold = StratifiedKFold(n_splits=5, shuffle=True, random_state=218); num_seeds=5 loop"
+        support_summary: "The kernel code defines the stratified split and multi-seed rank-averaged evaluation."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported selection protocol plus inspected kernel code."
+    limitations: "Fold-to-model weighting details and the full component set behind the final 0.29413 are not documented in the writeup."
+  - id: unsuccessful-01
+    statement: "Documented unsuccessful attempts: nonlinear stacking (team-wide, 'without success'); a target encoder that made Kele's local CV unusable ('After adding target encoder, the local CV did not work at all'), later fixed by keeping target encoding inside training folds and using rank-averaged predictions."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-2nd
+        locator: "Opening paragraph; Kele comment thread"
+        support_summary: "The author reports nonlinear stacking failed; Kele reports target encoding broke CV due to overfitting and describes the fold-isolated fix."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Kele's experiments used 5x2000-row folds; conditions differ from the full team setup."
+    limitations: "No configuration details are published for the failed stacking experiments."
+unsuccessful_attempts:
+  - description: "Nonlinear stacking of component models did not work for the team; they fell back to weighted-average CV selection."
+    claim_id: unsuccessful-01
+    conditions: "Team-wide attempt described in the writeup opening."
+  - description: "A target encoder overfit and destroyed local CV until target encoding was moved inside training folds with rank-averaged predictions."
+    claim_id: unsuccessful-01
+    conditions: "Kele's NN experiments with 5x2000-row folds."
+transfer_limits:
+  - "Cross-group XGB prediction features require an out-of-fold construction and a group partition that the writeup does not fully specify; naive in-fold versions would leak."
+  - "The released kernels score below the team's official final, so they are component demonstrations, not the final system."
+  - "The kernel is not self-contained (missing 'util' module and fea0 pickle inputs), so it is not directly runnable as published."

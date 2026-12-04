@@ -1,0 +1,16 @@
+schema_version: 1
+id: source-porto-seguro-rules
+title: Porto Seguro's Safe Driver Prediction official competition rules
+url: https://www.kaggle.com/competitions/porto-seguro-safe-driver-prediction/rules
+kind: official-competition
+authors:
+  - Kaggle
+  - Porto Seguro
+published_at: null
+accessed_at: '2026-12-04'
+revision: null
+locator_notes: "Section A (Team Limits, Submission Limits); Section B.7.C (Non-Kaggle Data); Section B.9 (Final Results)"
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Fetched through the r.jina.ai rendering proxy on 2026-12-04. Specific rules: no team-size limit, maximum 5 submissions per day, up to 2 final submissions for judging, winner license grant. General rules used here: 7.C prohibits non-Kaggle data unless otherwise expressly stated, and 9 states final results are determined solely by private leaderboard ranking. This summary is not legal advice."

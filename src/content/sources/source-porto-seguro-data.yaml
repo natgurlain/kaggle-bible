@@ -1,0 +1,16 @@
+schema_version: 1
+id: source-porto-seguro-data
+title: Porto Seguro's Safe Driver Prediction official data description
+url: https://www.kaggle.com/competitions/porto-seguro-safe-driver-prediction/data
+kind: official-competition
+authors:
+  - Kaggle
+  - Porto Seguro
+published_at: null
+accessed_at: '2026-12-04'
+revision: null
+locator_notes: "Data Description; File descriptions; Data Explorer summary (3 files, 119 columns, 300.58 MB)"
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Fetched through the r.jina.ai rendering proxy on 2026-12-04. Describes feature-name groups (ind/reg/car/calc), bin/cat postfixes, -1 as the missing marker, the target column, and the train/test/sample_submission files. The dataset files themselves were not downloaded; the License section rendered empty."

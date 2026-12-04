@@ -1,0 +1,118 @@
+schema_version: 1
+id: solution-porto-seguro-3rd
+status: in-review
+title: "Porto Seguro 3rd place: regularized LightGBM + neural network average (utility)"
+summary: "A deliberately simple system — one regularized LightGBM and one heavily-regularized neural network on a greedily pruned feature space, averaged — whose author reports that feature interactions and target encoding did not work."
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-porto-seguro-safe-driver-prediction
+team: utility
+authors:
+  - utility
+source_ids:
+  - source-porto-seguro-3rd
+  - source-porto-seguro-leaderboard
+rank:
+  value: 3
+  basis: official-final-private
+  source_id: source-porto-seguro-leaderboard
+scores:
+  - metric_id: normalized-gini
+    value: 0.29271
+    split: private-lb
+    configuration: "Official final private score of the rank-3 team (utility) as rendered on the competition leaderboard; the writeup itself reports no final score"
+    fold_summary: null
+    claim_id: score-01
+validation:
+  strategy: random-kfold
+  details: "5-fold CV with a fixed seed. In the comment thread the author states the data was already shuffled and that he used 5 consecutive blocks for cross-validation, averaging results of 4-8 runs with different random seeds for stability."
+  source_ids:
+    - source-porto-seguro-3rd
+techniques:
+  - gradient-boosting
+  - dense-neural-network
+  - blending
+resources:
+  - id: run-01
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: "No code link appears in the inspected writeup or its comment thread. Nothing was executed for this guide."
+claims:
+  - id: score-01
+    statement: "The official leaderboard ranks 'utility' third with a final private Normalized Gini of 0.29271 and links the third-place writeup."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-leaderboard
+        locator: "Rendered leaderboard row 3 (utility, 0.29271, writeup link 'utility-3rd-place-solution')"
+        support_summary: "The leaderboard capture shows rank 3, score 0.29271, and a writeup link for the team 'utility'."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Official final private leaderboard at competition close."
+    limitations: "The rendered capture began at rank 2; rows were not cross-checked above rank 3 in this capture."
+  - id: approach-01
+    statement: "The third-place solution is a simple average of one LightGBM and one neural network built on nearly the same feature space, after: greedy one-by-one elimination of calc features plus nine named features judged on LightGBM cross-validation; hot (one-hot) encoding of categorical variables; hot encoding of six low-cardinality numeric features for the NN; and a heavily regularized LightGBM (feature_fraction 0.9, min_data_in_leaf 16, lambda_l1 10, bagging_fraction 0.5, learning_rate 0.01, num_leaves 16)."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-3rd
+        locator: "Post body items 1-4"
+        support_summary: "The author lists feature elimination (dropping all calc features and ps_ind_14, ps_car_10_cat, ps_car_14, ps_ind_10_bin, ps_ind_11_bin, ps_ind_12_bin, ps_ind_13_bin, ps_car_11, ps_car_12), hot encoding, numeric hot encoding for the NN, and the exact LightGBM parameter dictionary."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Elimination was greedy and checked against the author's LightGBM CV, not a controlled ablation."
+    limitations: "The writeup does not state the final CV or public score of either component, and no code is published."
+  - id: nn-01
+    statement: "The NN is a 3-layer 4096-1024-256 network with 0.5 dropout between layers, only 2% nonzero weights in the first layer, batch size 1024, nesterov momentum, trained for 80 epochs; a single 1024-unit layer with 10% nonzero weights gave very close results, leading the author to conclude preprocessing and regularization matter more than architecture."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-3rd
+        locator: "Comment-thread reply describing the NN architecture"
+        support_summary: "The author describes the layers, dropout, sparsity, optimizer, epoch count, and the near-equivalent single-layer variant."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported architecture; no code or training logs published."
+    limitations: "The framework, activation function, and loss are not stated in the inspected text."
+  - id: validation-01
+    statement: "The author used 5-fold CV with a fixed seed on pre-shuffled data (5 consecutive blocks) and averaged 4-8 runs with different random seeds for stability."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-3rd
+        locator: "Comment-thread replies on CV setup and stability"
+        support_summary: "Replies state 'I used 5-fold CV and fixed seed' and 'The Data was already shuffled, so for cross validation I used 5 consecutive blocks' with 4-8 averaged seed runs."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported protocol; exact fold boundaries are not published."
+    limitations: "CV scores are not quoted in the writeup, so validation quality cannot be compared numerically with the other teams."
+  - id: unsuccessful-01
+    statement: "The author reports feature interactions and target encoding did not work, and that CatBoost could not extract additional signal from the categorical features; anomaly detection via autoencoder reconstruction error (about 0.60 AUC on a held-out validation set) was noted as promising but not explored."
+    kind: source-reported
+    evidence:
+      - source_id: source-porto-seguro-3rd
+        locator: "Post body ('Feature interactions. I tried this but it did not work.'; 'CatBoost. I was unable to scrape anything from the categorical features'; anomaly-detection paragraph); Jacek Poplawski comment reply"
+        support_summary: "The author and a commenter discuss the failed interaction/target-encoding attempts and the ~0.60 AUC reconstruction-error anomaly experiment."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "The anomaly-detection figure comes from a commenter's experiment, not the author's final system."
+    limitations: "No configurations are published for the failed attempts; 'did not work' is not quantified."
+unsuccessful_attempts:
+  - description: "Feature interactions and target encoding were tried and did not work."
+    claim_id: unsuccessful-01
+    conditions: "Author's experiments; configurations not published."
+  - description: "CatBoost could not add signal from the categorical features."
+    claim_id: unsuccessful-01
+    conditions: "Author's attempt; details not published."
+transfer_limits:
+  - "Greedy feature elimination judged on one model's CV can overfit the selection split; the dropped-feature list is dataset-specific."
+  - "The simple 1+1 average is documented without component scores or code, so its tradeoff against larger blends is not measurable from the source."

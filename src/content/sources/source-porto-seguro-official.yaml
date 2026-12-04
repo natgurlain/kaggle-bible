@@ -1,0 +1,16 @@
+schema_version: 1
+id: source-porto-seguro-official
+title: Porto Seguro's Safe Driver Prediction official overview
+url: https://www.kaggle.com/competitions/porto-seguro-safe-driver-prediction
+kind: official-competition
+authors:
+  - Kaggle
+  - Porto Seguro
+published_at: null
+accessed_at: '2026-12-04'
+revision: null
+locator_notes: "Description; Evaluation (Scoring Metric, Submission File); Prizes; Timeline; Participation sections of the rendered overview"
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "The official page is JS-rendered; a plain fetch returns only the title. Inspected on 2026-12-04 through the r.jina.ai rendering proxy (https://r.jina.ai/https://www.kaggle.com/competitions/porto-seguro-safe-driver-prediction). Covers task description, Normalized Gini evaluation text, submission format, prize amounts, timeline, and participation counts. Full participation rules are registered separately in source-porto-seguro-rules."
