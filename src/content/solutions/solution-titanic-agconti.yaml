@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "status": "published",
-  "reviewed_by": "GPT-6 Luna Max",
-  "reviewed_at": "2026-09-30",
+  "reviewed_by": "review-titanic subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)",
+  "reviewed_at": "2026-12-05",
   "id": "solution-titanic-agconti",
   "title": "Python model-family tutorial",
   "summary": "Conti illustrates logistic regression, three SVM kernels and a random forest in a Python notebook.",

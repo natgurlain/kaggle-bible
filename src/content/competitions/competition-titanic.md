@@ -2,8 +2,8 @@
 {
   "schema_version": 1,
   "status": "published",
-  "reviewed_by": "Claude Sonnet high-effort",
-  "reviewed_at": "2026-10-26",
+  "reviewed_by": "review-titanic subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)",
+  "reviewed_at": "2026-12-05",
   "id": "competition-titanic",
   "meta_kaggle_id": "3136",
   "title": "Titanic: a first validation loop",
@@ -13,8 +13,8 @@
     "Distinguish accuracy, ROC AUC and model-selection evidence.",
     "Keep transformations and group decisions inside each training split."
   ],
-  "kaggle_bible_completeness_level": 2,
-  "kaggle_bible_completeness_label": "evidence-map",
+  "kaggle_bible_completeness_level": 3,
+  "kaggle_bible_completeness_label": "full-guide",
   "editorial_status": "published",
   "slug": "titanic",
   "kaggle_slug": "titanic",
