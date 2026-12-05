@@ -858,6 +858,91 @@ test('built public output rejects short draft titles, claims, and fenced code te
 	}
 });
 
+test('built public output does not reject heading-only boilerplate shared with published guides', async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-heading-boilerplate-'));
+	const previous = process.env.CHECK_BUILT_CONTENT;
+	try {
+		const records = path.join(root, 'src/content/competitions');
+		const dist = path.join(root, 'dist');
+		await mkdir(records, { recursive: true });
+		await mkdir(path.join(dist, 'data'), { recursive: true });
+		await writeFile(path.join(records, 'competition-heading-boilerplate.md'), [
+			'---',
+			'id: competition-heading-boilerplate',
+			'status: draft',
+			'title: Unpublished Heading Boilerplate Guide',
+			'summary: A unique unpublished summary about heading handling in the built output check.',
+			'slug: heading-boilerplate',
+			'kaggle_slug: heading-boilerplate',
+			'---',
+			'',
+			'## At a glance',
+			'',
+			'A unique draft orientation paragraph that appears nowhere in the public build.',
+		].join('\n'));
+		await writeFile(path.join(dist, 'index.html'), '<main><article><h2>At a glance</h2><p>Published guide orientation text for a different competition.</p></article></main>');
+		await writeCatalog(dist);
+		process.env.CHECK_BUILT_CONTENT = '1';
+
+		const result = await checkContent(root, { report: false });
+		assert.ok(
+			!result.errors.some((error) => error.includes('appears in the built public output')),
+			`heading-only template boilerplate must not trigger the leak check: ${JSON.stringify(result.errors)}`,
+		);
+	} finally {
+		if (previous === undefined) delete process.env.CHECK_BUILT_CONTENT;
+		else process.env.CHECK_BUILT_CONTENT = previous;
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test('built public output still rejects duplicated body text and substantive heading text', async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-heading-duplicates-'));
+	const previous = process.env.CHECK_BUILT_CONTENT;
+	try {
+		const records = path.join(root, 'src/content/competitions');
+		const dist = path.join(root, 'dist');
+		await mkdir(records, { recursive: true });
+		await mkdir(path.join(dist, 'data'), { recursive: true });
+		await writeFile(path.join(records, 'competition-heading-duplicates.md'), [
+			'---',
+			'id: competition-heading-duplicates',
+			'status: draft',
+			'title: Unpublished Heading Duplicate Guide',
+			'summary: A unique unpublished summary about duplicate body text in the built output check.',
+			'slug: heading-duplicates',
+			'kaggle_slug: heading-duplicates',
+			'---',
+			'',
+			'Use rank averaging.',
+			'',
+			'## A substantive heading duplicated from public output here',
+			'',
+			'Another unique draft paragraph with no public counterpart whatsoever.',
+		].join('\n'));
+		await writeFile(path.join(dist, 'index.html'), [
+			'<main><article>',
+			'<p>Use rank averaging.</p>',
+			'<h2>A substantive heading duplicated from public output here</h2>',
+			'</article></main>',
+		].join('\n'));
+		await writeCatalog(dist);
+		process.env.CHECK_BUILT_CONTENT = '1';
+
+		const result = await checkContent(root, { report: false });
+		const bodyParagraphErrors = result.errors.filter((error) => error.includes('non-published body paragraph'));
+		// The duplicated short body paragraph (fuzzy branch) and the duplicated substantive
+		// heading (exact branch) must both still trigger; the unique paragraph must not.
+		assert.ok(bodyParagraphErrors.some((error) => error.includes('body paragraph 1 appears')), JSON.stringify(result.errors));
+		assert.ok(bodyParagraphErrors.some((error) => error.includes('body paragraph 2 appears')), JSON.stringify(result.errors));
+		assert.equal(bodyParagraphErrors.length, 2, JSON.stringify(result.errors));
+	} finally {
+		if (previous === undefined) delete process.env.CHECK_BUILT_CONTENT;
+		else process.env.CHECK_BUILT_CONTENT = previous;
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
 test('built catalog validation rejects rows missing the required schema', async () => {
 	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-catalog-schema-'));
 	const previous = process.env.CHECK_BUILT_CONTENT;
