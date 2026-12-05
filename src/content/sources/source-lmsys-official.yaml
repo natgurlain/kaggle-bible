@@ -13,4 +13,4 @@ locator_notes: Description; Evaluation; Submission File; Timeline; Prizes; Code 
 access_status: accessible
 content_reviewed: true
 license: null
-notes: Rendered page text read in a browser on 2026-10-26 (a plain HTTP fetch timed out). The header shows Start May 2, 2024 and Close Aug 12, 2024; the Timeline lists the final submission deadline as August 5, 2024. No data was downloaded and no submission was made.
+notes: Rendered page text read in a browser on 2026-10-26 (a plain HTTP fetch timed out). The header shows Start May 2, 2024 and Close Aug 12, 2024; the Timeline lists the final submission deadline as August 5, 2024. No data was downloaded and no submission was made. Re-accessed on 2026-12-05 by plain HTTP, returning HTTP 200 with the title "LMSYS - Chatbot Arena Human Preference Predictions | Kaggle"; Kaggle renders the body client-side, so the page text was not re-verified on that date and the content basis remains the 2026-10-26 inspection.

@@ -40,7 +40,7 @@ scores:
     claim_id: results-01
 validation:
   strategy: group-kfold
-  details: StratifiedGroupKFold with five splits (random_state=0) on the three-way label, grouped by the prompt text; one fold, 20% of the Kaggle training rows, is held out as validation. External and pseudo-labelled rows are training-only in the described stages. Only a single held-out fold is reported, not a five-fold average.
+  details: StratifiedGroupKFold with five splits (random_state=0) on the three-way label, grouped by the prompt text; one fold, 20% of the Kaggle training rows, is held out as validation. External and pseudo-labelled rows are training-only in the described stages. Only a single held-out fold is reported, not a five-fold average. Re-verified at the pinned commit on 2026-12-05; the fold script matches this description, and the stage-1 config README independently states the same 20% prompt-grouped validation split and four-GPU torchrun runs.
   source_ids:
     - source-lmsys-2nd
     - source-lmsys-2nd-code
@@ -77,7 +77,7 @@ reproducibility:
   code_revision: 83cd93d50b9283c18711e8c63e4e1c6399c7b9ce
   status: code-available
   reproduction_ids: []
-  notes: Pinned README and fold-preparation script inspected as text; stage configs listed but not read in full; nothing executed. The linked Kaggle inference notebook was not inspected. Repository license is Apache-2.0.
+  notes: Pinned README and fold-preparation script inspected as text; stage configs listed but not read in full; nothing executed. The linked Kaggle inference notebook was not inspected. Repository license is Apache-2.0. Re-inspected live on 2026-12-05 at the pinned commit; the stage-1, pseudo-label-generation, stage-2 and stage-3 config READMEs were read, confirming the per-stage models, the 55k+21k and 240k pseudo-labelled data sets, the pseudo-label source datasets (130k from Capybara-Preferences and four RLHFlow *-standard sets, 110k from lmsys-1m) and the custom Triton inference kernels; the LICENSE file is Apache-2.0. The stage-1 config README labels model m1 "gemma-2-127b-it" while configs/stage1/m1.py uses google/gemma-2-27b-it, matching the write-up. The Kaggle inference notebook (tascj0/lmsys-0805) remains uninspected; still nothing executed.
 claims:
   - id: approach-01
     statement: The team fully fine-tuned google/gemma-2-9b-it, google/gemma-2-27b-it and RLHFlow/ArmoRM-Llama3-8B-v0.1 with a re-initialized two-layer classification head, without LoRA, adding 21k rows from a deduplicated external 33k dataset to the Kaggle training data.

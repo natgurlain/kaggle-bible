@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-cassava-11th
+title: 11th place solution write-up — Overfit? 'Diversity is all we need' (Cassava Leaf Disease Classification)
+url: https://www.kaggle.com/competitions/cassava-leaf-disease-classification/writeups/overfit-diversity-is-all-we-need
+kind: author-writeup
+authors:
+  - woshifym
+published_at: null
+accessed_at: '2026-12-04'
+revision: null
+locator_notes: "Opening paragraphs (teammates @ludovick and @tonyxu); Models list; 'In my part' dataset/pseudo-label/self-distillation paragraphs; TTA discussion (se50 vs b5); ensemble score progression; 'Trust CV or LB?' section; CAM notebook link. Inspected via the r.jina.ai rendering proxy on 2026-12-04; the rendered page shows no date and no author block."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Primary solution write-up by one member of the 11th-place team 'Overfit?'. Authorship verification: the rendered page shows no author block, so authorship was verified indirectly — the author refers to 'my teammates @ludovick and @tonyxu' (the other two members of the rank-11 team on the official leaderboard), and the CAM error-analysis notebook linked as 'I made a simple notebook' is authored by the woshifym account. Reports a four-model ensemble (two effb5_ns with 8x TTA, vit_base_patch16_384 with 8x TTA, seresnext50 without TTA) built on the combined 2019+2020 dataset with deduplication; finds TTA decreased CV for seresnext50 but increased it for effb5_ns on both CV and LB; reports pseudo-labeling and self-distillation improved CV but hurt LB; reports CV 0.905-0.906 on 2020 data 'not aligned with LB' and advises trusting leak-free CV."
