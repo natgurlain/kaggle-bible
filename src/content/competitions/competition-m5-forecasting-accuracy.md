@@ -405,7 +405,7 @@ These reports do not support a numeric head-to-head comparison. A later reproduc
 
 Compare the documented architecture and validation choices below. Neither report supplies comparable numeric validation results or measured final-system resources.
 
-| Dimension | [Second place](#solution-m5-2nd) (author-reported) | [Fourth place](#solution-m5-4th) (author-reported) |
+| Dimension | [Second place](#solution-solution-m5-2nd-title) (author-reported) | [Fourth place](#solution-solution-m5-4th-title) (author-reported) |
 | --- | --- | --- |
 | Architecture | Bottom-level per-store LightGBM variants (15 loss multipliers) + N-BEATS top-five-level stream, aligned and ensembled | Single LightGBM (Tweedie), 40 store × week models |
 | Hierarchy handling | Explicit: bottom-up forecasts aligned with top-level N-BEATS | Avoided: store/week partitioning, no reconciliation |
@@ -465,7 +465,7 @@ These attempts are informative because each came from the same author's pipeline
 
 ## Compute and reproduction
 
-Both solution records leave final-pipeline resources unknown and mark reproduction as not assessed. The reported overnight reconciliation attempt is scoped only to that failed experiment; it does not establish final-system memory or runtime. [claim:gaps-01] [claim:failed-reconciliation-01]
+The second-place record marks reproduction as not assessed and leaves final-pipeline resources unknown; the fourth-place record is code-available — documentation inspected but not executed — with source-reported resource entries scoped to one holdout training run and the README reproduction server. The reported overnight reconciliation attempt is scoped only to that failed experiment; it does not establish final-system memory or runtime. [claim:gaps-01] [claim:failed-reconciliation-01]
 
 **Resource scope (asymmetric).** The fourth-place author reports about 15 hours per holdout set on an 8-core/32GB memory machine and used 10% random sampling of items to reduce compute; the repository README lists an AWS EC2 m5.2xlarge (8 vCPUs, 16 GB memory, Ubuntu Server 18.04) as the reproduction server. The final d_1–d_1941 training runtime is not reported. The second-place report mentions only the 128 GB instance rented for the failed reconciliation attempt; its final-pipeline hardware and runtime are unknown. Neither author reports total experimentation cost, and the two fourth-place memory figures differ and are recorded without reconciliation. [claim:compute-asymmetry-01] [View the compute claim](#evidence-solution-m5-4th-resource-01) [View the server claim](#evidence-solution-m5-4th-repro-server-01)
 
