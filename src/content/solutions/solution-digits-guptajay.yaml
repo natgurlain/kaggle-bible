@@ -4,7 +4,7 @@
   "status": "published",
   "title": "LeNet-5 variants with batch norm and augmentation",
   "summary": "Jay Gupta trains a LeNet-5 baseline and two variants (v1.0, v2.0) with BatchNorm, L2 and Dropout, reporting per-variant validation accuracy plus a 99.557% Kaggle-test entry at rank 351.",
-  "reviewed_by": "Claude Sonnet high-effort",
+  "reviewed_by": "review-digit subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)",
   "reviewed_at": "2026-12-05",
   "competition_id": "competition-digit-recognizer",
   "team": "Independent approach author",

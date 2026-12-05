@@ -4,7 +4,7 @@
   "status": "published",
   "title": "BatchNorm CNN with augmentation and exponential learning-rate decay",
   "summary": "Chinmay Rane trains a BatchNorm CNN with data augmentation via fit_generator and an exponential learning-rate scheduler, reporting 0.9952 validation accuracy and a claimed 99.66% public-leaderboard score.",
-  "reviewed_by": "Claude Sonnet high-effort",
+  "reviewed_by": "review-digit subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)",
   "reviewed_at": "2026-12-05",
   "competition_id": "competition-digit-recognizer",
   "team": "Independent approach author",

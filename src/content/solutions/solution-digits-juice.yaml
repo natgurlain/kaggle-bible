@@ -4,8 +4,8 @@
   "status": "published",
   "title": "Convolutional model with training augmentation",
   "summary": "juicebocks27 normalizes pixels by 255, reshapes to 28\u00d728\u00d71 and trains a convolutional network with training-image rotations, zoom and shifts.",
-  "reviewed_by": "GPT-6 Luna Max",
-  "reviewed_at": "2026-09-30",
+  "reviewed_by": "review-digit subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)",
+  "reviewed_at": "2026-12-05",
   "competition_id": "competition-digit-recognizer",
   "team": "Independent approach author",
   "authors": [
