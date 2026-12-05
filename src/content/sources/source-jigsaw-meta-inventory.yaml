@@ -1,0 +1,29 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-jigsaw-meta-inventory
+title: "Kaggle meta-Kaggle competition inventory — Jigsaw Unintended Bias in Toxicity Classification row"
+url: "https://www.kaggle.com/datasets/kaggle/meta-kaggle"
+kind: official-competition
+authors:
+  - "Kaggle (meta-Kaggle dataset)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: "dataset version 2322 (inventory snapshot 2026-09-22)"
+locator_notes: >-
+  data/competition-inventory.csv row id=12500 in this repository, backed by
+  data/competition-inventory.manifest.json (meta-Kaggle Competitions.csv
+  version 2322, snapshot 2026-09-22, sha256 fbc760cd…67aab). The Kaggle
+  dataset page itself was not re-fetched during this review; the repository
+  inventory is the registered artifact.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Inventory facts used here: metric abbreviation JigsawBiasAUC, metric name
+  "Jigsaw Bias AUC", direction maximize; enabled 2019-03-29T17:23:55Z;
+  deadline_at 2019-07-18T19:35:00Z (does not match the rules-page final
+  submission deadline of 2019-06-26 nor the re-run window ending 2019-07-10;
+  recorded as an unresolved discrepancy); record state closed; reward USD
+  65,000 across 10 prize tiers; maximum team size 5; 2,634 teams; 3,129
+  competitors; 4,377 submissions. Registered following the ieee-fraud and
+  home-credit meta-inventory precedent.

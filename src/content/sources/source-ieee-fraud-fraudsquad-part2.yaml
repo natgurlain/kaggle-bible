@@ -1,0 +1,40 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ieee-fraud-fraudsquad-part2
+title: "1st Place Solution - Part 2 (FraudSquad)"
+url: "https://www.kaggle.com/competitions/ieee-fraud-detection/writeups/fraudsquad-1st-place-solution-part-2"
+kind: author-writeup
+authors:
+  - "Konstantin Yakovlev (kyakovlev)"
+  - "Chris Deotte (cdeotte)"
+published_at: "2019-10-07"
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Reached by fetching discussion/111308 on 2026-12-04 through the r.jina.ai
+  rendering proxy, which redirects to this canonical write-up URL. Authorship
+  is page-self: the page renders the author block (Konstantin Yakovlev
+  kyakovlev; Chris Deotte cdeotte) and the citation "Konstantin Yakovlev,
+  Chris Deotte. 1st Place Solution - Part 2. ... 2019. Kaggle", with the
+  header "Solution Writeup · 1st place · Oct 7, 2019". The comment thread
+  (96 comments) was also inspected; topic-author replies by Chris Deotte and
+  Konstantin Yakovlev supply additional detail cited below.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Technical companion to Part 1. Content used here: final model combination
+  (CatBoost 0.9639/0.9408, LGBM 0.9617/0.9384, XGB 0.9602/0.9324 public/
+  private; NN built but unused at 0.9432); final submissions (stack of LGBM
+  on CAT+XGB predictions and an equal-weight ensemble, both post-processed by
+  client-average replacement, PP adding 0.001 LB); UID reconstruction (script
+  kyakovlev/ieee-uid-detection-v6 plus model-based discovery; script UIDs used
+  only for EDA/validation/post-processing); FE kernel scores (0.9245 local /
+  0.9485 public without UIDs; 0.9377 local / 0.9617 public with UIDs); EDA
+  references and V-column reduction; feature-selection suite; time-consistency
+  test (95% consistent, 5% harmful; 19 features removed); validation strategies
+  (forward-in-time holdouts, GroupKFold by month, known/unknown/questionable
+  client analysis). Comment thread: kxd1994419 reproduced the equal-weight
+  blend (0.965778/0.943568 without PP) and reported finalmodelblend at
+  0.967722/0.945884; kyakovlev confirmed finalmodelblend is the stack-plus-PP
+  result, matching the official 1st-place score.

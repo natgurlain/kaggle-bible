@@ -8,11 +8,11 @@
     "Curt Wehrley"
   ],
   "published_at": null,
-  "accessed_at": "2026-09-30",
+  "accessed_at": "2026-12-04",
   "revision": "06ecaaa6ccb77793545df3e85d0fe24ec3d5b7b2",
-  "locator_notes": "Fitting a Model; createDataPartition; trainControl; SVM; resamples",
+  "locator_notes": "Disclaimer; Data Munging (missmap, getTitle, imputeMedian, featureEngrg); Fitting a Model (createDataPartition split, glm.tune.1-5, ada/rf/svm tuning tables); Model Evaluation (confusion matrices, ROC curves, resamples dotplot); Cast Your Votes (Kaggle leaderboard scores)",
   "access_status": "accessible",
   "content_reviewed": true,
   "license": null,
-  "notes": "Pinned original author tutorial inspected. No license detected in repository; link and summarize, do not copy implementation. No historical execution or leaderboard verification."
+  "notes": "Pinned original author tutorial inspected on 2026-09-30 and re-inspected on 2026-12-04, adding the resampling ROC values, the shared-seed four-model holdout comparison, the documented abandoned features, the preprocessing-before-split order, and the author-reported Kaggle leaderboard scores. No license detected in repository; link and summarize, do not copy implementation. No historical execution or leaderboard verification."
 }

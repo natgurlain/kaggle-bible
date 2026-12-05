@@ -1,0 +1,31 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-jigsaw-dsi-writeup
+title: "7th place solution — [DSI] kaggler-ja PPPAP write-up"
+url: "https://www.kaggle.com/competitions/jigsaw-unintended-bias-in-toxicity-classification/writeups/dsi-kaggler-ja-pppap-7th-place-solution"
+kind: author-writeup
+authors:
+  - "[DSI] kaggler-ja PPPAP team (author handle not rendered in capture; teammates thanked in the post: @pvduy23, @atsunorifujita, @frankrosenblatt)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Official write-up page rendered with the r.jina.ai reader proxy on
+  2026-12-04. Capture contains the full post: weighted multi-task BCE loss
+  with a subgroup/BPSN/BNSP weighting scheme (per-example weights derived
+  from membership indicators for the evaluated identity subgroups), a final
+  blend of 7 models (no XLNet), more than 100 models trained during
+  development, a documented list of unsuccessful attempts (including ELMo,
+  ULMFit, XLNet in their setup, exotic embedding schemes, and language-model
+  pretraining on external data), a hardware list, and an inference time of
+  roughly 5000 seconds. The rendered capture does not include an author
+  block; the team name matches the 7th-place leaderboard row
+  (source-jigsaw-official-leaderboard).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Seventh-place team write-up. Rank corroborated by the leaderboard capture
+  row (7th, 0.94660) and the write-up slug. Authorship is ambiguous: the
+  rendered post shows no author handle, so the authors field records the
+  team and the thanked teammates rather than a verified individual.

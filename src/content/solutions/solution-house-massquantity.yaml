@@ -3,34 +3,78 @@
   "id": "solution-house-massquantity",
   "status": "published",
   "title": "PCA and model-combination notebook",
-  "summary": "massquantity investigates feature engineering, PCA, weighted model averaging and stacking.",
-  "reviewed_by": "GPT-6 Luna Max",
-  "reviewed_at": "2026-09-30",
+  "summary": "massquantity investigates feature engineering, PCA, weighted model averaging and stacking; the write-up reports public 0.11421 and documents an overfit out-of-fold stacking variant.",
+  "reviewed_by": "review-house subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)",
+  "reviewed_at": "2026-12-05",
   "competition_id": "competition-house-prices-advanced-regression-techniques",
   "team": "Independent approach author",
   "authors": [
     "massquantity"
   ],
   "source_ids": [
-    "source-house-massquantity"
+    "source-house-massquantity",
+    "source-house-massquantity-writeup"
   ],
   "rank": {
     "value": null,
     "basis": "unknown",
     "source_id": null
   },
-  "scores": [],
+  "scores": [
+    {
+      "metric_id": "log-rmse",
+      "value": 0.11421,
+      "split": "public-lb",
+      "configuration": "Final stacking submission (six tuned base models, KernelRidge meta-model); author-stated score in the write-up",
+      "fold_summary": null,
+      "claim_id": "score-public-01"
+    },
+    {
+      "metric_id": "log-rmse",
+      "value": 0.106576,
+      "split": "local-cv",
+      "configuration": "rmse_cv of the plain six-model stacking with KernelRidge meta-model on PCA-reduced log-price features; stacking internals use KFold(5, shuffle=True, random_state=42)",
+      "fold_summary": "Printed per-fold values [0.10329472, 0.10976327, 0.1172047, 0.09831137, 0.1043045]",
+      "claim_id": "score-cv-01"
+    },
+    {
+      "metric_id": "log-rmse",
+      "value": 0.107685,
+      "split": "local-cv",
+      "configuration": "Weighted average of the six tuned models (weights 0.02/0.2/0.25/0.3/0.03/0.2)",
+      "fold_summary": "Printed per-fold values [0.10424903, 0.10955878, 0.11835673, 0.10016298, 0.10609548]",
+      "claim_id": "ensemble-01"
+    },
+    {
+      "metric_id": "log-rmse",
+      "value": 0.106683,
+      "split": "local-cv",
+      "configuration": "Equal-weight average of SVR and KernelRidge only",
+      "fold_summary": "Printed per-fold values [0.10273174, 0.1093225, 0.11762506, 0.09857604, 0.10516214]",
+      "claim_id": "ensemble-01"
+    },
+    {
+      "metric_id": "log-rmse",
+      "value": 0.101825,
+      "split": "local-cv",
+      "configuration": "Stacking with out-of-fold base predictions concatenated to the original features; not the submitted variant because the author reports the leaderboard worsened",
+      "fold_summary": "Printed per-fold values [0.09871787, 0.10513473, 0.11222932, 0.09395028, 0.09909121]",
+      "claim_id": "unsuccessful-oof-01"
+    }
+  ],
   "validation": {
     "strategy": "custom",
-    "details": "massquantity uses the natural logarithm of SalePrice, fits a feature pipeline and PCA before cv=5 model scoring, and separately creates shuffled five-fold out-of-fold stacking predictions with seed 42. Fold-trained base models do not make earlier preprocessing fold-isolated. No historical numeric results are reproduced.",
+    "details": "The kernel targets np.log(SalePrice), fits its label/feature pipeline on the concatenated train+test frame (2917 rows), scales, then PCA-transforms to 410 components before any model CV, and scores models with cross_val_score(cv=5) (default KFold; no shuffle or seed recorded for rmse_cv). The stacking class separately clones base models inside KFold(5, shuffle=True, random_state=42) to build out-of-fold predictions, but that does not make the earlier preprocessing fold-isolated. The final prediction is exponentiated back to price scale. No historical numeric results are reproduced.",
     "source_ids": [
-      "source-house-massquantity"
+      "source-house-massquantity",
+      "source-house-massquantity-writeup"
     ]
   },
   "techniques": [
     "pca",
     "blending",
-    "stacking"
+    "stacking",
+    "out-of-fold"
   ],
   "resources": [
     {
@@ -86,11 +130,181 @@
       "reproduction_ids": [],
       "conditions": "These statements describe distinct stages in the inspected code.",
       "limitations": "Fold-trained base models do not make earlier preprocessing fold-isolated. No historical numeric results are reproduced."
+    },
+    {
+      "id": "score-public-01",
+      "statement": "The write-up states the author's score is 0.11421; the linked kernel title additionally says 'lb 0.11421 top 4' without defining the placement.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-massquantity-writeup",
+          "locator": "Kernel link and score statement",
+          "support_summary": "The write-up links the kernel 'all-you-need-is-pca-lb-0-11421-top-4' and states '我目前的得分是0.11421' (my current score is 0.11421)."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported historical submission at the pinned revision.",
+      "limitations": "The score is a single historical public submission; the 'top 4' phrase is undefined and unverified."
+    },
+    {
+      "id": "baseline-01",
+      "statement": "The kernel evaluates 13 untuned models with 5-fold CV on PCA-reduced log-price features, printing Ridge 0.117596, Lasso 0.121474, RF 0.140764, GBR 0.124154, SVR 0.112727, LinearSVR 0.121564, ElasticNet 0.111113, SGD 0.159686, BayesianRidge 0.110577, KernelRidge 0.109276, ExtraTrees 0.136668, and XGBoost 0.126614; the LinearRegression output is an unusable value near 1.03e9.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-massquantity",
+          "locator": "Baseline model loop and printed output",
+          "support_summary": "The loop prints one CV value per model; KernelRidge 0.109276 and BayesianRidge 0.110577 lead the table."
+        },
+        {
+          "source_id": "source-house-massquantity-writeup",
+          "locator": "基本建模&评估 section",
+          "support_summary": "The write-up reproduces the same baseline table."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Untuned models evaluated after pipeline and PCA fitting, so the CV is not fold-isolated.",
+      "limitations": "The LinearRegression divergence is not investigated in the sources; CV values share the non-fold-isolated feature set."
+    },
+    {
+      "id": "tuning-01",
+      "statement": "Grid searches select six models with best CV values Lasso 0.111297 (alpha 0.0005), Ridge 0.110202 (alpha 60), SVR 0.108232 (C 13, gamma 0.0004, epsilon 0.009), KernelRidge 0.108270 (alpha 0.2, degree 3, coef0 0.8), ElasticNet 0.111171 (alpha 0.005, l1_ratio 0.08), and BayesianRidge kept at defaults.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-massquantity",
+          "locator": "Grid-search cells for Lasso, Ridge, SVR, KernelRidge, and ElasticNet",
+          "support_summary": "Each grid cell prints its best_params_ and sqrt(-best_score_)."
+        },
+        {
+          "source_id": "source-house-massquantity-writeup",
+          "locator": "参数调整 section",
+          "support_summary": "The write-up lists the same six tuned models and parameters."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Each search tunes one model on the same non-fold-isolated CV.",
+      "limitations": "Best-CV values are selection maxima over small grids, not unbiased estimates."
+    },
+    {
+      "id": "ensemble-01",
+      "statement": "A weighted average of the six tuned models reaches CV 0.107685, reported as better than every baseline single model, while an equal-weight SVR+KernelRidge average reaches CV 0.106683; the author reports the other four models drag the six-model average down.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-massquantity",
+          "locator": "Weight Average cells with printed means",
+          "support_summary": "The kernel prints 0.10768459878025709 for the six-model weighted average and 0.10668349587194834 for the SVR+KernelRidge pair."
+        },
+        {
+          "source_id": "source-house-massquantity-writeup",
+          "locator": "加权平均 section",
+          "support_summary": "The write-up states the two-model average beats the six-model average because the other models '拖后腿' (drag it down)."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "CV computed on non-fold-isolated PCA features; weights come from grid-search scores.",
+      "limitations": "The comparison is internal to one author's pipeline and not a controlled common-split benchmark."
+    },
+    {
+      "id": "score-cv-01",
+      "statement": "The kernel prints five stacking CV fold values [0.10329472, 0.10976327, 0.1172047, 0.09831137, 0.1043045], mean 0.106576, for the final six-model stacking configuration with a KernelRidge meta-model.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-massquantity",
+          "locator": "stacking fit/rmse_cv cell and printed output",
+          "support_summary": "The cell prints the five fold values and mean 0.1065757122654423 for stack_model(mod=[lasso,ridge,svr,ker,ela,bay],meta_model=ker)."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Base models are fold-trained inside the stacking class (KFold shuffle seed 42), on features whose pipeline and PCA were fitted before any CV.",
+      "limitations": "Not end-to-end fold-isolated; the input feature matrix was also Imputer-transformed before scoring."
+    },
+    {
+      "id": "pca-01",
+      "statement": "The author states PCA gave a relatively big leaderboard boost, chose n_components=410 (about the original dimensionality) from experiments rather than for dimensionality reduction, and attributes the benefit to decorrelating highly correlated engineered features.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-massquantity-writeup",
+          "locator": "PCA section",
+          "support_summary": "The write-up says PCA 'lets me gain a relatively big boost on leaderboard' and that the aim is not dimension reduction."
+        },
+        {
+          "source_id": "source-house-massquantity",
+          "locator": "PCA markdown and PCA(410) cell",
+          "support_summary": "The kernel defines pca = PCA(n_components=410) after feature engineering."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author's qualitative account plus the fitted component count.",
+      "limitations": "No controlled before/after number is reported, so the PCA contribution is not isolated."
+    },
+    {
+      "id": "unsuccessful-oof-01",
+      "statement": "Concatenating out-of-fold stacking predictions with the original features lowered CV RMSE to 0.101825, but the author reports the leaderboard score worsened, concludes the method overfits, and keeps the plain stacking for the final submission.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-massquantity",
+          "locator": "get_oof concatenation cells and printed 0.101824682747",
+          "support_summary": "The kernel prints CV 0.101824682747 for the concatenated-feature stacking variant."
+        },
+        {
+          "source_id": "source-house-massquantity-writeup",
+          "locator": "Stacking section",
+          "support_summary": "The write-up states the CV dropped to 0.1018 while the leaderboard score worsened, attributing it to overfitting."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported outcome of one stacking variant at the pinned revision.",
+      "limitations": "The worsened leaderboard value is not reported numerically, and the final submission's score is 0.11421 rather than the variant's."
+    },
+    {
+      "id": "unsuccessful-weightavg-01",
+      "statement": "The author reports the six-model weighted average (CV 0.107685) was worse than the two-model SVR+KernelRidge average (CV 0.106683).",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-house-massquantity",
+          "locator": "Weight Average cells",
+          "support_summary": "The two printed means show the pair outperforming the six-model average on the same CV."
+        },
+        {
+          "source_id": "source-house-massquantity-writeup",
+          "locator": "加权平均 section",
+          "support_summary": "The write-up reports averaging only the two best models gains a better CV score."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Reported on one author's CV only.",
+      "limitations": "CV is not fold-isolated with respect to preprocessing, so the ordering is indicative rather than established."
     }
   ],
-  "unsuccessful_attempts": [],
+  "unsuccessful_attempts": [
+    {
+      "description": "Out-of-fold stacking predictions concatenated with the original features lowered CV RMSE to 0.101825 but, per the author, worsened the leaderboard score; the author concludes the variant overfits and does not submit it.",
+      "claim_id": "unsuccessful-oof-01",
+      "conditions": "Author-reported outcome at the pinned revision; the worsened leaderboard value is not numeric."
+    },
+    {
+      "description": "A six-model weighted average (CV 0.107685) was worse than an equal-weight SVR+KernelRidge average (CV 0.106683); the author reports the other four models dragged the average down.",
+      "claim_id": "unsuccessful-weightavg-01",
+      "conditions": "Author-reported CV comparison on one pipeline."
+    }
+  ],
   "transfer_limits": [
     "Model or preprocessing presence does not establish its isolated gain on a common split.",
-    "No independent leaderboard or full-pipeline resource verification; no historical reproduction."
+    "No independent leaderboard or full-pipeline resource verification; no historical reproduction.",
+    "Public score 0.11421 is a historical author submission; no leaderboard re-verification or noise estimate exists, and the kernel title's 'top 4' phrase is undefined."
   ]
 }

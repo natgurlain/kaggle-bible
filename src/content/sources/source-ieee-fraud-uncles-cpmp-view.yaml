@@ -1,0 +1,34 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ieee-fraud-uncles-cpmp-view
+title: "2nd Solution, CPMP View (2 uncles and 3 puppies)"
+url: "https://www.kaggle.com/competitions/ieee-fraud-detection/writeups/2-uncles-and-3-puppies-2nd-solution-cpmp-view"
+kind: author-writeup
+authors:
+  - "CPMP (cpmpml)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Fetched on 2026-12-04 (canonical write-up URL; reached from the official
+  leaderboard's write-up link for the 2nd-place team and from the team's own
+  edit notes). The rendered page shows the title "2nd Solution, CPMP View"
+  but no author block; authorship attribution basis: the post is first-person
+  as CPMP ("When Giba and I joined the team..."), the official leaderboard
+  links this write-up for the 2nd-place team "2 uncles and 3 puppies", and
+  the teammate team story (discussion 111554) confirms CPMP (cpmpml) joined
+  with Giba (titericz). Confidence high, basis documented here.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Second-place team's CPMP-authored view. Content used here: train-vs-test
+  distribution screening (card1 values appearing only in test; frequency
+  encoding kept, raw discarded); 4 month-based validation folds with averaged
+  AUC; frequency encoding plus LightGBM permutation-importance feature
+  selection (0.942 public LB); uid1/uid2 definitions and groupby-aggregation
+  features (0.952 public LB); target encoding of uids and transaction chains
+  (reported 0.9606 public LB with a hedge); final blend history (Giba 0.9644,
+  blend 0.9662, post-processing 0.9672); the failed temporal-shift stacking
+  attempt (CV up, LB down 0.01); teaming takeaway "3 + 1 + 1 > 5". The post's
+  edit notes link the card-id discussion (111559) and the team story (111554).

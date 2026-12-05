@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "source-house-thinkrunner-readme",
+  "title": "thinkrunner House Prices README: scores, unsuccessful attempts, environment",
+  "url": "https://github.com/thinkrunner/kaggle-house-prices/blob/9d2df7765dfc713ccf989411081ea4c12a4342a6/README.md",
+  "kind": "author-writeup",
+  "authors": [
+    "thinkrunner"
+  ],
+  "published_at": null,
+  "accessed_at": "2026-12-04",
+  "revision": "9d2df7765dfc713ccf989411081ea4c12a4342a6",
+  "locator_notes": "Header score/rank line; Project Summary step table; Model Performance table; What Worked; What Didn't Work; Environment",
+  "access_status": "accessible",
+  "content_reviewed": true,
+  "license": "MIT",
+  "notes": "README at the same pinned revision as source-house-thinkrunner, re-inspected 2026-12-04. Reports final public score 0.12031 and 324th place; the notebook header at the same revision says 0.12033, so the guide records both without reconciling. No official leaderboard verification was performed."
+}
