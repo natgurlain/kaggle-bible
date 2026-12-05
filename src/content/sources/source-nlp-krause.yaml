@@ -8,11 +8,11 @@
     "krauseannelize"
   ],
   "published_at": null,
-  "accessed_at": "2026-09-30",
+  "accessed_at": "2026-12-05",
   "revision": "ef6f3cc32f4707b57f5bdee2c1183eaf6fd52834",
-  "locator_notes": "Train/Test Split; TF-IDF; Logistic Regression and LinearSVC; Pipeline/GridSearchCV; errors",
+  "locator_notes": "Notebook Overview pipeline list; Data Loading & Inspection (7,613-row shape, null check, 57/43 class balance, text-length histogram); Text Preprocessing (preprocess_text: lowercase, URL/mention/# removal, symbol stripping, stop words, WordNet lemmatization); Text Vectorization (shuffle + stratified 80/20 split before TF-IDF fit, 11,708 features); Model Training (LogisticRegression and LinearSVC, max_iter=1000, seed 42); Model Evaluation (classification_report and confusion-matrix outputs); Hyperparameter Tuning (24-candidate Pipeline grid, 5-fold F1, best CV F1 0.7424, tuned holdout report); error-inspection cell (182 false negatives, 83 false positives); Limitations section",
   "access_status": "accessible",
   "content_reviewed": true,
   "license": null,
-  "notes": "Pinned original notebook inspected as text. No license detected. Scores are not imported as independently verified Kaggle results."
+  "notes": "Pinned original notebook inspected as text on 2026-09-30 and re-inspected on 2026-12-05 (HTTP 200 at the pinned revision). The pinned file carries the author's executed outputs, including NLTK downloads to a macOS user path; the notebook was not executed for this guide. No license detected. Reported scores are the author's local holdout values, not independently verified Kaggle results, and no leaderboard score appears in the notebook."
 }
