@@ -44,10 +44,7 @@ solution_ids:
   - solution-cassava-golddiggaz-1st
   - solution-cassava-devon-stanfield-2nd
   - solution-cassava-t0m-3rd
-practice_ids:
-  - practice-oof-ensembling
-  - practice-validation-checks
-  - practice-leakage-boundaries
+practice_ids: []
 source_ids:
   - source-cassava-official
   - source-cassava-data
@@ -115,8 +112,8 @@ claims:
         locator: "Note above the standings table"
         support_summary: "The leaderboard page states the private-split percentage verbatim."
       - source_id: source-cassava-official-meta
-        locator: "finalLeaderboardHasBeenVerified field"
-        support_summary: "The metadata marks the final leaderboard verified."
+        locator: "finalLeaderboardHasBeenVerified field (true) and leaderboardPercentage field (31, i.e. ~69% private)"
+        support_summary: "The metadata marks the final leaderboard verified and reports a 31% public share, corroborating the leaderboard page's ~69% private statement."
     supports_claim_refs: []
     reproduction_ids: []
     conditions: "Verified final standings."
@@ -126,14 +123,14 @@ claims:
     kind: source-reported
     evidence:
       - source_id: source-cassava-rules
-        locator: "Submission Limits; Team Limits; Competition Timeline"
-        support_summary: "The rules page states submission limits, team size, and the timeline."
+        locator: "Submission Limits (max 5 entries per day; up to 2 final submissions for judging); Team Limits (maximum team size 5); Competition Timeline (Start Date November 19, 2020; End Date / final submission deadline February 18, 2021 11:59 PM UTC)"
+        support_summary: "The rules page states submission limits, team size, and the timeline verbatim; it is the primary source for every fact in this claim except the submission mode."
       - source_id: source-cassava-official-meta
-        locator: "maxDailySubmissions, numScoredSubmissions, maxTeamSize, deadline, onlyAllowKernelSubmissions fields"
-        support_summary: "The metadata corroborates the limits, deadline, and kernel-only submission mode."
+        locator: "onlyAllowKernelSubmissions field (true)"
+        support_summary: "The competition-service metadata marks the kernel-only (code competition) submission mode, which the rules page does not restate."
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: "Historical rules; the competition is closed."
+    conditions: "Historical rules; the competition is closed. The rules page is the primary source for the limits and timeline; the competition-service metadata is cited only for the kernel-only submission mode."
     limitations: "This summary is not legal advice; the full rules text governs."
   - id: rules-02
     statement: "The rules permitted external data only when it was publicly available to all participants at no cost, assigned a winner license of Open Source for winning submissions, and restricted competition data access to academic, research, and non-commercial use."
@@ -346,6 +343,61 @@ claims:
     reproduction_ids: []
     conditions: "Authors' report; experiment details not documented."
     limitations: "No quantitative comparison between the GBM stack and the final blending is provided."
+  - id: loss-1st-01
+    statement: "The 1st-place team documented per-model loss functions: ResNeXt50_32x4d used CrossEntropyLoss with default parameters; ViT-B/16 used Bit Tempered Logistic Loss (t1 = 0.8, t2 = 1.4) with a label smoothing factor of 0.06; EfficientNet-B4 used Sigmoid Focal Loss with Label Smoothing (Gamma = 2.0, alpha = 0.25, label smoothing factor 0.1)."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-1st
+        locator: "Detailed model-configuration bullets for ResNeXt, ViT, and EfficientNet-B4"
+        support_summary: "The write-up lists each model's loss function and smoothing parameters verbatim."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported configuration; the write-up does not state whether these choices were ablated."
+    limitations: "No quantitative comparison between the loss functions is provided."
+  - id: failure-11th-01
+    statement: "The 11th-place team tried pseudo-labeling on the 2019 test data and extraimage data (after duplicate removal); it produced better CV but a worse leaderboard, which the author attributed to a probable data leak from using the averaged probabilities of the five folds ('may bring in leak info. between folds'); the technique was dropped due to the time limit."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-11th
+        locator: "'In my part' → Dataset bullets"
+        support_summary: "The write-up states the pseudo-labeling experiment, the CV/LB direction, the suspected fold-leakage mechanism, and the abandonment verbatim."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported; no quantitative CV/LB deltas are given for the pseudo-labeling experiment."
+    limitations: "The leakage explanation is the author's hypothesis ('probably because of data leak'), not a verified mechanism."
+  - id: failure-11th-02
+    statement: "The 11th-place team tried self-knowledge distillation with soft labels; it improved CV by 0.003 but decreased the leaderboard by 0.001-0.002 (about -0.0015 on the private leaderboard compared with hard labels), and it was not chosen as the final submission."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-11th
+        locator: "'In my part' → Dataset bullets"
+        support_summary: "The write-up states the distillation deltas on CV and leaderboard verbatim."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported; the write-up elsewhere notes a teammate used the soft-label (skd) pipeline for the ViT member."
+    limitations: "The exact CV protocol behind the deltas is not documented."
+  - id: submission-3rd-01
+    statement: "In a comment thread, the 3rd-place author reports that the second selected submission was a ViT-only ensemble with label smoothing alpha=0.2, scoring public 0.9068 and private 0.9005, and states it was not good on the private leaderboard."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-3rd
+        locator: "Comment thread reply about the 2nd selected submission"
+        support_summary: "The author's comment gives the composition and both scores of the alternate submission."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported in a comment thread."
+    limitations: "Composition details beyond 'ViT only' are not given."
+  - id: compute-14th-01
+    statement: "To fit all 33+2 base models into the 9-hour submission limit, the 14th-place team used only single-fold weights for each base model; the final inference took 8 hours and scored 0.9016 on the private leaderboard a few hours before the deadline."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-14th
+        locator: "Ensembling section"
+        support_summary: "The write-up states the single-fold decision, the 9-hour limit, the 8-hour inference, and the resulting private score verbatim."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported."
+    limitations: "The write-up lists test-time augmentation (four-image flip/transpose averaging) among the augmentation settings but does not break out how much of the 8-hour inference budget TTA consumed."
   - id: lesson-01
     statement: "Domain-specific pretraining reshaped the outcome of this competition: the simplest documented system — a fine-tuned CropNet checkpoint with three submissions — reached rank 2, while the rank-1 ensemble attributed a significant boost to diversity that included the same cassava-specific checkpoint used frozen. The reviewed reports do not isolate how much of either result is due to pretraining versus ensembling, and the checkpoint's provenance is unresolved."
     kind: editorial-inference
@@ -429,9 +481,9 @@ The documented systems used incompatible validation protocols, so their CV value
 - **Devon Stanfield (2nd):** no validation split or CV is reported; training relied on EarlyStopping and ReduceLROnPlateau callbacks and three leaderboard submissions. This is an explicit unknown, not evidence that validation was sound.
 - **T0m (3rd):** 5-fold StratifiedKFold on "2020 & 2019 data"; simple augmentation was chosen because larger images and richer augmentation were judged to overfit; a 2021-03-02 update corrected a final-layer description after finding a bug during verification.
 - **Mean Predictors (14th):** stratified 5-fold CV on the 2020 data; training folds were deduplicated (hashes plus DBSCAN on embeddings) and label-noise-flagged (flip or remove up to 10% of OOF-flagged wrong images); the team explicitly trusted CV over the public leaderboard [claim:cv-lb-01].
-- **Overfit? (11th):** reported CV of 0.905–0.906 on the 2020 dataset "not aligned with LB"; found that averaging probabilities across 5 folds for pseudo-labeling may leak information between folds [claim:cv-lb-01].
+- **Overfit? (11th):** reported CV of 0.905–0.906 on the 2020 dataset "not aligned with LB"; found that averaging probabilities across 5 folds for pseudo-labeling may leak information between folds [claim:cv-lb-01] [claim:failure-11th-01].
 
-Leakage boundaries mattered twice in the reviewed sources: the pseudo-labeling fold-averaging concern above, and the unresolved question of whether CropNet's pretraining included the private test set [claim:cropnet-concern-01]. The linked practice pages [practice-leakage-boundaries] and [practice-validation-checks] cover both patterns.
+Leakage boundaries mattered twice in the reviewed sources: the pseudo-labeling fold-averaging concern above, and the unresolved question of whether CropNet's pretraining included the private test set [claim:cropnet-concern-01]. The repository's canonical practice pages on validation checks and leakage boundaries cover both patterns; cross-linking them from this record is future work (see Unresolved questions).
 
 ## Top-solution comparison
 
@@ -457,9 +509,9 @@ Where they agree: all three top systems leaned on pretrained weights, and the pr
 
 **Test-time augmentation is model-dependent.** The 11th-place team measured TTA decreasing CV for SE-ResNeXt50 while increasing it for EfficientNet-B5, on both CV and leaderboard, and dropped TTA for the former [claim:tta-01]. The 1st-place team applied patch TTA (four overlapping 512px crops from 800x600 images, two augmentations per patch plus two center-crop patches, averaged) to B4 only; the 3rd-place team used 5x TTA on every ViT; the 14th-place team averaged four flipped/transposed images [claim:tta-01]. No source establishes a general TTA rule.
 
-**Data curation under noise.** The 14th-place pipeline is the most fully documented: deduplication by hash and DBSCAN, label-noise flipping/removal for up to 10% of OOF-flagged images, and 2019-competition augmentation (labeled plus up to 20% pseudo-labeled unlabeled) [claim:data-curation-01] [claim:external-data-01]. The 11th-place team independently removed duplicates and tried pseudo-labeling and self-distillation, both of which improved CV but hurt the leaderboard [claim:cv-lb-01].
+**Data curation under noise.** The 14th-place pipeline is the most fully documented: deduplication by hash and DBSCAN, label-noise flipping/removal for up to 10% of OOF-flagged images, and 2019-competition augmentation (labeled plus up to 20% pseudo-labeled unlabeled) [claim:data-curation-01] [claim:external-data-01]. The 11th-place team independently removed duplicates and tried pseudo-labeling (better CV, worse LB) and self-knowledge distillation (CV +0.003, LB −0.001 to −0.002) [claim:failure-11th-01] [claim:failure-11th-02].
 
-**Label smoothing and loss variants.** The 3rd-place team's pattern-B ViT used label smoothing 0.01 (private 0.8952 vs pattern A's 0.8990), while their second selected submission used smoothing 0.2 and reached only 0.9005 privately; the 1st-place ViT used Bit Tempered Logistic Loss with smoothing 0.06 and B4 used Sigmoid Focal Loss with smoothing 0.1. These are single-team observations, not a controlled comparison.
+**Label smoothing and loss variants.** The 3rd-place team's pattern-B ViT used label smoothing 0.01 (private 0.8952 vs pattern A's 0.8990), while their second selected submission — a ViT-only ensemble — used smoothing 0.2 and scored public 0.9068 but only 0.9005 privately [claim:submission-3rd-01]; the 1st-place team documented per-model losses: plain CrossEntropyLoss for ResNeXt50, Bit Tempered Logistic Loss (t1 = 0.8, t2 = 1.4) with smoothing 0.06 for ViT-B/16, and Sigmoid Focal Loss (Gamma = 2.0, alpha = 0.25) with smoothing 0.1 for EfficientNet-B4 [claim:loss-1st-01]. These are single-team observations, not a controlled comparison.
 
 ## Unsuccessful approaches
 
@@ -468,7 +520,8 @@ Documented only, with conditions from the sources:
 - **Gradient-boosted-tree stack on model predictions** (1st-place team): abandoned because it did not generalize well enough; features included prediction entropy; no quantitative comparison published [claim:failure-1st-01].
 - **Large-image EfficientNet / SE-ResNeXt variants** (3rd-place team): dropped early because larger images improved CV but were judged to overfit; CV values not published.
 - **DeiT as the ensemble backbone** (3rd-place team): tried late without enough tuning time; could not beat ViT.
-- **Pseudo-labeling and self-knowledge distillation** (11th-place team): improved CV (up to +0.003 for distillation) but decreased leaderboard scores (−0.001 to −0.002 privately); the team attributed the pseudo-labeling degradation to possible fold-leakage from averaging probabilities across folds.
+- **Pseudo-labeling** (11th-place team): tried on the 2019 test data and extraimage data after duplicate removal; produced better CV but a worse leaderboard, which the author attributed to a probable fold-leakage from averaging probabilities across the five folds; dropped due to the time limit [claim:failure-11th-01].
+- **Self-knowledge distillation** (11th-place team): soft-label distillation improved CV by 0.003 but decreased the leaderboard by 0.001–0.002 (about −0.0015 on the private leaderboard compared with hard labels); not chosen as the final submission [claim:failure-11th-02].
 
 This is not an exhaustive list of failures; the reviewed sources document only what their authors chose to report.
 
@@ -477,7 +530,7 @@ This is not an exhaustive list of failures; the reviewed sources document only w
 - **golddiggaz (1st):** training notebooks are titled GPU (ResNeXt50) and TPU (ViT, EfficientNet-B4); no accelerator models, counts, memory, or runtimes are reported [solution-cassava-golddiggaz-1st, resource records `run-resnext-gpu`, `run-vit-tpu`, `run-efficientnet-b4-tpu`]. Inference used cached TF Hub models for offline submission.
 - **Devon Stanfield (2nd):** trained on a Kaggle TPU; TPU inference was disallowed and inference had no internet access, so weights and a cached TF Hub layer were saved to datasets and reloaded by the inference notebook.
 - **T0m (3rd):** no hardware is reported; the resource record is marked unknown. The GitHub repository (inspected 2026-12-04, head commit `180c8c3`, 2021-03-04) contains the pipeline but declares no license.
-- **Mean Predictors (14th):** fitting 33+2 models into the 9-hour submission limit required using single-fold base weights; inference took 8 hours [claim:approach-14th-01]. Their MIT-licensed repository (inspected 2026-12-04, head commit `5b325fb`, 2022-09-04) includes a `pretraining/` directory; note that its README quotes "test accuracy of 91.06%", which does not match the official 0.9016 entry — an unresolved discrepancy that is not treated as leaderboard evidence.
+- **Mean Predictors (14th):** fitting 33+2 models into the 9-hour submission limit required using single-fold base weights; inference took 8 hours [claim:compute-14th-01] [claim:approach-14th-01]. The write-up lists TTA (four-image flip/transpose averaging) among the augmentation settings but does not break out TTA's share of the 8-hour inference budget [claim:compute-14th-01]. Their MIT-licensed repository (inspected 2026-12-04, head commit `5b325fb`, 2022-09-04) includes a `pretraining/` directory; note that its README quotes "test accuracy of 91.06%", which does not match the official 0.9016 entry — an unresolved discrepancy that is not treated as leaderboard evidence.
 - **Reproduction status:** code-available only; nothing was executed for this guide. Historical 2021 notebooks and repositories likely have dependency drift (TF Hub caching, timm versions, CUDA/TPU runtimes), and competition data requires accepting the rules to download.
 
 ## Suggested first experiment
@@ -488,7 +541,7 @@ Editorial design, not measured [claim:experiment-01]: on a frozen stratified 5-f
 
 What a participant in a future vision competition could test: (a) whether a task-specific pretrained checkpoint exists and outperforms generic pretraining on a frozen split before investing in ensembles [claim:lesson-01]; (b) whether TTA helps per model rather than per system [claim:tta-01]; (c) whether duplicate images across related competitions and label noise distort CV [claim:data-curation-01] [claim:cv-lb-01]. Likely failure modes: assuming a public checkpoint is clean (the CropNet provenance question [claim:cropnet-concern-01]), trusting CV without checking for fold leakage (the 11th-place pseudo-labeling case), and reading public leaderboard movement as final placement [claim:lb-split-01]. A disconfirming experiment for lesson 01: run the same frozen-split comparison with a domain-pretrained checkpoint whose provenance is verifiably disjoint from the test set; if the advantage disappears, the documented gains were partly leakage artifacts.
 
-Canonical practice pages linked for these patterns: OOF-based ensembling ([practice-oof-ensembling]), validation checks ([practice-validation-checks]), and leakage-fit boundaries ([practice-leakage-boundaries]). Competition-specific tricks (CropNet's 224-vs-512 center-crop handling, the 448x448 ViT split adaptation) should not be assumed to transfer.
+Canonical practice cross-links (OOF-based ensembling, validation checks, leakage-fit boundaries) are future work: this record's `practice_ids` is empty until a practice's evidence registry matches this competition's evidence. Competition-specific tricks (CropNet's 224-vs-512 center-crop handling, the 448x448 ViT split adaptation) should not be assumed to transfer.
 
 ## Unresolved questions
 
@@ -499,6 +552,7 @@ Canonical practice pages linked for these patterns: OOF-based ensembling ([pract
 5. What explains the 14th-place repository README's "91.06%" figure versus the official 0.9016 private entry? Unresolved; not used as evidence.
 6. The inventory hint's reference to "CassavaNet-style weights" is not corroborated by any inspected source; the documented domain-specific pretraining is CropNet and PlantVillage [claim:gaps-01].
 7. Exact `train.csv` row counts and the precise public/private image split were not independently verified (data not downloaded) [claim:data-02] [claim:lb-split-01].
+8. Practice cross-links are future work: this record's `practice_ids` is empty until a practice's evidence matches this competition's setting — for example OOF stacking/blending evidence for practice-oof-ensembling, CV–leaderboard misalignment evidence for practice-validation-checks, and pseudo-labeling/pretraining-provenance evidence for practice-leakage-boundaries.
 
 ## Sources, gaps, and corrections
 
