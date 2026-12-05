@@ -1,0 +1,33 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siim-isic-official-overview
+title: "SIIM-ISIC Melanoma Classification — official competition overview"
+url: "https://www.kaggle.com/competitions/siim-isic-melanoma-classification/overview"
+kind: official-competition
+authors:
+  - "SIIM & ISIC (via Kaggle)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Kaggle pages are JS-rendered; inspected on 2026-12-04 through the r.jina.ai
+  rendering proxy. Overview tab: Description (task framing, patient-level
+  context motivation), Evaluation ("Submissions are evaluated on area under
+  the ROC curve between the predicted probability and the observed target"),
+  Submission File format, Timeline (entry/merger 2020-08-10, final
+  2020-08-17 23:59 UTC), host attribution (SIIM + ISIC, Featured Prediction
+  Competition). The rendered page also shows participation widgets (4,110
+  participants, 3,308 teams, 101,845 submissions) and a metric tag reading
+  "Mean Columnwise Area Under Receiver Operating Characteristic Curve".
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official task framing: identify melanoma in images of skin lesions using
+  images within the same patient (patient-level contextual information may
+  help); binary target is malignancy per image. The Evaluation prose describes
+  a single area under the ROC curve, while the same page's metric tag and the
+  meta-Kaggle inventory name the metric MCAUC ("Mean Columnwise Area Under
+  Receiver Operating Characteristic Curve"); the relationship between the two
+  wordings is not explained in the sources and is recorded as an unresolved
+  question in the guide.

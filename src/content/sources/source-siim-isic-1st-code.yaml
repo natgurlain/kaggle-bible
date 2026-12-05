@@ -1,0 +1,29 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siim-isic-1st-code
+title: "SIIM-ISIC-Melanoma-Classification-1st-Place-Solution (haqishen/SIIM-ISIC-Melanoma-Classification-1st-Place-Solution)"
+url: "https://github.com/haqishen/SIIM-ISIC-Melanoma-Classification-1st-Place-Solution"
+kind: code
+authors:
+  - "haqishen (Qishen Ha)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Repository metadata fetched from the GitHub API on 2026-12-04 (created
+  2020-08-27, MIT license, default branch master, 313 stars at access time);
+  README.md fetched from raw.githubusercontent.com on the same date. Sections
+  used: software versions (Python 3.6.9, CUDA 10.2.89, cuDNN 7.6.5), DATA
+  SETUP (cdeotte resized jpeg datasets jpeg-isic2019-* and
+  jpeg-melanoma-* at 512/768/1024), model illustration figure, and the links
+  to the 1st-place discussion thread (175412) and the arXiv paper
+  (arxiv.org/abs/2010.05351). Code files were not executed.
+access_status: accessible
+content_reviewed: true
+license: "MIT"
+notes: >-
+  Official code release of the 1st-place solution. The README's links to the
+  team's discussion thread and arXiv paper establish common authorship with
+  source-siim-isic-1st-writeup and source-siim-isic-1st-paper (repo owner
+  haqishen is the write-up co-author Qishen Ha). Used for data-setup and
+  environment facts only; no reproduction attempted.

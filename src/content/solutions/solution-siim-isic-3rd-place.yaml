@@ -1,0 +1,216 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-siim-isic-3rd-place
+status: published
+title: "Third-place SIIM-ISIC solution - multi-resolution EfficientNet ensemble enriched with two public notebooks"
+summary: >-
+  Deloitte Analytics Spain ("Masdevallia", solo) trained an 8-model
+  multi-resolution EfficientNet-B6 ensemble on 2017-2020 ISIC TFRecords
+  (finals on all data without validation), then enriched it with two public
+  notebooks for diversity; the submitted solution was a simple average of
+  10 models (8 own + 2 public notebooks) with metadata added by weighted
+  average, scoring 0.9484 private / 0.9620 public.
+reviewed_by: review-siim subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
+competition_id: competition-siim-isic-melanoma-classification
+team: Deloitte Analytics Spain
+authors:
+  - "Masdevallia (masdevallia)"
+source_ids:
+  - source-siim-isic-3rd-writeup
+  - source-siim-isic-3rd-code
+  - source-siim-isic-official-leaderboard
+rank:
+  value: 3
+  basis: official-final-private
+  source_id: source-siim-isic-official-leaderboard
+scores:
+  - metric_id: mcauc
+    value: 0.9484
+    split: private-lb
+    configuration: "Submitted solution: simple average of 10 models (8 own EfficientNet-B6 + 2 public notebooks) with metadata added by weighted average; matches the leaderboard rank-3 row."
+    fold_summary: null
+    claim_id: submission-01
+  - metric_id: mcauc
+    value: 0.962
+    split: public-lb
+    configuration: "Public LB score of the submitted 10-model solution as reported in the write-up."
+    fold_summary: null
+    claim_id: submission-01
+  - metric_id: mcauc
+    value: 0.9481
+    split: private-lb
+    configuration: "Main 8-model EfficientNet-B6 ensemble (256/384/512/768, multi-year data, hair augmentation, heavy TTA, metadata), trained on all data without validation, before the two public notebooks were added."
+    fold_summary: null
+    claim_id: approach-01
+  - metric_id: mcauc
+    value: 0.9596
+    split: public-lb
+    configuration: "Public LB score of the main 8-model ensemble as reported in the write-up."
+    fold_summary: null
+    claim_id: approach-01
+validation:
+  strategy: null
+  details: >-
+    The write-up does not document a fold structure for the final models:
+    the finals were trained on all available data without validation, and
+    epoch counts were chosen from earlier CV results (early-stopping timing,
+    adjusted to fit Kaggle TPU limits). CV informed experiments but the
+    inspected sources do not specify its split.
+  source_ids:
+    - source-siim-isic-3rd-writeup
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - test-time-augmentation
+  - blending
+resources:
+  - id: training
+    scope: training
+    hardware_class: tpu
+    accelerator_model: "Google Cloud TPU v3-8 (Kaggle kernel)"
+    accelerator_count: 8
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: resources-training-01
+reproducibility:
+  code_url: https://github.com/Masdevallia/3rd-place-kaggle-siim-isic-melanoma-classification
+  code_revision: null
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    MIT-licensed repository inspected as text on 2026-12-04 (GitHub API
+    metadata plus README); not executed. The README points to the author's
+    Kaggle notebook masdevallia/melanoma-classification-model-training and
+    lists the competition data plus cdeotte ISIC-2019 and melanoma TFRecords
+    at 256/384/512/768 and nroman/melanoma-hairs. No weights or data were
+    downloaded.
+claims:
+  - id: approach-01
+    statement: >-
+      The team's main pipeline was an ensemble of 8 EfficientNet-B6 models at
+      image sizes 256/384/512/768 built from vbhargav875's EfficientNet-
+      B5_B6_B7 TF-Keras notebook, trained on 2017-2018-2019+2020 TFRecords
+      (Chris Deotte) with hair augmentation (nroman/graf10a), heavy TTA, and
+      metadata (titericz); the finals were trained on all available data
+      without validation; this approach alone scored 0.9481 private / 0.9596
+      public.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-3rd-writeup
+        locator: "Main submission paragraph"
+        support_summary: >-
+          "My main submission was an ensemble of 8 different models built with
+          various combinations of image sizes (256, 384, 512, 768) ... my
+          finals models where obtained with all available data (without
+          validation) ... 2017-2018-2019 + 2020 TFrecords ... hair
+          augmentation ... heavy TTA, EfficientNet-B6 models and metadata ...
+          This approach scored: 0.9481 private LB, 0.9596 public LB."
+      - source_id: source-siim-isic-3rd-code
+        locator: "README training section"
+        support_summary: >-
+          The README references the author's Kaggle model-training notebook
+          and the multi-year TFRecord datasets, consistent with the
+          write-up's pipeline.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Reported as the team's main internal pipeline before the two public notebooks were added."
+    limitations: "The write-up is a summary written with limited internet access; fold structure and per-model configurations are not documented."
+  - id: submission-01
+    statement: >-
+      The submitted solution was a simple average of 10 models - the 8 own
+      models plus two public notebooks (rajnishe's rc-fork 384x384 and
+      ajaykumar7778's efficientnet-cv), chosen to add diversity - with
+      metadata added to the ensemble by weighted average; it scored 0.9484
+      private / 0.9620 public, and the leaderboard confirms rank 3 at 0.9484.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-3rd-writeup
+        locator: "Notebook-ensemble paragraph and topic-author reply to Rob Mulla"
+        support_summary: >-
+          The post says the author "wanted to try to ensemble some public
+          notebooks too, in order to add some diversity", lists the two
+          notebooks, and reports "This approach scored: 0.9484 private LB,
+          0.9620 public LB"; the topic-author reply states "my final
+          solution is actually a simple average of the 10 models (8 own
+          models + 2 public notebooks). Finally I added metadata to this
+          ensemble with a weighted average."
+      - source_id: source-siim-isic-official-leaderboard
+        locator: "Final private leaderboard, rank 3 row"
+        support_summary: >-
+          The rendered private leaderboard shows Deloitte Analytics Spain at
+          rank 3 with 0.9484, matching the write-up's reported score for the
+          notebook-enriched approach.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: >-
+      The post attaches 0.9484/0.9620 to the paragraph about the two
+      notebooks; the author's reply and the leaderboard's 0.9484 row
+      identify the final 10-model solution as the 3rd-place submission.
+    limitations: "The write-up's loose phrasing leaves a small ambiguity about whether 0.9484/0.9620 belongs to the notebooks alone or to the combined 10-model ensemble; the reply and leaderboard favor the combined reading."
+  - id: epochs-01
+    statement: >-
+      Epoch counts were mostly determined by when early stopping occurred in
+      earlier CV results, with adjustments to avoid exceeding Kaggle's TPU
+      limits; one commenter (28th place) reported that training finals on all
+      data without validation "worked worse for us", so the full-data fit is
+      not universally validated.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-3rd-writeup
+        locator: "Topic-author reply and Psi (philippsinger, 28th place) comment"
+        support_summary: >-
+          The topic-author reply states epochs came from early-stopping
+          timing in previous CV results with adjustments for Kaggle's TPU
+          limit; Psi comments "Worked worse for us :)" in the thread about
+          full-data training.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "The disagreement is recorded; the author's approach stands as reported, not as established."
+    limitations: "One anecdotal counter-report is not an ablation; no controlled comparison is documented in the inspected sources."
+  - id: resources-training-01
+    statement: >-
+      Model training and predictions ran on Kaggle TPU kernels; the
+      repository README specifies Kaggle's TPU v3-8 (8 cores) with Python
+      3.7.6.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-3rd-writeup
+        locator: "Topic-author reply"
+        support_summary: >-
+          The reply references Kaggle's TPU limit as a constraint on epoch
+          counts.
+      - source_id: source-siim-isic-3rd-code
+        locator: "README hardware/software block"
+        support_summary: >-
+          The README states Kaggle TPU kernels, Python 3.7.6, and Kaggle's
+          TPU v3-8 (8 cores).
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Reported training environment for the 2020 competition run."
+    limitations: "Total TPU-hours are not reported; wall-clock limits of the Kaggle environment are not quantified."
+unsuccessful_attempts:
+  - description: >-
+      Hair removal was tested but worked worse than hair augmentation for the
+      author, so hair augmentation was kept in the final solution.
+    claim_id: epochs-01
+    conditions: "Stated in the topic-author's reply; no numeric comparison given."
+  - description: >-
+      The 8-model pipeline alone (before adding the two public notebooks)
+      scored lower (0.9481 private) than the notebook-enriched final
+      (0.9484 private); the author describes trying "several things" for
+      ensembling and landing on the simple average plus weighted metadata.
+    claim_id: submission-01
+    conditions: "A selection decision, not a failed technique; recorded because the submitted solution was not the team's first pipeline."
+transfer_limits:
+  - >-
+    The full-data-no-validation finals are reported by the team but
+    contradicted by at least one other competitor's anecdote; treat as
+    unproven outside this team's run.
+  - >-
+    The notebook-enrichment strategy depends on the public notebook ecosystem
+    being available at competition time; it does not generalize as a
+    documented method with measured effect sizes.

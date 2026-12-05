@@ -1,0 +1,45 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siim-isic-2nd-writeup
+title: "[2nd place] Solution Overview — SIIM-ISIC Melanoma Classification (team aloe)"
+url: "https://www.kaggle.com/competitions/siim-isic-melanoma-classification/writeups/aloe-2nd-place-solution-overview"
+kind: author-writeup
+authors:
+  - "Ian Pan (vaillant)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-04 through the r.jina.ai rendering proxy (the
+  discussion/175324 URL redirects to this write-up URL). The render ends
+  after the original post: the page's author block, citation, and comment
+  thread did not render, so the posting date is recorded as unknown.
+  Authorship is established by the self-posted code link
+  (github.com/i-pan/kaggle-melanoma), the discussion listing that names the
+  topic author as Ian Pan (Kaggle profile "vaillant"), and the repository's
+  own checkpoint dataset (vaillant/melanoma-checkpoints). Sections of the
+  post used: Environment (PyTorch 1.6 AMP; 4x GTX 1080 Ti 11GB via HOSTKEY
+  grant; 4x Quadro RTX 6000 24GB), Batch Size, Backbones & Image Resolution
+  (pruned EfficientNet-B3 to B8; best B6 at 512 and B7 at 640), Base Model
+  (GeM pooling, multisample dropout), "From 2 Class to 3 Class" (2019-only
+  diagnosis model labels 2020 unknowns; 5th-percentile nevus threshold;
+  vanilla cross-entropy on other/benign-nevus/melanoma), Upsampling (2020
+  melanomas x7), Training (AdamW, cosine annealing with warm restarts, lr
+  3e-4, 3 snapshots, best snapshot per fold; 5-fold CV on 2020 data only
+  with Chris Deotte's triple stratified splits), metadata embeddings,
+  Augmentations (RandAugment N=3 M/30 with M~Poisson(12); 10 square-crop
+  TTA), Pseudolabeling (soft 3-class labels from the 5-fold B6; >0.5
+  melanomas upsampled x7; cpmpml soft cross-entropy), CV vs LB, and the
+  final three-model ensemble with per-model CV/public scores.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the 2nd-place team "aloe" (solo participant;
+  the author describes graduating medical school and reaching Kaggle
+  Grandmaster in the same year). Reports the selected ensemble's per-model
+  CV/public scores but not the selected ensemble's private score; states the
+  author's highest private-LB solution (the pseudolabeled model alone) was
+  not selected, and that metadata models reached best private 0.945 (public
+  0.959). The "deepfake"/"PANDA" references in the post are community
+  context, recorded verbatim, not analyzed.

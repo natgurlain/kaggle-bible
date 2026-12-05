@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siim-isic-3rd-code
+title: "3rd-place-kaggle-siim-isic-melanoma-classification (Masdevallia/3rd-place-kaggle-siim-isic-melanoma-classification)"
+url: "https://github.com/Masdevallia/3rd-place-kaggle-siim-isic-melanoma-classification"
+kind: code
+authors:
+  - "Masdevallia"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Repository metadata fetched from the GitHub API on 2026-12-04 (created
+  2020-09-01, MIT license, default branch master, description "Kaggle
+  SIIM-ISIC melanoma classification: 3rd place solution overview", 20 stars
+  at access time); README.md fetched from raw.githubusercontent.com on the
+  same date. Sections used: link to the solution discussion (175633),
+  hardware/software (Kaggle TPU kernels; Python 3.7.6; Kaggle's TPU v3-8,
+  8 cores), data list (competition data plus cdeotte ISIC-2019 and melanoma
+  TFRecords at 256/384/512/768 and nroman/melanoma-hairs), and the image-
+  model training section referencing the author's Kaggle notebook
+  masdevallia/melanoma-classification-model-training and "8 image models".
+  Code files were not executed.
+access_status: accessible
+content_reviewed: true
+license: "MIT"
+notes: >-
+  Code release of the 3rd-place solution, linked from the solution thread by
+  its author (repo owner masdevallia matches the write-up author). Used for
+  hardware (TPU) and data-provenance facts only; no reproduction attempted.

@@ -1,0 +1,275 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-siim-isic-2nd-place
+status: published
+title: "Second-place SIIM-ISIC solution - 3-class relabeling, pseudo-labeling, and a three-model EfficientNet ensemble"
+summary: >-
+  Ian Pan ("aloe", solo) trained EfficientNet-B6/B7 on 2019+2020 ISIC data
+  with a 3-class relabeling scheme, pseudo-labeled the test set with the
+  2020-only 5-fold model, upsampled pseudo-melanomas, and ensembled three
+  5-fold models; the team placed 2nd and won the Without Context special
+  prize.
+reviewed_by: review-siim subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
+competition_id: competition-siim-isic-melanoma-classification
+team: aloe
+authors:
+  - "Ian Pan (vaillant)"
+source_ids:
+  - source-siim-isic-2nd-writeup
+  - source-siim-isic-2nd-code
+  - source-siim-isic-siim-host-summary
+  - source-siim-isic-official-leaderboard
+rank:
+  value: 2
+  basis: official-final-private
+  source_id: source-siim-isic-siim-host-summary
+scores:
+  - metric_id: mcauc
+    value: 0.9336
+    split: local-cv
+    configuration: "Ensemble member 1: EfficientNet-B6, 512x512, BS64, no metadata; 5-fold CV on 2020 data (public 0.9534)."
+    fold_summary: null
+    claim_id: ensemble-01
+  - metric_id: mcauc
+    value: 0.9534
+    split: public-lb
+    configuration: "Public LB score of ensemble member 1 as reported in the write-up."
+    fold_summary: null
+    claim_id: ensemble-01
+  - metric_id: mcauc
+    value: 0.9389
+    split: local-cv
+    configuration: "Ensemble member 2: EfficientNet-B7, 640x640, BS32 with gradient accumulation 2, no metadata; 5-fold CV on 2020 data (public 0.9525)."
+    fold_summary: null
+    claim_id: ensemble-01
+  - metric_id: mcauc
+    value: 0.9525
+    split: public-lb
+    configuration: "Public LB score of ensemble member 2 as reported in the write-up."
+    fold_summary: null
+    claim_id: ensemble-01
+  - metric_id: mcauc
+    value: 0.9438
+    split: local-cv
+    configuration: "Ensemble member 3: member-1 architecture trained on combined training and pseudo-labeled test data; 5-fold CV on 2020 data (public 0.9493)."
+    fold_summary: null
+    claim_id: ensemble-01
+  - metric_id: mcauc
+    value: 0.9493
+    split: public-lb
+    configuration: "Public LB score of ensemble member 3 as reported in the write-up."
+    fold_summary: null
+    claim_id: ensemble-01
+validation:
+  strategy: stratified-kfold
+  details: >-
+    Every experiment used 5-fold CV on 2020 data only, with Chris Deotte's
+    triple stratified data splits; single validation folds were not stable,
+    so 5-fold averages drove decisions; the best of 3 snapshots per fold was
+    taken. The author favored solutions with reasonably high CV and LB
+    because public-LB melanoma counts were too small to trust alone.
+  source_ids:
+    - source-siim-isic-2nd-writeup
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - test-time-augmentation
+  - pseudo-labeling
+  - out-of-fold
+resources:
+  - id: training-main
+    scope: training
+    hardware_class: multi-gpu
+    accelerator_model: NVIDIA Quadro RTX 6000
+    accelerator_count: 4
+    vram_gb_per_device: 24
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: resources-training-01
+  - id: training-early
+    scope: training
+    hardware_class: multi-gpu
+    accelerator_model: NVIDIA GTX 1080 Ti
+    accelerator_count: 4
+    vram_gb_per_device: 11
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: resources-training-01
+reproducibility:
+  code_url: https://github.com/i-pan/kaggle-melanoma
+  code_revision: null
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    MIT-licensed repository inspected as text on 2026-12-04 (GitHub API
+    metadata plus README); not executed. The README pins Python 3.7.7 and
+    PyTorch 1.6 on 4 NVIDIA Quadro RTX 6000 24GB, links a Kaggle checkpoints
+    dataset (vaillant/melanoma-checkpoints), and provides an ISIC-2019
+    download script. No weights or data were downloaded.
+claims:
+  - id: validation-01
+    statement: >-
+      The author used 5-fold CV on 2020 data only with Chris Deotte's triple
+      stratified splits for every experiment, took the best of 3 snapshots
+      per fold, and treated public LB as overfitting-prone because the public
+      test slice held too few melanomas; selection favored solutions with
+      both reasonably high CV and LB.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-2nd-writeup
+        locator: "'Training' and 'CV vs LB' sections"
+        support_summary: >-
+          "Every experiment I ran, I did 5-fold CV using Chris Deotte's triple
+          stratified data splits. Single validation folds were not stable ...
+          I only validated on 2020 data." The CV vs LB section states the
+          author knew it would be easy to fit public LB and favored
+          solutions with reasonably high CV and LB.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Applies to a task whose competition-year data is small but whose public test slice is too positive-sparse for stable feedback."
+    limitations: "No numeric LB-standard-deviation estimate is given in the inspected sources."
+  - id: target-01
+    statement: >-
+      The author replaced the binary target with 3 classes (other, benign
+      nevus, melanoma) by training a 2019-only diagnosis model, applying it
+      to 2020 data to label unknowns as nevus or not nevus (threshold: 5th
+      percentile of that model's predictions on known-nevus 2020 images),
+      then training vanilla cross-entropy on the 3 labels without label
+      smoothing; 2020 melanomas were upsampled 7x to balance them against
+      the higher-positive-rate 2019 melanomas.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-2nd-writeup
+        locator: "'From 2 Class to 3 Class' and 'Upsampling' sections"
+        support_summary: >-
+          The write-up describes the 2019-only diagnosis model, the
+          nevus-threshold rule, the 3-class vanilla cross-entropy training,
+          and the 7x upsampling of 2020 melanomas.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Requires an auxiliary year with the richer diagnosis labels available."
+    limitations: "The 3-class scheme is the author's design; no ablation against the binary target is documented in the inspected sources."
+  - id: pseudolabel-01
+    statement: >-
+      Pseudo-labeling was described as key: the 5-fold EfficientNet-B6 model
+      without metadata produced soft 3-class pseudo-labels for the test set,
+      which were combined with 2019+2020 training data; pseudo-melanoma
+      images (probability > 0.5) were upsampled 7x; training used cpmpml's
+      PyTorch cross-entropy implementation without label smoothing so soft
+      labels could be used.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-2nd-writeup
+        locator: "'Pseudolabeling' section"
+        support_summary: >-
+          "Pseudolabeling was key to my solution." The section describes the
+          soft 3-class test pseudo-labels, the 7x upsampling of predicted
+          melanomas, and the cpmpml soft cross-entropy implementation
+          (discussion/173733).
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Applied with a no-metadata model and a fixed 0.5 melanoma threshold; the pseudo-label model's CV includes test data influence."
+    limitations: "The write-up does not report an ablation of pseudo-labeling against the same architecture without it; the 0.9438 CV of the pseudo-label model is measured on 2020 folds while the model also saw test images."
+  - id: ensemble-01
+    statement: >-
+      The selected solution was an ensemble of three 5-fold models: B6
+      512x512 BS64 without metadata (CV 0.9336 / public 0.9534), B7
+      640x640 BS32 with gradient accumulation 2 without metadata (CV 0.9389
+      / public 0.9525), and the pseudo-labeled model (CV 0.9438 / public
+      0.9493); the author states the highest private-LB solution was the
+      pseudo-labeled model alone, which was not selected, and that metadata
+      models reached best private 0.945 (public 0.959) but were dropped for
+      Without Context eligibility.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-2nd-writeup
+        locator: "'CV vs LB' section and metadata paragraph"
+        support_summary: >-
+          The write-up lists the three ensemble members with their CV/public
+          scores, notes "My highest scoring private LB solution was actually
+          model 3 alone, which I did not select", and states the metadata
+          models' best private 0.945 / public 0.959 and that dropping
+          metadata in the last days made the author eligible for the Without
+          Context special prize.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "The author notes CV does not account for the 5-fold blend effect."
+    limitations: "The selected ensemble's private score is not stated in the write-up; the leaderboard render did not include the rank-2 row, so the final private value is a gap."
+  - id: final-01
+    statement: >-
+      The SIIM host page records aloe as the 2nd place leaderboard finisher
+      and the winner of the Without Context special prize; the author's
+      write-up does not state the final private score, and the official
+      leaderboard render did not include the rank-2 row in either fetch.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-siim-host-summary
+        locator: "Top 3 Winning Teams block"
+        support_summary: >-
+          The SIIM page lists "2nd place: aloe" with links to the solution
+          thread, repository, and video, and states the Without Context
+          special prize went to the 2nd place leaderboard finisher.
+      - source_id: source-siim-isic-official-leaderboard
+        locator: "Final private leaderboard render"
+        support_summary: >-
+          The render shows ranks 1 and 3-49 but no rank-2 row, in either
+          fetch; the final private score for aloe is therefore not
+          verifiable from the inspected sources.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Rank attribution relies on the host page because the leaderboard render skips rank 2."
+    limitations: "The exact final private score of the selected submission is unavailable in the inspected sources."
+  - id: resources-training-01
+    statement: >-
+      Training used PyTorch 1.6 with automatic mixed precision; early
+      experiments ran on 4 NVIDIA GTX 1080 Ti 11GB GPUs from a HOSTKEY deep
+      learning grant, and the main models ran on 4 NVIDIA Quadro RTX 6000
+      24GB GPUs; batch size was 64 (16 per GPU) or 32 with gradient
+      accumulation 2.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-2nd-writeup
+        locator: "'Environment' and 'Batch Size' sections"
+        support_summary: >-
+          The write-up describes the HOSTKEY 4x GTX 1080 Ti grant for early
+          experiments, the 4x Quadro RTX 6000 setup, PyTorch 1.6 AMP, and the
+          two batch-size regimes.
+      - source_id: source-siim-isic-2nd-code
+        locator: "README environment block"
+        support_summary: >-
+          The repository README states Python 3.7.7, PyTorch 1.6, and 4
+          NVIDIA Quadro RTX 6000 24GB.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Reported setup for the 2020 competition run."
+    limitations: "Total GPU-hours across the whole competition are not reported."
+unsuccessful_attempts:
+  - description: >-
+      Mixup, cutmix, and grid mask augmentations were tried and did not help;
+      the author kept RandAugment plus square-crop TTA.
+    claim_id: pseudolabel-01
+    conditions: "Stated in the write-up's Augmentations section; no numeric comparison given."
+  - description: >-
+      Metadata models (age/sex/location embeddings) scored better on private
+      LB (best 0.945) but were dropped in the final days for Without Context
+      special-prize eligibility; the author notes the dropped models were
+      actually the highest private-LB solutions.
+    claim_id: ensemble-01
+    conditions: "A trade-off decision, not a failed technique; recorded because it shapes which solution was selected."
+transfer_limits:
+  - >-
+    Pseudo-labeling gains depend on a strong base model and a fixed melanoma
+    threshold; the write-up does not quantify sensitivity to the 0.5 cutoff.
+  - >-
+    The 3-class relabeling scheme relies on an auxiliary year carrying the
+    richer diagnosis labels; tasks without such a year cannot reuse it as
+    documented.
+  - >-
+    The final private score of the selected ensemble is not verifiable in
+    the inspected sources; any claim about its ranking rests on the host
+    page, not on a rendered score.

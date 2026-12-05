@@ -1,0 +1,26 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siim-isic-official-leaderboard
+title: "SIIM-ISIC Melanoma Classification — official final (private) leaderboard"
+url: "https://www.kaggle.com/competitions/siim-isic-melanoma-classification/leaderboard"
+kind: official-competition
+authors:
+  - "Kaggle (final leaderboard)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Kaggle page is JS-rendered; inspected on 2026-12-04 through the r.jina.ai
+  rendering proxy, twice (second fetch with ?view=private). The render shows
+  the final private standings: rank 1 "All Data Are Ext" 0.9490, rank 3
+  "Deloitte Analytics Spain" 0.9484, rank 4 "Atagi Yuya" 0.9476, then ranks
+  5-49. The rank-2 row ("aloe" per the SIIM host page) did not render in
+  either fetch; that gap is recorded rather than filled from other sources.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Final private leaderboard used to verify winning team names and the three
+  rendered scores (0.9490, 0.9484, 0.9476). Scores are rounded to four
+  decimals as displayed. A leaderboard row does not attribute a score to any
+  pipeline component.
