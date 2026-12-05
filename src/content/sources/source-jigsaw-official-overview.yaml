@@ -1,0 +1,32 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-jigsaw-official-overview
+title: "Jigsaw Unintended Bias in Toxicity Classification — competition overview (host FAQ)"
+url: "https://www.kaggle.com/competitions/jigsaw-unintended-bias-in-toxicity-classification"
+kind: official-competition
+authors:
+  - "Kaggle (Jigsaw / Conversation AI)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Live competition overview page rendered with the r.jina.ai reader proxy on
+  2026-12-04. The rendered capture contains the page header (Jigsaw /
+  Conversation AI, Featured Code Competition) and the host FAQ section. The
+  Description and Evaluation host posts are not rendered in the live capture;
+  their full text was read from the 2019 Wayback Machine snapshot registered
+  as source-jigsaw-wayback-2019.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official competition overview. The Kaggle page is JavaScript-rendered and a
+  direct fetch returns only a shell, so the reader proxy was used. FAQ facts
+  used in this guide: identity mentions were labeled via the crowd-rating
+  platform Figure Eight with labels from up to 10 people per comment; the
+  hosts combined ~250,000 comments likely to contain identity references
+  (found with model predictions plus word matching) with ~250,000 randomly
+  selected comments to label ~500,000 comments for identity mentions; the
+  metric is threshold-agnostic (evaluates raw model scores) and is described
+  as similar to the Equality of Odds criteria; external data is allowed with
+  appropriate licensing.

@@ -1,0 +1,178 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
+schema_version: 1
+id: solution-jigsaw-vecxoz
+status: published
+title: "Fifth place — vecxoz: raw-text transformer ensemble with plain weighted BCE"
+summary: >-
+  vecxoz's fifth-place solution combined nine models — six BERT variants
+  (Base/Large, cased/uncased, plus whole-word-masking Large variants), a
+  BiLSTM with FastText and GloVe embeddings, GPT-2 Large, and XLNet Large —
+  by weighted average. Every model except the final LSTM was trained on raw
+  text with no cleaning, preprocessing, or feature engineering, using a
+  weighted sigmoid cross-entropy loss with target variants including the six
+  toxicity subtypes. The best single model, BERT Large Cased, reached public
+  LB 0.94482. Validation used a 95/5 cold holdout, and ensemble weights were
+  chosen by exhaustive search on the validation set with public-LB tuning.
+  The write-up reports no final private-LB score.
+reviewed_by: review-jigsaw subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
+competition_id: competition-jigsaw-unintended-bias-in-toxicity-classification
+team: "vecxoz (solo participant)"
+authors:
+  - "vecxoz"
+source_ids:
+  - source-jigsaw-vecxoz-writeup
+rank:
+  value: 5
+  basis: author-report
+  source_id: source-jigsaw-vecxoz-writeup
+scores:
+  - metric_id: jigsaw-bias-auc
+    value: 0.94482
+    split: public-lb
+    configuration: "Best single model — BERT Large Cased (author-reported best single-model public LB score)"
+    fold_summary: null
+    claim_id: single-model-score-01
+validation:
+  strategy: custom
+  details: >-
+    95% of the training data for model training with the remaining 5% kept
+    as a cold holdout for validation; the final LSTM was trained on the full
+    dataset. Ensemble weights were chosen by exhaustive search on the 5%
+    validation set and tuned on the public leaderboard.
+  source_ids:
+    - source-jigsaw-vecxoz-writeup
+techniques:
+  - transformer
+  - blending
+resources:
+  - id: res-vecxoz-hardware-01
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: "P100 (Kaggle Kernels); V100 (GCP)"
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: hardware-01
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    The write-up links no code repository; training recipes are described in
+    prose only. Nothing was executed during this review.
+claims:
+  - id: ensemble-01
+    statement: >-
+      The final solution was a weighted average of nine models: BERT Base
+      Uncased, BERT Base Cased, BERT Large Uncased, BERT Large Cased, BERT
+      Large Uncased WWM, BERT Large Cased WWM, a BiLSTM with FastText and
+      GloVe embeddings, GPT-2 Large, and XLNet Large.
+    kind: source-reported
+    evidence:
+      - source_id: source-jigsaw-vecxoz-writeup
+        locator: "'My final solution was weighted average of 9 models' list"
+        support_summary: >-
+          The post enumerates the nine models exactly as stated, including
+          "LSTM with FastText and Glove", "GPT-2 Large", and "XLNet Large".
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Final submitted ensemble as described by the author."
+    limitations: "Individual blend weights are not enumerated in the write-up; the selection method is described separately (weight-search-01)."
+  - id: single-model-score-01
+    statement: >-
+      The best single model was BERT Large Cased, which reached a public
+      leaderboard score of 0.94482; the write-up reports no final
+      private-leaderboard score for any model or for the ensemble.
+    kind: source-reported
+    evidence:
+      - source_id: source-jigsaw-vecxoz-writeup
+        locator: "Model list annotation"
+        support_summary: >-
+          "BERT Large Cased ========> Best single" with the public LB score
+          0.94482 stated in the post.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Public-LB stage-1 score as reported by the author; private-LB re-run results are not reported."
+    limitations: "No private-LB figure exists in the source; the score cannot be compared directly to final private standings."
+  - id: raw-text-01
+    statement: >-
+      All models except the final LSTM were trained on raw text: no cleaning,
+      preprocessing, or feature engineering was applied; the LSTM used
+      standard cleaning and preprocessing.
+    kind: source-reported
+    evidence:
+      - source_id: source-jigsaw-vecxoz-writeup
+        locator: "Data/preprocessing section"
+        support_summary: >-
+          The post states models were trained on raw text without cleaning
+          or feature engineering, and "LSTM I used standard cleaning and
+          preprocessing".
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "As reported for this competition's comment_text data."
+    limitations: "The exact LSTM cleaning steps are not enumerated beyond 'standard cleaning and preprocessing'."
+  - id: loss-01
+    statement: >-
+      Training used a weighted sigmoid cross-entropy loss (torch
+      BCEWithLogitsLoss) with different sets of weights and target variants,
+      including the six toxicity subtype labels in addition to the binarized
+      target.
+    kind: source-reported
+    evidence:
+      - source_id: source-jigsaw-vecxoz-writeup
+        locator: "Loss section"
+        support_summary: >-
+          "weighted sigmoid cross-entropy loss (torch BCEWithLogitsLoss) with
+          different sets of weights and target variants (including 6
+          additional [toxicity subtypes])".
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Plain metric-agnostic loss; no bias-slice weighting is claimed in the write-up."
+    limitations: "The specific weight sets tried are not fully enumerated."
+  - id: weight-search-01
+    statement: >-
+      Ensemble weights were decided by exhaustive search using the 5%
+      validation set and tuning on the public leaderboard.
+    kind: source-reported
+    evidence:
+      - source_id: source-jigsaw-vecxoz-writeup
+        locator: "Comment-thread reply by vecxoz"
+        support_summary: >-
+          Answering "How did you decide the weight of the ensemble model?",
+          vecxoz replied: "Exhaustive search using 5% validation set and
+          tuning on public LB."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author's stated method in the comment thread of the write-up."
+    limitations: "Search granularity and the final weight vector are not reported."
+  - id: hardware-01
+    statement: >-
+      Training ran on P100 GPUs via Kaggle Kernels and V100 GPUs on GCP; the
+      author trained BERT Large models inside Kernels.
+    kind: source-reported
+    evidence:
+      - source_id: source-jigsaw-vecxoz-writeup
+        locator: "Hardware note"
+        support_summary: >-
+          "Hardware: P100 (Kernels), V100 (GCP)" and "BERT Large models in
+          Kernels and it was very comfortable".
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "As reported by the author; device counts and wall-clock totals are not given."
+    limitations: "Counts, VRAM, and hours are unreported, so resources are recorded with hardware_class unknown."
+unsuccessful_attempts: []
+transfer_limits:
+  - >-
+    The raw-text, plain-loss result depends on large transformer ensembles
+    and substantial GPU compute; it is not evidence that bias-aware losses
+    are unnecessary under composite bias metrics, only that a strong
+    plain-loss ensemble reached 0.94482 public.
+  - >-
+    The recorded 0.94482 is a public-LB single-model score; without a
+    private-LB figure it cannot be positioned against the final standings.

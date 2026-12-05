@@ -8,11 +8,11 @@
     "Anthony Conti"
   ],
   "published_at": null,
-  "accessed_at": "2026-09-30",
+  "accessed_at": "2026-12-04",
   "revision": "a7bbe5952178c669bf0c0d590b72036c0174c19f",
-  "locator_notes": "Notebook data cleaning, logistic regression, SVM validation and random forest; repository ReadMe.md",
+  "locator_notes": "Notebook data cleaning (drop Ticket/Cabin and dropna cells), logistic-regression fit and in-sample prediction plots, Kaggle score note, SVM 90/10 holdout block with feature-pair compute comments, random-forest in-sample score and commentary; repository ReadMe.md Data Analysis and Valuation sections",
   "access_status": "accessible",
   "content_reviewed": true,
   "license": "Apache-2.0",
-  "notes": "Pinned notebook and README inspected as text. Foreign code and dependencies were not executed; code license is not permission to redistribute competition data."
+  "notes": "Pinned notebook and README inspected as text on 2026-09-30 and re-inspected on 2026-12-04, adding the reported Kaggle score note, the random-forest in-sample score and its commentary, the cleaning-before-split order, and the SVM compute warning. Foreign code and dependencies were not executed; code license is not permission to redistribute competition data."
 }
