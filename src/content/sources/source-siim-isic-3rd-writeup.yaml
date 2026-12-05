@@ -1,0 +1,42 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siim-isic-3rd-writeup
+title: "3rd place solution overview — SIIM-ISIC Melanoma Classification (Deloitte Analytics Spain)"
+url: "https://www.kaggle.com/competitions/siim-isic-melanoma-classification/writeups/deloitte-analytics-spain-3rd-place-solution-overvi"
+kind: author-writeup
+authors:
+  - "Masdevallia (masdevallia)"
+published_at: "2020-09-07"
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Solution Writeup labelled "3rd place · Sep 7, 2020"; inspected on
+  2026-12-04 through the r.jina.ai rendering proxy (the SIIM host page links
+  the same solution as discussion/175633). Authorship is page-self: the
+  author block lists masdevallia, marked Topic Author and "3rd in this
+  Competition"; the Citation block reads "Masdevallia. 3rd place solution
+  overview. ... 2020. Kaggle". The team name "Deloitte Analytics Spain"
+  comes from the leaderboard/SIIM host page, not the post. Sections used:
+  main submission (ensemble of 8 models, image sizes 256/384/512/768, from
+  vbhargav875's EfficientNet-B5_B6_B7 TF-Keras notebook; finals trained on
+  all available data without validation; 2017-2018-2019+2020 TFRecords from
+  cdeotte; hair augmentation from nroman/graf10a; heavy TTA; EfficientNet-
+  B6; metadata via titericz; scored 0.9481 private / 0.9596 public) and the
+  submitted notebook-ensemble approach (rajnishe rc-fork 384x384 +
+  ajaykumar7778 efficientnet-cv; scored 0.9484 private / 0.9620 public).
+  Topic-author reply on epoch selection is used; one commenter's contrary
+  experience ("Worked worse for us") is recorded as disagreement, not
+  evidence for the solution.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the 3rd-place team. The author reports the
+  main 8-model pipeline at 0.9481 private / 0.9596 public and the
+  notebook-enriched approach at 0.9484/0.9620; the topic-author reply states
+  the final solution was a simple average of 10 models (8 own + 2 public
+  notebooks) with metadata added by weighted average, and the leaderboard's
+  rank-3 row (0.9484) matches the enriched score, so the 10-model solution is
+  treated as the submitted one. The author was on vacation with limited
+  internet when writing; the post is a summary, not a full pipeline
+  description.

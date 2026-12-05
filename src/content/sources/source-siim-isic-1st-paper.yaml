@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siim-isic-1st-paper
+title: "Identifying Melanoma Images using EfficientNet Ensemble: Winning Solution to the SIIM-ISIC Melanoma Classification Challenge (arXiv:2010.05351)"
+url: "https://arxiv.org/abs/2010.05351"
+kind: paper
+authors:
+  - "Qishen Ha"
+  - "Bo Liu"
+  - "Fuxu Liu"
+published_at: "2020-10-11"
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  arXiv abstract page metadata retrieved via the arXiv export API on
+  2026-12-04 (title, authors, abstract, submission date 2020-10-11, comment
+  "6 pages, 2 figures"); full text inspected on the same date through the
+  r.jina.ai rendering of the ar5iv HTML version (ar5iv.labs.arxiv.org).
+  Sections used: Abstract (winning-solution framing; 0.9600 CV / 0.9490
+  private AUC; code link), 1 Introduction (>3300 teams; data from last year
+  and this year), 2 Validation strategy (cv_all on combined 2018+2019+2020
+  data, cv_2020 sanity check; public LB not used for development), 3 Model
+  architecture and metadata (9-class output, cross-entropy, MEL probability),
+  4 Augmentations and training setup (cosine annealing with one warm-up
+  epoch, batch 64, 15 epochs except Model 1 at 18, NVIDIA Tesla V100 mixed
+  precision, up to 8 GPUs), 5 Ensemble (18 models; final ensemble a simple
+  average of the models' probability ranks). Table 2 (per-model
+  configurations) did not render.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Peer-preprint publication of the 1st-place solution by the same team
+  (authors Qishen Ha, Bo Liu, Fuxu Liu; Bo Liu corresponding, NVIDIA). The
+  paper's footnote links the haqishen GitHub repository, tying paper and code
+  to one authorship. Used to corroborate the write-up's validation, target,
+  ensemble, and hardware claims; where paper and write-up differ, both are
+  recorded.

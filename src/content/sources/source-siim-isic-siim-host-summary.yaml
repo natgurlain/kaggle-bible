@@ -1,0 +1,32 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siim-isic-siim-host-summary
+title: "SIIM — Melanoma Kaggle Challenge host summary page"
+url: "https://siim.org/research-journal/siim-machine-learning-challenges/melanoma-kaggle-challenge/"
+kind: official-competition
+authors:
+  - "Society for Imaging Informatics in Medicine (SIIM)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-04 through the r.jina.ai rendering proxy. Sections
+  used: challenge description (SIIM + ISIC, ISIC Archive provenance),
+  participation figures ("3,314 teams and 4,120 competitors ... 102,544
+  submissions", "Top 3 winning teams took home a total of $30,000"), the two
+  prize levels (leaderboard prizes on selected submissions; With/Without
+  Context special prizes), the special-prize outcome ("With Context" went to
+  the 1st Place Leaderboard Finisher; "Without Context" to the 2nd Place
+  Leaderboard Finisher), and the Top 3 Winning Teams block naming 1st "All
+  Data Are Ext", 2nd "aloe", 3rd "Deloitte Analytics Spain" with links to
+  each team's Kaggle solution thread, GitHub repository, and video.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Host-organization summary used to name the 2nd-place team ("aloe") and its
+  solution/repo, to record the special-prize outcome mapping, and to capture
+  SIIM's participation figures, which differ slightly from the repository's
+  inventory snapshot (3,308 teams / 4,110 competitors / 101,845 submissions);
+  both figures are recorded with provenance rather than reconciled. The page
+  does not state final leaderboard scores.

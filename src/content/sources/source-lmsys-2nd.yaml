@@ -14,4 +14,4 @@ locator_notes: Solution (Baseline; Full Swap; Steps to Train the Final Model - S
 access_status: accessible
 content_reviewed: true
 license: null
-notes: Participant-authored Kaggle write-up labelled "Solution Writeup · 2nd place · Aug 14, 2024". It links the training repository registered as source-lmsys-2nd-code and a Kaggle inference notebook that was not inspected.
+notes: Participant-authored Kaggle write-up labelled "Solution Writeup · 2nd place · Aug 14, 2024". It links the training repository registered as source-lmsys-2nd-code and a Kaggle inference notebook that was not inspected. Re-accessed on 2026-12-05 by plain HTTP, returning HTTP 200 with the displayed title "2nd place solution | Kaggle"; the body is client-rendered and was not re-verified on that date, so the content basis remains the 2026-10-26 inspection.

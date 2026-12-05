@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-cassava-14th-code
+title: kozodoi/Kaggle_Leaf_Disease_Classification — 14th place solution code repository
+url: https://github.com/kozodoi/Kaggle_Leaf_Disease_Classification
+kind: code
+authors:
+  - kozodoi
+published_at: '2021-02-20'
+accessed_at: '2026-12-04'
+revision: 5b325fb598e943f8285525ad2101110e53d1bba5
+locator_notes: "Repository README (top-1% solution; states test accuracy 91.06% and 14th of 3,900 teams; links write-up discussion 220751); file tree (codes/, notebooks/, data/, output/, pretraining/, environment.yml); LICENSE file (MIT); GitHub API metadata (created 2021-02-20, last push 2022-09-04, 46 stars). Inspected via the GitHub REST API, raw README, and tree listing on 2026-12-04."
+access_status: accessible
+content_reviewed: true
+license: MIT
+notes: "Code repository accompanying the 14th-place write-up by Nikita Kozodoi (kozodoi) with teammate lizzzi1; repository description reads 'Cassava leaf disease classification with CNNs and Transformers (top-1% Kaggle solution)'. Inspected on 2026-12-04: README, top-level tree, MIT LICENSE, and API metadata (default branch main, head commit 5b325fb dated 2022-09-04). Contains training/inference scripts, notebooks, and a pretraining/ directory with external-dataset pretrained weights. Note: the README quotes 'test accuracy of 91.06%', which does not match the official private-LB entry of 0.9016 for this team; the discrepancy is unresolved and the README figure is not treated as evidence of the leaderboard score. Code was inspected but not executed."

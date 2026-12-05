@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siim-isic-2nd-code
+title: "kaggle-melanoma (i-pan/kaggle-melanoma)"
+url: "https://github.com/i-pan/kaggle-melanoma"
+kind: code
+authors:
+  - "i-pan (Ian Pan)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Repository metadata fetched from the GitHub API on 2026-12-04 (created
+  2020-08-25, MIT license, default branch master, description "2nd place
+  solution for SIIM-OSIC Melanoma Classification" [sic], 90 stars at access
+  time); README.md fetched from raw.githubusercontent.com on the same date.
+  Sections used: title ("SIIM-OSIC Melanoma Classification: 2nd Place"),
+  environment (Python 3.7.7, PyTorch 1.6, 4 NVIDIA Quadro RTX 6000 24GB),
+  setup commands (ISIC 2019 download script, kaggle competitions download,
+  optional checkpoints dataset vaillant/melanoma-checkpoints), and the
+  ISIC-2019 training/etl script paths. Code files were not executed.
+access_status: accessible
+content_reviewed: true
+license: "MIT"
+notes: >-
+  Code release of the 2nd-place solution, linked from the solution thread by
+  its author; the repo owner (i-pan) matches the thread author Ian Pan
+  (Kaggle "vaillant"), and the README environment matches the write-up
+  (PyTorch 1.6, 4x Quadro RTX 6000). Used for environment and pipeline-
+  structure facts only; no reproduction attempted.
