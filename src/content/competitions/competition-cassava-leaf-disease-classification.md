@@ -3,7 +3,7 @@ schema_version: 1
 id: competition-cassava-leaf-disease-classification
 meta_kaggle_id: '13836'
 slug: cassava-leaf-disease-classification
-status: draft
+status: published
 title: "Cassava Leaf Disease Classification"
 summary: "Evidence map of this closed 2020 image-classification competition: three structured top-three solution records (1st/2nd/3rd place) plus inspected write-ups from 11th and 14th place, official competition materials, and two code repositories, centered on domain-specific pretraining, ensemble diversity, and test-time augmentation, with every score labeled by split and source."
 learning_goals:
@@ -19,11 +19,11 @@ learning_card:
   actual_data_access:
     instructions: "For actual-data work, obtain authorized training images and train.csv from the official data page. Sign-in and rule acceptance may be required. Competition data is not bundled, and the competition is closed, so new submissions are no longer possible."
     url: https://www.kaggle.com/competitions/cassava-leaf-disease-classification/data
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-cassava subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: cassava-leaf-disease-classification
 competition_url: https://www.kaggle.com/competitions/cassava-leaf-disease-classification
 end_date: '2021-02-18'

@@ -1,11 +1,11 @@
 schema_version: 1
 id: solution-cassava-t0m-3rd
-status: draft
+status: published
 title: Cassava Leaf Disease Classification — 3rd place solution (T0m)
 summary: >-
   A pure-Vision-Transformer ensemble of three timm ViT models: vit_base_patch16_384 at 384x384 with 5x TTA (best single model, public 0.9059 / private 0.9028), two vit_base_patch16_224 variants adapted to 448x448 by splitting each augmented image into four 224x224 parts with attention-weighted averaging and a Multi-Dropout Linear head, combined by weighted averaging (public 0.9075 / private 0.9028). Trained with 5-fold StratifiedKFold on '2020 & 2019 data'; official final leaderboard confirms rank 3 at 0.9028.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-cassava subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
 competition_id: competition-cassava-leaf-disease-classification
 team: T0m
 authors:

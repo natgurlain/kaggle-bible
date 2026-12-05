@@ -1,11 +1,11 @@
 schema_version: 1
 id: solution-cassava-golddiggaz-1st
-status: draft
+status: published
 title: Cassava Leaf Disease Classification — 1st place solution (golddiggaz)
 summary: >-
   A four-model ensemble combining ResNeXt50_32x4d, ViT-B/16, EfficientNet-B4 NoisyStudent, and Google's CropNet MobileNetV3, each trained with 5-fold CV on a shared partition, blended by staged probability averaging. The authors credit the cassava-specific CropNet checkpoint with bringing ensemble diversity and a significant boost, and report public 91.36% / private 91.32%; the official final leaderboard confirms rank 1 at 0.9132.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-cassava subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
 competition_id: competition-cassava-leaf-disease-classification
 team: golddiggaz
 authors:

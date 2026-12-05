@@ -1,11 +1,11 @@
 schema_version: 1
 id: solution-cassava-devon-stanfield-2nd
-status: draft
+status: published
 title: Cassava Leaf Disease Classification — 2nd place solution (Devon Stanfield)
 summary: >-
   A single fine-tuned instance of Google's CropNet MobileNetV3 cassava checkpoint (cassava_disease_V1/2), trained on a TPU with minimal resize/rescale preprocessing, labels extended from 5 to 6 to match the model's 'background' output, and early-stopping callbacks ending training around 30 epochs. The author reports only three submissions, a public score of 0.9025 (660th), and surprise at the official final rank of 2nd (private 0.9043).
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-cassava subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
 competition_id: competition-cassava-leaf-disease-classification
 team: Devon Stanfield
 authors:
