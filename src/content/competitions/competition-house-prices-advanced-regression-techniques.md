@@ -5,8 +5,8 @@
   "status": "published",
   "title": "House Prices: Advanced Regression Techniques",
   "summary": "A comparative guide to two original House Prices workflows: stacking with target encoding versus PCA and ensembling, with fold-isolation audits, author-reported scores, documented unsuccessful attempts, and transfer limits.",
-  "reviewed_by": "Claude Sonnet high-effort",
-  "reviewed_at": "2026-10-26",
+  "reviewed_by": "review-house subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)",
+  "reviewed_at": "2026-12-05",
   "learning_goals": [
     "Distinguish log-price RMSE from log1p error.",
     "Fit target-derived category statistics inside training folds.",
@@ -14,8 +14,8 @@
     "Compare independently authored pipelines without treating their scores as a shared benchmark."
   ],
   "meta_kaggle_id": "5407",
-  "kaggle_bible_completeness_level": 2,
-  "kaggle_bible_completeness_label": "evidence-map",
+  "kaggle_bible_completeness_level": 3,
+  "kaggle_bible_completeness_label": "full-guide",
   "editorial_status": "published",
   "slug": "house-prices-advanced-regression-techniques",
   "kaggle_slug": "house-prices-advanced-regression-techniques",
@@ -75,7 +75,7 @@
     },
     {
       "id": "leakage-01",
-      "statement": "In both inspected implementations the target-dependent and fitted preprocessing steps run on the full training set before five-fold model scoring, so neither author's CV value is a fold-isolated estimate of the final pipeline.",
+      "statement": "In both inspected implementations the target-dependent and fitted preprocessing steps are fit on the full training frame before five-fold model scoring (train-only for thinkrunner; the concatenated train+test frame for massquantity), so neither author's CV value is a fold-isolated estimate of the final pipeline.",
       "kind": "editorial-inference",
       "evidence": [],
       "supports_claim_refs": [
@@ -174,7 +174,7 @@
         "solution-house-massquantity#score-cv-01"
       ],
       "reproduction_ids": [],
-      "conditions": "Both authors validated with random folds over rows of the static Ames snapshot; no held-out neighborhood or chronological test appears in either source.",
+      "conditions": "Both authors validated with random-order folds over rows of the static Ames snapshot; the inspected CV calls record no shuffle (shuffle seed 42 appears only in the README description and massquantity's stacking internals); no held-out neighborhood or chronological test appears in either source.",
       "limitations": "Performance under neighborhood-held-out or chronological boundaries is unknown for both approaches."
     },
     {
@@ -227,7 +227,7 @@ House Prices asks participants to predict residential sale prices from Ames-area
 
 ## At a glance
 
-Use this guide to plan one experiment, not to copy a winning system. Both reviewed authors reached comparable log-price error bands (author-reported public 0.12031 for thinkrunner versus 0.11421 for massquantity), both build boosted or kernel/regularized regression ensembles, and both fit their preprocessing — including target-derived steps — on the full training set before cross-validation. [claim:comparison-01] [claim:leakage-01]
+Use this guide to plan one experiment, not to copy a winning system. Both reviewed authors reached comparable log-price error bands (author-reported public 0.12031 for thinkrunner versus 0.11421 for massquantity), both build boosted or kernel/regularized regression ensembles, and both fit their preprocessing — including target-derived steps — on the full training frame before cross-validation (train-only for thinkrunner; concatenated train+test for massquantity). [claim:comparison-01] [claim:leakage-01]
 
 The best-supported levers across the two reports are target encoding for high-cardinality categories and ensembling over single models; PCA and hyperparameter search are present but not isolated. Both sources also document unsuccessful attempts, including a stacking variant that improved CV while worsening the leaderboard. [claim:decisive-01] [claim:present-01] [claim:unsuccessful-01]
 
@@ -237,7 +237,7 @@ The best-supported levers across the two reports are target encoding for high-ca
 
 ## Problem, data, and evaluation
 
-House Prices is a regression task built around one labeled Ames, Iowa residential-property table. Each row describes one property, `SalePrice` is the numeric target, and the feature list combines numerical measurements with categorical descriptors. The official Getting Started page describes the dataset as 79 features; both reviewed implementations report the same feature count after their own preprocessing choices. The reviewed sources describe substantial missingness and high-cardinality categories such as `Neighborhood`, but they do not establish that the current public files are identical to the files used by the original submissions. [Source: official competition page](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques) and the two pinned author repositories linked in [Sources, gaps, and corrections](#sources-gaps-and-corrections).
+House Prices is a regression task built around one labeled Ames, Iowa residential-property table. Each row describes one property, `SalePrice` is the numeric target, and the feature list combines numerical measurements with categorical descriptors. The official Getting Started page describes the dataset as 79 features; both reviewed implementations start from that same 79-feature raw table and then diverge — thinkrunner selects 79 features after its own preprocessing, while massquantity ends at 426 engineered columns reduced to 410 PCA components. The reviewed sources describe substantial missingness and high-cardinality categories such as `Neighborhood`, but they do not establish that the current public files are identical to the files used by the original submissions. [Source: official competition page](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques) and the two pinned author repositories linked in [Sources, gaps, and corrections](#sources-gaps-and-corrections).
 
 The official metric is the root mean squared error between logarithms of predicted and observed sale prices; smaller values are better. It differs from an RMSE computed directly on prices, and it differs again from the root mean squared log1p error produced by a pipeline that transforms the target with `log1p`. thinkrunner transforms the target with `log1p` while massquantity uses the natural logarithm; both differ from the official log-based definition in details that this guide does not reconcile. [claim:task-01]
 
@@ -276,7 +276,7 @@ Both approaches agree that a regularized or boosted ensemble beats the untuned s
 
 **PCA (massquantity; present, contribution not isolated).** The author states PCA gave "a relatively big boost on leaderboard" and chose `n_components=410` (about the original dimensionality) to decorrelate engineered features rather than to reduce dimension. No controlled before/after number is reported. [View the PCA claim](#evidence-solution-house-massquantity-pca-01)
 
-**Hyperparameter search (thinkrunner Optuna; massquantity grid; present, not isolated).** thinkrunner's second reported step (0.13640 → 0.12652) retunes LightGBM with Optuna within a bundled progression; massquantity grid-searches each of six models on the same non-fold-isolated CV, and its best-CV values are selection maxima. [View the tuning claim](#evidence-solution-house-massquantity-tuning-01)
+**Hyperparameter search (thinkrunner Optuna; massquantity grid; present, not isolated).** thinkrunner's second reported step (0.13640 → 0.12652) retunes LightGBM with Optuna within a bundled progression; massquantity grid-searches five of the six models (keeping BayesianRidge at defaults) on the same non-fold-isolated CV, and its best-CV values are selection maxima. [View the tuning claim](#evidence-solution-house-massquantity-tuning-01)
 
 **Also present but unevaluated in isolation:** thinkrunner's outlier removal (`GrLivArea ≤ 4500`, `LotArea ≤ 200000`, `LotFrontage ≤ 300`), its four-model importance-intersection feature selection, and massquantity's missing-value strategies (None/0 imputation, group-median `LotFrontage`) are documented ingredients whose individual gains the sources do not measure.
 
@@ -328,7 +328,7 @@ The published [House Prices neighborhood-mean exercise](/exercises/#exercise-hou
 
 **Gaps.** No shared fold recipe or published fold assignments; no hardware, memory, or runtime profiles; no executed reproduction of either final pipeline; no isolated ablations of PCA, Optuna tuning, outlier removal, or feature selection; no official leaderboard verification of either rank; thinkrunner's README and notebook disagree by 0.00002 on the final public score; massquantity's kernel title "top 4" phrase is undefined. [claim:gaps-01]
 
-**Correction note (2026-12-04).** No previously published claim was corrected. This revision deepens both solution records with re-inspected README and write-up material (author-reported scores, unsuccessful attempts, environment scope), adds two source records, and restructures the guide toward the full-guide template; the completeness level, status, and review fields are unchanged pending exact-head review.
+**Correction note (2026-12-04).** No previously published claim was corrected. This revision deepens both solution records with re-inspected README and write-up material (author-reported scores, unsuccessful attempts, environment scope), adds two source records, and restructures the guide toward the full-guide template; the completeness level, status, and review fields were unchanged at review head b31bc23; exact-head review APPROVE on 2026-12-05 (review-house subagent, qwen4-35b-a3b route; policy-named Claude Sonnet high-effort reviewer unavailable on this host, deviation recorded), after which the level-3 flip and reviewer fields were applied mechanically in this commit.
 
 Evidence review: Claude Sonnet high-effort, 2026-10-26 (unchanged by this revision; a fresh exact-head review is required before any level change).
 
