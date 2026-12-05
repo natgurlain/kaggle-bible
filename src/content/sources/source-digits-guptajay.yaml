@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "source-digits-guptajay",
+  "title": "Jay Gupta LeNet-5 variants for Digit Recognizer",
+  "url": "https://github.com/guptajay/Kaggle-Digit-Recognizer",
+  "kind": "author-writeup",
+  "authors": [
+    "Jay Gupta"
+  ],
+  "published_at": null,
+  "accessed_at": "2026-12-05",
+  "revision": "7ff97625b1ae0e55db8b330f108893c38d5ca08e",
+  "locator_notes": "README Results & Ranking table and per-variant metrics; LeNet-5, v1.0 and v2.0 architecture and bias/variance notes; Digit_Recognizer_MNIST.ipynb (5% split, padding, one-hot, augmentation generator, ReduceLROnPlateau)",
+  "access_status": "accessible",
+  "content_reviewed": true,
+  "license": "MIT",
+  "notes": "Original README and notebook inspected as text at the pinned revision, not executed. The README states the best LeNet v2 entry scored 99.557% on 'the test set given by Kaggle' with worldwide rank 351 as of May 2020; the split behind that number is not specified. Notebook hardware is not stated. No competition data was downloaded."
+}
