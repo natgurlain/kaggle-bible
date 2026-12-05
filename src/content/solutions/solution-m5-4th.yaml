@@ -2,7 +2,7 @@ schema_version: 1
 id: solution-m5-4th
 status: published
 title: Author-reported fourth-place M5 solution
-summary: A single LightGBM approach partitioned by store and forecast week, evaluated on several dated holdout windows.
+summary: A single LightGBM approach partitioned by store and forecast week, evaluated on five expanding-window holdouts; the author linked a reproduction repository and reported about 15 hours per holdout on an 8-core/32GB machine.
 reviewed_by: GPT-6 Luna Max
 reviewed_at: '2026-09-24'
 competition_id: competition-m5-forecasting-accuracy
@@ -11,6 +11,7 @@ authors:
   - monsaraida
 source_ids:
   - source-m5-4th
+  - source-m5-4th-code
 rank:
   value: 4
   basis: author-report
@@ -18,9 +19,10 @@ rank:
 scores: []
 validation:
   strategy: temporal-holdout
-  details: The author lists five dated holdout windows (d_1578–d_1605, d_1830–d_1857, d_1858–d_1885, d_1886–d_1913, and d_1914–d_1941), but says validation scores varied significantly over time and they could not build a proper validation. Treat the windows as reported experiments, not evidence of stable or reliable validation; aggregate scores and a full tuning protocol are not reported.
+  details: The author lists five dated holdout windows (d_1578–d_1605, d_1830–d_1857, d_1858–d_1885, d_1886–d_1913, and d_1914–d_1941) with no early stopping, but says validation scores varied significantly over time and they could not build a proper validation. In the comment thread the author confirmed an expanding-window protocol — each fold trains from d_1 through a cutoff (d_1577, d_1829, d_1857, d_1885, or d_1913) and predicts the following 28 days, averaging the per-fold WRMSSE errors — and confirmed the final submission trained on d_1–d_1941 to predict d_1942–d_1969. The linked repository encodes the same folds as fold_id values (the last training day) with weekly prediction horizons 7, 14, 21, and 28 and a sampling_rate flag; the author also reports using 10% random sampling of items to reduce compute. Treat the windows as reported experiments, not evidence of stable or reliable validation; no aggregate or per-fold WRMSSE values are reported, and a full tuning protocol is not reported.
   source_ids:
     - source-m5-4th
+    - source-m5-4th-code
 techniques:
   - gradient-boosting
 resources:
@@ -35,12 +37,34 @@ resources:
     accelerator_hours: null
     basis: unknown
     claim_id: null
+  - id: holdout-run
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: 32
+    wall_hours: 15
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: resource-01
+  - id: reproduction-server
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: 16
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: repro-server-01
 reproducibility:
-  code_url: null
-  code_revision: null
-  status: not-assessed
+  code_url: https://github.com/monsaraida/kaggle-m5-forecasting-accuracy-4th-place
+  code_revision: 33f868401b8f9b85a579b39b0acd2277075676fa
+  status: code-available
   reproduction_ids: []
-  notes: No matching code repository or execution was assessed in the source audit.
+  notes: The author linked this repository in the write-up comment thread; the README documents fold IDs, weekly prediction horizons, the sampling flag, and the 40-model store/week layout at the pinned revision. The code was inspected as documentation, not executed; no reproduction receipt exists. A commenter referenced a community copy under Mcompetitions/M5-methods.
 claims:
   - id: approach-01
     statement: The author describes one LightGBM model with a Tweedie objective and separate store/week partitions across the 28-day horizon.
@@ -86,6 +110,94 @@ claims:
     reproduction_ids: []
     conditions: This is the placement label shown with the participant write-up.
     limitations: The source audit did not reliably match the author to an official final-leaderboard row.
-unsuccessful_attempts: []
+  - id: validation-fold-detail-01
+    statement: In the comment thread the author confirmed the five-fold expanding-window protocol — each fold trains from d_1 through a cutoff of d_1577, d_1829, d_1857, d_1885, or d_1913 and predicts the following 28 days, averaging per-fold WRMSSE errors — and confirmed the final submission trained on d_1–d_1941 to predict d_1942–d_1969.
+    kind: source-reported
+    evidence:
+      - source_id: source-m5-4th
+        locator: Comment thread; author reply to the CV-strategy question and follow-up on training data
+        support_summary: A reader proposed the five expanding training windows with per-fold WRMSSE averaging and the author replied that it was correct; the author separately confirmed training on d_1–d_1941 and predicting d_1942–d_1969 for submission.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: These are the author's confirmations in the write-up comment thread, re-inspected 2026-12-05.
+    limitations: The confirmations carry no numeric scores; the comment thread does not itself name the leaderboard splits, and the correspondence of d_1942–d_1969 to the official private evaluation horizon is recorded in the guide claims.
+  - id: resource-01
+    statement: The author reports that one holdout set takes about 15 hours on an 8-core/32GB memory machine and that they also used 10% random sampling of items to reduce compute.
+    kind: source-reported
+    evidence:
+      - source_id: source-m5-4th
+        locator: Comment thread; author reply to the question about machine and time
+        support_summary: The author states it takes about 15 hours per holdout set using an 8 cores / 32GB memory machine and that they utilized 10% random sampling.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: A source-reported runtime scope for one holdout evaluation on the author's machine, not a measurement by this project.
+    limitations: The statement does not name hardware generation, GPU presence, or total experimentation cost; the final d_1–d_1941 training runtime is not reported.
+  - id: repro-server-01
+    statement: The linked repository's README lists AWS EC2 m5.2xlarge (8 vCPUs, 16 GB memory, 100GB storage) with Ubuntu Server 18.04 as the server specs to reproduce the original solution.
+    kind: source-reported
+    evidence:
+      - source_id: source-m5-4th-code
+        locator: README section Server specs to reproduce the original solution
+        support_summary: The README lists an AWS EC2 m5.2xlarge instance with 8 vCPUs, 16 GB memory, and 100GB storage on Ubuntu Server 18.04 LTS.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Documentation of the author's reproduction environment at the pinned revision; the code was not executed by this project.
+    limitations: The README's 16 GB memory differs from the comment thread's 32GB machine statement; both are recorded without reconciliation, and the sources do not discuss accelerator configuration.
+  - id: code-availability-01
+    statement: The author linked a reproduction repository in the comment thread; its README documents the fold IDs, weekly prediction horizons, the sampling flag, and the 40 store-week LightGBM model layout, and a commenter referenced a community copy under Mcompetitions/M5-methods.
+    kind: source-reported
+    evidence:
+      - source_id: source-m5-4th
+        locator: Comment thread; author reply about pushing the code
+        support_summary: The author states they pushed the code that reproduces the fourth-place solution and links the GitHub repository; a later commenter points to a copy under M5-methods.
+      - source_id: source-m5-4th-code
+        locator: README fold_id table, prediction-horizon modes, sampling_rate argument, and output model listing
+        support_summary: The README documents fold_id as the last training day with matching prediction windows, weekly/monthly/day-by-day horizon modes, a sampling_rate flag, and output trees with 40 store-week LightGBM model files.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Code availability as documented by the author at the pinned revision; inspected as documentation only.
+    limitations: No execution or reproduction receipt exists in this project; the community copy was referenced by a commenter but is not separately registered.
+  - id: unsuccessful-daily-01
+    statement: The author tried a day-by-day model design (28 days by 10 stores, 280 models) but abandoned it because it would take too long without a substantial accuracy improvement, switching to 40 weekly models (4 weeks by 10 stores).
+    kind: source-reported
+    evidence:
+      - source_id: source-m5-4th
+        locator: Comment thread; author reply to the question about weekly models
+        support_summary: The author reports trying day-by-day models, finding them too slow with no substantial accuracy improvement, and creating weekly models with different lags per week.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: An author-reported design decision with qualitative reasoning; no numeric comparison is given.
+    limitations: The attempt's runtime and accuracy figures are not reported; the accuracy judgment is the author's qualitative statement.
+  - id: model-structure-01
+    statement: The final design trains 40 LightGBM models (10 stores by 4 weekly horizons); each week model uses different lags (week 1 lags start at 7, 8, 9 and week 4 lags start at 28, 29, 30), time-series features are lags and rolling mean/std with different window sizes, training data is split by store, and each model predicts item-level sales.
+    kind: source-reported
+    evidence:
+      - source_id: source-m5-4th
+        locator: Comment thread; author replies on features, weekly models, and store splitting
+        support_summary: The author describes lag and rolling mean/std features, different lags per weekly model, store-level training with item-level prediction, and the 40-model weekly design.
+      - source_id: source-m5-4th-code
+        locator: README output listing of model files lgb_model_store_horizon.bin for CA_1–CA_4, TX_1–TX_3, WI_1–WI_3 at horizons 7/14/21/28
+        support_summary: The README's output tree lists 40 LightGBM model files matching 10 stores and four weekly horizons.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Describes the author's documented design at the pinned revision.
+    limitations: Hyperparameters beyond the tweedie objective are not reported in the write-up or README.
+  - id: metric-eval-detail-01
+    statement: The author says they used WRMSSE (and RMSE) as evaluation metrics for their validation but did not actively try to improve those metrics, and describes the tweedie objective choice.
+    kind: source-reported
+    evidence:
+      - source_id: source-m5-4th
+        locator: Comment thread; author replies on evaluation metric and objective
+        support_summary: The author states they used WRMSSE (and RMSE) for evaluation without actively trying to improve the metrics and describes choosing the tweedie objective.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's stated rationale in the write-up and comment thread.
+    limitations: This does not evaluate WRMSSE itself or show performance under a different objective; no validation metric values are reported.
+unsuccessful_attempts:
+  - description: The author reports trying a day-by-day model design (28 days by 10 stores, 280 models) but abandoning it as too slow without a substantial accuracy improvement, in favor of 40 weekly models.
+    claim_id: unsuccessful-daily-01
+    conditions: An author-reported design tradeoff with qualitative reasoning; no runtime or accuracy numbers are reported.
 transfer_limits:
   - One author's M5 holdout and partitioning choices do not establish a universally valid forecasting split or training budget.
+  - The 15-hour-per-holdout cost, the 10% item sampling, and the 40-model store/week partitioning are scoped to the author's machine and design; they are not universal feasibility bounds.
+  - Store-level training with item-level prediction assumes stores can be modeled independently; neither report measures cross-store effects, and the reproduction code was not executed by this project.

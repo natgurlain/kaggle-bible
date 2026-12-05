@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-m5-4th-code
+title: M5 Forecasting – Accuracy fourth-place reproduction code
+url: https://github.com/monsaraida/kaggle-m5-forecasting-accuracy-4th-place
+kind: code
+authors:
+  - monsaraida
+published_at: '2020-11-02'
+accessed_at: '2026-12-05'
+revision: 33f868401b8f9b85a579b39b0acd2277075676fa
+locator_notes: README — server specs to reproduce the original solution (AWS EC2 m5.2xlarge, 8 vCPUs, 16 GB memory, Ubuntu 18.04); fold_id table (1577/1829/1857/1885/1913/1941 as last training day with matching 28-day prediction windows); prediction-horizon modes (weekly 7,14,21,28; monthly 28; day-by-day 1–28); sampling_rate flag; output layout listing 40 store-week LightGBM model files; references to kyakovlev kernels and M5 discussions.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: Author-linked reproduction repository, inspected on 2026-12-05 as documentation (repository page and README), not executed; no execution receipt exists. published_at is the repository's only (first) commit date from the GitHub API. A commenter in the write-up thread references a community copy under Mcompetitions/M5-methods at commit fa4fc95d0eaf234e0a0003c4345b0e0b41b6b338. The README's 16 GB memory differs from the write-up comment thread's 8-core/32GB machine statement; both are recorded without reconciliation.
