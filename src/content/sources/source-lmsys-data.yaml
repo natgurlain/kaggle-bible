@@ -13,4 +13,4 @@ locator_notes: Dataset Description; Files (train.csv, test.csv, sample_submissio
 access_status: accessible
 content_reviewed: true
 license: CC BY-NC 4.0 (competition data, as displayed on the data page)
-notes: Data description text read while signed out. File contents require rule acceptance and were not downloaded or inspected.
+notes: Data description text read while signed out. File contents require rule acceptance and were not downloaded or inspected. Re-accessed on 2026-12-05 by plain HTTP, returning HTTP 200 with the title "LMSYS - Chatbot Arena Human Preference Predictions | Kaggle"; Kaggle renders the body client-side, so the page text was not re-verified on that date and the content basis remains the 2026-10-26 inspection.

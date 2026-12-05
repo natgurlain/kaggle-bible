@@ -32,7 +32,7 @@ scores:
     claim_id: cv-lb-01
 validation:
   strategy: stratified-kfold
-  details: Five folds over the Kaggle training rows from StratifiedKFold on the three-way label with random_state=2025; external 33k rows are added only to the training side, and response-swapped copies keep their source row's fold and are dropped from the dev side. No grouping by prompt is applied in the pinned data-preparation code. The author reports per-fold log loss for both teachers and the distilled student. Whether teacher probabilities used for distillation were produced out-of-fold for every training row is not established in the inspected text.
+  details: Five folds over the Kaggle training rows from StratifiedKFold on the three-way label with random_state=2025; external 33k rows are added only to the training side, and response-swapped copies keep their source row's fold and are dropped from the dev side. No grouping by prompt is applied in the pinned data-preparation code. The author reports per-fold log loss for both teachers and the distilled student. Whether teacher probabilities used for distillation were produced out-of-fold for every training row is not established in the inspected text. Re-verified at the pinned commit on 2026-12-05; the fold assignment, the external-rows-into-training-only assembly, and the dev-side filtering of reverse rows match this description.
   source_ids:
     - source-lmsys-1st
     - source-lmsys-1st-code
@@ -70,7 +70,7 @@ reproducibility:
   code_revision: 05ac9b917a99aac43bfe0dbcb30e6e83a38688be
   status: code-available
   reproduction_ids: []
-  notes: Pinned README and data-preparation and inference scripts inspected as text; not executed. No competition data, external data or model weights were downloaded. No repository license detected.
+  notes: Pinned README and data-preparation and inference scripts inspected as text; not executed. No competition data, external data or model weights were downloaded. No repository license detected. Re-inspected live on 2026-12-05 at the pinned commit; the fold-preparation and inference locators above were re-verified; the distillation loss block was additionally read in the README (lines 72-96) and in the distillation training script (lines 538-555, teacher temperature T = 1. at line 542), a separate plain cross-entropy training variant exists (src/train_ce_model_nice_memory.py line 473), and src_fast provides a distillation-only path over pre-computed teacher probabilities. The README's direct-prediction section (line 116) states the prediction script matches the Kaggle online inference script and uses two GPUs. Still not executed.
 claims:
   - id: approach-01
     statement: The author post-pretrained Llama3-70B, Qwen2-72B and Gemma2-9B for one epoch on an external "ut" preference dataset, then fine-tuned the two 70B-class models per fold as sequence classifiers with QLoRA and Gemma2-9B with LoRA (rank 64, alpha 128, max length 1024, two epochs, global batch 64).
