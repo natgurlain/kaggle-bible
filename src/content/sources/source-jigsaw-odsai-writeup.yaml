@@ -1,0 +1,31 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-jigsaw-odsai-writeup
+title: "1st place solution — ods.ai team write-up (discussion 103280)"
+url: "https://www.kaggle.com/c/jigsaw-unintended-bias-in-toxicity-classification/discussion/103280"
+kind: author-writeup
+authors:
+  - "ods.ai team (write-up author handle not rendered in capture; teammates thanked in the post: @sh73ch, @nprokoptsev)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Official competition discussion post rendered with the r.jina.ai reader
+  proxy on 2026-12-04 (the discussion URL redirects to the team's write-up
+  page). Capture contains the full post: custom heads for BERT/XLNet/GPT-2
+  with a bucket-sequencing collator, auxiliary tasks, a custom mimic loss
+  (code block computing per-subgroup/BPSN/BNSP-masked BCE with a power-mean
+  aggregation, power = 5.0), SWA plus checkpoint ensembling, and a
+  rank-average ensemble of 2x XLNet + 2x BERT + GPT-2 medium. Post text
+  references availability "on 10 August" (image upload timestamps in the
+  capture are 2019-08-10 epoch), so published_at is left null.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  First-place team write-up. Rank ("1st place") is self-reported by the post
+  title/slug; the official leaderboard capture is missing rows 1-6, so the
+  rank is recorded on an author-report basis. Team membership is corroborated
+  by the team's conference slides (source-jigsaw-odsai-slides), which name
+  Nikolay Prokoptsev, Gennady Shtekh, and Yury Bolkonskiy and state "1st
+  place in Public and Private Leaderboard".

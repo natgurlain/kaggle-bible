@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-cassava-data
+title: Cassava Leaf Disease Classification — official data page
+url: https://www.kaggle.com/competitions/cassava-leaf-disease-classification/data
+kind: official-competition
+authors:
+  - Makerere University AI Lab
+published_at: null
+accessed_at: '2026-12-04'
+revision: null
+locator_notes: "Dataset Description; Files; Data Explorer summary; Metadata License section. Inspected via the r.jina.ai rendering proxy on 2026-12-04; the file listing and the rules-acceptance gate note were rendered, but the label map file contents and exact per-file row counts were not downloadable without accepting the rules."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Official data page for competition 13836. Lists train/test image folders, train.csv (image_id, label), sample_submission.csv, tfrecord variants, and label_num_to_disease_map.json; states 'Expect to see roughly 15,000 images in the test set'; Data Explorer reports 6.19 GB and a 21.4k-file summary. The page notes the data requires agreeing to the competition rules. Exact train.csv row counts were not independently verified because competition data was not downloaded."

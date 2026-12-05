@@ -1,0 +1,39 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-jigsaw-odsai-slides
+title: "Jigsaw Toxicity Classification — ML Training Conference slides (ods.ai 1st-place team)"
+url: "https://docs.google.com/presentation/d/1Km1C8jKpofoRRnWRMka-SGrfRNd8jlp6TuasqVKY91E/edit"
+kind: author-writeup
+authors:
+  - "Nikolay Prokoptsev"
+  - "Gennady Shtekh"
+  - "Yury Bolkonskiy"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Google Slides deck linked from the 1st-place write-up; retrieved on
+  2026-12-04 via the r.jina.ai reader proxy of the deck's /htmlpresent view
+  (the normal edit view renders only UI chrome). Slides used: title page
+  (three named authors); "Final standing" slide — "Solution — blending of
+  2x XLNet, 2x BERT and GPT2 medium" and "Result — 1st place in Public and
+  Private Leaderboard"; "Data" slide — Train ~1.8M samples, Test ~97K
+  samples, private test set replaced the final test; solution-steps slide
+  (custom head + bucket-sequencing collator, auxiliary tasks, custom mimic
+  loss, SWA and checkpoint ensemble, rank-average ensemble); training slide
+  (preprocessing, 15 binary labels predicted, 2-3 epochs with warmup linear
+  schedule, length bucketing, mixed precision); custom-head slide (last 4
+  layers' CLS vectors, 2-layer DNN head with batch norm, fine-tuned on the
+  resulting ~4k-vector dataset); "Approximating metric" slide (AUC -> BCE,
+  positive exponent in the power mean to penalize the worst-performing
+  group, "0.9441 => 0.9452" without stating the evaluation split).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Independently authored by the same team as source-jigsaw-odsai-writeup;
+  used here as a separate corroborating record (rank, team members, data
+  sizes, and the metric-approximation improvement). The slides' "42 toxicity
+  labels" phrasing on the Data slide does not match the official column list
+  (target plus six subtypes plus identity columns) and is recorded with that
+  limitation.

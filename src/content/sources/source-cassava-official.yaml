@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-cassava-official
+title: Cassava Leaf Disease Classification — official competition overview
+url: https://www.kaggle.com/competitions/cassava-leaf-disease-classification
+kind: official-competition
+authors:
+  - Makerere University AI Lab
+published_at: null
+accessed_at: '2026-12-04'
+revision: null
+locator_notes: "Overview description; Acknowledgements; Code Competition note. The overview page is JavaScript-rendered; inspected via the r.jina.ai rendering proxy on 2026-12-04, which returned the description, acknowledgements, and code-competition note but no separate Evaluation section."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Official competition overview page for Kaggle competition 13836, hosted by Makerere University AI Lab. Access method recorded per project convention: the live page is JS-rendered, so content was inspected through the r.jina.ai proxy (https://r.jina.ai/<url>) and the raw HTML shell was checked separately. States the task (classify each cassava image into four disease categories or a healthy fifth category), the 21,367 labeled images collected during a regular survey in Uganda, crowdsourcing from farmers, annotation by NaCRRI with the Makerere AI Lab, and that this is a Code Competition."

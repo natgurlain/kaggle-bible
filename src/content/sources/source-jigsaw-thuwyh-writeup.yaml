@@ -1,0 +1,28 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-jigsaw-thuwyh-writeup
+title: "10th place late write-up [code available now] — Harness the beasts write-up"
+url: "https://www.kaggle.com/competitions/jigsaw-unintended-bias-in-toxicity-classification/writeups/harness-the-beasts-10th-place-late-writeup-code-av"
+kind: author-writeup
+authors:
+  - "thuwyh (Yuanhao, per GitHub profile); teammate yangDDD thanked in the post"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Official write-up page rendered with the r.jina.ai reader proxy on
+  2026-12-04. Capture contains the full post: final model set of 6 BERTs
+  plus GPT-2 plus 13 RNNs; blend weights 0.88/0.06/0.06; training loss
+  "loss1 * 0.02 + loss2" with the statement that many other loss functions
+  were tried to fit the metric and this one worked best; prediction clipping
+  at 0.25/0.75 with max length 220; layerwise learning rates. Authorship is
+  plausible and externally corroborated: the linked GitHub repository
+  (source-jigsaw-thuwyh-code) is owned by thuwyh and describes itself as the
+  10th-place solution of this competition.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Tenth-place team write-up. Rank corroborated by the leaderboard capture
+  row (10th, 0.94649), the write-up slug, and the team's own GitHub README
+  (private LB 0.94649, 10th place).

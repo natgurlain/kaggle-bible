@@ -411,13 +411,24 @@ function nonPublishedTextCandidates(entry, catalogText) {
 	add('summary', entry.data.summary, true);
 	for (const claim of entry.data.claims ?? []) add(`claim ${claim.id}`, claim.statement);
 	const body = (entry.body ?? '')
-		.replace(/^\s{0,3}```[^\n]*$/gm, '')
+		.replace(/^\s{0,3}```[^\n]*$/gm, '');
+	const isHeadingLine = (line) => /^\s{0,3}#{1,6}\s+\S/.test(line);
+	const stripInlineMarkers = (text) => text
 		.replace(/^\s{0,3}#{1,6}\s+/gm, '')
 		.replace(/^\s{0,3}>\s?/gm, '')
 		.replace(/^\s*[-*+]\s+/gm, '')
 		.replace(/\[claim:[^\]]+\]/gi, ' ');
-	for (const [index, paragraph] of body.split(/\n\s*\n/).entries()) {
-		add(`body paragraph ${index + 1}`, paragraph, true);
+	for (const [index, rawParagraph] of body.split(/\n\s*\n/).entries()) {
+		const contentLines = rawParagraph.split('\n').filter((line) => line.trim());
+		if (contentLines.length > 0 && contentLines.every(isHeadingLine)) {
+			// Heading-only paragraphs are structural section titles (for example the
+			// template's shared "At a glance" heading). Identical headings across guides
+			// collide in the fuzzy short-match branch, so only substantive heading text —
+			// long enough for the exact-match branch — remains a candidate.
+			const heading = normalizeLeakText(stripInlineMarkers(rawParagraph));
+			if (heading.split(' ').length < 6 || heading.length < 40) continue;
+		}
+		add(`body paragraph ${index + 1}`, stripInlineMarkers(rawParagraph), true);
 	}
 	return [...new Map(candidates.map((candidate) => [candidate.text, candidate])).values()];
 }
