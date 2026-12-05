@@ -19,10 +19,27 @@
     "basis": "unknown",
     "source_id": null
   },
-  "scores": [],
+  "scores": [
+    {
+      "metric_id": "f1",
+      "value": 0.7752,
+      "split": "local-cv",
+      "configuration": "Author's tuned TF-IDF/logistic-regression Pipeline (GridSearch over max_features 15000/20000/30000 × C 1/1.5/2, five-fold F1): positive-class F1 on the author's 80/20 stratified holdout (seed 42, 1,523 rows); a holdout measurement, not cross-validation, and no leaderboard score is reported.",
+      "fold_summary": null,
+      "claim_id": "classical-result-01"
+    },
+    {
+      "metric_id": "f1",
+      "value": 0.9441,
+      "split": "local-cv",
+      "configuration": "Author-reported DistilBERT validation F1 measured on the same 80/20 holdout, but the pinned notebook's fine-tuning data includes those holdout rows, so this value is not comparable to the TF-IDF numbers and does not establish a representation gain; no leaderboard score is reported.",
+      "fold_summary": null,
+      "claim_id": "transformer-result-01"
+    }
+  ],
   "validation": {
     "strategy": "custom",
-    "details": "gehad-abdulaziz uses an 80/20 target-stratified split with seed 42 and a five-fold F1 GridSearchCV over its TF-IDF/logistic-regression Pipeline. This does not establish duplicate-group isolation or an untouched final comparison with DistilBERT; reported scores were not reproduced.",
+    "details": "gehad-abdulaziz uses an 80/20 target-stratified split with seed 42 and a five-fold F1 GridSearchCV over its TF-IDF/logistic-regression Pipeline, with the vectorizer fitted inside the Pipeline after the split. The DistilBERT path does not preserve that boundary: the notebook's tokenization cell reassigns X_train and y_train to the full text/target columns before building the fine-tuning dataset, so all 7,613 training rows — including the 1,523-row holdout — enter transformer training, and the reported validation F1 is then measured on that same holdout. This does not establish duplicate-group isolation or an untouched final comparison with DistilBERT; reported scores were not reproduced.",
     "source_ids": [
       "source-nlp-gehad"
     ]
@@ -52,7 +69,7 @@
     "code_revision": "c931353741066cfc5edfb49bd90f0662584c99e5",
     "status": "code-available",
     "reproduction_ids": [],
-    "notes": "Pinned implementation inspected as text; not executed. No competition data, pretrained weights or foreign dependencies were downloaded for this guide."
+    "notes": "Pinned implementation inspected as text on 2026-09-30 and re-inspected on 2026-12-05; not executed. The pinned notebook carries executed Kaggle outputs dated 2026-02-12 (torch 2.8.0+cu126, transformers 4.57.1, Python 3.12, CUDA device), but no accelerator model, count, wall time or memory is recorded. No competition data, pretrained weights or foreign dependencies were downloaded for this guide."
   },
   "claims": [
     {
@@ -86,11 +103,80 @@
       "reproduction_ids": [],
       "conditions": "This describes the classical baseline protocol.",
       "limitations": "This does not establish duplicate-group isolation or an untouched final comparison with DistilBERT; reported scores were not reproduced."
+    },
+    {
+      "id": "classical-result-01",
+      "statement": "The notebook reports positive-class F1 of 0.7647 (accuracy 0.81) for the untuned TF-IDF (stop_words='english', max_features=10000) + logistic-regression Pipeline on the 80/20 stratified seed-42 holdout, rising to F1 0.7752 (accuracy 0.82) after a five-fold F1 GridSearchCV over max_features 15000/20000/30000 and C 1/1.5/2.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-nlp-gehad",
+          "locator": "Baseline Results cell outputs; Hyperparameter Tuning GridSearchCV and Optimized Results outputs",
+          "support_summary": "The executed notebook prints both validation classification reports and the search outputs."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported holdout outputs at the pinned revision; not rerun for this guide.",
+      "limitations": "The grid omits the baseline vocabulary size and any ngram options, so vocabulary and word-pair effects are not isolated there; values are not leaderboard results."
+    },
+    {
+      "id": "transformer-config-01",
+      "statement": "The DistilBERT workflow fine-tunes distilbert-base-uncased (num_labels=2) for three epochs with batch size 16, fp16, learning rate 5e-5 and max_length 128, with evaluation disabled during training, on a CUDA device inside a Kaggle notebook environment (torch 2.8.0+cu126, transformers 4.57.1, datasets 4.4.2, Python 3.12 per the notebook's pip outputs).",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-nlp-gehad",
+          "locator": "Training Configuration cell (TrainingArguments); Training the Model cell device output 'Using device: cuda'; pip install outputs",
+          "support_summary": "The notebook prints its training arguments and the resolved device."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Environment strings are the notebook's own outputs from its recorded Kaggle run.",
+      "limitations": "The accelerator model and count are not recorded, and no wall-time or memory measurement appears in the notebook."
+    },
+    {
+      "id": "transformer-eval-boundary-01",
+      "statement": "The notebook's tokenization cell reassigns X_train and y_train to the full text/target columns (X.tolist(), y.tolist()) before building the fine-tuning dataset, so the fine-tuning set contains all 7,613 training rows including the 1,523-row validation holdout; the later validation-prediction step then scores the model on that same holdout.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-nlp-gehad",
+          "locator": "Tokenization cell (X_train = X.tolist(); y_train = y.tolist()); Creating PyTorch Dataset cell; Making Predictions on Validation Set cell",
+          "support_summary": "The pinned code order shows the full columns entering the dataset and the holdout being scored afterwards."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Describes the pinned code order only; the author does not flag the overlap anywhere in the notebook.",
+      "limitations": "Nothing was rerun here to quantify the effect; the finding is a code-order observation, not a measured inflation."
+    },
+    {
+      "id": "transformer-result-01",
+      "statement": "The notebook reports DistilBERT validation F1 of 0.9441 (accuracy 0.95; confusion matrix 852 true non-disaster, 17 false disaster, 54 missed disaster, 600 true disaster) and a comparison cell printing '+21.79%' improvement over the 0.7752 logistic-regression figure.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-nlp-gehad",
+          "locator": "VALIDATION RESULTS output; classification report output; COMPARISON WITH BASELINE cell output",
+          "support_summary": "The executed notebook prints the validation score, report and the author's improvement comparison."
+        }
+      ],
+      "supports_claim_refs": [
+        "solution-nlp-gehad#transformer-eval-boundary-01"
+      ],
+      "reproduction_ids": [],
+      "conditions": "Measured on holdout rows that the pinned notebook includes in fine-tuning data (see transformer-eval-boundary-01); not rerun for this guide.",
+      "limitations": "Not a leaderboard result; the reported improvement over the TF-IDF figure does not establish a representation gain because the two numbers come from different evaluation boundaries."
     }
   ],
   "unsuccessful_attempts": [],
   "transfer_limits": [
     "Model or preprocessing presence does not establish its isolated gain on a common split.",
-    "No independent leaderboard or full-pipeline resource verification; no historical reproduction."
+    "No independent leaderboard or full-pipeline resource verification; no historical reproduction.",
+    "The DistilBERT validation number was measured on holdout rows included in its fine-tuning data; it cannot be read as a representation gain over the TF-IDF baseline or as a leaderboard expectation.",
+    "The classical grid search omits the baseline vocabulary size and word-pair options, so vocabulary and ngram effects are not isolated there.",
+    "No Kaggle leaderboard score, rank, or submission outcome is reported; a submission file is produced from test.csv but never scored in the notebook."
   ]
 }

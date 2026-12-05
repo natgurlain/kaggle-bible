@@ -19,10 +19,27 @@
     "basis": "unknown",
     "source_id": null
   },
-  "scores": [],
+  "scores": [
+    {
+      "metric_id": "f1",
+      "value": 0.77,
+      "split": "local-cv",
+      "configuration": "Author's untuned TF-IDF + logistic-regression baseline: positive-class (disaster) F1 on the author's single 80/20 stratified holdout (seed 42, 1,523 rows); a holdout measurement, not cross-validation, and no leaderboard score is reported.",
+      "fold_summary": null,
+      "claim_id": "baseline-results-01"
+    },
+    {
+      "metric_id": "f1",
+      "value": 0.78,
+      "split": "local-cv",
+      "configuration": "Author's tuned TF-IDF + logistic-regression Pipeline (best parameters C=1, max_features=5000, ngram_range=(1,1)): positive-class F1 on the same single 80/20 stratified holdout (seed 42, 1,523 rows); a holdout measurement, not cross-validation, and no leaderboard score is reported.",
+      "fold_summary": null,
+      "claim_id": "tuning-01"
+    }
+  ],
   "validation": {
     "strategy": "custom",
-    "details": "krauseannelize splits 80/20 with target stratification and seed 42 before fitting TF-IDF; its Pipeline grid search uses five-fold F1 scoring on training data. No entity/near-duplicate grouping is established by these locators, and repeated holdout interpretation can influence selection.",
+    "details": "krauseannelize splits 80/20 with target stratification and seed 42 before fitting TF-IDF; its Pipeline grid search uses five-fold F1 scoring on training data. The notebook states the split-before-fit order keeps vocabulary statistics out of the test set; the tuned Pipeline refits TF-IDF inside a 24-candidate GridSearchCV (max_features 1000/5000/10000 × ngram_range (1,1)/(1,2) × C 0.01/0.1/1/10, 120 fits, scoring='f1', cv=5, n_jobs=-1) on the training rows only. The best parameters (C=1, max_features=5000, ngram_range=(1,1)) reach a best CV F1 of 0.7424, and the tuned model is then evaluated once on the same 20% holdout that also backs the baseline comparison. No entity/near-duplicate grouping is established by these locators, and repeated holdout interpretation can influence selection.",
     "source_ids": [
       "source-nlp-krause"
     ]
@@ -51,7 +68,7 @@
     "code_revision": "ef6f3cc32f4707b57f5bdee2c1183eaf6fd52834",
     "status": "code-available",
     "reproduction_ids": [],
-    "notes": "Pinned implementation inspected as text; not executed. No competition data, pretrained weights or foreign dependencies were downloaded for this guide."
+    "notes": "Pinned implementation inspected as text on 2026-09-30 and re-inspected on 2026-12-05; not executed. The pinned notebook carries the author's executed outputs, including NLTK downloads to a macOS user path, but no hardware class, runtime or memory is recorded. No competition data, pretrained weights or foreign dependencies were downloaded for this guide."
   },
   "claims": [
     {
@@ -85,11 +102,100 @@
       "reproduction_ids": [],
       "conditions": "Observed code order, not execution.",
       "limitations": "No entity/near-duplicate grouping is established by these locators, and repeated holdout interpretation can influence selection."
+    },
+    {
+      "id": "preprocessing-01",
+      "statement": "The author's preprocess_text function lowercases each tweet, removes URLs, @mentions and the # symbol while keeping hashtag words, strips non-letter characters and numbers, tokenizes on whitespace, removes English stop words, and lemmatizes with WordNet before vectorization; the cleaning is applied per row before the split but fits no data statistics.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-nlp-krause",
+          "locator": "preprocess_text definition and cleaned_text application cells; Notebook Overview pipeline list; before/after example cell",
+          "support_summary": "The notebook defines and applies the cleaning function and previews a raw tweet against its cleaned form."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Pinned author implementation at revision ef6f3cc.",
+      "limitations": "No ablation isolates any cleaning step; the author's own Limitations section notes that removing stop words and special characters discards signal."
+    },
+    {
+      "id": "baseline-results-01",
+      "statement": "On the single 20% stratified holdout (seed 42; 1,523 rows, 654 disaster), the notebook output reports logistic-regression accuracy 0.82 with disaster precision 0.84, recall 0.70 and F1 0.77, and LinearSVC accuracy 0.80 with disaster precision 0.78, recall 0.74 and F1 0.76; the author carries logistic regression forward because it offers probability estimates.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-nlp-krause",
+          "locator": "Model Evaluation classification_report outputs for both models; comparison markdown ('Logistic Regression at 82% accuracy and Linear SVC at 80%')",
+          "support_summary": "The executed notebook prints both classification reports and the author reads the two models as reaching a similar ceiling."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported holdout outputs at the pinned revision; not rerun for this guide.",
+      "limitations": "The two models share one split, so their difference is not an isolated model-family ablation across splits; these are not leaderboard results."
+    },
+    {
+      "id": "tuning-01",
+      "statement": "The 24-candidate GridSearchCV (five-fold F1 on training rows) selects C=1, max_features=5000, ngram_range=(1,1) with a best CV F1 of 0.7424; the tuned model reaches holdout accuracy 0.83 and disaster F1 0.78 (precision 0.85, recall 0.72), which the author reads as a small improvement over the 82%/0.77 baseline.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-nlp-krause",
+          "locator": "Hyperparameter Tuning cells: param_grid definition, 'Best parameters' and 'Best cross-validation F1: 0.7424' outputs, tuned classification_report",
+          "support_summary": "The notebook prints the selected parameters, the best CV score and the tuned holdout report."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Author-reported outputs at the pinned revision; selection used training-row CV only, and the holdout was evaluated once after selection.",
+      "limitations": "Single-holdout interpretation can influence selection; the author notes the modest gain and that further improvement would likely need a different approach."
+    },
+    {
+      "id": "bigram-negative-01",
+      "statement": "The author reports that word-pair features did not help: the tuning grid included ngram_range=(1,2), but the best parameters select unigrams only ((1,1)), and the notebook's interpretation states that bigrams did not add value for this dataset.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-nlp-krause",
+          "locator": "param_grid ngram_range [(1,1),(1,2)]; best_params_ output; Hyperparameter Tuning interpretation markdown ('bigrams did not add value for this dataset')",
+          "support_summary": "The grid considered word pairs and the author explicitly records the negative result."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "One grid under the author's vocabulary cap, preprocessing and training-row CV; judged by CV F1 and one holdout look.",
+      "limitations": "Does not establish that word pairs cannot help under a different budget, vocabulary, or representation."
+    },
+    {
+      "id": "error-inspection-01",
+      "statement": "The notebook inspects holdout errors directly: 182 false negatives (missed disasters) and 83 false positives (false alarms), with sampled examples printed for both groups.",
+      "kind": "source-reported",
+      "evidence": [
+        {
+          "source_id": "source-nlp-krause",
+          "locator": "Error-inspection cell outputs ('False Negatives (Missed Disasters): 182', 'False Positives (False Alarms): 83')",
+          "support_summary": "The executed notebook counts and samples both error groups on the holdout."
+        }
+      ],
+      "supports_claim_refs": [],
+      "reproduction_ids": [],
+      "conditions": "Sampled inspection of one holdout at the pinned revision.",
+      "limitations": "The samples are not systematically analyzed; counts come from a single split and are not rerun here."
     }
   ],
-  "unsuccessful_attempts": [],
+  "unsuccessful_attempts": [
+    {
+      "description": "Word-pair features were included in the tuning grid (ngram_range=(1,2)) but did not win: the best parameters select unigrams only, and the author states bigrams did not add value for this dataset.",
+      "claim_id": "bigram-negative-01",
+      "conditions": "24-candidate five-fold F1 GridSearchCV on the author's 80/20 stratified training rows; judged by CV F1 and one holdout look."
+    }
+  ],
   "transfer_limits": [
     "Model or preprocessing presence does not establish its isolated gain on a common split.",
-    "No independent leaderboard or full-pipeline resource verification; no historical reproduction."
+    "No independent leaderboard or full-pipeline resource verification; no historical reproduction.",
+    "All reported numbers come from one author-made 80/20 stratified holdout (seed 42); no multi-fold stability, duplicate grouping, or independent test is reported.",
+    "No Kaggle leaderboard submission, rank, or score appears in the notebook; reported values describe the author's local holdout only.",
+    "The bigram result is one negative finding under the author's vocabulary cap and preprocessing; it does not generalize to every word-pair setup."
   ]
 }
