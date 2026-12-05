@@ -8,11 +8,11 @@
     "gehad-abdulaziz"
   ],
   "published_at": null,
-  "accessed_at": "2026-09-30",
+  "accessed_at": "2026-12-05",
   "revision": "c931353741066cfc5edfb49bd90f0662584c99e5",
-  "locator_notes": "Creating Pipeline; Train-Validation Split; GridSearch; Advanced Model DistilBERT; TrainingArguments",
+  "locator_notes": "Section 2 Load & Explore (Kaggle input path /kaggle/input/nlp-getting-started/train.csv; df.info 7,613 rows; keyword 7,552 non-null; location 5,080 non-null); Section 3 Preprocessing (drop keyword/location/id); Section 4 Baseline TF-IDF+LogisticRegression Pipeline (stop_words='english', max_features=10000), Train-Validation Split (80/20 stratified seed 42), GridSearch (max_features 15000/20000/30000 × C 1/1.5/2, 5-fold F1); Section 5 DistilBERT (Tokenization cell reassigning X_train/y_train to full columns; TrainingArguments 3 epochs, batch 16, fp16, lr 5e-5, max_length 128; 'Using device: cuda'); Section 6 Model Evaluation (validation F1 0.9441, classification report, confusion matrix, COMPARISON WITH BASELINE '+21.79%' cell); Section 7 submission file; Gradio demo cell",
   "access_status": "accessible",
   "content_reviewed": true,
   "license": null,
-  "notes": "Pinned original notebook inspected as text. Foreign dependencies, pretrained weights and competition data were not downloaded or executed; no repository license detected."
+  "notes": "Pinned original notebook inspected as text on 2026-09-30 and re-inspected on 2026-12-05 (HTTP 200 at the pinned revision). The pinned file carries executed Kaggle notebook outputs dated 2026-02-12 (torch 2.8.0+cu126, transformers 4.57.1, Python 3.12, CUDA device); nothing was executed, and no competition data, pretrained weights or foreign dependencies were downloaded for this guide. The fine-tuning cell's reassignment of X_train/y_train to the full columns is recorded as a code-order observation. No repository license detected; no leaderboard score appears in the notebook."
 }
