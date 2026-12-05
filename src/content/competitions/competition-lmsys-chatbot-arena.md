@@ -41,7 +41,8 @@ metrics:
 solution_ids:
   - solution-lmsys-1st
   - solution-lmsys-2nd
-practice_ids: []
+practice_ids:
+  - practice-fold-scheme-comparability
 source_ids:
   - source-lmsys-official
   - source-lmsys-data
@@ -266,6 +267,8 @@ During the competition the host reported that test labels had leaked through LMS
 The first-place code stratifies five folds by label. It does not group rows that share a prompt. Swapped copies stay in their source row's fold. The second-place code groups folds by exact prompt text and reports a single 20% holdout. Their CV numbers therefore come from different protocols and should not be ranked against each other. [claim:validation-compare-01]
 
 The second-place write-up labels its public scores "old LB". The first-place write-up does not say when its public score was measured, so pre-replacement timing is presumed. If the announced replacement happened, the final private scores come from different data. The jump from about 0.87 to about 0.97 therefore cannot be read as overfitting, and its cause is unknown. [claim:score-context-01]
+
+The dedicated [fold-scheme comparability practice](/practices/fold-scheme-comparability/) turns this audit into a transferable method: recover each solution's evaluation recipe and window before ranking its scores, and keep scores from different recipes as separately labelled rows.
 
 ## Top-solution comparison
 
