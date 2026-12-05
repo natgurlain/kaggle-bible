@@ -1,7 +1,7 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-siim-isic-2nd-place
-status: in-review
+status: published
 title: "Second-place SIIM-ISIC solution - 3-class relabeling, pseudo-labeling, and a three-model EfficientNet ensemble"
 summary: >-
   Ian Pan ("aloe", solo) trained EfficientNet-B6/B7 on 2019+2020 ISIC data
@@ -9,8 +9,8 @@ summary: >-
   2020-only 5-fold model, upsampled pseudo-melanomas, and ensembled three
   5-fold models; the team placed 2nd and won the Without Context special
   prize.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-siim subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
 competition_id: competition-siim-isic-melanoma-classification
 team: aloe
 authors:

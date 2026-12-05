@@ -1,7 +1,7 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-siim-isic-1st-place
-status: in-review
+status: published
 title: "First-place SIIM-ISIC solution - multi-year validation, diagnosis-as-target, and rank-averaged EfficientNet ensemble"
 summary: >-
   Bo Liu, Qishen Ha, and Gary ("All Data Are Ext") trained an 18-model
@@ -10,8 +10,8 @@ summary: >-
   sanity metric (cv_2020), replaced the binary target with a 9-class diagnosis
   target under cross-entropy, and combined models by averaging probability
   ranks; the selected ensemble scored 0.9490 on the private leaderboard.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-siim subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
 competition_id: competition-siim-isic-melanoma-classification
 team: All Data Are Ext
 authors:

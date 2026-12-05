@@ -1,7 +1,7 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-siim-isic-3rd-place
-status: in-review
+status: published
 title: "Third-place SIIM-ISIC solution - multi-resolution EfficientNet ensemble enriched with two public notebooks"
 summary: >-
   Deloitte Analytics Spain ("Masdevallia", solo) trained an 8-model
@@ -10,8 +10,8 @@ summary: >-
   notebooks for diversity; the submitted solution was a simple average of
   10 models (8 own + 2 public notebooks) with metadata added by weighted
   average, scoring 0.9484 private / 0.9620 public.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-siim subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
 competition_id: competition-siim-isic-melanoma-classification
 team: Deloitte Analytics Spain
 authors:

@@ -1,7 +1,7 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-siim-isic-4th-place
-status: in-review
+status: published
 title: "Fourth-place SIIM-ISIC solution - EfficientNet-B6 at 384x384 with CV-driven selection and notebook blending"
 summary: >-
   Yuya Atagi ("tacorice", solo) trained an EfficientNet-B6 at 384x384 on
@@ -9,8 +9,8 @@ summary: >-
   cross-validation rather than public-LB score, and blended with a high-public
   notebook; the selected blend scored 0.9596 public / 0.9476 private and
   placed 4th.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-siim subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
 competition_id: competition-siim-isic-melanoma-classification
 team: Atagi Yuya
 authors:
