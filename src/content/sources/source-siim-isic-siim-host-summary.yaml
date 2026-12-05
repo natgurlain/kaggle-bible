@@ -29,4 +29,8 @@ notes: >-
   SIIM's participation figures, which differ slightly from the repository's
   inventory snapshot (3,308 teams / 4,110 competitors / 101,845 submissions);
   both figures are recorded with provenance rather than reconciled. The page
-  does not state final leaderboard scores.
+  does not state final leaderboard scores. Access re-check on 2026-12-05: a
+  direct fetch returned HTTP 403 and the r.jina.ai rendering proxy returned a
+  bot-verification/CAPTCHA interstitial instead of the page content, so the
+  page is not currently retrievable; the 2026-12-04 inspection recorded in
+  locator_notes is retained as the historical basis for these claims.
