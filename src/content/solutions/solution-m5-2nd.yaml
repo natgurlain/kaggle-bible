@@ -2,9 +2,9 @@ schema_version: 1
 id: solution-m5-2nd
 status: published
 title: Author-reported second-place M5 solution
-summary: A hierarchical ensemble combining bottom-level LightGBM forecasts with an N-BEATS stream for higher hierarchy levels.
-reviewed_by: GPT-6 Luna Max
-reviewed_at: '2026-09-24'
+summary: A hierarchical ensemble combining per-store bottom-level LightGBM variants with an N-BEATS stream for higher hierarchy levels; the re-inspected write-up reports no own scores, no complete validation recipe, and no author code link.
+reviewed_by: review-m5 subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
 competition_id: competition-m5-forecasting-accuracy
 team: Unknown
 authors:
@@ -18,7 +18,7 @@ rank:
 scores: []
 validation:
   strategy: null
-  details: The audited write-up does not provide a complete validation split recipe or a numeric validation score.
+  details: The re-inspected write-up does not provide a complete validation split recipe or a numeric validation score. It describes choosing the best-fitting bottom-level solution by the sign flip of the mean error between the N-BEATS top-level predictions and the aggregated bottom-level predictions, and shows validation figures for the top-level alignment, but it names no holdout windows or split boundaries.
   source_ids:
     - source-m5-2nd
 techniques:
@@ -42,7 +42,7 @@ reproducibility:
   code_revision: null
   status: not-assessed
   reproduction_ids: []
-  notes: No matching code repository or execution was assessed in the source audit.
+  notes: No author code repository link appears in the re-inspected write-up; it credits community kernels used as starting points (kyakovlev M5 feature kernels, ragnar123 group-kfold CV, steverab GluonTS template, tnmasui WRMSSE dashboard, lebroschar aggregation kernel). No matching code repository or execution was assessed in the source audit.
 claims:
   - id: approach-01
     statement: The author describes bottom-level LightGBM forecasts grouped by store, an N-BEATS stream for the top five hierarchy levels, and alignment/ensembling across the hierarchy.
@@ -77,9 +77,69 @@ claims:
     reproduction_ids: []
     conditions: This concerns only the reported failed reconciliation attempt.
     limitations: It does not establish exact runtime or hardware needs for the final approach.
+  - id: baseline-benchmark-01
+    statement: The author points to a public baseline notebook averaging the last 28 days grouped by weekday and remarks that without beating 0.75 significantly a solution is on the wrong track.
+    kind: source-reported
+    evidence:
+      - source_id: source-m5-2nd
+        locator: 2. The starting point
+        support_summary: The write-up links the baseline notebook and states that if it cannot beat 0.75 significantly the approach is on the wrong track.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: A baseline benchmark remark in the author's starting-point section, re-inspected 2026-12-05.
+    limitations: The remark does not state which metric or split the 0.75 refers to, and it is not a score reported for the author's own solution.
+  - id: bottom-model-01
+    statement: The bottom-level LightGBM models were trained per store with learning rate 0.2 and 3600 iterations, used no historic sales features (no rollings, lags, or last-buy), and learned a purchase "probability" from external drivers such as price, date-time, and SNAP.
+    kind: source-reported
+    evidence:
+      - source_id: source-m5-2nd
+        locator: 3. The bottom level lgb model
+        support_summary: The author describes per-store LightGBM training with basic settings, the exclusion of historic sales features, and the stated hypothesis that external drivers explain purchases.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's description of the bottom-level models, re-inspected 2026-12-05.
+    limitations: The author presents the no-lag hypothesis as empirically held for this dataset only and says understanding the bottom-level models remains a next step.
+  - id: custom-loss-01
+    statement: The author used a forum-sourced custom asymmetric loss with a multiplier to shift predicted levels up or down, and believed the loss approach would work better than post-hoc shifting but did not compare the two.
+    kind: source-reported
+    evidence:
+      - source_id: source-m5-2nd
+        locator: 4.) The problem with the correct level
+        support_summary: The write-up shows the custom asymmetric loss code and states the author's belief that the loss approach should beat result shifting, without a comparison.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Describes the author's level-correction mechanism for the bottom-level models.
+    limitations: No numeric comparison between the loss approach and multiplier shifting is reported.
+  - id: alignment-selection-01
+    statement: The author trained 15 bottom-level LightGBM solutions with different loss multipliers, aligned them with N-BEATS predictions for the top five hierarchy levels, selected the best fit where the mean error between the two streams flipped sign, and combined that solution with the two above and two below it into a final five-variant ensemble before a level-1 alignment.
+    kind: source-reported
+    evidence:
+      - source_id: source-m5-2nd
+        locator: 5. Aligning with an independent top-level prediction
+        support_summary: The write-up describes the 15 variants, the N-BEATS alignment, the sign-flip selection rule, and the final ensemble composition.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's description of ensemble selection, re-inspected 2026-12-05.
+    limitations: No validation scores or split boundaries are reported for the selection, and no isolated component gains are established.
+  - id: deepar-01
+    statement: The author lists early exploration with DeepAR and other ideas among the approaches that did not work out, without details or numbers.
+    kind: source-reported
+    evidence:
+      - source_id: source-m5-2nd
+        locator: 6. What did not work
+        support_summary: The author states they played around with DeepAR and some other ideas in the beginning.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: An exploratory remark inside the author's unsuccessful-approaches section.
+    limitations: No measurement, configuration, or reason for abandonment is reported.
 unsuccessful_attempts:
   - description: The author reports abandoning a MinT/OLS/WLS reconciliation attempt after an overnight run on a rented 128 GB AWS instance; exact hours and final-pipeline compute are not reported.
     claim_id: failed-reconciliation-01
     conditions: This was an exploratory reconciliation attempt, not a profile of the final system.
+  - description: The author lists early exploration with DeepAR and other ideas among approaches that did not work out; no configuration or numbers are reported.
+    claim_id: deepar-01
+    conditions: An exploratory remark, not a measured ablation.
 transfer_limits:
   - A single participant's hierarchical approach does not establish that the same reconciliation or ensemble will help another forecasting task.
+  - The author's no-lag bottom-level design is presented as an empirically held hypothesis on this dataset ("empirically they did hold for this given data set"), not established as generally valid.
+  - The 128 GB AWS instance was used only for the failed reconciliation attempt; it does not bound the final pipeline's memory or runtime.

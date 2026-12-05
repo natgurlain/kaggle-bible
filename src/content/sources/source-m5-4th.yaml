@@ -6,10 +6,10 @@ kind: author-writeup
 authors:
   - monsaraida
 published_at: null
-accessed_at: '2026-09-23'
+accessed_at: '2026-12-05'
 revision: null
-locator_notes: Solution bullets; strategy commentary; five dated holdout windows; WRMSSE discussion.
+locator_notes: Solution bullets (single LightGBM with tweedie objective; five dated holdouts d1578–d1605, d1830–d1857, d1858–d1885, d1886–d1913, d1914–d1941; no early stopping; per-store per-week model split w1–w4; time-series/price/calendar features; no recursive features); strategy commentary (a practical solution — no post-processing/multipliers/leaks; trust CV but not WRMSSE; no recursive features; no excessive compute); comment thread re-inspected 2026-12-05 — author-confirmed five-fold expanding-window protocol and final d1–d1941 training predicting d1942–d1969; about 15 hours per holdout set on an 8-core/32GB machine with 10% random sampling; 40 weekly models versus the abandoned day-by-day design; lag and rolling-mean/std feature detail; WRMSSE (and RMSE) used for evaluation without active optimization; author-linked reproduction repository; author comments carry a "4th in this Competition" badge.
 access_status: accessible
 content_reviewed: true
 license: null
-notes: Participant report. The displayed fourth-place label was not independently matched to an official final-leaderboard row in the source audit.
+notes: Participant report re-inspected on 2026-12-05 including the comment thread, through a rendering proxy (r.jina.ai) of the canonical write-up URL. The author links a reproduction repository (registered as source-m5-4th-code); a commenter references a community copy under Mcompetitions/M5-methods. The displayed fourth-place label was not independently matched to an official final-leaderboard row in the source audit; the author's own comment-thread profile carries a "4th in this Competition" badge.

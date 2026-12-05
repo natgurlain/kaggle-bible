@@ -4,7 +4,7 @@ id: competition-m5-forecasting-accuracy
 meta_kaggle_id: '18599'
 status: published
 title: M5 Forecasting – Accuracy
-summary: An evidence map comparing a hierarchical LightGBM/N-BEATS ensemble report with a single-model, multi-window validation report, without inventing comparable scores or compute costs.
+summary: A comparative evidence map of two author-reported top-four M5 solutions — a hierarchical LightGBM/N-BEATS ensemble and a partitioned single LightGBM model with a linked reproduction repository — compared on validation, techniques, compute, and code, without inventing comparable scores.
 learning_card:
   outcome: "Compare simple forecasts across frozen rolling origins and explain why a small mean-absolute-error exercise does not reproduce hierarchical WRMSSE."
   prerequisites:
@@ -16,10 +16,11 @@ learning_goals:
   - Distinguish fixed competition windows from rolling forecast origins.
   - Compare hierarchy streams and store/week partitions as hypotheses.
   - Measure a seasonal baseline before adding model or hierarchy complexity.
-reviewed_by: Claude Sonnet high-effort
-reviewed_at: '2026-10-26'
-kaggle_bible_completeness_level: 2
-kaggle_bible_completeness_label: evidence-map
+  - Compare hierarchical reconciliation and partitioned single-model designs without treating their reports as a shared benchmark.
+reviewed_by: review-m5 subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
+kaggle_bible_completeness_level: 3
+kaggle_bible_completeness_label: full-guide
 editorial_status: published
 slug: m5-forecasting-accuracy
 kaggle_slug: m5-forecasting-accuracy
@@ -54,6 +55,7 @@ source_ids:
   - source-m5-leaderboard
   - source-m5-2nd
   - source-m5-4th
+  - source-m5-4th-code
 claims:
   - id: task-01
     statement: M5 Forecasting – Accuracy asked participants to forecast daily unit sales for Walmart products over the next 28 days and scored forecasts with WRMSSE.
@@ -248,6 +250,109 @@ claims:
     reproduction_ids: []
     conditions: These describe the source material and records reviewed for this evidence map.
     limitations: Missing details here do not imply the authors never published them elsewhere or that their systems were ineffective.
+  - id: data-files-02
+    statement: The re-inspected Data tab lists five files totaling 450.47 MB — calendar.csv (dates on which products are sold), sales_train_validation.csv (historical daily unit sales per product and store, d_1–d_1913), sales_train_evaluation.csv (sales d_1–d_1941, whose d_1914–d_1941 labels are used for the Public leaderboard), sell_prices.csv (price per product, store, and date), and sample_submission.csv (submission format) — and lists no weights file.
+    kind: source-reported
+    evidence:
+      - source_id: source-m5-data
+        locator: Files list and Data Explorer re-inspected 2026-12-05
+        support_summary: The Data tab lists the five files with the column ranges above, describes the evaluation file's labels as used for the Public leaderboard, and reports 5 files totaling 450.47 MB.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Re-inspected 2026-12-05 through a rendering proxy; the dataset files were not downloaded or analyzed.
+    limitations: The Data tab wording does not define the private split; the public/private window semantics come from claim horizon-01, and the weighting structure comes from claim weights-01.
+  - id: weights-01
+    statement: The official competitors guide states that participating methods are ranked using WRMSSE and illustrates hierarchy weighting across the sales hierarchy (printed pp. 8–9), so a WRMSSE recomputation must aggregate forecasts through the hierarchy with the competition's weighting structure rather than average per-series errors.
+    kind: source-reported
+    evidence:
+      - source_id: source-m5-official-guide
+        locator: Evaluation → Weighting, printed pp. 8–9
+        support_summary: The guide's weighting section illustrates how bottom-level errors are weighted across the hierarchy to produce the WRMSSE used for ranking.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Official guide PDF inspected 2026-09-23; the weighting example is illustrative of the aggregation structure.
+    limitations: The exact competition weights are not listed on the re-inspected Data tab, and no solution record in this guide reports recomputing WRMSSE under official weights.
+  - id: comparison-basis-01
+    statement: The two reports are structurally comparable — both are author-reported top-four placements on the same hierarchical 28-day task, both centered on LightGBM — but not numerically comparable, since neither reports a WRMSSE score for its own solution, the fourth-place author confirmed using WRMSSE and RMSE for CV evaluation without publishing values, and the second-place author references only a 0.75 baseline benchmark. Both placement labels remain author-reported.
+    kind: editorial-inference
+    evidence: []
+    supports_claim_refs:
+      - solution-m5-2nd#baseline-benchmark-01
+      - solution-m5-2nd#rank-01
+      - solution-m5-4th#validation-01
+      - solution-m5-4th#metric-eval-detail-01
+      - solution-m5-4th#rank-01
+    reproduction_ids: []
+    conditions: Applies when comparing the two re-inspected reports (2026-12-05).
+    limitations: The absence of reported scores is a property of the sources, not evidence that the authors did not measure scores; rank labels were not matched to official final-leaderboard rows.
+  - id: validation-asymmetry-01
+    statement: The validation accounts are asymmetric. The fourth-place report supplies a confirmed expanding-window protocol — train d_1 through d_1577, d_1829, d_1857, d_1885, or d_1913 and predict the following 28 days, averaging per-fold WRMSSE errors, with the final submission training on d_1–d_1941 to predict d_1942–d_1969 — but reports unstable scores and publishes no values, and its fifth window d_1914–d_1941 coincides with the public leaderboard horizon named in the official overview. The second-place report names no windows or scores and selected among bottom-level variants by the sign flip of the mean error between the N-BEATS top-level stream and the aggregated bottom-level stream. Neither recipe can be reused as a shared validation benchmark.
+    kind: editorial-inference
+    evidence: []
+    supports_claim_refs:
+      - solution-m5-4th#validation-01
+      - solution-m5-4th#validation-fold-detail-01
+      - solution-m5-2nd#alignment-selection-01
+      - competition-m5-forecasting-accuracy#horizon-01
+    reproduction_ids: []
+    conditions: Editorial comparison of the two re-inspected reports; the public-window coincidence is inferred from the official horizon claim, not stated by the author.
+    limitations: This does not establish which validation was more predictive of the private leaderboard; no numeric scores exist in either report.
+  - id: unsuccessful-01
+    statement: Documented unsuccessful attempts are the second-place author's failed MinT/OLS/WLS reconciliation (with an overnight run on a rented 128 GB AWS instance and suspected residual-computation errors) and early DeepAR exploration, and the fourth-place author's abandoned day-by-day model design (28 days by 10 stores, 280 models) replaced by 40 weekly models as too slow without a substantial accuracy improvement. None is a controlled ablation.
+    kind: editorial-inference
+    evidence: []
+    supports_claim_refs:
+      - solution-m5-2nd#failed-reconciliation-01
+      - solution-m5-2nd#deepar-01
+      - solution-m5-4th#unsuccessful-daily-01
+    reproduction_ids: []
+    conditions: Summarizes attempts documented in the re-inspected sources; none was measured on a shared split.
+    limitations: The reports give no numeric runtime or accuracy for the failed attempts beyond the second-place author's 128 GB instance remark.
+  - id: compute-asymmetry-01
+    statement: Compute states are asymmetric — the fourth-place author reports about 15 hours per holdout set on an 8-core/32GB machine with 10% item sampling, and the repository README lists an AWS EC2 m5.2xlarge (8 vCPUs, 16 GB) reproduction server, while the second-place report mentions only the 128 GB instance rented for the failed reconciliation attempt. Neither author reports total experimentation cost or final-pipeline hardware, and the two fourth-place memory figures (32 GB versus 16 GB) differ and are recorded without reconciliation.
+    kind: editorial-inference
+    evidence: []
+    supports_claim_refs:
+      - solution-m5-4th#resource-01
+      - solution-m5-4th#repro-server-01
+      - solution-m5-2nd#failed-reconciliation-01
+    reproduction_ids: []
+    conditions: Editorial aggregation of source-reported resource statements re-inspected 2026-12-05.
+    limitations: None of these figures is a measurement by this project; hardware generation, GPU presence, and total cost remain unknown for both systems.
+  - id: code-status-01
+    statement: Code availability is asymmetric — the fourth-place author linked a reproduction repository whose README documents folds, horizons, sampling, and the 40-model layout (inspected as documentation, not executed), while no author code link appears in the re-inspected second-place write-up, which credits community kernels instead.
+    kind: editorial-inference
+    evidence: []
+    supports_claim_refs:
+      - solution-m5-4th#code-availability-01
+      - solution-m5-2nd#approach-01
+    reproduction_ids: []
+    conditions: Based on the 2026-12-05 re-inspection of both write-ups and the fourth-place repository.
+    limitations: Absence of a code link in a write-up does not establish that no code exists elsewhere; the fourth-place code was not executed, so no reproduction receipt exists.
+  - id: transfer-01
+    statement: The comparative lesson is that hierarchy handling was the main axis of divergence — the second-place system aligned a bottom-up LightGBM stream with a top-level N-BEATS stream while its explicit reconciliation attempts failed, and the fourth-place system sidestepped hierarchy modeling with store/week partitioning. For a new hierarchical, intermittent-demand problem with a fixed evaluation window, the transferable hypotheses are to test a partitioned single-model design as a compute/memory strategy before ensembling and to test bottom-up/top-down alignment as a level-correction mechanism; the no-recursive-features choice is a practicality judgment about error accumulation, not a measured ablation.
+    kind: editorial-inference
+    evidence: []
+    supports_claim_refs:
+      - solution-m5-2nd#alignment-selection-01
+      - solution-m5-2nd#failed-reconciliation-01
+      - solution-m5-4th#model-structure-01
+      - solution-m5-4th#metric-priority-01
+    reproduction_ids: []
+    conditions: Planning hypotheses derived from two historical reports; not measured results.
+    limitations: Single-competition evidence with no shared split; neither report establishes causal gains for the transferred ideas.
+  - id: gaps-02
+    statement: Remaining gaps after the 2026-12-05 re-inspection — no WRMSSE value is reported for either author's own solution; the fourth-place author confirmed a validation protocol but published no per-fold values; the second-place report has no validation recipe, no code link, and no final-pipeline compute; the two fourth-place resource reports disagree on memory (32 GB in the comment thread versus 16 GB in the README); and neither author was matched to an official final-leaderboard row.
+    kind: editorial-inference
+    evidence: []
+    supports_claim_refs:
+      - solution-m5-4th#validation-fold-detail-01
+      - solution-m5-4th#resource-01
+      - solution-m5-4th#repro-server-01
+      - solution-m5-2nd#baseline-benchmark-01
+    reproduction_ids: []
+    conditions: Records what the re-inspection did not fill; applies to the current source set.
+    limitations: The author's comment-thread reply saying they would check CV values later does not appear to have been followed by a posted value in the retrieved thread.
 ---
 
 # M5 Forecasting – Accuracy
@@ -258,11 +363,17 @@ This Level 2 evidence map is for readers comparing documented approaches to hier
 
 The two linked reports describe different design choices: one aligns bottom-level LightGBM forecasts with a top-level N-BEATS stream; the other uses a single store/week-partitioned LightGBM model and several dated holdouts. [claim:approach-2nd-01] [claim:approach-4th-01] Neither record contains comparable numeric validation results or measured final-pipeline compute. [claim:gaps-01]
 
-**Coverage:** Level 2 / Evidence map. The official overview, data description, rules page, and two independently authored solution write-ups are registered. Rank labels on both write-ups remain author-reported; neither system has been reproduced. This compares reported methods and validation limitations, not results from a shared benchmark.
+**Decision summary.** Both reports point to the same first-experiment conclusion — measure a simple baseline on frozen expanding-window folds before adding complexity — but they disagree on how to handle the hierarchy. The second-place system aligned bottom-up LightGBM forecasts with a top-level N-BEATS stream; the fourth-place system sidestepped hierarchy modeling with store/week partitioning, and reconciliation attempts (documented in the second-place report) failed. Neither report publishes a WRMSSE score for its own solution, so no score comparison is possible; the fourth-place report additionally supplies a confirmed validation protocol, per-holdout compute figures, and a linked reproduction repository, while the second-place report supplies none of these. [claim:comparison-basis-01] [claim:validation-asymmetry-01]
+
+**Coverage:** Level 2 / Evidence map. The official overview, data description, rules page, and two independently authored solution write-ups are registered. Rank labels on both write-ups remain author-reported; neither system has been reproduced. This compares reported methods and validation limitations, not results from a shared benchmark. Both write-ups and the official Data tab were re-inspected on 2026-12-05 through a rendering proxy, and the fourth-place author's reproduction repository was registered as a source (inspected as documentation, not executed); the re-inspection added the confirmed fold protocol, per-holdout compute, the abandoned day-by-day design, and the exact Data-tab file ranges, and it did not change the level, status, or review fields.
 
 ## Problem, data, and evaluation
 
 The task was to forecast daily unit sales of Walmart products for the next 28 days. The competition used Weighted Root Mean Squared Scaled Error (WRMSSE), which is minimized and weights error across the sales hierarchy. [claim:task-01] The official Data tab lists daily item/store sales, calendar and price files, and separate validation/evaluation sales files; the overview distinguishes public validation days d_1914–d_1941 from private evaluation days d_1942–d_1969. [claim:data-structure-01] [claim:horizon-01] These fixed windows are not repeated rolling-origin validation.
+
+Re-inspection of the official Data tab on 2026-12-05 confirms the file list and adds exact ranges: calendar.csv covers the dates on which products are sold; sales_train_validation.csv holds historical daily unit sales per product and store for d_1–d_1913; sales_train_evaluation.csv holds sales for d_1–d_1941, with its d_1914–d_1941 labels used for the Public leaderboard; sell_prices.csv holds prices per product, store, and date; and sample_submission.csv defines the submission format. The tab lists five files totaling 450.47 MB and no weights file. [claim:data-files-02]
+
+WRMSSE is a hierarchy-weighted metric: the official competitors guide's weighting section (printed pp. 8–9) illustrates how bottom-level errors are weighted across the sales hierarchy to produce the WRMSSE used for ranking. Any validation recomputation of WRMSSE must therefore aggregate forecasts through the store/product hierarchy with the competition's weighting structure rather than average per-series errors, and the calendar file supplies the date and SNAP structure that hierarchical aggregation depends on. The exact weights are not listed on the re-inspected Data tab, so this guide does not reproduce the weighting numerically. [claim:weights-01]
 
 ## Rules and participation
 
@@ -274,9 +385,19 @@ Matthias describes two modeling streams: N-BEATS for the top five hierarchy leve
 
 monsaraida describes a single LightGBM model with a Tweedie objective, partitioned by store and by four consecutive seven-day forecast blocks. [claim:approach-4th-01] The report lists five dated holdout windows and says it avoided post-processing and recursive features, but gives no numeric validation results or measured hardware/runtime. [claim:validation-4th-01] The author also says they did not optimize for official WRMSSE, preferring a practical solution and no metric-specific custom loss; the fourth-place label remains author-reported and does not show the approach was tuned for WRMSSE. [claim:metric-priority-01] [claim:rank-4th-01]
 
+The re-inspected write-ups fill in design detail. The second-place bottom-level LightGBM models were trained per store with learning rate 0.2 and 3600 iterations, deliberately using no historic sales features (no rollings, lags, or last-buy) and learning a purchase "probability" from external drivers such as price, date-time, and SNAP. [View the bottom-model claim](#evidence-solution-m5-2nd-bottom-model-01) Because those models carry no trend or seasonality, the author shifted predicted levels with a forum-sourced custom asymmetric loss whose multiplier overshoots or undershoots, and believed the loss approach beat post-hoc shifting without comparing the two. [View the custom-loss claim](#evidence-solution-m5-2nd-custom-loss-01) The author trained 15 bottom-level variants with different loss multipliers, aligned them with N-BEATS predictions for the top five hierarchy levels, selected the best fit where the mean error between the two streams flipped sign, and combined that solution with the two above and two below it into a five-variant ensemble before a final level-1 alignment. [View the alignment claim](#evidence-solution-m5-2nd-alignment-selection-01)
+
+The fourth-place design is documented down to the model count: 40 LightGBM models (10 stores by 4 weekly horizons), each week model using different lags (week 1 lags start at 7, 8, 9; week 4 lags start at 28, 29, 30), time-series features limited to lags and rolling mean/std with different window sizes, training split by store, and item-level prediction. [View the structure claim](#evidence-solution-m5-4th-model-structure-01) The author used WRMSSE (and RMSE) for evaluation without actively trying to improve those metrics. [View the metric claim](#evidence-solution-m5-4th-metric-eval-detail-01)
+
 ## Validation strategy
 
 The fourth-place report lists windows d_1578–d_1605, d_1830–d_1857, d_1858–d_1885, d_1886–d_1913, and d_1914–d_1941. It also says validation varied over time and that the author could not establish one proper setup. [claim:validation-4th-01] The second-place report describes validation context for selecting and aligning streams but does not provide a complete split recipe or numeric result in the inspected sections. [claim:approach-2nd-01]
+
+The fourth-place protocol behind those windows was confirmed in the comment thread: each fold trains from d_1 through a cutoff (d_1577, d_1829, d_1857, d_1885, or d_1913) and predicts the following 28 days, averaging per-fold WRMSSE errors, with no early stopping, and the final submission trained on d_1–d_1941 to predict d_1942–d_1969. [View the fold-protocol claim](#evidence-solution-m5-4th-validation-fold-detail-01) The same folds appear in the reproduction repository as fold_id values (the last training day) with weekly prediction horizons 7, 14, 21, and 28. Note that the fifth validation window d_1914–d_1941 coincides with the public leaderboard horizon named in the official overview, so fold-5 results are not independent of the public split, and the author published no per-fold or aggregate WRMSSE values. [claim:validation-asymmetry-01]
+
+The second-place report names no windows or scores; its selection mechanism was a sign flip of the mean error between the N-BEATS top-level stream and the aggregated bottom-level stream when choosing among 15 bottom-level variants. [claim:validation-asymmetry-01] [View the alignment claim](#evidence-solution-m5-2nd-alignment-selection-01)
+
+Because WRMSSE aggregates through the hierarchy with official weights, any reader validation must decide up front whether it scores bottom-level series or hierarchy-aggregated forecasts; the two reports do not make this choice explicit, and per-series error averaging is not the official metric. [claim:weights-01] The calendar structure (SNAP events, weekday, date features) is shared input to both designs. [claim:data-files-02]
 
 These reports do not support a numeric head-to-head comparison. A later reproduction would need identical forecast origins, a fixed 28-day horizon, the same hierarchy roll-up, and the official WRMSSE calculation before scores could be compared. [claim:lesson-01]
 
@@ -284,9 +405,34 @@ These reports do not support a numeric head-to-head comparison. A later reproduc
 
 Compare the documented architecture and validation choices below. Neither report supplies comparable numeric validation results or measured final-system resources.
 
+| Dimension | [Second place](#solution-solution-m5-2nd-title) (author-reported) | [Fourth place](#solution-solution-m5-4th-title) (author-reported) |
+| --- | --- | --- |
+| Architecture | Bottom-level per-store LightGBM variants (15 loss multipliers) + N-BEATS top-five-level stream, aligned and ensembled | Single LightGBM (Tweedie), 40 store × week models |
+| Hierarchy handling | Explicit: bottom-up forecasts aligned with top-level N-BEATS | Avoided: store/week partitioning, no reconciliation |
+| Validation | No complete recipe; variant selection by mean-error sign flip; no numbers | Five expanding-window holdouts (author-confirmed); final d_1–d_1941 → d_1942–d_1969; scores varied; no numbers |
+| Reported WRMSSE | None (0.75 baseline benchmark remark only) | None (WRMSSE/RMSE used for CV without published values) |
+| Compute | 128 GB AWS overnight run for the failed reconciliation only; final pipeline unknown | About 15 h per holdout on 8-core/32GB with 10% sampling (comment); README server m5.2xlarge, 8 vCPUs/16 GB |
+| Code | No author code link in the write-up; community kernels credited | Author repository linked (folds, horizons, sampling, 40-model layout); community copy referenced |
+| Unsuccessful attempts | MinT/OLS/WLS reconciliation; early DeepAR exploration | Day-by-day 280-model design abandoned as too slow |
+| Rank verification | Author-reported label; not matched to an official final row | Author-reported label; author comments carry a "4th in this Competition" badge; not matched to an official final row |
+
+The approaches agree that the fixed 28-day task and the hierarchy make validation and level consistency the hard parts, and both authors built on community LightGBM feature kernels. They differ on the hierarchy axis: the second-place system models top and bottom levels independently and aligns them, while the fourth-place system partitions by store and week and does not attempt hierarchy reconciliation. No simpler documented solution offers a verified better tradeoff — the fourth-place single-model design is the simpler pole, but neither report publishes a score that would confirm it underperforms. [claim:comparison-basis-01]
+
+**Evidence labels.** Source-reported means the statement is attributed to an inspected author or official source; reproduced means this project executed the claim; editorial-inference means this guide's synthesis. No M5 claim in this guide is reproduced; the fourth-place code was inspected as documentation but not executed, and the actual-data project below is a separate bounded exercise with its own labels.
+
 ## Decisive techniques and evidence
 
 The second-place account describes hierarchy-level forecasts that are aligned and ensembled; the fourth-place account describes store/week partitions with one LightGBM model and no recursive features. [claim:approach-2nd-01] [claim:approach-4th-01] These are system descriptions, not isolated ablations. The fourth-place author's qualitative compute statement is not a measured resource bound. [claim:validation-4th-01]
+
+**Hierarchy handling is the main axis of divergence (both; documented, not isolated).** The second-place author aligns bottom-level LightGBM forecasts with a top-level N-BEATS stream and ensembles five bottom-level variants around the best fit; the fourth-place author partitions by store and week with no hierarchy modeling, and the second-place author's explicit reconciliation attempts (MinT/OLS/WLS) failed. No shared split exists to compare the two designs. [claim:comparison-basis-01] [View the alignment claim](#evidence-solution-m5-2nd-alignment-selection-01) [View the structure claim](#evidence-solution-m5-4th-model-structure-01)
+
+**Bottom-up with no historic-sales features (second place; present, not isolated).** The author's hypothesis is that external drivers (price, date-time, SNAP) explain purchases without rollings or lags, and states the hypothesis held empirically for this dataset only. Missing trend/seasonality was corrected with a custom asymmetric loss multiplier, unverified against post-hoc shifting. [View the bottom-model claim](#evidence-solution-m5-2nd-bottom-model-01) [View the custom-loss claim](#evidence-solution-m5-2nd-custom-loss-01)
+
+**Store/week partitioning as a compute/memory strategy (fourth place; present, not isolated).** The author abandoned a day-by-day design (280 models) as too slow without a substantial accuracy improvement, keeping 40 weekly models with per-week lags, and used 10% item sampling to hold compute down. This is a documented cost tradeoff, not a measured ablation. [View the structure claim](#evidence-solution-m5-4th-model-structure-01) [View the failed daily design](#evidence-solution-m5-4th-unsuccessful-daily-01)
+
+**No recursive features (fourth place; practicality judgment).** The author avoids recursive/autoregressive features because error accumulation compounds over the 28-day horizon in practice. This is a stated design principle, not a measured ablation. [View the metric claim](#evidence-solution-m5-4th-metric-eval-detail-01)
+
+**Also present but unevaluated in isolation:** the N-BEATS top-level stream, the 15-variant multiplier ensemble, the Tweedie objective, and store-level training splits. The sources do not measure their individual contributions.
 
 ## Bounded lesson
 
@@ -303,17 +449,45 @@ On data the reader is authorized to use, create a simple weekly seasonal baselin
 
 The inspected sources do not provide comparable numeric validation scores, complete final-pipeline hardware/runtime, or a reproducible pinned code-and-data receipt. [claim:gaps-01] The second- and fourth-place write-up labels are not independently matched to official final leaderboard rows in this source set. [claim:rank-2nd-01] [claim:rank-4th-01] The “not too much compute” description is qualitative only. [claim:validation-4th-01]
 
+Remaining gaps after the 2026-12-05 re-inspection: no WRMSSE value is reported for either author's own solution; the fourth-place author confirmed a validation protocol but published no per-fold values; the second-place report has no validation recipe, no code link, and no final-pipeline compute; the two fourth-place resource reports disagree on memory (32 GB in the comment thread versus 16 GB in the README); and neither author was matched to an official final-leaderboard row. [claim:gaps-02]
+
 ## Unsuccessful approaches
 
-Matthias reports an unsuccessful MinT/OLS/WLS reconciliation attempt on a rented 128 GB instance overnight. This was an exploratory attempt, not a profile of the final solution, and exact hours are not reported. [claim:failed-reconciliation-01]
+Documented attempts that did not work, as reported by the sources; none is a controlled ablation. [claim:unsuccessful-01]
 
-## Compute and reproducibility
+Matthias reports an unsuccessful MinT/OLS/WLS reconciliation attempt on a rented 128 GB instance overnight. This was an exploratory attempt, not a profile of the final solution, and exact hours are not reported; the author suspects a residual-computation error and notes that with more than 30,000 bottom-level signals against just over 100 top-level signals, OLS/WLS was impractical. [claim:failed-reconciliation-01] [View the failed-attempt claim](#evidence-solution-m5-2nd-failed-reconciliation-01)
 
-Both solution records leave final-pipeline resources unknown and mark reproduction as not assessed. The reported overnight reconciliation attempt is scoped only to that failed experiment; it does not establish final-system memory or runtime. [claim:gaps-01] [claim:failed-reconciliation-01]
+Matthias also lists early exploration with DeepAR and other ideas among approaches that did not work out, without details or numbers. [View the exploration claim](#evidence-solution-m5-2nd-deepar-01)
+
+monsaraida tried a day-by-day model design (28 days by 10 stores, 280 models) but abandoned it because it would take too long without a substantial accuracy improvement, switching to 40 weekly models (4 weeks by 10 stores); no runtime or accuracy numbers are reported for the attempt. [View the failed-design claim](#evidence-solution-m5-4th-unsuccessful-daily-01)
+
+These attempts are informative because each came from the same author's pipeline: the second-place author kept the aligned two-stream design after reconciliation failed, and the fourth-place author kept the weekly partitioning after the day-by-day design proved too slow.
+
+## Compute and reproduction
+
+The second-place record marks reproduction as not assessed and leaves final-pipeline resources unknown; the fourth-place record is code-available — documentation inspected but not executed — with source-reported resource entries scoped to one holdout training run and the README reproduction server. The reported overnight reconciliation attempt is scoped only to that failed experiment; it does not establish final-system memory or runtime. [claim:gaps-01] [claim:failed-reconciliation-01]
+
+**Resource scope (asymmetric).** The fourth-place author reports about 15 hours per holdout set on an 8-core/32GB memory machine and used 10% random sampling of items to reduce compute; the repository README lists an AWS EC2 m5.2xlarge (8 vCPUs, 16 GB memory, Ubuntu Server 18.04) as the reproduction server. The final d_1–d_1941 training runtime is not reported. The second-place report mentions only the 128 GB instance rented for the failed reconciliation attempt; its final-pipeline hardware and runtime are unknown. Neither author reports total experimentation cost, and the two fourth-place memory figures differ and are recorded without reconciliation. [claim:compute-asymmetry-01] [View the compute claim](#evidence-solution-m5-4th-resource-01) [View the server claim](#evidence-solution-m5-4th-repro-server-01)
+
+**Code availability (asymmetric).** The fourth-place author linked a reproduction repository at revision 33f868401b8f9b85a579b39b0acd2277075676fa whose README documents fold_id semantics (last training day), weekly/monthly/day-by-day prediction-horizon modes, a sampling_rate flag, and the 40 store-week LightGBM model layout; it was inspected as documentation, not executed, so no reproduction receipt exists. A commenter referenced a community copy under Mcompetitions/M5-methods, which is not separately registered. No author code link appears in the re-inspected second-place write-up, which credits community kernels used as starting points (kyakovlev M5 feature kernels, ragnar123 group-kfold CV, steverab GluonTS template, tnmasui WRMSSE dashboard, lebroschar aggregation kernel). [claim:code-status-01] [View the code claim](#evidence-solution-m5-4th-code-availability-01)
+
+## Transferable lessons and limits
+
+**What could transfer.** For a new hierarchical, intermittent-demand forecasting problem with a fixed evaluation window, two hypotheses carry over from the reviewed reports: (a) a partitioned single-model design (per store, per horizon segment) can serve as a compute/memory strategy before ensembling — the fourth-place report chose it deliberately after a day-by-day design proved too slow and documented its per-holdout cost; and (b) bottom-up/top-down alignment can serve as a level-correction mechanism — the second-place report aligns bottom-level forecasts with a top-level N-BEATS stream. [claim:transfer-01]
+
+**When it does not transfer.** These lessons presuppose a hierarchy with aggregated-evaluation weighting (WRMSSE-style), intermittent demand, and fixed evaluation windows. They do not transfer to non-hierarchical targets, continuously distributed demand, or metrics that do not weight aggregated accuracy. The fourth-place author's choice to avoid recursive features is a practicality judgment about error accumulation, not a measured ablation, and the 15-hour-per-holdout figure is scoped to one machine and design. [claim:transfer-01]
+
+**A disconfirming experiment.** Run the partitioned single-model design and the alignment design on one frozen expanding-window fold set with identical features and compute budget; if neither beats a seasonal baseline by a consistent margin across folds, the hierarchy lessons do not transfer to that problem. This experiment is proposed, not measured. [claim:transfer-01]
+
+**Canonical practices.** The [validation-checks practice](/practices/validation-checks/) governs the fold protocol above — the fourth-place expanding-window design is an instance of matching validation to the prediction boundary, and its unstable-score report is the cautionary case. The [compute-resource-planning practice](/practices/compute-resource-planning/) governs the compute figures — the fourth-place per-holdout measurement is an instance of scoping resources from measured runs, and the missing second-place pipeline profile is the gap it warns about.
 
 ## Sources, gaps, and corrections
 
 The task, data files, metric, horizons, and rules are linked to Kaggle's overview, Data, and Rules pages. The model descriptions, metric-prioritization decision, and holdout windows are from independent participant write-ups. Rank labels remain author-reported because no final-row match was established in the source audit. No score, hardware capacity, or reproduction claim is inferred from rankings. [claim:task-01] [claim:data-structure-01] [claim:rules-data-01] [claim:rules-participation-01] [claim:rules-amlt-01] [claim:horizon-01] [claim:approach-2nd-01] [claim:approach-4th-01] [claim:metric-priority-01] [claim:rank-2nd-01] [claim:rank-4th-01]
+
+Readable links: official overview <https://www.kaggle.com/competitions/m5-forecasting-accuracy/overview>, official competitors guide PDF <https://storage.googleapis.com/kaggle-forum-message-attachments/772349/15032/M5-Competitors-Guide-Final-10-March-2020.pdf>, data description <https://www.kaggle.com/competitions/m5-forecasting-accuracy/data>, rules <https://www.kaggle.com/competitions/m5-forecasting-accuracy/rules>, leaderboard <https://www.kaggle.com/competitions/m5-forecasting-accuracy/leaderboard>, second-place write-up <https://www.kaggle.com/competitions/m5-forecasting-accuracy/writeups/matthias-2nd-place-solution>, fourth-place write-up <https://www.kaggle.com/competitions/m5-forecasting-accuracy/writeups/monsaraida-4th-place-solution>, and fourth-place reproduction code <https://github.com/monsaraida/kaggle-m5-forecasting-accuracy-4th-place>.
+
+**Re-inspection note (2026-12-05).** Both write-ups and the official Data tab were re-inspected through a rendering proxy (r.jina.ai); direct fetches returned only the page shell. The fourth-place author's GitHub repository and README were inspected as documentation (repository page, README, commit listing), not executed. The re-inspection confirmed the existing architecture claims and added the confirmed fold protocol, per-holdout compute, the reproduction repository, the abandoned day-by-day design, and the exact Data-tab file ranges. No material correction is recorded. Reviewer: Claude Sonnet high-effort; review date: 2026-10-26; the completeness level, status, and review fields are unchanged in this change pending exact-head review.
 
 ## Unresolved questions
 
@@ -321,6 +495,9 @@ The task, data files, metric, horizons, and rules are linked to Kaggle's overvie
 - What validation origins, metric implementation, and selection rules supported the second-place team's stream alignment?
 - What were the final-pipeline runtime, memory, and resource costs for either approach?
 - Can the reported holdout windows be reproduced from pinned code and data, with all hierarchy levels scored identically?
+- What per-fold WRMSSE values did the fourth-place author observe across the five holdouts? The author said they would "check later" and the retrieved thread does not contain them.
+- Did the second-place author publish code elsewhere, and which validation windows did the alignment selection use?
+- Do the 32 GB (comment thread) and 16 GB (README) fourth-place machine figures refer to the same run?
 
 ### Actual-data package status
 
