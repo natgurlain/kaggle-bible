@@ -222,6 +222,21 @@ claims:
     reproduction_ids: []
     conditions: Gaps in the inspected sources at the access date.
     limitations: Details may exist in unread comments, configs or notebooks.
+  - id: limits-01
+    statement: The transferable content of these two systems is procedural rather than numerical; paired-swap symmetry testing and prediction-unit fold grouping can be re-run on other tasks, while distillation and pseudo-labelling transfer only as unmeasured ingredients of combined systems, and the A100-class training cost does not shrink with the T4 submission.
+    kind: editorial-inference
+    evidence: []
+    supports_claim_refs:
+      - solution-lmsys-2nd#swap-01
+      - solution-lmsys-1st#validation-01
+      - solution-lmsys-2nd#validation-01
+      - solution-lmsys-1st#distill-01
+      - solution-lmsys-2nd#pseudo-01
+      - solution-lmsys-1st#resources-training-01
+      - solution-lmsys-2nd#resources-training-01
+    reproduction_ids: []
+    conditions: Editorial judgement drawn from the two inspected write-ups and pinned repositories, reviewed on 2026-10-26 and re-inspected on 2026-12-05.
+    limitations: The judgement does not establish that either technique fails on another task, cannot rank the two approaches against each other, and does not replace the per-solution transfer limits recorded in their solution records.
 ---
 
 # LMSYS Chatbot Arena Human Preference Predictions
@@ -272,13 +287,21 @@ On data you are authorized to use, freeze prompt-grouped folds and a small open 
 
 The second-place author reports that early Gemma2-27B training gave poor results until batch size and gradient clipping were changed. [View evidence](#evidence-solution-lmsys-2nd-failure-01) The first-place write-up reports only the final recipe and says earlier experiments are omitted. No other unsuccessful attempts were documented in the reviewed sources.
 
-## Compute and reproducibility
+## Compute and reproduction
 
 Both teams submitted 8B–9B-class models on two T4 GPUs. They trained on A100 80GB machines, though. The first-place author states eight GPUs for fine-tuning the 70B-class models, and the second-place team used four for its final experiments. [claim:compute-01] Neither source gives total GPU hours or cost. The second-place author mentions trying 4 or 5 learning rates, but no total run count is given. Both repositories are available at pinned commits, and neither was executed here.
 
+## Transferable lessons and limits
+
+What transfers from these two systems is the procedure, not a score target. Response-order symmetry can be re-tested on any pairwise-preference task: add each sample together with its response-swapped copy in the same optimizer step and compare per-fold log loss against random swapping, the one comparison here that is close to isolated. [claim:limits-01] Grouping validation folds by prediction unit is a second transferable audit: the two codes disagree about whether repeated prompts must share a fold, and that disagreement alone should make a reader distrust any ungrouped CV number. [claim:validation-compare-01]
+
+What does not transfer as a validated recipe is either headline technique. Distillation and pseudo-labelling appear only inside combined final systems; neither source isolates their gain, so copying them carries no measured expectation. [claim:approach-01] [claim:gaps-01] The compute shape also does not transfer: both teams trained 8B-27B-class models on A100-class GPUs and only submitted on two T4s, so "runs on T4s" describes inference, not the pipeline. [claim:compute-01]
+
+Likely failure modes when reusing these ideas: a swap that does not preserve the label relationship (most tasks have no such symmetry), doubled training cost from paired augmentation for an unmeasured gain, and grouped folds shrinking the effective sample size when the grouping column is noisy. This guide links no practice page because no published practice's evidence registry cites this competition's records; the bounded lesson and suggested first experiment sections carry the conditional guidance directly.
+
 ## Source limitations
 
-Kaggle pages were read as rendered text in a browser because a plain HTTP fetch did not return them. The size and sampling of the replacement private test data are not described in the inspected host post. Teacher-probability generation for the first-place distillation was not checked line by line, so it is unknown whether every distilled training row was out-of-fold for both teachers. Stage configs and the Kaggle inference notebooks were not read in full. [claim:gaps-01]
+Kaggle pages were read as rendered text in a browser on 2026-10-26 because a plain HTTP fetch did not return their bodies. On 2026-12-05 all nine registered URLs were re-accessed and returned HTTP 200, and both training repositories were re-inspected at their pinned commits, but the Kaggle page texts could not be re-verified beyond their titles because Kaggle renders them client-side. The size and sampling of the replacement private test data are not described in the inspected host post. Teacher-probability generation for the first-place distillation was not checked end to end, so it is unknown whether every distilled training row was out-of-fold for both teachers; the distillation loss itself, including its temperature (T = 1. in the pinned script), was re-read on 2026-12-05. The second-place stage config READMEs were read in full on 2026-12-05; the Kaggle inference notebooks were not inspected. [claim:gaps-01]
 
 ## Unresolved questions
 

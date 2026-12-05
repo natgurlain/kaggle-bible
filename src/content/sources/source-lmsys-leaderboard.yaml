@@ -12,4 +12,4 @@ locator_notes: Private tab header notes; rank 1 row "BlackPearl (no leak)" 0.968
 access_status: accessible
 content_reviewed: true
 license: null
-notes: The page states that the competition has completed, that the leaderboard reflects the final standings, and that the private leaderboard is calculated with approximately 45% of the test data. Team-member and write-up links were read from the rendered row markup.
+notes: The page states that the competition has completed, that the leaderboard reflects the final standings, and that the private leaderboard is calculated with approximately 45% of the test data. Team-member and write-up links were read from the rendered row markup. Re-accessed on 2026-12-05 by plain HTTP, returning HTTP 200 with the title "LMSYS - Chatbot Arena Human Preference Predictions | Kaggle"; Kaggle renders the leaderboard client-side, so the standings rows were not re-verified on that date and the content basis remains the 2026-10-26 inspection.

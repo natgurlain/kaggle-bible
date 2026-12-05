@@ -13,4 +13,4 @@ locator_notes: Rules summary (Team Limits; Submission Limits); Competition-Speci
 access_status: accessible
 content_reviewed: true
 license: null
-notes: Full rules text read directly on 2026-10-26. Historical contest terms, not legal advice or a statement of current data-use rights.
+notes: Full rules text read directly on 2026-10-26. Historical contest terms, not legal advice or a statement of current data-use rights. Re-accessed on 2026-12-05 by plain HTTP, returning HTTP 200 with the title "LMSYS - Chatbot Arena Human Preference Predictions | Kaggle"; Kaggle renders the body client-side, so the page text was not re-verified on that date and the content basis remains the 2026-10-26 inspection.
