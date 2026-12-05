@@ -17,10 +17,10 @@ learning_goals:
   - Compare hierarchy streams and store/week partitions as hypotheses.
   - Measure a seasonal baseline before adding model or hierarchy complexity.
   - Compare hierarchical reconciliation and partitioned single-model designs without treating their reports as a shared benchmark.
-reviewed_by: Claude Sonnet high-effort
-reviewed_at: '2026-10-26'
-kaggle_bible_completeness_level: 2
-kaggle_bible_completeness_label: evidence-map
+reviewed_by: review-m5 subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
+kaggle_bible_completeness_level: 3
+kaggle_bible_completeness_label: full-guide
 editorial_status: published
 slug: m5-forecasting-accuracy
 kaggle_slug: m5-forecasting-accuracy

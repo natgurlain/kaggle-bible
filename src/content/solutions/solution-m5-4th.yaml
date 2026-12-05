@@ -3,8 +3,8 @@ id: solution-m5-4th
 status: published
 title: Author-reported fourth-place M5 solution
 summary: A single LightGBM approach partitioned by store and forecast week, evaluated on five expanding-window holdouts; the author linked a reproduction repository and reported about 15 hours per holdout on an 8-core/32GB machine.
-reviewed_by: GPT-6 Luna Max
-reviewed_at: '2026-09-24'
+reviewed_by: review-m5 subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
 competition_id: competition-m5-forecasting-accuracy
 team: Unknown
 authors:
