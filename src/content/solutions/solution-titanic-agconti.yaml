@@ -153,7 +153,7 @@
     },
     {
       "id": "compute-note-01",
-      "statement": "The SVM block's code comments warn that some feature-pair configurations, for example columns [7,3], \"could take over an hour to calculate\".",
+      "statement": "The SVM block's code comments warn that some feature-pair configurations, for example columns [3,6], \"could take over an hour to calculate\".",
       "kind": "source-reported",
       "evidence": [
         {
