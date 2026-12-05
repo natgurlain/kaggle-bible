@@ -1,0 +1,41 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siim-isic-4th-writeup
+title: "Justification and 4th place Solution Overview — SIIM-ISIC Melanoma Classification (Atagi Yuya)"
+url: "https://www.kaggle.com/competitions/siim-isic-melanoma-classification/writeups/atagi-yuya-justification-and-4th-place-solution-ov"
+kind: author-writeup
+authors:
+  - "tacorice (atagiyuya)"
+published_at: "2020-08-19"
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Solution Writeup labelled "4th place · Aug 19, 2020"; inspected on
+  2026-12-04 through the r.jina.ai rendering proxy. Authorship is page-self:
+  the author block lists atagiyuya (display name tacorice), marked Topic
+  Author and "4th in this Competition"; the Citation block reads "tacorice.
+  Justification and 4th place Solution Overview. ... 2020. Kaggle". The
+  team name "Atagi Yuya" comes from the leaderboard. Sections used: the
+  original post (submission-selection reasoning: three models submitted —
+  (1) best score, (2) blend of best + CV-considered model, (3) blend of
+  non-best + CV-considered model; model (3) placed 4th and (1) was worst;
+  "Trust CV"; the best public-scoring models tend to be low-sensitivity and
+  overfit the public leaderboard) and the topic-author reply to a
+  detail-requesting commenter with the exact setup (2017-2018-2019+2020
+  TFRecords from cdeotte; 384x384; efficientnet-b6; binary
+  crossentropy; Adam; seed 42; TTA 15; head architecture referencing
+  ajaykumar7778/efficientnet-cv; blend with paklau9/minmax-highest-public-lb-
+  9619 scoring 0.9596 public / 0.9476 private). A competition-host comment
+  in the thread (Jochen Weber) points to the successor isic-2024-challenge
+  on Kaggle and refers to this event as "the last (2020 SIIM-ISIC) Melanoma
+  challenge"; the host comment is used only for that lineage fact.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the 4th-place team. The original post is
+  mostly selection rationale rather than a pipeline; the pipeline details
+  come from the author's reply. The author notes people suspected the
+  account of being a bot and that the 4th private score was not the best
+  public model; both statements are recorded as the author's own framing.
+  No repository is linked from this write-up.

@@ -1,0 +1,33 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siim-isic-meta-inventory
+title: "Kaggle meta-Kaggle competition inventory — SIIM-ISIC Melanoma Classification row"
+url: "https://www.kaggle.com/datasets/kaggle/meta-kaggle"
+kind: official-competition
+authors:
+  - "Kaggle (meta-Kaggle dataset)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: "dataset version 2322 (inventory snapshot 2026-09-22)"
+locator_notes: >-
+  data/competition-inventory.csv row id=20270 in this repository, backed by
+  data/competition-inventory.manifest.json (meta-Kaggle Competitions.csv
+  version 2322, snapshot 2026-09-22, sha256 fbc760cd…67aab). The Kaggle
+  dataset page itself was not re-fetched during this review; the repository
+  inventory is the registered artifact.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Inventory facts used here: metric MCAUC ("Mean Columnwise Area Under
+  Receiver Operating Characteristic Curve"), direction maximize; enabled
+  2020-05-27T22:00:49Z; deadline 2020-08-17T23:59:00Z; record state closed;
+  reward USD 30,000 across 3 prizes; maximum team size 5; 3,308 teams; 4,110
+  competitors; 101,845 submissions. Registered following the IEEE and
+  home-credit meta-inventory precedent. The overview page's participation
+  widgets match these counts; the SIIM host page reports slightly higher
+  figures (3,314 teams / 4,120 competitors / 102,544 submissions), recorded
+  with provenance rather than reconciled. The overview's Evaluation prose says
+  "area under the ROC curve" while its metric tag and this inventory name
+  MCAUC; the naming difference is recorded as an unresolved question in the
+  guide, not resolved here.

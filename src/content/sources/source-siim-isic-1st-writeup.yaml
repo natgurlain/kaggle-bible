@@ -1,0 +1,36 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siim-isic-1st-writeup
+title: "1st place solution — SIIM-ISIC Melanoma Classification (All Data Are Ext)"
+url: "https://www.kaggle.com/competitions/siim-isic-melanoma-classification/writeups/all-data-are-ext-1st-place-solution"
+kind: author-writeup
+authors:
+  - "Bo Liu (boliu0)"
+  - "Qishen Ha (haqishen)"
+  - "Gary (garybios)"
+published_at: "2020-08-27"
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Solution Writeup labelled "1st place · Aug 27, 2020"; inspected on
+  2026-12-04 through the r.jina.ai rendering proxy (first fetch was partial;
+  re-fetched with the full author block). Sections used: "How we survived the
+  shake" (validation and LB-variance rationale, cv_all/cv_2020, ensemble
+  table), "TPU vs GPU, TF vs torch", "Models" (backbones, input sizes),
+  "Meta data" (14 metadata features), "Targets" (9-class diagnosis mapping),
+  "Augmentations" (Albumentations code), "Post processing" (rank averaging),
+  "Code" (repository link). Authorship is page-self: the Authors block lists
+  boliu0, haqishen, garybios; the Citation block reads "Bo, Qishen Ha, Gary.
+  1st place solution. ... 2020. Kaggle"; the topic author is Bo (boliu0).
+  Topic-author comment replies are used only for details the authors state.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the 1st-place team. Reports cv_all=0.9845,
+  cv_2020=0.9600, public=0.9442, private=0.9490 for Ensemble 1 (1st place)
+  and cv_2020=0.9638, public=0.9494, private=0.9481 for Ensemble 2,
+  annotated "(3rd place)"; all scores 5-fold with TTA x8. Comment thread
+  (151 comments) includes author replies on lr/scheduler, ensembling (simple
+  rank average, no level-2 model), and the "deepfake drama" context; other
+  commenters are not used as evidence.

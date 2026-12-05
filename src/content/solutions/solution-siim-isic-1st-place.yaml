@@ -1,0 +1,303 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-siim-isic-1st-place
+status: in-review
+title: "First-place SIIM-ISIC solution - multi-year validation, diagnosis-as-target, and rank-averaged EfficientNet ensemble"
+summary: >-
+  Bo Liu, Qishen Ha, and Gary ("All Data Are Ext") trained an 18-model
+  EfficientNet/ResNeXt/ResNest ensemble on combined 2018+2019+2020 ISIC data,
+  validated with 5-fold CV over the pooled data (cv_all) plus a 2020-only
+  sanity metric (cv_2020), replaced the binary target with a 9-class diagnosis
+  target under cross-entropy, and combined models by averaging probability
+  ranks; the selected ensemble scored 0.9490 on the private leaderboard.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-siim-isic-melanoma-classification
+team: All Data Are Ext
+authors:
+  - "Bo Liu (boliu0)"
+  - "Qishen Ha (haqishen)"
+  - "Gary (garybios)"
+source_ids:
+  - source-siim-isic-1st-writeup
+  - source-siim-isic-1st-paper
+  - source-siim-isic-1st-code
+  - source-siim-isic-official-leaderboard
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-siim-isic-official-leaderboard
+scores:
+  - metric_id: mcauc
+    value: 0.949
+    split: private-lb
+    configuration: "Selected submission (Ensemble 1, optimized on cv_all), 5-fold with TTA x8; final private leaderboard row for All Data Are Ext."
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: mcauc
+    value: 0.9442
+    split: public-lb
+    configuration: "Ensemble 1 public leaderboard score as reported in the write-up ensemble table."
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: mcauc
+    value: 0.9845
+    split: local-cv
+    configuration: "cv_all for Ensemble 1: 5-fold CV on combined 2018+2019+2020 data; the pooled metric the team used for selection."
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: mcauc
+    value: 0.96
+    split: local-cv
+    configuration: "cv_2020 for Ensemble 1: 5-fold CV on 2020 data only; the paper reports the winning submission at 0.9600 CV."
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: mcauc
+    value: 0.9638
+    split: local-cv
+    configuration: "cv_2020 for Ensemble 2 (optimized on cv_2020); not selected."
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: mcauc
+    value: 0.9494
+    split: public-lb
+    configuration: "Ensemble 2 public leaderboard score; not selected."
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: mcauc
+    value: 0.9481
+    split: private-lb
+    configuration: "Ensemble 2 private leaderboard score, annotated '(3rd place)' in the write-up; the team did not submit this ensemble."
+    fold_summary: null
+    claim_id: final-01
+validation:
+  strategy: custom
+  details: >-
+    5-fold cross-validation on combined 2018+2019+2020 data, using Chris
+    Deotte's triple stratified leak-free folds; the team tracks two metrics:
+    cv_all (pooled data, described as much more stable) and cv_2020 (2020
+    data only, a sanity check). The prior-year data carries a materially
+    higher positive rate (paper: 17.85% vs 1.76% in 2020), which the team
+    credits for AUC stability. Public LB feedback was not used in model
+    development; single-model LB-CV correlation was described as essentially
+    zero.
+  source_ids:
+    - source-siim-isic-1st-writeup
+    - source-siim-isic-1st-paper
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - test-time-augmentation
+  - rank-averaging
+  - out-of-fold
+resources:
+  - id: training
+    scope: training
+    hardware_class: multi-gpu
+    accelerator_model: NVIDIA Tesla V100
+    accelerator_count: 8
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: resources-training-01
+reproducibility:
+  code_url: https://github.com/haqishen/SIIM-ISIC-Melanoma-Classification-1st-Place-Solution
+  code_revision: null
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    MIT-licensed repository inspected as text on 2026-12-04 (GitHub API
+    metadata plus README); not executed. The README pins Python 3.6.9, CUDA
+    10.2.89, cuDNN 7.6.5 and downloads Chris Deotte's resized jpeg datasets
+    (jpeg-isic2019-* and jpeg-melanoma-* at 512/768/1024). Competition data
+    use is restricted to CC BY-NC 4.0 non-commercial purposes by the official
+    rules; no weights or data were downloaded.
+claims:
+  - id: validation-01
+    statement: >-
+      The team validated on combined 2018+2019+2020 data (train and
+      validation) because the 2020 test set and training split are too small
+      and too positive-sparse for stable AUC; they tracked cv_all (pooled) as
+      the stable selection metric and cv_2020 as a sanity check, using Chris
+      Deotte's triple stratified leak-free folds.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-1st-writeup
+        locator: "'How we survived the shake' section"
+        support_summary: >-
+          "To have stable validation, we used 2018+2019+2020's data for both
+          train and validation. We track two cv scores, cv_all and cv_2020.
+          The former is much more stable than the latter." The section also
+          states the test set is very small with a very small positive
+          proportion, so public LB has huge variance.
+      - source_id: source-siim-isic-1st-paper
+        locator: "Section 2, Validation strategy"
+        support_summary: >-
+          The paper describes 5-fold CV on the combined data (cv_all), notes
+          33k training images with 1.76% positives versus 25k prior-year
+          images with 17.85% positives, and states public LB scores were not
+          used in model development.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Applies when auxiliary same-domain data with a higher positive rate is available and can be pooled without leakage."
+    limitations: "The exact stratification variables of Deotte's triple stratified folds are not detailed in the inspected sources; cv_all is not comparable to a 2020-only CV number."
+  - id: target-01
+    statement: >-
+      Using the 9-class diagnosis label with cross-entropy instead of the
+      binary target with BCE boosted scores by about 0.01; 2020 diagnosis
+      labels were manually mapped onto the 2019 label set (e.g., seborrheic
+      keratosis/lichenoid keratosis/solar lentigo/lentigo NOS to BKL, nevus to
+      NV, melanoma to MEL), and predictions used the MEL class softmax
+      probability.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-1st-writeup
+        locator: "'Targets' section and mapping code block"
+        support_summary: >-
+          "We find that using diagnosis as targets with cross entropy loss
+          instead of binary target with BCE loss can boost score by ~0.01."
+          The section lists the 2020-to-2019 label mapping and states
+          prediction takes the MEL class's softmax probability.
+      - source_id: source-siim-isic-1st-paper
+        locator: "Section 3, Model architecture and metadata"
+        support_summary: >-
+          The paper states the classification model's last layer has
+          9-dimensional output trained with cross-entropy loss, and that AUC
+          and submission use the MEL class probability.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Requires a richer multi-class label set than the binary target, plus a manual or documented label mapping across data years."
+    limitations: "The ~0.01 gain is reported without an ablation table in the inspected sources; Table 2 of the paper did not render."
+  - id: ensemble-01
+    statement: >-
+      The final system is an 18-model ensemble (EfficientNet B3-B7,
+      se_resnext101, resnest101; some models with 14 metadata features;
+      inputs 384-896 read from Chris Deotte's resized jpegs) combined by
+      ranking each model/fold's probabilities to uniform [0,1] and averaging
+      them (rank averaging, implemented as df['pred'].rank(pct=True)).
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-1st-writeup
+        locator: "'Models', 'Meta data', and 'Post processing' sections"
+        support_summary: >-
+          The Models section lists the backbones, the with/without-metadata
+          split, and input sizes 384-896 from Deotte's resized jpgs; the Meta
+          data section describes 14 metadata features from public notebooks;
+          the Post processing section gives the rank(pct=True) code for
+          ensembling folds and models.
+      - source_id: source-siim-isic-1st-paper
+        locator: "Section 5, Ensemble"
+        support_summary: >-
+          "The final ensemble is a simple average of the 18 models'
+          probability ranks. In other words, we transform each model's
+          probability predictions to uniform [0,1] before averaging them."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Rank averaging is presented for combining heterogeneous models/folds whose probability distributions differ."
+    limitations: "The inspected sources do not ablate rank averaging against plain probability averaging; the gain of each ensemble member is not isolated."
+  - id: final-01
+    statement: >-
+      Ensemble 1 (optimized on cv_all) scored cv_all=0.9845, cv_2020=0.9600,
+      public=0.9442, private=0.9490 and won; Ensemble 2 (optimized on
+      cv_2020) scored cv_2020=0.9638, public=0.9494, private=0.9481,
+      annotated "(3rd place)" but not submitted; the best single model had
+      cv_2020=0.9481; all reported scores are 5-fold with TTA x8.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-1st-writeup
+        locator: "Ensemble table in 'How we survived the shake'"
+        support_summary: >-
+          The table states "Ensemble 1: cv_all=0.9845, cv_2020=0.9600,
+          public=0.9442, private=0.9490 (1st place)" and "Ensemble 2:
+          cv_2020=0.9638, public=0.9494, private=0.9481 (3rd place)", with
+          "All scores above are 5 fold, TTAx8."
+      - source_id: source-siim-isic-official-leaderboard
+        locator: "Final private leaderboard, rank 1 row"
+        support_summary: "The rendered private leaderboard shows All Data Are Ext at rank 1 with 0.9490."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Scores are the team's reported values at access time; leaderboard rounding is to four decimals."
+    limitations: "The '(3rd place)' annotation on Ensemble 2 is the authors' counterfactual remark; the inspected sources do not explain how it was computed, and 0.9481 would slot below the actual 3rd-place 0.9484."
+  - id: augmentation-01
+    statement: >-
+      Training augmentation used Albumentations with Transpose (p=0.5),
+      ShiftScaleRotate (shift 0.1, scale 0.1, rotate 15 degrees, p=0.85),
+      Resize, Cutout (37.5% side, one hole, p=0.7), and Normalize; validation
+      transforms were Resize plus Normalize; all reported scores use TTA x8.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-1st-writeup
+        locator: "'Augmentations' section code blocks and the 5-fold/TTA note"
+        support_summary: >-
+          The write-up shows the training and validation transform pipelines
+          and states all ensemble scores are 5 fold, TTAx8.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Augmentation parameters were tuned one by one and then fixed for the rest of the competition (topic-author comment reply)."
+    limitations: "No per-augmentation ablation is documented in the inspected sources."
+  - id: resources-training-01
+    statement: >-
+      All training was done on NVIDIA Tesla V100 GPUs in mixed precision with
+      up to 8 GPUs in parallel; batch size was 64 for all models; the
+      schedule was cosine annealing with one warm-up epoch (warm-up LR one
+      tenth of the initial LR), 15 epochs for most models and 18 for Model 1,
+      with initial learning rates between 1e-4 and 3e-4.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-1st-paper
+        locator: "Section 4, Augmentations and training setup"
+        support_summary: >-
+          "All training were done on NVIDIA Tesla V100 GPUs in mixed
+          precision. Up to 8 GPUs were used in parallel." The section also
+          gives the cosine-annealing-with-warm-up schedule, batch size 64,
+          15/18 epochs, and the 1e-4 to 3e-4 initial LR range.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Paper-reported training configuration for the 18-model ensemble."
+    limitations: "Total GPU-hours and the full experiment budget across the competition are not reported."
+  - id: lb-variance-01
+    statement: >-
+      The team described the public leaderboard as having huge variance (small
+      test set with very few positives), reported single-model LB-CV
+      correlation as essentially zero, observed that larger ensembles made the
+      LB steadily more stable, and attributed the high public-LB scores of
+      TPU/TF notebooks to public-LB luck rather than better models.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-1st-writeup
+        locator: "'How we survived the shake' and 'TPU vs GPU, TF vs torch' sections"
+        support_summary: >-
+          The write-up states "Our single model's LB-cv correlation is
+          essential 0, but the bigger the ensemble, the more stable the LB"
+          and that TPU/TF notebooks' high LB scores "are due to better luck
+          with the public LB."
+      - source_id: source-siim-isic-1st-paper
+        locator: "Section 2, Validation strategy"
+        support_summary: >-
+          The paper states that throughout the competition the team did not
+          use public LB score feedback in any way when developing models.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Context specific to a competition with a small, positive-sparse public test slice."
+    limitations: "The claim describes the team's assessment; the inspected sources do not quantify the public-LB standard deviation for this competition."
+unsuccessful_attempts:
+  - description: >-
+      Optimizer and scheduler alternatives were tried but produced no
+      meaningful difference; the team kept warmup plus cosine annealing with
+      Adam through the end of the competition.
+    claim_id: validation-01
+    conditions: "Reported by the topic author in a comment reply; no numeric comparison is given."
+transfer_limits:
+  - >-
+    The cv_all scheme depends on pooling auxiliary same-domain years with a
+    materially higher positive rate; without such data the same stability
+    gain is not established.
+  - >-
+    The diagnosis-as-target gain (~0.01) was measured with a 9-class mapped
+    label set in this multi-year setting; tasks without a richer label
+    hierarchy get no documented benefit.
+  - >-
+    Rank averaging was combined with a large heterogeneous ensemble; its
+    isolated contribution is not ablated in the inspected sources.

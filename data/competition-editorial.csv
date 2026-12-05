@@ -8,6 +8,6 @@ id,completeness_level,editorial_status,priority,work_order,learning_path_stage,g
 18599,2,published,path,7,intermediate,m5-forecasting-accuracy,Claude Sonnet high-effort,2026-10-26,Reviewed Level 2 evidence map; actual-data project verified for one recorded run.
 14242,1,queued,path,8,advanced,,,,Advanced tabular case: temporal behavior, sparse identifiers, and distribution shift.
 12500,1,queued,path,9,advanced,,,,Advanced text case: composite metric and subgroup diagnostics.
-20270,1,queued,path,10,advanced,,,,Advanced vision case: imbalance, external data, and rank averaging.
+20270,2,in-review,path,10,advanced,siim-isic-melanoma-classification,,,"Draft Level 2 evidence map from the 1st-4th place write-ups, the 1st-place team's arXiv paper, the SIIM host summary, official pages, and solution repositories (sources inspected 2026-12-04); draft PR open; pending exact-head independent review; no reproduction."
 13836,1,queued,path,11,advanced,,,,Advanced vision case: domain-specific pretraining and ensemble diversity.
 66631,2,published,path,12,advanced,lmsys-chatbot-arena,Claude Sonnet high-effort,2026-10-26,Reviewed Level 2 LLM-era evidence map; guide only with no learner project.

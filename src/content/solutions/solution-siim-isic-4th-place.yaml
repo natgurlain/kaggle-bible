@@ -1,0 +1,156 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-siim-isic-4th-place
+status: in-review
+title: "Fourth-place SIIM-ISIC solution - EfficientNet-B6 at 384x384 with CV-driven selection and notebook blending"
+summary: >-
+  Yuya Atagi ("tacorice", solo) trained an EfficientNet-B6 at 384x384 on
+  2017-2020 ISIC TFRecords with BCE and TTA 15, selected among submissions by
+  cross-validation rather than public-LB score, and blended with a high-public
+  notebook; the selected blend scored 0.9596 public / 0.9476 private and
+  placed 4th.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-siim-isic-melanoma-classification
+team: Atagi Yuya
+authors:
+  - "tacorice (atagiyuya)"
+source_ids:
+  - source-siim-isic-4th-writeup
+  - source-siim-isic-official-leaderboard
+rank:
+  value: 4
+  basis: official-final-private
+  source_id: source-siim-isic-official-leaderboard
+scores:
+  - metric_id: mcauc
+    value: 0.9476
+    split: private-lb
+    configuration: "Submitted blend of the author's EfficientNet-B6 model with paklau9/minmax-highest-public-lb-9619; matches the leaderboard rank-4 row."
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: mcauc
+    value: 0.9596
+    split: public-lb
+    configuration: "Public LB score of the submitted blend as reported in the write-up."
+    fold_summary: null
+    claim_id: final-01
+validation:
+  strategy: null
+  details: >-
+    The write-up does not document the fold structure; the author states CV
+    was run at multiple image resolutions with 384x384 best, and that model
+    selection was based on CV results ("Trust CV"). The referenced base
+    notebook (ajaykumar7778/efficientnet-cv) was not inspected during this
+    review, so its split is not claimed here.
+  source_ids:
+    - source-siim-isic-4th-writeup
+techniques:
+  - convolutional-network
+  - test-time-augmentation
+  - blending
+resources:
+  - id: training
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    No repository is linked from the write-up; the pipeline is described only
+    through the author's comment reply (configuration list) and references to
+    public notebooks (ajaykumar7778/efficientnet-cv,
+    paklau9/minmax-highest-public-lb-9619), which were not inspected during
+    this review. Hardware is not stated.
+claims:
+  - id: approach-01
+    statement: >-
+      The author's model was EfficientNet-B6 at 384x384 on 2017-2018-2019+
+      2020 TFRecords (Chris Deotte), with binary crossentropy, Adam, seed 42,
+      and TTA 15; the head architecture referenced
+      ajaykumar7778/efficientnet-cv; the submitted blend combined it with
+      paklau9/minmax-highest-public-lb-9619 and scored 0.9596 public / 0.9476
+      private.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-4th-writeup
+        locator: "Topic-author reply to a detail-requesting commenter"
+        support_summary: >-
+          The reply lists the data (2017-2018-2019+2020 TFRecords), image
+          size (384x384), model (efficientnet-b6), loss (binary
+          crossentropy), optimizer (Adam), seed (42), TTA (15), the
+          ajaykumar7778/efficientnet-cv reference for the head, and the blend
+          with paklau9/minmax-highest-public-lb-9619 scoring 0.9596 public /
+          0.9476 private.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Details come from a comment reply rather than a structured write-up; no ablation is provided."
+    limitations: "Fold structure, training length, and augmentation details are not documented; the referenced notebooks were not inspected."
+  - id: selection-01
+    statement: >-
+      The author submitted three models - (1) the best-scoring model, (2) a
+      blend of the best model with a CV-considered model, and (3) a blend of a
+      non-best model with a CV-considered model - and model (3) placed 4th
+      while (1) was the worst; the author concludes the highest public-scoring
+      models tend to be low-sensitivity and overfit the public leaderboard,
+      and advises trusting CV.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-4th-writeup
+        locator: "Original post"
+        support_summary: >-
+          The post describes the three submissions and their outcomes, states
+          model (3) got 4th place and (1) was the worst, and gives the
+          "Trust CV" advice with the observation about public-LB
+          overfitting.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "One competition's private leaderboard; the author's framing, not a controlled experiment."
+    limitations: "The post does not quantify sensitivity or give per-model private scores beyond the ranking remark."
+  - id: final-01
+    statement: >-
+      The official final private leaderboard shows "Atagi Yuya" at rank 4
+      with 0.9476, matching the write-up's reported private score for the
+      submitted blend.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-official-leaderboard
+        locator: "Final private leaderboard, rank 4 row"
+        support_summary: >-
+          The rendered private leaderboard shows Atagi Yuya at rank 4 with
+          0.9476.
+      - source_id: source-siim-isic-4th-writeup
+        locator: "Topic-author reply"
+        support_summary: >-
+          The reply reports the blend's private score as 0.9476.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Leaderboard rounding is to four decimals as displayed."
+    limitations: "The leaderboard row does not attribute the score to pipeline components."
+unsuccessful_attempts:
+  - description: >-
+      The author's best-CV model (submission 1) was the worst of the three
+      submitted models on the private leaderboard; the author interprets this
+      as evidence that models tuned to the public leaderboard overfit and
+      advises trusting CV instead.
+    claim_id: selection-01
+    conditions: "Single-competition observation from the author's own submissions."
+transfer_limits:
+  - >-
+    The selection lesson (trust CV over public-LB fit) is one practitioner's
+    read of a single shake-up; it is not a controlled result and depends on
+    this competition's small positive-sparse test slice.
+  - >-
+    The pipeline details rest on a comment reply; without the referenced
+    notebooks' code, the exact fold and training configuration remain
+    unverified.
