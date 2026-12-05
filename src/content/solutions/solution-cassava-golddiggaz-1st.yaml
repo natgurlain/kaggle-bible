@@ -1,0 +1,229 @@
+schema_version: 1
+id: solution-cassava-golddiggaz-1st
+status: published
+title: Cassava Leaf Disease Classification — 1st place solution (golddiggaz)
+summary: >-
+  A four-model ensemble combining ResNeXt50_32x4d, ViT-B/16, EfficientNet-B4 NoisyStudent, and Google's CropNet MobileNetV3, each trained with 5-fold CV on a shared partition, blended by staged probability averaging. The authors credit the cassava-specific CropNet checkpoint with bringing ensemble diversity and a significant boost, and report public 91.36% / private 91.32%; the official final leaderboard confirms rank 1 at 0.9132.
+reviewed_by: review-cassava subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
+competition_id: competition-cassava-leaf-disease-classification
+team: golddiggaz
+authors:
+  - hiarsl
+  - jannish
+  - sebastiangnther
+source_ids:
+  - source-cassava-1st
+  - source-cassava-leaderboard
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-cassava-leaderboard
+scores:
+  - metric_id: categorization-accuracy
+    value: 0.9132
+    split: private-lb
+    configuration: Final four-model ensemble, official final leaderboard entry for team golddiggaz
+    fold_summary: null
+    claim_id: rank-01
+  - metric_id: categorization-accuracy
+    value: 0.9136
+    split: public-lb
+    configuration: Final four-model ensemble, author-reported public leaderboard score
+    fold_summary: null
+    claim_id: result-01
+  - metric_id: categorization-accuracy
+    value: 0.895
+    split: private-lb
+    configuration: Standalone EfficientNet-B4 NoisyStudent leaderboard test as reported by the authors
+    fold_summary: null
+    claim_id: result-02
+  - metric_id: categorization-accuracy
+    value: 0.894
+    split: public-lb
+    configuration: Standalone EfficientNet-B4 NoisyStudent leaderboard test as reported by the authors
+    fold_summary: null
+    claim_id: result-02
+  - metric_id: categorization-accuracy
+    value: 0.894
+    split: private-lb
+    configuration: Standalone 'MobileNet' leaderboard test as reported by the authors (the write-up does not state whether this is the CropNet checkpoint)
+    fold_summary: null
+    claim_id: result-02
+  - metric_id: categorization-accuracy
+    value: 0.895
+    split: public-lb
+    configuration: Standalone 'MobileNet' leaderboard test as reported by the authors (the write-up does not state whether this is the CropNet checkpoint)
+    fold_summary: null
+    claim_id: result-02
+  - metric_id: categorization-accuracy
+    value: 0.888
+    split: private-lb
+    configuration: Standalone ViT leaderboard test as reported by the authors
+    fold_summary: null
+    claim_id: result-02
+  - metric_id: categorization-accuracy
+    value: 0.89
+    split: public-lb
+    configuration: Standalone ViT leaderboard test as reported by the authors (reported as approximately 89.0%)
+    fold_summary: null
+    claim_id: result-02
+validation:
+  strategy: null
+  details: "The write-up reports 5-fold CV for every model on a shared data partition ('same data partitioning as for the other trained models'): ResNeXt50 for 15 epochs keeping the best validation-accuracy model, ViT-B/16 for 10 epochs keeping each fold's best model, and EfficientNet-B4 for 20 epochs with early stopping and best-epoch weight restoration, plus a final 14-epoch run on the whole competition dataset. Whether the folds were stratified by label is not stated. The ensemble combination was selected because it achieved a higher CV score than other combinations."
+  source_ids:
+    - source-cassava-1st
+techniques:
+  - convolutional-network
+  - transformer
+  - training-augmentation
+  - test-time-augmentation
+  - blending
+resources:
+  - id: run-resnext-gpu
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: compute-01
+  - id: run-vit-tpu
+    scope: training
+    hardware_class: tpu
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: compute-01
+  - id: run-efficientnet-b4-tpu
+    scope: training
+    hardware_class: tpu
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: compute-01
+reproducibility:
+  code_url: https://www.kaggle.com/jannish/final-version-inference
+  code_revision: null
+  status: code-available
+  reproduction_ids: []
+  notes: "The write-up links an inference notebook (jannish/final-version-inference) and three training notebooks: ResNeXt50 on GPU (hiarsl/cassava-leaf-disease-resnext50), ViT on TPU (sebastiangnther/cassava-leaf-disease-vit-tpu-training), and EfficientNet-B4 on TPU (jannish/cassava-leaf-disease-efficientnetb4-tpu). Historical Kaggle notebooks from 2021 may have dependency drift; code was inspected only as links, not executed."
+claims:
+  - id: approach-01
+    statement: "The winning submission was an ensemble of four different models: ResNeXt50_32x4d at 512x512, ViT-B/16 with ImageNet weights at 384x384, EfficientNet-B4 with NoisyStudent weights at 512x512, and the CropNet MobileNetV3 checkpoint from TensorFlow Hub. The team's stated strategy was 'to test as many models as possible and spend less time on fine-tuning' in order to have many diverse models for ensembling rather than some highly tuned ones."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-1st
+        locator: "Summary; 'Detailed information about the configuration & fine-tuning of our used models' section"
+        support_summary: "The write-up names the four ensemble members, their backbones, input sizes, and the diversity-first strategy."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Single-competition report by the winning team; component contributions are not isolated beyond the standalone leaderboard tests and the CropNet conclusion."
+    limitations: "The write-up does not report per-fold scores, seeds, or exact augmentation parameters beyond the listed transforms."
+  - id: pretrain-01
+    statement: "The ensemble included Google's CropNet MobileNetV3 classifier from TensorFlow Hub (cassava_disease_V1/2), which was trained specifically for cassava leaf disease detection. The team used it without additional fine-tuning, center-cropping their 512x512 training images before the model's 224x224 rescale to retain detail, and cached the TF Hub model for offline inference. The authors thank hengck23 for a discussion post that brought the model to their attention, and conclude that CropNet 'brought a lot of diversity to our ensemble' and that 'the ensembles that used this model brought a significant boost on the leaderboard', although it did not perform best as a standalone model."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-1st
+        locator: "CropNet section; concluding paragraph on the key to victory; acknowledgements"
+        support_summary: "The write-up describes the CropNet checkpoint, the no-fine-tuning decision, the center-crop preprocessing, the caching step, and the authors' attribution of the ensemble boost to CropNet diversity."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Authors' conclusion from one competition; no ablation isolating CropNet's contribution beyond comparing ensembles with and without it."
+    limitations: "The write-up does not document the provenance of the CropNet checkpoint or whether its pretraining data overlapped the competition test set; community questions about this remain unresolved."
+  - id: cv-01
+    statement: "Each of the three trained models used 5-fold CV on a shared data partition: ResNeXt50 for 15 epochs keeping the best validation-accuracy model; ViT-B/16 for 10 epochs keeping each fold's best model; EfficientNet-B4 for 20 epochs with early stopping and best-epoch weight restoration, plus a final 14-epoch run on the whole competition dataset. The submitted combination was chosen because it achieved a higher CV score than other combinations, which sometimes scored slightly better on the public leaderboard."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-1st
+        locator: "ResNeXt, ViT, and EfficientNet configuration bullets; ensembling paragraph"
+        support_summary: "The write-up states the fold count, epoch budgets, checkpoint selection rules, and the CV-based combination choice."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Fold stratification is not stated; exact seeds and fold assignments are not published."
+    limitations: "Per-fold scores are not reported, so fold variance cannot be assessed from the write-up."
+  - id: tta-01
+    statement: "For EfficientNet-B4 inference the team used simple test-time augmentations (flip, rotate, transpose): four overlapping 512x512 patches cropped from the 800x600 images with two augmentations applied to each patch, plus two additional unaugmented center-crop patches, and averaged all tile predictions."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-1st
+        locator: "EfficientNet-B4 configuration bullet on inference"
+        support_summary: "The write-up describes the patch layout, augmentation counts, and averaging for the B4 TTA pipeline."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "TTA was applied to the EfficientNet-B4 member; the write-up states inference for ResNeXt and ViT used validation-style transforms rather than this patch TTA."
+    limitations: "The exact number of augmented tiles is ambiguous in the text ('2 augmentations to each patch' plus 'two additional center-cropped patches')."
+  - id: result-01
+    statement: "The authors report a final public leaderboard score of 91.36% and a private leaderboard score of 91.32% for the four-model ensemble."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-1st
+        locator: "Summary score sentence"
+        support_summary: "The write-up states both final scores explicitly."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported; the private value is consistent with the official final leaderboard."
+    limitations: "Public leaderboard position of the score is not stated in the write-up."
+  - id: result-02
+    statement: "The authors tested some models separately on the leaderboard and report public/private scores of 89.4%/89.5% for EfficientNet-B4, 89.5%/89.4% for 'MobileNet', and approximately 89.0%/88.8% for ViT."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-1st
+        locator: "Summary standalone-test sentence"
+        support_summary: "The write-up lists the three standalone leaderboard tests verbatim."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported leaderboard tests; the write-up does not state whether the 'MobileNet' test used the CropNet checkpoint."
+    limitations: "No standalone ResNeXt test is reported."
+  - id: rank-01
+    statement: "The official final leaderboard lists team golddiggaz (hiarsl, jannish, sebastiangnther) at rank 1 with a private score of 0.9132 after 131 entries."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-leaderboard
+        locator: "Rank 1 row of the final standings table"
+        support_summary: "The leaderboard row gives rank, team, members, score, and entry count."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Verified final standings."
+    limitations: "The leaderboard does not decompose the score by model."
+  - id: compute-01
+    statement: "The write-up links training notebooks titled 'ResNext50_32x4d (GPU Training)', 'ViT (TPU Training)', and 'EfficientNet B4 (TPU Training)', plus an inference notebook; no accelerator models, counts, memory, or runtimes are reported."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-1st
+        locator: "Notebook links section"
+        support_summary: "The notebook titles indicate GPU and TPU training runs; the resource record marks hardware details unknown because none are given."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Hardware classes are inferred only from notebook titles."
+    limitations: "No quantitative compute figures are available."
+  - id: failure-01
+    statement: "An ensemble approach stacking a gradient-boosted-tree classifier on top of the model predictions, including additional features such as the entropy of each model's prediction, did not generalize well enough and was abandoned."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-1st
+        locator: "Paragraph beginning 'One thing which didn't work out'"
+        support_summary: "The write-up explicitly reports the failed GBM stacking experiment."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Authors' report; experiment details (features, hyperparameters) are not given."
+    limitations: "No quantitative comparison between the GBM stack and the final blending is provided."
+unsuccessful_attempts:
+  - description: "Gradient-boosted-tree stack on top of the individual model predictions, optionally including extra features such as prediction entropy."
+    claim_id: failure-01
+    conditions: "Abandoned because the solution did not generalize well enough; feature set and hyperparameters not documented."
+transfer_limits:
+  - "Single-competition report; the ensemble advantage is not isolated per component except through the standalone leaderboard tests and the authors' CropNet comparison."
+  - "The CropNet checkpoint's pretraining provenance and possible overlap with the private test set are unresolved; if such overlap existed, part of the domain-pretraining advantage would not transfer to new data."
+  - "Historical notebooks may not run against current library versions without dependency work."

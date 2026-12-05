@@ -1,0 +1,189 @@
+schema_version: 1
+id: solution-cassava-t0m-3rd
+status: published
+title: Cassava Leaf Disease Classification — 3rd place solution (T0m)
+summary: >-
+  A pure-Vision-Transformer ensemble of three timm ViT models: vit_base_patch16_384 at 384x384 with 5x TTA (best single model, public 0.9059 / private 0.9028), two vit_base_patch16_224 variants adapted to 448x448 by splitting each augmented image into four 224x224 parts with attention-weighted averaging and a Multi-Dropout Linear head, combined by weighted averaging (public 0.9075 / private 0.9028). Trained with 5-fold StratifiedKFold on '2020 & 2019 data'; official final leaderboard confirms rank 3 at 0.9028.
+reviewed_by: review-cassava subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-05'
+competition_id: competition-cassava-leaf-disease-classification
+team: T0m
+authors:
+  - T0m
+source_ids:
+  - source-cassava-3rd
+  - source-cassava-3rd-code
+  - source-cassava-leaderboard
+rank:
+  value: 3
+  basis: official-final-private
+  source_id: source-cassava-leaderboard
+scores:
+  - metric_id: categorization-accuracy
+    value: 0.9028
+    split: private-lb
+    configuration: Final weighted-average ensemble of three ViT models, official final leaderboard entry for team T0m
+    fold_summary: null
+    claim_id: rank-01
+  - metric_id: categorization-accuracy
+    value: 0.9075
+    split: public-lb
+    configuration: Weighted-average ensemble of the three ViT models (author-reported)
+    fold_summary: null
+    claim_id: result-01
+  - metric_id: categorization-accuracy
+    value: 0.9028
+    split: private-lb
+    configuration: Best single model vit_base_patch16_384 with 5x TTA (author-reported)
+    fold_summary: null
+    claim_id: model-01
+  - metric_id: categorization-accuracy
+    value: 0.9059
+    split: public-lb
+    configuration: Best single model vit_base_patch16_384 with 5x TTA (author-reported)
+    fold_summary: null
+    claim_id: model-01
+  - metric_id: categorization-accuracy
+    value: 0.899
+    split: private-lb
+    configuration: Single vit_base_patch16_224 variant A (448x448 split adaptation, pattern A) (author-reported)
+    fold_summary: null
+    claim_id: model-02
+  - metric_id: categorization-accuracy
+    value: 0.903
+    split: public-lb
+    configuration: Single vit_base_patch16_224 variant A (448x448 split adaptation, pattern A) (author-reported)
+    fold_summary: null
+    claim_id: model-02
+  - metric_id: categorization-accuracy
+    value: 0.8952
+    split: private-lb
+    configuration: Single vit_base_patch16_224 variant B (448x448 split adaptation, pattern B, label smoothing alpha=0.01) (author-reported)
+    fold_summary: null
+    claim_id: model-02
+  - metric_id: categorization-accuracy
+    value: 0.9034
+    split: public-lb
+    configuration: Single vit_base_patch16_224 variant B (448x448 split adaptation, pattern B, label smoothing alpha=0.01) (author-reported)
+    fold_summary: null
+    claim_id: model-02
+validation:
+  strategy: stratified-kfold
+  details: "The write-up's settings section states 5-fold StratifiedKFold and 'Using 2020 & 2019 data'; the 2019 subset is not further defined in the write-up. Augmentation was kept simple (RandomResizedCrop, flips, transpose, ShiftScaleRotate, normalize) because larger images and richer augmentation were judged to overfit; the LR scheduler was LambdaLR. Exact fold assignments and seeds are not published."
+  source_ids:
+    - source-cassava-3rd
+techniques:
+  - transformer
+  - test-time-augmentation
+  - blending
+  - stratified-cross-validation
+resources:
+  - id: run-pipeline
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: https://github.com/TomYanabe/Cassava-Leaf-Disease-Classification
+  code_revision: 180c8c30ea6d5e91ae784b211746e466708a4df1
+  status: code-available
+  reproduction_ids: []
+  notes: "Repository inspected via the GitHub API on 2026-12-04: README states '3rd Place Solution', links the Kaggle write-up discussion (221150), an inference notebook, and saved-weight datasets; top-level tree contains main.py, config.yaml, src/, data/, and requirements.txt (default branch master, head commit 180c8c3 dated 2021-03-04). The repository declares no license file. The write-up also links the inference notebook tomyanabe/cassava-leaf-disease-classification (scriptVersionId 54882926). Code was inspected but not executed; historical dependencies may have drifted."
+claims:
+  - id: model-01
+    statement: "The final submission is an ensemble of three ViT models. The best single model, vit_base_patch16_384 at 384x384 with 5x TTA, scored public 0.9059 and private 0.9028. A 2021-03-02 update corrects an earlier mistake: vit_base_patch16_384's final layer is a simple linear layer, not multi-drop; the bug was found during the author's verification process."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-3rd
+        locator: "Summary; 'Model' section; [update 2021.03.02] note"
+        support_summary: "The write-up lists the model, input size, TTA count, and both scores, and records the correction in the update note."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported leaderboard scores; the private value matches the official final leaderboard entry for the ensemble."
+    limitations: "Training hyperparameters for this single model beyond image size and TTA are not detailed in the write-up."
+  - id: model-02
+    statement: "Two vit_base_patch16_224 variants were adapted to 448x448 input by dividing each augmented image into four 224x224 parts, feeding each part to the model, and combining them with a weighted average using weights calculated at the attention layer plus a Multi-Dropout Linear output head. Variant A ('weight calculation pattern A') scored public 0.9030 / private 0.8990; variant B ('weight calculation pattern B', label smoothing alpha=0.01) scored public 0.9034 / private 0.8952. The three models were combined by weighted averaging, scoring public 0.9075 / private 0.9028."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-3rd
+        locator: "'Model' section entries for vit_base_patch16_224 - A, vit_base_patch16_224 - B, and 'Weighted Averaging'"
+        support_summary: "The write-up describes the 448x448 split adaptation, both variants with scores, and the weighted-average combination."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported; 'pattern A' and 'pattern B' weight calculations are not further defined in the write-up."
+    limitations: "The exact weight-calculation formulas and training recipes for the two 224-based variants are not documented in the write-up."
+  - id: selection-01
+    statement: "The author tried a bunch of pretrained models and found ViT worked best on the public leaderboard. Larger image sizes improved the CV score, but the author judged this to be overfitting and dropped efficient-net and se-resnext variants with large image sizes early. DeiT was competitive but could not beat ViT; the author tried it late in the competition without enough time for tuning."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-3rd
+        locator: "Closing 'Model' paragraph; comment reply on DeiT vs ViT"
+        support_summary: "The write-up states the model-search outcome and the overfitting-driven early drop; the comment thread records the DeiT comparison."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author's judgment; CV numbers for the dropped large-image variants are not published."
+    limitations: "No quantitative CV table accompanies the selection narrative."
+  - id: data-01
+    statement: "The settings section states 5-fold StratifiedKFold and 'Using 2020 & 2019 data'; the write-up does not define which 2019 images were used or how they were merged with the 2020 competition data."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-3rd
+        locator: "'Some Settings' section"
+        support_summary: "The settings bullets state the fold scheme and the 2020+2019 data note verbatim."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "The 2019 data likely refers to the earlier Cassava Disease Classification competition, but the write-up does not say so explicitly."
+    limitations: "The extent and preparation of the 2019 data are undocumented in this source."
+  - id: submission-01
+    statement: "In a comment, the author reports the second selected submission was a ViT-only ensemble with label smoothing alpha=0.2 (no other model types), scoring public 0.9068 and private 0.9005, and notes it was not good on the private leaderboard."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-3rd
+        locator: "Comment thread reply about the 2nd selected submission"
+        support_summary: "The author's comment gives the composition and both scores of the alternate submission."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported in a comment thread."
+    limitations: "Composition details beyond 'ViT only' are not given."
+  - id: result-01
+    statement: "The author reports the weighted-average ensemble of the three ViT models scored 0.9075 on the public leaderboard and 0.9028 on the private leaderboard, matching the official final leaderboard entry."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-3rd
+        locator: "Summary section score sentences"
+        support_summary: "The write-up's summary states the ensemble public and private scores."
+      - source_id: source-cassava-leaderboard
+        locator: "Rank 3 row of the final standings table"
+        support_summary: "The leaderboard row confirms the private score of 0.9028."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported public score; private score corroborated by verified standings."
+    limitations: "The write-up does not state the averaging weights or the exact ensemble composition per submission."
+  - id: rank-01
+    statement: "The official final leaderboard lists team T0m (tomyanabe) at rank 3 with a private score of 0.9028 after 244 entries."
+    kind: source-reported
+    evidence:
+      - source_id: source-cassava-leaderboard
+        locator: "Rank 3 row of the final standings table"
+        support_summary: "The leaderboard row gives rank, team, score, and entry count."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Verified final standings."
+    limitations: "The leaderboard does not decompose the ensemble."
+unsuccessful_attempts:
+  - description: "EfficientNet and se-resnext variants trained at larger image sizes."
+    claim_id: selection-01
+    conditions: "Dropped early because larger images improved CV but were judged to overfit; CV values not published."
+  - description: "DeiT as the ensemble backbone."
+    claim_id: selection-01
+    conditions: "Tried late in the competition without enough tuning time; could not beat ViT."
+transfer_limits:
+  - "Single-competition report; the ViT-only ensemble result depends on the 2020-2021 timm/ViT ecosystem and on leaderboard conditions of that competition."
+  - "The '2020 & 2019 data' setting is not fully documented, so the external-data contribution cannot be isolated from this source."
+  - "The repository has no declared license, so reuse terms are unclear; code was inspected but not executed."

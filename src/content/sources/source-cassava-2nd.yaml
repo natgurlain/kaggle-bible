@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-cassava-2nd
+title: 2nd place solution write-up — Devon Stanfield (Cassava Leaf Disease Classification)
+url: https://www.kaggle.com/competitions/cassava-leaf-disease-classification/writeups/devon-stanfield-2nd-place-summary-of-approach
+kind: author-writeup
+authors:
+  - Devon Stanfield
+published_at: '2021-02-20'
+accessed_at: '2026-12-04'
+revision: null
+locator_notes: "Header ('Solution Writeup · 2nd place · Feb 20, 2021'); approach paragraphs; comment thread with leakage questions. Inspected via the r.jina.ai rendering proxy on 2026-12-04; that render showed no author block. A re-render on 2026-12-05 shows an Author block (Devon Stanfield / devonstanfield); rendering variance recorded, attribution basis unchanged."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Primary solution write-up by the 2nd-place entrant. Authorship verification: the 2026-12-04 render showed no author block, so authorship was verified indirectly — the official final leaderboard links this write-up to the rank-2 team 'Devon Stanfield' (member devonstanfield), and the training, inference, saved-model, and cached-layer notebooks linked inside the write-up are all authored by the devonstanfield account. A 2026-12-05 re-render shows an Author block (Devon Stanfield / devonstanfield) consistent with that indirect verification; the attribution basis is unchanged. Reports fine-tuning Google's CropNet MobileNetV3 checkpoint (tfhub.dev/google/cropnet/classifier/cassava_disease_V1/2) on a TPU, extending the 5 disease labels to 6 to match the model's 'background' output class, minimal resize/rescale preprocessing, EarlyStopping plus ReduceLROnPlateau ending training around 30 epochs, and only 3 total submissions; author reports public LB 0.9025 (660th) and says he was surprised to place 2nd. The comment thread includes community questions about whether the CropNet pretraining included the private test set, which the write-up does not resolve."

@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-cassava-3rd
+title: 3rd place solution write-up — T0m (Cassava Leaf Disease Classification)
+url: https://www.kaggle.com/competitions/cassava-leaf-disease-classification/writeups/t0m-3rd-place-solution
+kind: author-writeup
+authors:
+  - T0m
+published_at: '2021-03-07'
+accessed_at: '2026-12-04'
+revision: null
+locator_notes: "Header ('Solution Writeup · 3rd place · Mar 7, 2021'); Summary with [update 2021.03.02] correction; model score list; 'Some Settings' section; comment thread (DeiT vs ViT; second selected submission; TTA question). Inspected via the r.jina.ai rendering proxy on 2026-12-04; the page ends with an 'Author' block naming T0m (tomyanabe)."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Primary solution write-up by the 3rd-place entrant; authorship confirmed from the page's 'Author' block (T0m, tomyanabe) and the topic-author badges in the comment thread. Reports a final ensemble of three ViT models; best single model vit_base_patch16_384 with 5x TTA scored public 0.9059 / private 0.9028; two vit_base_patch16_224 variants adapted to 448x448 (split into four 224 crops with attention-weighted averaging and a multi-dropout linear head; pattern B uses label smoothing alpha=0.01) scored public 0.9030 / private 0.8990 and public 0.9034 / private 0.8952; weighted-average ensemble public 0.9075 / private 0.9028. Settings: 5-fold StratifiedKFold, 'Using 2020 & 2019 data'. The 2021-03-02 update corrects that vit_base_patch16_384's final layer is a simple linear, not multi-drop."
