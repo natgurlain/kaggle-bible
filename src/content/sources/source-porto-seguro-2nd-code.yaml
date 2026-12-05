@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-porto-seguro-2nd-code
+title: "2nd place solution NN model (xiaozhouwang Kaggle kernel)"
+url: https://www.kaggle.com/code/xiaozhouwang/2nd-place-solution-nn-model
+kind: code
+authors:
+  - xiaozhouwang
+published_at: '2017-11-30'
+accessed_at: '2026-12-04'
+revision: null
+locator_notes: "Header comment 'part of 2nd place solution NN, public lb 0.284 private lb 0.29008'; StratifiedKFold setup; interaction_features/proj_num_on_cat imports; nn_model definition; training loop"
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Fetched through the r.jina.ai rendering proxy on 2026-12-04; the EliotAndres discovery index lists this kernel as the 2nd-place solution, and the second-place writeup's author (xiaozhouwang) links it as 'best nn code'. The kernel imports a user-defined 'util' module (Gini, interaction_features, proj_num_on_cat) that is not part of the kernel; commenters report the util code was not uploaded. The kernel was inspected as text only; it was not executed."

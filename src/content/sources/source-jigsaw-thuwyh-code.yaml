@@ -1,0 +1,32 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-jigsaw-thuwyh-code
+title: "thuwyh/Jigsaw-Unintended-Bias-in-Toxicity-Classification — 10th-place solution repository"
+url: "https://github.com/thuwyh/Jigsaw-Unintended-Bias-in-Toxicity-Classification"
+kind: code
+authors:
+  - "thuwyh (Yuanhao)"
+published_at: "2019-07-22"
+accessed_at: "2026-12-04"
+revision: "master 83329b273f6d688d98caaef5a03dfb42ed4fc1ad (pushed 2019-08-06)"
+locator_notes: >-
+  Repository metadata and README.md fetched via the GitHub API and raw
+  endpoints on 2026-12-04. Repository description: "10th place solution of
+  the Jigsaw Unintended Bias in Toxicity Classification"; created
+  2019-07-22, last pushed 2019-08-06; 36 stars; no license file recorded by
+  the API. README states team "Harness the beasts|驯服巨兽", private
+  leaderboard score 0.94649, 10th place; model list (six BERT variants
+  including further-pretrained bert-large-uncased/cased/wwm and
+  bert-base-uncased, GPT-2, and 3x RNN totaling 13 models); requirements
+  (pytorch 1.1.0, pytorch-pretrained-bert, apex, spacy, gensim); input
+  folder expects the competition dataset plus external embedding sets
+  (pickled crawl300d2m, glove840b300d, torch-bert-weights); includes
+  solution.pdf; README warns that paths may need fixing after repository
+  rearrangement. Code was NOT executed during this review.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Code availability record for the 10th-place solution. The repository
+  independently confirms the team's private score and rank. Not a
+  reproduction: no artifacts were built or run.

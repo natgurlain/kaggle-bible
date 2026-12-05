@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-jigsaw-paper-nuanced-metrics
+title: "Nuanced Metrics for Measuring Unintended Bias with Real Data in Text Classification (Borkan et al., 2019)"
+url: "https://arxiv.org/abs/1903.04561"
+kind: paper
+authors:
+  - "Daniel Borkan"
+  - "Lucas Dixon"
+  - "Jeffrey Sorensen"
+  - "Nithum Thain"
+  - "Lucy Vasserman"
+published_at: "2019-03-11"
+accessed_at: "2026-12-04"
+revision: "v2 (online 2019-05-08)"
+locator_notes: >-
+  arXiv abstract page fetched directly from arxiv.org on 2026-12-04 (the
+  reader proxy was rate-limited for arxiv.org at that time); abstract read
+  in full and metric terminology (Subgroup / BPSN / BNSP AUC) verified
+  against the ar5iv full-text rendering. Citation metadata: citation_date
+  2019-03-11, online date 2019-05-08 (v2).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Background paper for the competition's bias metrics, referenced by the
+  official Evaluation post. Used only for the metric lineage and the
+  threshold-agnostic framing; the competition's own Evaluation post
+  (source-jigsaw-wayback-2019) is the authoritative source for the composite
+  scoring definition actually used.

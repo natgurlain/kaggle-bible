@@ -1,0 +1,27 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-jigsaw-official-rules
+title: "Jigsaw Unintended Bias in Toxicity Classification — competition rules"
+url: "https://www.kaggle.com/competitions/jigsaw-unintended-bias-in-toxicity-classification/rules"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Live rules page rendered with the r.jina.ai reader proxy on 2026-12-04.
+  Capture contains the competition rules text including team-size,
+  submission-limit, and deadline provisions.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official rules page. Facts used in this guide: maximum team size is 5;
+  "You may submit a maximum of 5 entries per day"; participants select up to
+  the stated number of final Submissions (2) for re-scoring; the rules page
+  gives June 19, 2019 as the entry/team-merger deadline and June 26, 2019 as
+  the final submission deadline. Note: the repository inventory row (Meta
+  Kaggle snapshot) records deadline_at 2019-07-18T19:35:00Z, which does not
+  match the rules-page dates; both are reported honestly in the guide's
+  lifecycle claim.

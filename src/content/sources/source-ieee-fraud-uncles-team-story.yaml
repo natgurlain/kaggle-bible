@@ -1,0 +1,37 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ieee-fraud-uncles-team-story
+title: "2nd place solution — team story (2 uncles and 3 puppies)"
+url: "https://www.kaggle.com/c/ieee-fraud-detection/discussion/111554"
+kind: author-writeup
+authors:
+  - "sggpls"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Fetched on 2026-12-04 through the r.jina.ai rendering proxy. The rendered
+  page shows the full post but no author block. Authorship attribution basis:
+  the narrative is from the perspective of a team member who is none of the
+  four named teammates — it describes meeting "old university friend... Tony
+  (tony321)" on the leaderboard, then Michael (krivoship), then contacting
+  CPMP (cpmpml) about a merge — and an independent solutions index
+  (EliotAndres/kaggle-past-solutions) labels this post "2nd place solution -
+  sggpls view". Confidence high, basis documented here.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Process-oriented team story from sggpls's perspective. Content used here:
+  team formation (sggpls + tony321 merged as "2 old mipt dogs", then
+  krivoship; later CPMP and Giba joined as "2 uncles and 3 puppies");
+  tl;dr final pipeline "RankBlend[(xgboost + lightgbm with TE) + catboost +
+  (lightgbm with TE)] + post-processing"; solo-stage CatBoost .9606 -> .9626;
+  CPMP shift features + Giba selection -> CatBoost .9637; Giba solo LightGBM
+  .9644; solo GBMs .9590-.9622; best final blend about .9662; post-processing
+  applied to reach .9672 "that guaranteed 2nd place on private leaderboard";
+  final validation HoldOut with 500,000 train transactions plus old/new
+  cardholder analysis; ProxyUserID formula; post-processing overfitting risk
+  (thresholds tuned by LB probing; more than half of submissions calibrated
+  PP); pseudo-labeling "did not work"; promised public kernels/repo not
+  verified during review.

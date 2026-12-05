@@ -1,0 +1,32 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-jigsaw-official-leaderboard
+title: "Jigsaw Unintended Bias in Toxicity Classification — final leaderboard"
+url: "https://www.kaggle.com/competitions/jigsaw-unintended-bias-in-toxicity-classification/leaderboard"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Live leaderboard page rendered with the r.jina.ai reader proxy on
+  2026-12-04. Capture states "This is a Kernels Competition with two stages"
+  and that the final ranking comes from a re-run on a withheld private test
+  set. The rendered row table is PARTIAL: rows for ranks 7-49 are present
+  (with gaps at ranks 8, 9, 11, 12, 14-16, 18, 23, 26, 32, 33) and rows for
+  ranks 1-6 are missing. Medal icons in the markdown capture appear
+  misaligned with the rank numbers (gold icons attached to rows 7/10/13),
+  so medal placement is not treated as evidence; rank numbers themselves are
+  corroborated by the independently titled 7th- and 10th-place write-ups.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official final leaderboard. Rows used in this guide: 7th place
+  "[DSI] kaggler-ja PPPAP" score 0.94660; 10th place "Harness the beasts"
+  score 0.94649. The 10th-place score and rank are independently confirmed
+  by that team's own GitHub README (source-jigsaw-thuwyh-code). Top rows
+  (ranks 1-6) were not captured; first-place standing is therefore carried
+  as author-reported from the 1st-place write-up and team slides rather than
+  from this page.

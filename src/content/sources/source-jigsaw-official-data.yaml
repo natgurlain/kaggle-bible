@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-jigsaw-official-data
+title: "Jigsaw Unintended Bias in Toxicity Classification — data page"
+url: "https://www.kaggle.com/competitions/jigsaw-unintended-bias-in-toxicity-classification/data"
+kind: official-competition
+authors:
+  - "Kaggle (Jigsaw / Conversation AI)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Live data page rendered with the r.jina.ai reader proxy on 2026-12-04.
+  Capture contains the data description, column list, evaluation-identity
+  rule, and file/ licensing notes.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official data page. Facts used in this guide: comment text is in
+  comment_text; toxicity attributes (target and subtypes) are fractional
+  values representing the fraction of human raters; for evaluation, test
+  examples with target >= 0.5 are considered positive (toxic); Civil Comments
+  metadata columns (created_date, publication_id, parent_id, article_id,
+  rating, funny, wow, sad, likes, disagree) plus annotator counts
+  (toxicity_annotator_count, identity_annotator_count); only identities with
+  more than 500 examples in the test set (combined public and private) are
+  included in the evaluation calculation and are shown in bold; identical
+  text may have been labeled with different targets or subgroups; the data
+  is released CC0.
