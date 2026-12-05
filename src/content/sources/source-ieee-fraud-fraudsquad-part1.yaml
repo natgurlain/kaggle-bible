@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ieee-fraud-fraudsquad-part1
+title: "1st Place Solution - Part 1 (FraudSquad)"
+url: "https://www.kaggle.com/c/ieee-fraud-detection/discussion/111284"
+kind: author-writeup
+authors:
+  - "Chris Deotte (cdeotte)"
+published_at: null
+accessed_at: "2026-12-04"
+revision: null
+locator_notes: >-
+  Discussion page fetched twice on 2026-12-04 through the r.jina.ai rendering
+  proxy (the alternative write-up URL for the same post returned a CAPTCHA
+  interstitial). The rendered page shows the full post body but no author
+  block. Author attribution is therefore cross-referenced, not page-self: the
+  post is written in first person, thanks Konstantin, and announces that the
+  author will write "1st Place Solution - Part 2"; the Part 2 post (authors
+  Konstantin Yakovlev and Chris Deotte, verified on its page) refers to Part 1
+  as its own; the Part 1 UPDATE links the cdeotte XGB kernel. Confidence high,
+  basis documented here.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  First-place team FraudSquad's Part 1 write-up. Content used here: the
+  client-vs-transaction framing of the problem; the verbatim quote of the
+  competition host's data post describing how isFraud labels propagate across
+  linked accounts (chargeback rule with 120-day window); the reconstructed
+  client key (card1, addr1, D1); the statistic that 68.2% of private-test
+  clients are unseen in training; client-level group-aggregation advice to
+  avoid overfitting; and client-behavior statistics (73,838 clients with at
+  least 2 transactions: 96.9% always fraud, 2.9% always legitimate, 0.2%
+  mixed). The host's original data post (discussion 101203) did not fully
+  render during review, so the labeling rule is cited as quoted by the team.
