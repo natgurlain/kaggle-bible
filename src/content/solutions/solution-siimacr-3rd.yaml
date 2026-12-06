@@ -1,0 +1,303 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-siimacr-3rd
+status: published
+title: "Third-place SIIM-ACR solution — bestfitting: lung-crop preprocessing, external pseudo-labels, and a fixed 0.5 threshold"
+summary: >-
+  bestfitting (solo) trained UNet models on lung-cropped chest X-rays: a
+  resnet34 lung-segmentation model cropped 1024x1024 images, and the final
+  system was three SE-ResNeXt50 CBAM UNets (704x704 without pseudo-labels,
+  576x576 with CheXpert pseudo-labels, 576x576 with CheXpert+NIH pseudo-labels)
+  trained with Lovasz loss, Adam at constant 1e-4 for 15 epochs with EMA after
+  epoch 6. The team judged the external CheXpert/NIH labels "not accurate
+  enough" and used them only through pseudo-labels from a competition-trained
+  resnet34 predictor. Notably, the solution used no classification model, no
+  classification loss and no threshold search — a fixed 0.5 binarization
+  threshold — an explicit contrast to the first-place triplet search and the
+  fourth-place learned empty-mask branch. Three of ten folds of the CheXpert
+  pseudo model reached 0.8809 public / 0.8642 private; the author reported the
+  ensemble "did not bring too much improvements". The final private score is
+  0.8651 (rank 3). Code is published without a license; no reproduction was
+  assessed.
+reviewed_by: review-siimacr subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
+competition_id: competition-siim-acr-pneumothorax-segmentation
+team: bestfitting
+authors:
+  - "bestfitting"
+source_ids:
+  - source-siimacr-3rd-writeup
+  - source-siimacr-3rd-code
+  - source-siimacr-official-leaderboard-api
+rank:
+  value: 3
+  basis: official-final-private
+  source_id: source-siimacr-official-leaderboard-api
+scores:
+  - metric_id: siim-dice
+    value: 0.8651
+    split: private-lb
+    configuration: >-
+      Final selected submission (rank-3 private leaderboard entry): ensemble of
+      the three SE-ResNeXt50 models (m1 704x704 no-pseudo, m2 576x576 CheXpert
+      pseudo, m3 576x576 CheXpert+NIH pseudo) with 0.5 binarization threshold.
+      The leaderboard API confirms 0.8651 as the rank-3 private entry for teamId
+      3327883.
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: siim-dice
+    value: 0.8809
+    split: public-lb
+    configuration: >-
+      Best fold-level result reported for m2 (576x576 SE-ResNeXt50 with CheXpert
+      pseudo-labels): "3 of 10 folds of m2 could reached 0.8809 on public LB".
+      Fold-level leaderboard scores of individual fold models, not the final
+      submission.
+    fold_summary: "3 of 10 folds of m2 reached this public score"
+    claim_id: folds-01
+  - metric_id: siim-dice
+    value: 0.8642
+    split: private-lb
+    configuration: >-
+      The same 3 of 10 folds of m2 at 0.8642 on the private leaderboard, per the
+      write-up; fold-level scores of individual fold models, not the final
+      submission.
+    fold_summary: "3 of 10 folds of m2 reached this private score"
+    claim_id: folds-01
+  - metric_id: siim-dice
+    value: 0.858
+    split: public-lb
+    configuration: >-
+      The resnet34 UNet predictor trained on competition data and used to
+      generate CheXpert pseudo-labels, reported as "0.858 on public LB" in the
+      write-up. The repository readme separately reports 0.8740 public LB for
+      the cropv3 resnet34 768x768 4-fold model; the two figures are recorded
+      without resolution.
+    fold_summary: null
+    claim_id: external-01
+validation:
+  strategy: random-kfold
+  details: >-
+    Random folds: the repository readme documents random_folds10 for the final
+    576x576 SE-ResNeXt50 models and random_folds4 for the resnet34 base and
+    cropv3 models; the write-up reports fold-level leaderboard results from the
+    10-fold m2 runs ("3 of 10 folds"). Fold construction details (stratification,
+    seeds) are not documented. The author also reports avoiding overfitting to
+    the public leaderboard after reaching 0.875 there, shifting effort to data.
+  source_ids:
+    - source-siimacr-3rd-writeup
+    - source-siimacr-3rd-code
+techniques:
+  - convolutional-network
+  - pseudo-labeling
+  - test-time-augmentation
+  - blending
+resources:
+  - id: training
+    scope: training
+    hardware_class: multi-gpu
+    accelerator_model: "GTX 1080Ti"
+    accelerator_count: 3
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: hardware-01
+reproducibility:
+  code_url: "https://github.com/bestfitting/kaggle/tree/master/siim_acr"
+  code_revision: "2553b1f5127a9874dcc7062c0f485a9f1c4564bb"
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The siim_acr directory (last touched 2019-09-17 within repository master
+    @ fd2ac94) publishes a command-level pipeline in readme.txt: DICOM-to-image
+    conversion, multi-mask merging, splits, Montgomery-based lung masks,
+    cropv3 generation, CheXpert pseudo-label generation, SE-ResNeXt50 training
+    with EMA and pseudo_ratio 0.5, and top-3-fold ensemble selection. No license
+    field is declared for the repository. The author commented that the servers
+    storing the generated resources were unreachable and the large datasets had
+    been deleted. No reproduction was executed or assessed; competition data was
+    not downloaded.
+claims:
+  - id: approach-01
+    statement: >-
+      All segmentation models operated on lung-cropped images: a UNet first
+      predicted lungs from 1024x1024 images (lung masks sourced from external
+      data, with the author noting ~200 labeled images suffice for a 256x256
+      lung model), and the final system was three SE-ResNeXt50 CBAM UNets —
+      m1 at 704x704 with no pseudo-labels, m2 at 576x576 with CheXpert
+      pseudo-labels, m3 at 576x576 with CheXpert+NIH pseudo-labels — with the
+      author stating 576x576 crops were "good enough".
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-3rd-writeup
+        locator: "Data section; Models section; comment on lung-mask sources"
+        support_summary: >-
+          The write-up describes the lung-prediction UNet, the 576x576 crop
+          choice, the three final SE-ResNeXt50 models with their input sizes and
+          pseudo-label sources, and the comment thread's lung-mask sourcing.
+      - source_id: source-siimacr-3rd-code
+        locator: "readme.txt sections 3 (lung masks from Montgomery), 5.2 (576 model) and 6 (ensemble)"
+        support_summary: >-
+          The readme documents the Montgomery-based lung-mask pipeline, the
+          unet_se_resnext50_cbam_v0a 576x576 10-fold training commands with
+          EMA and pseudo options, and the top-3-fold ensemble steps.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported pipeline; lung-mask provenance mixes the Montgomery County X-ray Set with community sources cited in Kaggle discussion 97770."
+    limitations: "The lung-segmentation model's own accuracy is not reported; crop geometry (cropv3) is documented only by code paths."
+  - id: external-01
+    statement: >-
+      CheXpert and NIH chest X-ray datasets were used only through pseudo-labels
+      because the author judged their labels "not accurate enough" after reading
+      the related papers: a resnet34 UNet trained on competition data (0.858 on
+      public LB per the write-up) predicted CheXpert samples, keeping samples it
+      also predicted as positive; CheXpert negatives were treated as negative
+      due to time limits; NIH labels were not used at all ("just believe my
+      models predictions"). Pseudo samples were kept at a 0.5 ratio of normal
+      samples with positive/negative balance kept equal. Comment-thread counts:
+      5,595 CheXpert positive and 48,018 negative pseudo-samples; 2,373 NIH
+      positive (after removing stage-1 train/test samples) and 97,697 negative.
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-3rd-writeup
+        locator: "Data section; comment thread with the 2nd-place team on data volumes"
+        support_summary: >-
+          The write-up states the label-quality judgment, the predictor's 0.858
+          public score, the filtering and ratio choices; the comments give the
+          per-dataset pseudo-sample counts.
+      - source_id: source-siimacr-3rd-code
+        locator: "readme.txt sections 1.8-1.11 (Montgomery, CheXpert, NIH download links), 4 (pseudo-label generation), 5.2 (--pseudo chexpert_pseudo --pseudo_ratio 0.5)"
+        support_summary: >-
+          The readme documents the external-data acquisition steps and the
+          pseudo-label pipeline with the 0.5 pseudo ratio flag.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: >-
+      External data usage followed the competition rules permitting publicly,
+      freely available external data (official rules). The label-quality judgment
+      is the author's own, not an organizer statement.
+    limitations: >-
+      The write-up's 0.858 predictor figure and the readme's 0.8740 cropv3
+      resnet34 figure are not reconciled; NIH label quality is not separately
+      quantified; external dataset licenses were not verified in this review.
+  - id: threshold-01
+    statement: >-
+      The solution used no classification model and no classification loss —
+      "I thought pixel level labels were enough and if we introduced
+      classification model, it's hard to select thresholds on the private
+      dataset" — and no threshold search: binarization used a fixed 0.5
+      threshold.
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-3rd-writeup
+        locator: "Attention/Loss bullet list ('No classification model', 'No threshold search, just used 0.5')"
+        support_summary: "The write-up explicitly states the absence of a classification model, classification loss and threshold search, with the fixed 0.5 threshold and the author's rationale."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Applies to this author's final pipeline; the 0.5 threshold is applied to sigmoid mask outputs at inference."
+    limitations: "No comparison run with a searched or learned threshold is reported; the rationale is the author's judgment."
+  - id: folds-01
+    statement: >-
+      Three of the ten folds of m2 (576x576 with CheXpert pseudo-labels) reached
+      0.8809 on the public leaderboard and 0.8642 on the private leaderboard,
+      and the author reported "The ensemble did not bring too much improvements
+      in this competition".
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-3rd-writeup
+        locator: "Models section"
+        support_summary: "The write-up reports the 3-of-10-fold scores and the limited ensemble gain."
+      - source_id: source-siimacr-3rd-code
+        locator: "readme.txt section 6.2 (select_topn_folds.py --topn 3)"
+        support_summary: "The readme documents selection of the top 3 folds for ensembling, consistent with the fold-level selection described."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Fold-level leaderboard scores during the competition; public scores computed on approximately 1% of test data."
+    limitations: "No baseline without pseudo-labels is given for the same folds, so the pseudo-label gain is not isolated here."
+  - id: training-01
+    statement: >-
+      Training used Adam at a constant 1e-4 learning rate with no schedule for
+      15 epochs, EMA of model parameters starting after epoch 6 (the author
+      used it because it "make[s] the model stabler" and did not compare it
+      against the best checkpoint), batch size 3 per GPU at 576x576 (batch 9 on
+      three 1080Ti GPUs) and 2 per GPU at 704x704, without gradient accumulation
+      or Synch-BN.
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-3rd-writeup
+        locator: "Optimizer/Epochs/EMA/Batch Size bullets; EMA comparison comment"
+        support_summary: "The write-up lists the optimizer, epoch count, EMA start, and batch configuration; the comment records the EMA rationale and the absence of a checkpoint comparison."
+      - source_id: source-siimacr-3rd-code
+        locator: "readme.txt section 5.2 (--ema --ema_start 7 --ema_decay 0.99 --batch_size 3/9)"
+        support_summary: "The readme's training command shows EMA flags and batch sizes consistent with the write-up (readme uses ema_start 7 versus the write-up's 'after 6 epoch'; both recorded as reported)."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Configuration of the final 576x576 models; the 704x704 model used 2 per GPU."
+    limitations: "The write-up says EMA after 6 epochs while the readme command passes --ema_start 7; the discrepancy is recorded, not resolved; the write-up says 'Epochs: 15' while the readme section 5.2 command for the same final 576x576 model passes --epochs 20, recorded, not resolved (Adam3 stays constant 1e-4 until epoch 25, so the optimizer claim is consistent under either count)"
+  - id: attention-loss-01
+    statement: >-
+      The models used CBAM attention (the author "tried all kinds of attention
+      mechanisms last year and found CBAM performed better than scSE in many
+      tasks") and Lovasz loss; Active Contour loss was tried but "did not bring
+      local CV increase", and in a comment the author added that combining SoftDice
+      or focal loss with Lovasz did not improve the model (focal raised eval loss
+      after some epochs), concluding that "loss functions, backbones, unet
+      structures were not so important in this competition after I reached 0.875
+      on public LB, so I spent more time on the data".
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-3rd-writeup
+        locator: "Attention: CBAM; Loss: Lovasz lines; comment-thread loss discussion"
+        support_summary: >-
+          The write-up states CBAM and Lovasz as the used choices, Active Contour
+          as a no-gain attempt; the comments record the CBAM-vs-scSE rationale,
+          the loss-combination failures and the 0.875 public-LB observation.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported choices and comment-thread rationales; no isolated ablation numbers."
+    limitations: "The 0.875 public-LB threshold statement is a timeline observation, not an ablation; the readme's lung model uses SymmetricLovaszLoss while the author says the final submission used plain lovasz — recorded as reported."
+  - id: hardware-01
+    statement: >-
+      Training ran on three GTX 1080Ti GPUs (batch 9 at 576x576 across the three
+      GPUs), without gradient accumulation or Synch-BN.
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-3rd-writeup
+        locator: "Batch Size bullet"
+        support_summary: "The write-up states batch 3 per GPU at 576x576, batch 9 with 3 1080Ti GPUs, and 2 per GPU at 704x704."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Per-run hardware for the final models; total campaign cost and experiment count are unreported."
+    limitations: "Wall-clock and total accelerator hours are not reported."
+  - id: final-01
+    statement: >-
+      The team's final submission scored 0.8651 on the private leaderboard, the
+      rank-3 final entry.
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-official-leaderboard-api
+        locator: "privateLeaderboard rank 3 (teamId 3327883, displayScore 0.8651, GOLD)"
+        support_summary: "The leaderboard API confirms 0.8651 as the rank-3 private entry for the team whose write-up is this record."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Final private standings at competition close; the write-up itself reports no final numeric score."
+    limitations: "The write-up does not map the final submission onto a specific m1/m2/m3 combination beyond 'ensemble of these three models'."
+unsuccessful_attempts:
+  - description: >-
+      Active Contour loss was tried alongside Lovasz but "did not bring local CV
+      increase" and was not used.
+    claim_id: attention-loss-01
+    conditions: "Local CV comparison reported by the author; no numeric delta given."
+  - description: >-
+      Combining SoftDice or focal loss with Lovasz did not improve the model;
+      focal loss raised eval-set loss after some epochs and was removed "to keep
+      it simple and efficient".
+    claim_id: attention-loss-01
+    conditions: "Comment-thread account of the author's experiments; no isolated split-controlled numbers."
+transfer_limits:
+  - "The pseudo-label recipe depends on CheXpert/NIH availability, the author's sample-filtering judgments, and a predictor strong enough on the target domain; the label-quality caveat is author-reported and dataset-specific."
+  - "The fixed-0.5-threshold choice is a regime decision, not a universal default: the first-place team searched triplets and the fourth-place team learned an empty-mask rule, all within 0.0036 Dice."
+  - "The lung-crop pipeline depends on external lung-mask sources (Montgomery, community labels); without them the preprocessing step must be rebuilt."
+  - "The repository declares no license; code availability does not grant reuse permission."

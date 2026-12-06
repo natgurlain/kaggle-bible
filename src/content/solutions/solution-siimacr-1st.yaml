@@ -1,0 +1,268 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-siimacr-1st
+status: published
+title: "First-place SIIM-ACR solution — [dsmlkz] Aimoldin Anuar: triplet-threshold search over a combo-loss UNet zoo"
+summary: >-
+  Aimoldin Anuar ([dsmlkz], solo) — writing about his first image-segmentation
+  competition — trained AlbuNet (resnet34), Resnet50 and SCSEUnet
+  (seresnext50) models from the TernausNet and selim_sef SpaceNet zoos with
+  combo BCE+dice+focal losses, a sliding pneumothorax sample rate reduced from
+  0.8 to 0.4 across epochs, resolution uptraining from 512 to 1024, and
+  heavy iterative uptraining. His decisive layer was the submission scheme: a
+  triplet of thresholds (top_score_threshold, min_contour_area,
+  bottom_score_threshold) whose values he searched on validation and the public
+  leaderboard rather than fixing, finishing with two ensemble submissions that
+  scored private 0.8679 (rank 1) and 0.8641. The author states he cannot
+  provide a fully reproducible solution because of the extensive uptraining;
+  the code and experiment configs are published under MIT.
+reviewed_by: review-siimacr subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
+competition_id: competition-siim-acr-pneumothorax-segmentation
+team: "[dsmlkz]"
+authors:
+  - "Aimoldin Anuar [dsmlkz]"
+source_ids:
+  - source-siimacr-1st-writeup
+  - source-siimacr-1st-code
+  - source-siimacr-official-leaderboard-api
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-siimacr-official-leaderboard-api
+scores:
+  - metric_id: siim-dice
+    value: 0.8679
+    split: private-lb
+    configuration: >-
+      Final selected submission (rank-1 private leaderboard entry). The
+      write-up lists 0.8679 as one of the team's two private scores; the
+      leaderboard API confirms 0.8679 as the rank-1 private entry for teamId
+      3324648. The write-up does not map its two ensemble philosophies to
+      individual scores (see final-01 limitations).
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: siim-dice
+    value: 0.8641
+    split: private-lb
+    configuration: >-
+      The team's second final submission. Reported in the write-up's Private
+      Leaderboard list; not the rank-1 entry. The write-up does not map its two
+      ensemble philosophies to individual scores (see final-01 limitations).
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: siim-dice
+    value: 0.8871
+    split: public-lb
+    configuration: >-
+      Single best public-leaderboard model (albunet_public) reported in the
+      write-up as "PL: 0.8871"; the author suspected overfitting and submitted
+      ensembles instead. Context score, not the final submission.
+    fold_summary: null
+    claim_id: pl-01
+validation:
+  strategy: random-kfold
+  details: >-
+    5-fold cross-validation per the published configs (FOLD.NUMBER 5,
+    USEFOLDS [0-4], folds/train_folds_5.csv, seed 42 in
+    experiments/albunet_valid); the write-up does not state the fold count or
+    whether folds were stratified. The validation split drove the inference
+    triplet search ("best triplet on validation (0.75, 2000, 0.3)" versus best
+    on the public leaderboard (0.7, 600, 0.3), final submissions choosing
+    "something between" them) and per-model validation-best selection among
+    albunet_valid, seunet and resnet50. Inference averaged the top-3
+    checkpoints from each fold of each pipeline.
+  source_ids:
+    - source-siimacr-1st-writeup
+    - source-siimacr-1st-code
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - test-time-augmentation
+  - blending
+resources:
+  - id: training
+    scope: training
+    hardware_class: single-gpu
+    accelerator_model: "GTX 1080-Ti"
+    accelerator_count: 1
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: hardware-01
+reproducibility:
+  code_url: "https://github.com/sneddy/pneumothorax-segmentation"
+  code_revision: "c96af5b34b12694089752ee0730523ea5546861e"
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The write-up's link sneddy/kaggle-pneumathorax redirects permanently to
+    sneddy/pneumothorax-segmentation (MIT, master @ c96af5b, 2019-12-03), which
+    publishes the unet_pipeline with per-experiment train/inference/submit
+    configs for albunet_public, albunet_valid, seunet and resnet50. The author
+    states "I can't provide a fully reproducible solution because during
+    learning process I was uptrain my models A LOT", so the repository documents
+    the recipe's parts rather than the exact uptrain sequence. No reproduction
+    was executed or assessed; competition data was not downloaded.
+claims:
+  - id: approach-01
+    statement: >-
+      The pipeline combined three UNet-family models — AlbuNet (resnet34) from
+      TernausNet and Resnet50 plus SCSEUnet (seresnext50) from the selim_sef
+      SpaceNet 4 zoo — trained at 512x512 and then uptrained at 1024x1024 with
+      a frozen encoder in early epochs (all experiments except resnet50), with
+      albumentations augmentation (horizontal flip, contrast/gamma/brightness
+      and elastic/grid/optical distortion branches, ShiftScaleRotate), inference
+      averaging the top-3 checkpoints from each fold of each pipeline, and
+      horizontal-flip test-time augmentation.
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-1st-writeup
+        locator: "Model Zoo; Augmentations; Uptrain from lower resolution; Checkpoints averaging; Horizontal flip TTA"
+        support_summary: >-
+          The write-up lists the three zoo models, the albumentations compose,
+          the 512→1024 uptraining with frozen early-epoch encoder, top-3
+          checkpoint averaging per fold per pipeline, and hflip TTA.
+      - source_id: source-siimacr-1st-code
+        locator: "README Model Zoo and Main Features sections"
+        support_summary: "The pinned README repeats the model zoo and feature list and adds the experiment-config folder layout."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported training recipe; the uptrain sequence itself was not fully documented by the author."
+    limitations: >-
+      The published configs document 5 folds and seed 42 for albunet_valid, but
+      the fold construction (stratification), per-model epoch counts beyond
+      part 0, and the exact uptrain chain are not recorded in the inspected
+      sources.
+  - id: triplet-01
+    statement: >-
+      Inference used a triplet of thresholds (top_score_threshold,
+      min_contour_area, bottom_score_threshold): the doublet
+      (top_score_threshold, min_contour_area) decided pneumothorax versus
+      non-pneumothorax instead of a separate classifier, and surviving images
+      were binarized with the lower bottom_score_threshold. The author searched
+      the triplet on validation and the public leaderboard — best on validation
+      (0.75, 2000, 0.3), best on the public leaderboard (0.7, 600, 0.3) — and
+      chose final-submission triplets "between" them, noting that most
+      participants assumed bottom_score_threshold = top_score_threshold.
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-1st-writeup
+        locator: "Triplet scheme of inference and validation; Search best triplet thresholds during validation"
+        support_summary: >-
+          The write-up defines the triplet and doublet decision rule, gives the
+          validation-best and public-best triplets, states the final choice was
+          between them, and includes the simplified NumPy decision snippet.
+      - source_id: source-siimacr-1st-code
+        locator: "README 'Triplet scheme of inference and validation' and 'Search best triplet thresholds' sections; unet_pipeline submit configs"
+        support_summary: "The pinned README repeats the scheme with the same triplet values and the repository ships TripletSubmit.py plus per-experiment submit configs."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Threshold values were tuned on the team's validation split and the public leaderboard; the exact final triplets per submission are described only as 'between' the two searched triplets."
+    limitations: "No numeric delta is attributed to the triplet search itself; the author's post-hoc preference (validation-trusting ensemble with 'weak' triplets) is speculation, not a measurement."
+  - id: loss-01
+    statement: >-
+      Training used combo losses combining BCE, dice and focal from the selim_sef
+      SpaceNet loss module with per-experiment weights (3,1,4) for albunet_valid
+      and seunet, (1,1,1) for albunet_public and (2,1,2) for resnet50; the
+      README adds the rationale that dice loss ran about 10x higher than the
+      other terms in early epochs, motivating the 3-1-4 balance that produced
+      the best validation score, with 1-1-1 producing the best public score.
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-1st-writeup
+        locator: "Combo loss section"
+        support_summary: "The write-up lists the three combo weights per experiment and links the selim_sef losses.py source."
+      - source_id: source-siimacr-1st-code
+        locator: "README 'Combo loss' section, 'Why exactly these weights?' paragraph"
+        support_summary: "The README adds the 10x dice-ratio observation and the per-weight selection rationale."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Weights selected per experiment on the author's validation/public scores; not an isolated ablation against a fixed baseline."
+    limitations: "No numeric gain per weight scheme is reported."
+  - id: sampler-01
+    statement: >-
+      A torch dataset sampler controlled the proportion of pneumothorax images
+      ("sample rate"), keeping all positive images and sampling negatives so
+      the rate decreased from 0.8 early in training to 0.4 late; the author's
+      stated rationale is a quick start followed by convergence toward the true
+      pneumothorax/non-pneumothorax distribution.
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-1st-writeup
+        locator: "Sliding sample rate section"
+        support_summary: "The write-up describes the sampler schedule 0.8→0.4 and its stated purpose."
+      - source_id: source-siimacr-1st-code
+        locator: "README 'Sliding sample rate' section"
+        support_summary: "The pinned README repeats the sampler schedule and rationale."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Schedule used across the four documented training parts with part-specific rates (0.8, 0.6, 0.4, 0.5)."
+    limitations: "No isolated measurement of the sampler's contribution is reported."
+  - id: final-01
+    statement: >-
+      The team's two final submissions were ensembles (the author suspected the
+      single best public-LB model albunet_public was overfitting): one trusting
+      validation scores with stricter triplet thresholds, one trusting public-LB
+      scores with weaker triplet thresholds. They scored private 0.8679 and
+      0.8641; 0.8679 is the rank-1 final private leaderboard entry.
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-1st-writeup
+        locator: "Final Submission; Private Leaderboard"
+        support_summary: "The write-up reports the two ensemble philosophies and the private scores 0.8679 and 0.8641."
+      - source_id: source-siimacr-official-leaderboard-api
+        locator: "privateLeaderboard rank 1 (teamId 3324648, displayScore 0.8679, GOLD)"
+        support_summary: "The leaderboard API confirms 0.8679 as the rank-1 private entry for the team whose write-up is this record."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Final private standings at competition close; the write-up does not state which ensemble scored which value."
+    limitations: "The mapping of 0.8679/0.8641 onto the two ensemble philosophies is not documented; the author's preferred alternative ('validation scores more + weak triplets') was never submitted."
+  - id: pl-01
+    statement: >-
+      The best single model on the public leaderboard was albunet_public at
+      0.8871, and "score of all ensembling models was worse" on the public
+      leaderboard during the competition.
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-1st-writeup
+        locator: "Final Submission section"
+        support_summary: "The write-up states the 0.8871 public score of albunet_public and that ensembling models scored worse publicly."
+      - source_id: source-siimacr-official-leaderboard-api
+        locator: "publicLeaderboard rank 206 (teamId 3324648, displayScore 0.8985)"
+        support_summary: >-
+          The same team's final public entry stood at public rank 206 with
+          0.8985 while it was rank 1 privately at 0.8679 — the public/private
+          inversion is recorded here as context for the pl-01 comparison, not
+          as evidence of the 0.8871 single-model score.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Public-leaderboard scores are computed on approximately 1% of the test data (official-api disclaimer)."
+    limitations: "The 0.8871 figure is a mid-competition single-model score; the team's final public entry (0.8985, rank 206) postdates it."
+  - id: hardware-01
+    statement: >-
+      Experiments used small batch sizes (2-4 images) without gradient
+      accumulation and ran on one, sometimes two, GTX 1080-Ti GPUs.
+    kind: source-reported
+    evidence:
+      - source_id: source-siimacr-1st-writeup
+        locator: "Small batch size without accumulation section"
+        support_summary: "The write-up states batch sizes 2-4 and one or two 1080-Ti GPUs."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Per-experiment hardware, not total campaign cost; the number of experiments and total GPU hours are unreported."
+    limitations: "VRAM, wall-clock and total accelerator hours are not reported; 'sometimes two' GPUs is not quantified."
+unsuccessful_attempts:
+  - description: >-
+      Ensembling all models scored worse than the single best public-leaderboard
+      model (albunet_public, 0.8871) on the public leaderboard during the
+      competition; the author nevertheless submitted two ensembles privately
+      because he suspected the single model was overfitting to the public split.
+    claim_id: pl-01
+    conditions: "Public-leaderboard comparison on approximately 1% of the test data; private outcome unknown for the single-model alternative."
+transfer_limits:
+  - "The triplet scheme depends on this metric's empty-vs-empty=1 convention and on a validation split representative of the private empty/positive mix; on metrics without that convention the searched thresholds would target a different objective."
+  - "The author's own reproducibility caveat (extensive iterative uptraining) means the recipe is a set of parts, not a pinned runbook."
+  - "Public-leaderboard-driven threshold selection was unreliable here (the winning team was public rank 206); the search logic transfers only with a held-out split that resembles the private set."

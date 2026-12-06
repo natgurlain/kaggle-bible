@@ -1,0 +1,61 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siimacr-3rd-writeup
+title: "The 3rd place solution — SIIM-ACR Pneumothorax Segmentation (bestfitting)"
+url: "https://www.kaggle.com/competitions/siim-acr-pneumothorax-segmentation/writeups/bestfitting-the-3rd-place-solution"
+kind: author-writeup
+authors:
+  - "bestfitting"
+published_at: "2019-09-13"
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200;
+  badge line "Solution Writeup · 3rd place · Sep 13, 2019"; the write-up URL is
+  the leaderboard API's solutionWriteUpUrl for the rank-3 private team).
+  Sections used: Challenges (large image size; external data sets' quality "not
+  so good" but worth using); Data (first trained a UNET to predict lungs from
+  1024x1024 images, all models based on cropped lungs, 576x576 crops "good
+  enough"; CheXpert and NIH used via pseudo labels because "the labels of them
+  are not accurate enough" after reading the related papers; a resnet34 UNET
+  trained on competition data (0.858 on public LB) predicted CheXpert samples,
+  keeping samples the model also predicted as positive; CheXpert negatives
+  treated as negative due to time limits after the postponed DOGs-GAN
+  competition; NIH labels not used, "just believe my models predictions";
+  positive/negative ratio kept equal and pseudo-sample ratio 0.5 of normal
+  samples); Models (UNET on resnet34 and SE-resnext50 backbones; final 3
+  SE-ResNeXt50 models m1 704x704 no pseudo, m2 576x576 CheXpert pseudo,
+  m3 576x576 CheXpert+NIH pseudo; "3 of 10 folds of m2 could reached 0.8809 on
+  public LB and 0.8642 on private LB"; "The ensemble did not bring too much
+  improvements in this competition"); Attention CBAM; Loss Lovasz (Active
+  Contour tried, "did not bring local CV increase"); "No classification model,
+  No classification loss ... if we introduced classification model, it's hard
+  to select thresholds on the private dataset"; "No threshold search, just used
+  0.5"; optimizer Adam 1e-4 constant, 15 epochs, EMA of model parameters after
+  6 epochs, batch 3 per GPU at 576x576 (batch 9 on 3 1080Ti), 2 per GPU at
+  704x704, no accumulation, no Synch-BN; code link
+  github.com/bestfitting/kaggle/tree/master/siim_acr. Comment thread: author
+  on CBAM vs scSE ("CBAM performed better than scSE in many tasks"); author on
+  external-data volumes (CheXpert pseudo 5595 positive / 48018 negative; NIH
+  pseudo 2373 positive after removing stage-1 train/test samples / 97697
+  negative); author on the loss ("what I used was ... lovasz in my final
+  submission", SoftDice/focal combinations did not improve, focal raised eval
+  loss, "loss functions, backbones, unet structures were not so important in
+  this competition after I reached 0.875 on public LB, so I spent more time on
+  the data and tried to avoid overfitting to public LB"); author on EMA ("I did
+  not compare EMA with best checkpoint, I just used it as I found it make the
+  model stabler"); author on lung-mask sources (external data page discussion
+  97770; "label 200 images in train set is enough to train a good lung
+  segmentation model with size 256x256"); author on positive oversampling
+  ("The positive sample ratio was relative low ... As the evaluation metric
+  punish the False Positive, I kept the ratio equal").
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary first-hand account whose explicit "No threshold search, just used
+  0.5" / "No classification model" stance is the deliberate contrast to the
+  1st-place triplet search and the 4th-place learned empty-mask branch. The
+  write-up's 0.858 public-LB figure for the pseudo-label predictor differs from
+  the repository readme's 0.8740 for the cropv3 resnet34 4-fold model
+  (source-siimacr-3rd-code); both are recorded as reported without resolution.

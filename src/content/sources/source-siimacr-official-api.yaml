@@ -1,0 +1,34 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siimacr-official-api
+title: "Kaggle competition metadata API — SIIM-ACR Pneumothorax Segmentation (competitionId 14652)"
+url: "https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionId=14652"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 via a direct GET request (HTTP 200, JSON). Fields
+  used: evaluationAlgorithm {id 333, name SIIMDice, isMax true, state LEGACY}
+  with the category note "This competition's metric is defined under the
+  'Evaluation' tab" (custom metric); leaderboardPercentage 1 with the public
+  disclaimer "approximately 1% of the test data" and the private disclaimer
+  "approximately 99% of the test data"; dateEnabled 2019-06-24T22:16:24Z;
+  deadline 2019-09-04T23:59:00Z; finalLeaderboardHasBeenVerified true;
+  maxDailySubmissions 5; numScoredSubmissions 2; maxTeamSize 5; numPrizes 10;
+  reward USD 30,000; totalTeams 1475; totalCompetitors 538; totalSubmissions
+  1969; totalJoinedUsers 9582; locked true; scoreTruncationNumDecimals 4;
+  organization Society for Imaging Informatics in Medicine (SIIM); brief
+  "Identify Pneumothorax disease in chest x-rays".
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Kaggle's own competition metadata endpoint. Registered for lifecycle,
+  split-percentage and metric-registration facts that the rendered pages did
+  not return. The API's totalTeams (1475) exceeds the 350 ranked entries in
+  the leaderboard API and the SIIM host page's "1,475 teams participated /
+  352 teams submitted results during the evaluation phase"; the discrepancy is
+  recorded rather than resolved.

@@ -1,0 +1,31 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siimacr-official-leaderboard
+title: "SIIM-ACR Pneumothorax Segmentation — official leaderboard (rendered standings)"
+url: "https://www.kaggle.com/competitions/siim-acr-pneumothorax-segmentation/leaderboard"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200;
+  re-fetched once and compared programmatically). The render shows 46 rank
+  rows — ranks 1, 3, 4 and 7–49 — and consistently omits ranks 2, 5 and 6
+  (the same rendering-artifact pattern seen in the TGS Salt and RFCx reviews).
+  Rows quoted: rank 1 "[dsmlkz] Aimoldin Anuar" 0.8679 with 15 entries and a
+  write-up link, rank 3 bestfitting 0.8651 with 7 entries, rank 4 "[ods.ai]
+  amirassov" 0.8644 with 2 entries, rank 7 See & Eduardo 0.8629, rank 8 Ian
+  Pan & Felipe Kitamura 0.8627, and down to rank 49 at 0.8494. Every rendered
+  score matches the leaderboard API (source-siimacr-official-leaderboard-api)
+  exactly for all 46 present ranks; the write-up links match the API's
+  solutionWriteUpUrl values. The private-split percentage header did not render.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Rendered public view of the final standings; registered as corroboration for
+  the API standings. Because ranks 2, 5 and 6 are absent from the render, the
+  top-5 standings in this record come from the leaderboard API, with this page
+  anchoring the API wherever both overlap.

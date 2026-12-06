@@ -1,0 +1,33 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siimacr-official-leaderboard-api
+title: "Kaggle leaderboard API — SIIM-ACR Pneumothorax Segmentation final standings (competitionId 14652)"
+url: "https://www.kaggle.com/api/i/competitions.LeaderboardService/GetLeaderboard?competitionId=14652"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 via a direct GET request (HTTP 200, JSON, 350 public
+  and 350 private entries plus a teams array with names and solution write-up
+  URLs). Private standings used: rank 1 [dsmlkz] Aimoldin Anuar 0.8679
+  (teamId 3324648, GOLD), rank 2 X5 0.8665, rank 3 bestfitting 0.8651,
+  rank 4 [ods.ai] amirassov (Miras Amir) 0.8644, rank 5 earhian 0.8643,
+  rank 6 xknife 0.8635, rank 7 See & Eduardo 0.8629, rank 8 Ian Pan & Felipe
+  Kitamura 0.8627. Public standings for the same teams: rank-1 private team
+  was public rank 206 (0.8985), rank-3 private team public rank 19 (0.9169),
+  rank-4 private team public rank 237 (0.8932). Validation: every rank present
+  in the rendered leaderboard page (1, 3, 4, 7-49) matches this API's private
+  scores exactly. The API does not state the private-split percentage; that
+  comes from source-siimacr-official-api (~99%).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Kaggle's own leaderboard endpoint; the most reliable final-standings source
+  inspected in this batch because the rendered leaderboard page consistently
+  omitted ranks 2, 5 and 6. Team names and write-up URLs come from the same
+  response's teams array, so rank-to-name attribution is official, not
+  triangulated.

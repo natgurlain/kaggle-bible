@@ -1,0 +1,37 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siimacr-host-summary
+title: "SIIM — Pneumothorax Kaggle Challenge host summary page"
+url: "https://siim.org/research-journal/siim-machine-learning-challenges/pneumothorax-kaggle-challenge/"
+kind: official-competition
+authors:
+  - "Society for Imaging Informatics in Medicine (SIIM)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200).
+  Sections used: the challenge summary states SIIM and the American College of
+  Radiology collaborated with the Society of Thoracic Radiology and MD.ai to
+  host a pneumothorax detection-and-localization challenge "using augmented
+  annotations on the public chest radiograph dataset from the National
+  Institutes of Health (NIH)"; participation: "1,475 teams participated in the
+  challenge, and 352 teams submitted results during the evaluation phase";
+  the top 10 winning teams took home USD 30,000 and "winning algorithms are
+  being open sourced"; the Top 10 Winning Teams section names 1st "[dsmlkz]
+  sneddy", 2nd "X5", 3rd "Bestfitting", 4th "[ods.ai] amirassov", 5th
+  "Earhian", 6th "Xknife", 7th "See & Eduardo", 8th "Ian Pan & Felipe
+  Kitamura", 9th "Scizzo" and 10th "[ods.ai] Yury & Konstantin", each with a
+  YouTube video, a forum solution thread and a GitHub repository link (1st:
+  github.com/sneddy/pneumothorax-segmentation; 3rd:
+  github.com/bestfitting/kaggle/tree/master/siim_acr; 4th:
+  github.com/amirassov/kaggle-pneumothorax).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Host-organization summary, registered following the SIIM-ISIC
+  host-summary precedent. Corroborates the leaderboard API team names for the
+  podium, supplies the NIH dataset lineage, and lists the top-10 repositories;
+  the other top-10 repositories were not inspected beyond their existence on
+  this page.

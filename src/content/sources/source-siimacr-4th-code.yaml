@@ -1,0 +1,33 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siimacr-4th-code
+title: "amirassov/kaggle-pneumothorax — fourth-place SIIM-ACR Pneumothorax Segmentation solution repository"
+url: "https://github.com/amirassov/kaggle-pneumothorax"
+kind: code
+authors:
+  - "Miras Amir [ods.ai] (amirassov)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: "master @ 24b91a9425097023f0cc7781a9380cb247babe22 (2019-09-14, 'fix ensemble save')"
+locator_notes: >-
+  Inspected on 2026-12-06 via the GitHub API (repository metadata, recursive
+  git tree, commits), raw.githubusercontent.com (README.md, src/data.py) and
+  the write-up's code link. GitHub describes the repository as "The 4th Place
+  Solution of SIIM-ACR Pneumothorax Segmentation" (MIT license, 65 stars at
+  access time, 46 files). The README mirrors the write-up (UNet with deep-
+  supervision empty-mask branch, ResNet34 with frozen batch-normalization,
+  512x512 train crops / 768x768 inference, albumentations, Adam batch 8,
+  CosineAnnealingLR, non-empty proportion 0.8 → 0.22 per epoch, the
+  2.7/0.9/0.1 BCE+DICE+empty-BCE loss, the pred_empty > 0.4 or area < 800 rule
+  selected on validation, 4-best-checkpoint ensemble over 8 folds with hflip
+  TTA, 4 x RTX 2080) plus Docker and scripts (train.sh, test.sh, ensemble.sh,
+  submit.sh). The tree contains no folds.csv, while src/data.py line 83 reads
+  folds via pd.read_csv(folds_path) — corroborating the commenter's observation
+  that the fold file is referenced but absent from the repository.
+access_status: accessible
+content_reviewed: true
+license: MIT
+notes: >-
+  Code available and pinned; a commenter reports failed replication and the
+  missing folds.csv is a documented reproducibility obstacle recorded in the
+  guide. No reproduction was executed or assessed.

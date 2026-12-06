@@ -1,0 +1,32 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siimacr-official-overview
+title: "SIIM-ACR Pneumothorax Segmentation — official competition overview page (live render, data-access tutorial)"
+url: "https://www.kaggle.com/competitions/siim-acr-pneumothorax-segmentation/overview"
+kind: official-competition
+authors:
+  - "Kaggle / SIIM (competition host pages)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200).
+  The rendered fetch returned the Cloud Healthcare API data-access tutorial
+  embedded in the competition overview rather than the Description/Evaluation/
+  Rules sections: the dataset was hosted only on Google Cloud Platform via the
+  Cloud Healthcare (CHC) API (DICOM stores dicom-images-train and
+  dicom-images-test in project kaggle-siim-healthcare; FHIR annotation store
+  fhir-masks-train); the train set is about 1.5 GB total and the test set about
+  180 MB total; downloading "around ~10K images" takes 10-15 minutes; and the
+  page carries an UPDATE banner that the dataset is no longer available via the
+  Cloud Healthcare API, pointing to a community mirror (seesee/siim-train-test).
+  The Description, Evaluation, Rules and Timeline sections were absent from this
+  rendered fetch and were read instead from source-siimacr-official-overview-archived.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official host-page content for data access and dataset scale. The live
+  overview render does not expose the evaluation prose, so the metric formula
+  and submission-format facts are registered against the archived snapshot
+  source rather than inferred from this render.
