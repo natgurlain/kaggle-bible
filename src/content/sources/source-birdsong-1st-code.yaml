@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdsong-1st-code
+title: "ryanwongsa/kaggle-birdsong-recognition training repository"
+url: "https://github.com/ryanwongsa/kaggle-birdsong-recognition/tree/4ad1aa4ed99bc097289c7593c55bc09234e0fc59"
+kind: code
+authors:
+  - "Ryan Wong"
+published_at: null
+accessed_at: "2026-12-06"
+revision: "4ad1aa4ed99bc097289c7593c55bc09234e0fc59"
+locator_notes: >-
+  Repository README.md read as text at the pinned commit on 2026-12-06 via
+  raw.githubusercontent.com; commit existence, author (Ryan Wong,
+  2020-09-19T10:04:22Z, "Update README.md") and MIT license confirmed
+  through the GitHub API. README sections used: Context (task framing);
+  Evaluation ("Scores were evaluated based on their row-wise micro averaged
+  F1 score"); Solution (based on the sound-event-detection approach,
+  referencing the PANNs paper arXiv:1912.10211); Main Model Differences
+  (DenseNet121 feature extractor, smaller attention block); Data
+  Augmentation (audiomentations: AddGaussianNoise, AddGaussianSNR, Gain,
+  AddBackgroundNoise with pink noise, AddShortNoises with pink noise);
+  Inference (ensemble selection: "With this ensemble I was able to jump from
+  7th on the Public Leaderboard to 1st on the Private Leaderboard"; the
+  second selection of 9 models with 3 votes and frame threshold 0.5 / clip
+  threshold 0.3 "would have put me at 3rd position on the Private
+  Leaderboard"); Kaggle Solution links (noise generator, example training
+  notebook, final submission dataset taggatle/birdsongdetectionfinalsub-
+  mission1, 1st-place inference notebook); References.
+access_status: accessible
+content_reviewed: true
+license: "MIT"
+notes: >-
+  Linked as the solution repository from the 1st-place write-up, which
+  establishes the attribution. Read as text at the pinned commit; not
+  executed. No competition data, external data or model weights were
+  downloaded. MIT license per the GitHub API. Training hardware and total
+  compute are not documented in the README or the write-up.

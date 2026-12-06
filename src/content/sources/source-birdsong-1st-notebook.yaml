@@ -1,0 +1,31 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdsong-1st-notebook
+title: "taggatle/cornell-birdcall-identification-1st-place-solution inference notebook"
+url: "https://www.kaggle.com/code/taggatle/cornell-birdcall-identification-1st-place-solution"
+kind: code
+authors:
+  - "Ryan Wong (taggatle)"
+published_at: "2020-09-18"
+accessed_at: "2026-12-06"
+revision: "best version scriptVersionId 42970567 (V1) as rendered on 2026-12-06"
+locator_notes: >-
+  Kaggle notebook page inspected on 2026-12-06 through the r.jina.ai
+  rendering proxy (HTTP 200). Rendered metadata: author Ryan Wong (taggatle,
+  gold medal); published 2020-09-18T20:43:14Z; 10,086 views; Runtime 1m57s
+  on GPU P100; Private Score 0.681; Best Score 0.681 (V1,
+  scriptVersionId 42970567); 3 inputs, 1 output; the log shows a successful
+  116.6-second run; notebook license Apache 2.0. The private score 0.681
+  matches the rank-1 row of the official final leaderboard. Code cells were
+  not read line by line; the page metadata and rendered summary were
+  inspected.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  Disambiguation note: the authoring brief mentioned scriptVersionId
+  42527667 as the 1st-place notebook; that script version actually belongs
+  to the 3rd-place team's notebook (source-birdsong-3rd-notebook). The
+  1st-place inference notebook is taggatle/cornell-birdcall-identification-
+  1st-place-solution, linked from the 1st-place write-up and README. Not
+  executed; no data downloaded.

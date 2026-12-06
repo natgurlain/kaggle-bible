@@ -1,0 +1,31 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdsong-3rd-backgrounds
+title: "theoviel/bird-backgrounds external background-noise dataset"
+url: "https://www.kaggle.com/datasets/theoviel/bird-backgrounds"
+kind: documentation
+authors:
+  - "Theo Viel (theoviel)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle dataset page inspected on 2026-12-06 through the r.jina.ai
+  rendering proxy (HTTP 200). The rendered file listing shows 32 wav files
+  totalling 65.31 MB: numeric-named clips (e.g. 102090.wav) and clips named
+  BLKFR_* / ORANGE_*, matching the prefixes of the competition's example
+  soundscape recordings. The page shows no description and empty license
+  metadata sections. 3,720 views and 451 downloads were rendered.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Participant-published audio dataset (registered as documentation because
+  the content model has no dataset kind). Linked from the 3rd-place
+  write-up and repository README as the source of background noise for
+  augmentation: the write-up describes it as containing samples without
+  birdcalls from the competition example test audios plus manually selected
+  samples from the freesound bird detection challenge. A commenter ranking
+  39th states he also used it. The dataset page itself carries no license
+  metadata, which bounds reproducibility claims about this artifact. Not
+  downloaded.
