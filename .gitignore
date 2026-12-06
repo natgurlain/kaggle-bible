@@ -26,3 +26,4 @@ __pycache__/
 
 # local authoring worktrees
 .worktrees/
+node_modules
