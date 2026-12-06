@@ -1,0 +1,34 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-eedi-official-data
+title: "Eedi - Mining Misconceptions in Mathematics — official data page"
+url: "https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/data"
+kind: official-competition
+authors:
+  - "The Learning Agency Lab (hosting organization)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy. Sections
+  used: Dataset Description (Diagnostic Questions with one correct answer and
+  three misconception-linked distractors; each question targets a construct/
+  skill; questions were originally images, text extracted via human-in-the-
+  loop OCR), File and Field Information (train/test.csv fields QuestionId,
+  ConstructId, ConstructName, CorrectAnswer, SubjectId, SubjectName,
+  QuestionText, Answer[A-D]Text, Misconception[A-D]Id as the ground-truth
+  labels to predict; misconception_mapping.csv maps MisconceptionId to
+  MisconceptionName; sample_submission.csv with QuestionId_Answer rows and up
+  to 25 space-delimited MisconceptionIds), the note that this is a Code
+  Competition with a hidden test set of approximately 1,000 questions, and the
+  Data Explorer summary (911.34 kB, 4 files, 29 columns).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The data page confirms the prediction unit is the (question, incorrect
+  answer) pair: each question contributes three incorrect answers needing a
+  MisconceptionId. It confirms the small labeled regime (train.csv is the only
+  labeled set) and the ~1,000-question hidden test. It does not state the
+  train row count or the total number of distinct misconceptions; those figures
+  come from the solution write-ups, not this page.

@@ -1,0 +1,36 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-eedi-official-leaderboard
+title: "Eedi - Mining Misconceptions in Mathematics — final leaderboard"
+url: "https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/leaderboard"
+kind: official-competition
+authors:
+  - "Kaggle (leaderboard)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy. The rendered
+  snapshot shows the final (private) main leaderboard with team, members,
+  score, entries, and a write-up link per team. Rows used: rank 1 "MTH 101"
+  (gold medal, score 0.63881, 141 entries, 5 members, write-up
+  mth-101-1st-place-detailed-solution); rank 33 "Dipam Chakraborty" (silver
+  medal, score 0.52670, 128 entries, 2 members, write-up link pointing to the
+  Efficiency Track 1st place solution page). Also visible: rank 3 Waseda Pochi
+  0.60248, rank 4 takoi & charmq & kami 0.60044, and the rank-7 team's write-up
+  slug "terekaerumasahmet-private-7th-public-2nd-place-sol".
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Scores on this page are private-leaderboard MAP@25 values; the rank-1 score
+  0.63881 matches the private score shown on the winning team's pinned
+  inference notebook. The rendered snapshot dropped some rows (including the
+  rank-2 entry and rows beyond roughly rank 49), so it is not a complete
+  roster; claims here are limited to the rows above. The page shows no per-team
+  public scores and no efficiency-track standings; the rank-7 team's write-up
+  slug ("private-7th-public-2nd-place") is the only direct evidence in the
+  inspected sources of a large public-to-private rank shift. The efficiency
+  track is ranked separately via the inversion Efficiency Leaderboard notebook,
+  whose standings table could not be read in the rendered snapshot (see
+  source-eedi-efficiency-lb-notebook).

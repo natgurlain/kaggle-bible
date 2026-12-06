@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-eedi-official-rules
+title: "Eedi - Mining Misconceptions in Mathematics — official competition rules"
+url: "https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/rules"
+kind: official-competition
+authors:
+  - "Kaggle (competition rules); The Learning Agency Lab (sponsor)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy. Sections
+  used: general Kaggle rules (one account per participant, no private sharing
+  outside teams, team mergers allowed up to the submission-count cap), Team
+  Limits ("The maximum team size is 5"), Submission Limits ("a maximum of 5
+  entries per day"; "up to 3 final submissions for judging"), Competition
+  Timeline pointer, and the COMPETITION-SPECIFIC TERMS block (Competition
+  Title; Competition Host: Vanderbilt University; Competition Sponsor: The
+  Learning Agency Lab, 2307 S Rural Rd, Tempe, AZ; WINNER MODEL CODE LICENSE
+  TYPE: MIT; DATA ACCESS AND USE AND TRAINED MODEL WEIGHTS: CC BY-NC 4.0),
+  plus the Efficiency Prizes clause ("The Efficiency Prizes will be awarded
+  based upon the parameters defined [here]"; "Winning a Leaderboard Prize does
+  not preclude you from winning an Efficiency Prize").
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The rules confirm the participation constraints (team size 5, 5 submissions
+  per day, up to 3 final selections) and the licensing: winners grant an MIT
+  license over model code, and the data/trained weights are CC BY-NC 4.0.
+  They confirm the Efficiency Prizes are a separate award defined by the
+  overview's Efficiency Prize Evaluation parameters and are independent of the
+  Leaderboard Prizes. The detailed general Kaggle rules body was rendered but
+  not needed for the claims in this guide.

@@ -1,0 +1,49 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-eedi-efficiency-writeup
+title: "Efficiency Track 1st place solution — Eedi Mining Misconceptions (Dipam Chakraborty write-up)"
+url: "https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/dipam-chakraborty-efficiency-track-1st-place-solut"
+kind: author-writeup
+authors:
+  - "Dipam Chakraborty (Kaggle: dipamc77)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle write-up page titled "Efficiency Track 1st Place Solution - Model
+  Merging", linked from the final leaderboard's rank-33 row (team Dipam
+  Chakraborty). Inspected on 2026-12-06 through the r.jina.ai rendering proxy.
+  Sections used: Starting note (links the shared inference code
+  kaggle.com/code/dipamc77/qwen0-5-sentence-model?scriptVersionId=212466703);
+  Efficiency Track Time/Score Tradeoff ("9 mins per 0.01 in LB score
+  improvement"; ~0.27-0.29 private achievable in ~30 min with a single ~400M
+  embedding model on synthetic data for missing concepts); Score/Time
+  improvement ideas (decoder-only Qwen2.5-0.5B with prefix/KV-cache reuse cut
+  time to ~14 min; caching misconception embeddings; a 400M reranker improves
+  score but is slow; a shared reranker was not implemented for lack of time;
+  OpenVINO CPU optimizations not tried; stick to FP32 on CPU); Main idea -
+  Model merging (SLERP/TIES via mergekit; final submission merged 6 models
+  with SLERP over 4 merge steps, all full fine-tunes of Qwen2.5-0.5B-Instruct;
+  merging just 2 models raised public LB 0.305 -> 0.330; caveats about
+  similar-performance models and CV overfitting of the merge curve); Some more
+  learnings on merging (SLERP for 7B LoRAs requires merge_and_unload first,
+  small gains on 7B); 33rd Place solution on main track (Claude-3.5-Sonnet /
+  GPT-4o synthetic misconceptions filtered by GPT-4o, CV keeping different-LLM
+  datasets in separate splits, 32B embedder with
+  CachedMultipleNegativesRankingLoss, 32B pointwise reranker over top 5, 32B
+  listwise reranker over top 2, all LoRA); Personal opinions on Efficiency
+  track.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the Efficiency Track winner. Single-author voice.
+  The author states he "got a bit too lucky with the merging solution" and that
+  the efficiency track does not award medals. The write-up's headline merging
+  numbers are author-reported public-LB values; the author notes the best
+  private LB came from 3 merges even though CV and public LB kept improving
+  through 4 merges, and that merge-curve tuning risked overfitting CV. The
+  write-up also documents the same author's separate 33rd-place main-track
+  solution, which is a distinct retrieve-rerank pipeline; this guide keeps the
+  two as separate solution records because they are different submissions with
+  different metrics.

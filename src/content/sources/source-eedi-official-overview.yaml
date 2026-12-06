@@ -1,0 +1,53 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-eedi-official-overview
+title: "Eedi - Mining Misconceptions in Mathematics — official competition overview"
+url: "https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/overview"
+kind: official-competition
+authors:
+  - "The Learning Agency Lab (hosting organization); Eedi and Vanderbilt University (collaborators)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle pages are JS-rendered; inspected on 2026-12-06 through the
+  r.jina.ai rendering proxy. Sections used: Overview (task framing: "predict
+  the affinity between misconceptions and incorrect answers (distractors) in
+  multiple-choice questions"; Featured Code Competition; start Sep 12, 2024,
+  close Dec 12, 2024), Description (Diagnostic Questions with one correct
+  answer and three misconception-linked distractors; constructs as the most
+  granular knowledge level; human-in-the-loop OCR; the stated goal includes
+  generalizing to new, emerging misconceptions; Eedi + Vanderbilt + The
+  Learning Agency Lab collaboration), Evaluation (MAP@25 formula; one correct
+  label per observation, hence no divisor term; once the correct label is
+  scored, additional predictions of it are skipped; up to 25 space-delimited
+  MisconceptionIds per QuestionId_Answer row), Timeline (entry deadline and
+  team merger deadline Dec 5, 2024; final submission deadline Dec 12, 2024),
+  Prizes (leaderboard $12,000/$8,000/$5,000/$5,000; efficiency $12,000/
+  $8,000/$5,000), Code Requirements (notebook submissions; CPU or GPU <= 9
+  hours; internet disabled; freely and publicly available external data
+  including pre-trained models allowed; submission.csv), Efficiency Prize
+  Evaluation (rationale about compute-limited educational organizations;
+  eligibility conditions; efficiency score formula; link to the daily-updated
+  Efficiency Leaderboard notebook), and the Participation widgets (7,941
+  Entrants, 1,902 Participants, 1,446 Teams, 41,411 Submissions) with the
+  Prizes total (USD 55,000).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The Efficiency Prize Evaluation section defines the second track's metric:
+  Efficiency = MAP@25 / (Base - max MAP@25) + RuntimeSeconds / 32400, to be
+  minimized, where Base is the score of the naive-prediction baseline
+  submission and max MAP@25 is the maximum MAP@25 of all submissions on the
+  private leaderboard. Eligibility requires the submission to be among the
+  team's selected (or auto-selected) finalists, to be ranked on the private
+  leaderboard above the sample_submission.csv benchmark, and to be CPU-only
+  (no GPU). A submission may be eligible for both the Leaderboard Prize and
+  the Efficiency Prize. The page links the Efficiency Leaderboard notebook
+  (kaggle.com/code/inversion/eedi-efficiency-lb), updated daily with public
+  efficiency scores during the competition and later with private efficiency
+  scores after verification; while active it shows team ranks only, not full
+  scores. The page's metric tag reads "MAP@{K}". The overview also states that
+  initial pre-trained-LM efforts by the hosts had been unsuccessful, likely
+  due to the complexity of the mathematical content.

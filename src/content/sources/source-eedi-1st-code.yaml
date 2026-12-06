@@ -1,0 +1,39 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-eedi-1st-code
+title: "First-place training code — rbiswasfc/eedi-mining-misconceptions (GitHub)"
+url: "https://github.com/rbiswasfc/eedi-mining-misconceptions"
+kind: code
+authors:
+  - "rbiswasfc"
+published_at: "2024-12-20"
+accessed_at: "2026-12-06"
+revision: "main @ ac1e00d1e0b9d7eea3606a8c6f7aa814f7022e99 (pushed 2024-12-27)"
+locator_notes: >-
+  GitHub repository described as the "1st Place Solution for Eedi - Mining
+  Misconceptions in Mathematics Kaggle Competition", linked from the first-
+  place write-up's Links section. Inspected on 2026-12-06 via the GitHub API
+  (repository metadata, license endpoint, HEAD commit) and via
+  raw.githubusercontent.com for README.md at main. The README documents:
+  rented compute (vast.ai instance with 2x H100 SMX 80GB / 2x H100 NVL 94GB,
+  Xeon Gold 6448Y 32 vCPU, 256 GB RAM, 512 GB disk), the
+  pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel Docker environment,
+  dataset download lists (kagglehub), Qwen2.5-Math-7B/14B/32B/72B backbone
+  downloads, accelerate DDP training on two GPUs with bf16, per-stage training
+  scripts (embedding pretraining and fine-tuning, reasoner fine-tuning,
+  pointwise and listwise ranker training), synthetic-data generation scripts
+  (Claude generation, GPT-4o judging, CoT generation), AutoAWQ quantization
+  with task-specific calibration datasets, and a pointer to the best inference
+  notebook (scriptVersionId 211785645).
+access_status: accessible
+content_reviewed: true
+license: "MIT"
+notes: >-
+  Code was inspected as text at the pinned commit on 2026-12-06; it was not
+  executed, and no competition data, author datasets, or model weights were
+  downloaded. The repository is MIT-licensed per the GitHub license endpoint.
+  The README's dataset list names ten author-hosted Kaggle datasets used across
+  stages; these are referenced but were not independently fetched for this
+  review. The README states the 32B pointwise ranker training requires 2x H100
+  NVL. Reproduction status in the solution record is code-available, not
+  reproduced.
