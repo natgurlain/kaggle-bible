@@ -55,7 +55,7 @@
       "Explain forecast origins, 28-day horizons, MAE, scaled errors and revenue-weight limitations."
     ],
     "access": {
-      "instructions": "Inspect current M5 data/rules, supply authorized sales_train_validation.csv, calendar.csv, sell_prices.csv and private scope.json outside Git/public. Follow docs/m5-actual-data-setup.md. No automatic acquisition or submission.",
+      "instructions": "Inspect current M5 data/rules, supply authorized sales_train_validation.csv, calendar.csv, sell_prices.csv and private scope.json outside Git/public. Follow the recorded setup notes. No automatic acquisition or submission.",
       "provenance_url": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/data",
       "authorization": "Recorded run used the official, unmodified sales_train_validation.csv, calendar.csv and sell_prices.csv downloaded on 2026-10-26 through the Kaggle API by the repository owner's Kaggle account after accepting the competition rules, plus a private scope file frozen before any run. Readers must obtain their own copy: sign in, inspect and accept the current competition rules yourself, and download the official files; this site does not distribute them.",
       "redistribution": "private-input"
