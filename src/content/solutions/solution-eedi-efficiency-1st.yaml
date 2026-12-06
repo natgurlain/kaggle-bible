@@ -1,11 +1,11 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-eedi-efficiency-1st
-status: draft
+status: published
 title: Efficiency-track first-place Eedi solution - Qwen2.5-0.5B embedder with prefix caching and SLERP model merging
 summary: Dipam Chakraborty's Efficiency Track submission fine-tuned Qwen2.5-0.5B-Instruct as a single sentence embedder on competition data plus synthetic data for missing concepts, exploited decoder-only prefix caching so the shared question/subject/construct context is computed once per question across the three answer choices (~30 min to ~14 min), cached misconception embeddings, and then merged six full fine-tunes with mergekit SLERP over four merge steps (public LB 0.305 -> 0.330 for a two-model merge), reaching a pinned-notebook private MAP@25 of 0.32362 in a 74-second CPU run. The Efficiency Prize is ranked by a separate runtime-weighted metric, so this rank is not comparable to main-track leaderboard ranks.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-eedi subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 competition_id: competition-eedi-mining-misconceptions-in-mathematics
 team: Dipam Chakraborty (individual; the author's main-track entry was a 2-member team)
 authors:

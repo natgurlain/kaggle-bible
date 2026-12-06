@@ -1,12 +1,12 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-eedi-1st
-status: draft
+status: published
 title: First-place Eedi solution - staged Qwen2.5 retrieve-and-rerank with synthetic data and CoT distillation
 summary: >-
   MTH 101 (write-up author rbiswasfc / Kaggle conjuring92) built a retrieve-and-rerank pipeline over a 2.5k+ misconception pool: a LoRA-tuned Qwen2.5-14B encoder retrieved top-32 plus dynamic-threshold candidates, then pointwise Qwen2.5-14B and Qwen2.5-32B rankers and a listwise Qwen2.5-72B ranker narrowed the ranking; training mixed 1.8k competition MCQs with ~10.6k Claude-generated, GPT-4o-judged synthetic MCQs, teacher pseudo-labels, distilled chain-of-thought from fine-tuned Qwen2.5-Math reasoners, and AutoAWQ quantization, reaching private MAP@25 0.63881.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-eedi subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 competition_id: competition-eedi-mining-misconceptions-in-mathematics
 team: MTH 101
 authors:

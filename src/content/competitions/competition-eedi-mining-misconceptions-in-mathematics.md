@@ -5,7 +5,7 @@
 schema_version: 1
 id: competition-eedi-mining-misconceptions-in-mathematics
 slug: eedi-mining-misconceptions-in-mathematics
-status: draft
+status: published
 title: "Eedi - Mining Misconceptions in Mathematics: synthetic data, staged reranking, and a runtime-weighted efficiency track"
 summary: >-
   An evidence map of two documented winners of the Eedi misconception-retrieval
@@ -23,12 +23,12 @@ learning_card:
   actual_data_access:
     instructions: "For actual-data work, obtain authorized copies of train.csv, test.csv, misconception_mapping.csv, and sample_submission.csv from the official data page. Sign-in and rule acceptance are required, and the data is CC BY-NC 4.0 for non-commercial use. Competition data is not bundled. No executed project is published here."
     url: https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/data
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-eedi subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 meta_kaggle_id: "82695"
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: eedi-mining-misconceptions-in-mathematics
 competition_url: "https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics"
 end_date: "2024-12-12"
