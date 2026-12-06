@@ -1,0 +1,43 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siimacr-4th-writeup
+title: "4th place solution — SIIM-ACR Pneumothorax Segmentation ([ods.ai] amirassov / Miras Amir)"
+url: "https://www.kaggle.com/competitions/siim-acr-pneumothorax-segmentation/writeups/ods-ai-amirassov-4th-place-solution"
+kind: author-writeup
+authors:
+  - "Miras Amir [ods.ai] (amiras)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200; the
+  write-up URL is the leaderboard API's solutionWriteUpUrl for the rank-4
+  private team, teamName "[ods.ai] amirassov", member Miras Amir). The write-up
+  is short but fully rendered: UNet with a deep-supervision branch for empty
+  mask classification; ResNet34 backbone with frozen batch-normalization;
+  training on random crops (512, 512), inference on (768, 768); albumentations
+  ShiftScaleRotate/RandomBrightnessContrast/ElasticTransform/HorizontalFlip;
+  Adam batch_size=8 with CosineAnnealingLR; the proportion of non-empty samples
+  linearly decreased from 0.8 to 0.22 per epoch "(as in train dataset) ... It
+  helped to converge faster"; loss 2.7*BCE(pred_mask, gt_mask) +
+  0.9*DICE(pred_mask, gt_mask) + 0.1*BCE(pred_empty, gt_empty); postprocessing
+  "if pred_empty > 0.4 or area(pred_mask) < 800: pred_mask = empty" with
+  "Parameters are selected on the validation set"; ensemble averaging the 4 best
+  checkpoints over 8 folds with horizontal flip TTA; hardware 4 x RTX 2080;
+  code link github.com/amirassov/kaggle-pneumothorax. Comment thread: Bibek
+  (300th) "I was trying to replicate your results via your code but failed to
+  do so" and asked for data-preparation details and csv files; a commenter
+  noted data.py's make_filenames reads folds.csv but no such file appears in the
+  repository; a commenter asked whether frozen batch-normalization increased the
+  score and the author replied "thanks, I got an improvement from 0.854 to 0.856
+  on validation"; asked how the loss weights (2.7, 0.9, 0.1) were decided, the
+  author replied "these weights were selected on validation".
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Thin write-up (a bulleted recipe plus comments) but fully rendered; registered
+  as the fourth-place voice and as the third threshold/postprocessing regime in
+  the comparison. The commenters' reproduction difficulty is corroborated by
+  the missing folds.csv in source-siimacr-4th-code. No numeric private score is
+  given in the write-up; the 0.8644 rank-4 value comes from the leaderboard API.

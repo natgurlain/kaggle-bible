@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siimacr-3rd-code
+title: "bestfitting/kaggle — siim_acr directory of the third-place SIIM-ACR Pneumothorax Segmentation solution"
+url: "https://github.com/bestfitting/kaggle/tree/master/siim_acr"
+kind: code
+authors:
+  - "bestfitting"
+published_at: null
+accessed_at: "2026-12-06"
+revision: "siim_acr last touched at 2553b1f5127a9874dcc7062c0f485a9f1c4564bb (2019-09-17, 'add reference link to symmetric losasz'); repository master @ fd2ac94fba182182fd86b8e8d6afec9b4a0408e3 (2021-12-31)"
+locator_notes: >-
+  Inspected on 2026-12-06 via the GitHub API (repository metadata, directory
+  listing, per-path commits) and raw.githubusercontent.com (readme.txt, 13,780
+  bytes). The directory contains readme.txt, requirements.txt, slides/ and
+  src/. The readme documents the full pipeline: environment python3.6 /
+  pytorch1.1.0; DICOM-to-image and multi-mask merge steps; train/validation
+  split creation; CheXpert processing and a 188,521-image CheXpert split;
+  Montgomery County X-ray Set used for lung masks; a lung-segmentation model
+  (unet_resnet34_cbam_v0a, 256x256, 30 epochs, 4 folds, SymmetricLovaszLoss);
+  cropv3 image generation; a resnet34 CBAM base model at 768x768 (4 folds,
+  "Public LB: 0.8740") used to predict CheXpert; pseudo-label generation; the
+  SE-ResNeXt50 CBAM 576x576 10-fold model with EMA (ema_start 7, decay 0.99),
+  --pseudo chexpert_pseudo --pseudo_ratio 0.5 and --sample_times; ensemble
+  steps selecting the top 3 folds (select_topn_folds.py --topn 3) and averaging
+  top1-top3 epoch predictions with default,fliplr augmentation; external-data
+  links for Montgomery, CheXpert and NIH plus kaggle_to_nih_id.csv from Kaggle
+  discussion 100941. No license field is declared for the repository.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Code available with a complete command-level pipeline description; no license
+  recorded (unknown is not permission to reuse). The readme's "Public LB:
+  0.8740" for the cropv3 resnet34 4-fold model differs from the write-up's
+  0.858 public-LB predictor figure; both are recorded as reported. No
+  reproduction was executed or assessed; the author commented that the stored
+  resources had been deleted and could not be reached.

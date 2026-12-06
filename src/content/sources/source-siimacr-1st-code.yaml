@@ -1,0 +1,34 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siimacr-1st-code
+title: "sneddy/pneumothorax-segmentation — first-place SIIM-ACR Pneumothorax Segmentation solution repository"
+url: "https://github.com/sneddy/pneumothorax-segmentation"
+kind: code
+authors:
+  - "Aimoldin Anuar [dsmlkz]"
+published_at: null
+accessed_at: "2026-12-06"
+revision: "master @ c96af5b34b12694089752ee0730523ea5546861e (2019-12-03, 'update configs for binarizer class')"
+locator_notes: >-
+  Inspected on 2026-12-06 via the GitHub API (repository metadata, git tree,
+  commits) and raw.githubusercontent.com (README.md). The write-up's link
+  sneddy/kaggle-pneumathorax returns "Moved Permanently" to this repository,
+  which GitHub describes as "SIIM-ACR Pneumothorax Segmentation first place
+  solution" (MIT license, 322 stars at access time, 79 files). The README
+  mirrors the write-up (model zoo, triplet scheme, combo-loss weights with the
+  added rationale that dice loss ran about 10x higher in early epochs motivating
+  the 3-1-4 scheme, sliding sample rate, four-part learning recipes,
+  augmentations, resolution uptraining, checkpoint averaging, TTA, best
+  experiments, final submission and private scores 0.8679/0.8641) and adds a
+  citation block (Aimoldin2019), a YouTube explanation video, the
+  unet_pipeline/experiments folder with per-experiment train/inference/submit
+  configs (albunet_public, albunet_valid, seunet, resnet50), data-preparation
+  and pipeline-launch commands, and dashboard.png.
+access_status: accessible
+content_reviewed: true
+license: MIT
+notes: >-
+  Code available and pinned; the author's own statement in the write-up ("I
+  can't provide a fully reproducible solution because ... I was uptrain my
+  models A LOT") is the reproducibility limit recorded in the solution record.
+  No reproduction was executed or assessed.

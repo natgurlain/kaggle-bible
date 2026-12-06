@@ -1,0 +1,43 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siimacr-official-overview-archived
+title: "SIIM-ACR Pneumothorax Segmentation — archived competition overview (2019-11-30 Wayback snapshot: description, evaluation, rules, timeline, prizes)"
+url: "https://web.archive.org/web/20191130161016/https://www.kaggle.com/c/siim-acr-pneumothorax-segmentation/overview"
+kind: official-competition
+authors:
+  - "Kaggle / SIIM (competition host pages)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: "Wayback snapshot 20191130161016"
+locator_notes: >-
+  Inspected on 2026-12-06 via direct curl (HTTP 200, 443,707 bytes) of the
+  2019-11-30 Wayback snapshot of the competition overview; the page stores the
+  host posts as markdown payloads. Sections read: description ("develop a model
+  to classify (and if present, segment) pneumothorax from a set of chest
+  radiographic images"; hosts SIIM, ACR, STR, MD.ai; dataset retrieved from
+  Cloud Healthcare); evaluation (mean Dice coefficient, formula
+  2*|X∩Y|/(|X|+|Y|), "The Dice coefficient is defined to be 1 when both X and
+  Y are empty", leaderboard score is the mean of per-image Dice over the test
+  set; Submission File section with run-length-encoded pixel pairs using
+  relative pixel positions, header ImageId,EncodedPixels, sorted/positive/
+  non-duplicated checks, top-to-bottom then left-to-right pixel numbering);
+  rules (5 submissions per day, up to 2 final submissions, team size 5,
+  USD 30,000 total prizes split 12,000/7,000/4,000/1,000×7, winner license
+  open source MIT/BSD/Apache, data usable for any purpose including commercial,
+  external data permitted if publicly and freely available, no hand-labeling
+  of the test set); timeline (start June 24 2019; entry and merger deadlines
+  August 21 2019; Stage 1 end plus model-upload deadline August 28 2019 with
+  host compliance verification; Stage 2 begins August 29 2019 with a new test
+  set; Stage 2 end/final submission deadline September 4 2019; winners'
+  obligations September 13 2019; deadlines at 11:59 PM UTC); prizes (C-MIMI
+  conference invitation for one representative per winning team).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Post-competition archived snapshot of the official host pages; the live
+  overview render no longer returns these sections (see
+  source-siimacr-official-overview). Registered because the metric formula,
+  the empty-vs-empty convention, the submission format and the two-stage
+  timeline come from this snapshot. The snapshot predates the 2026 page state
+  but contains the competition-time official prose.

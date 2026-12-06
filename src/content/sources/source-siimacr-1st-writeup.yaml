@@ -1,0 +1,58 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-siimacr-1st-writeup
+title: "1st place solution (with code and configs) — SIIM-ACR Pneumothorax Segmentation ([dsmlkz] Aimoldin Anuar)"
+url: "https://www.kaggle.com/competitions/siim-acr-pneumothorax-segmentation/writeups/dsmlkz-aimoldin-anuar-1st-place-solution-with-code"
+kind: author-writeup
+authors:
+  - "Aimoldin Anuar [dsmlkz]"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200; the
+  write-up URL is the leaderboard API's solutionWriteUpUrl for the rank-1
+  private team). Sections used: opening ("This was my first experience with
+  image segmentation"); pipeline link to github.com/sneddy/kaggle-pneumathorax;
+  Model Zoo (AlbuNet resnet34 from ternaus/TernausNet, Resnet50 and SCSEUnet
+  seresnext50 from selim_sef SpaceNet 4 zoo); Triplet scheme of inference and
+  validation (top_score_threshold, min_contour_area, bottom_score_threshold;
+  decision rule based on the doublet instead of a pneumothorax/non-pneumothorax
+  classifier; "most participants used the same scheme under the assumption
+  that bottom_score_threshold = top_score_threshold"); Search best triplet
+  thresholds during validation (best on validation (0.75, 2000, 0.3); best on
+  Public Leaderboard (0.7, 600, 0.3); final submissions chose "something
+  between"); Combo loss (BCE+dice+focal from selim_sef losses.py; weights
+  (3,1,4) albunet_valid/seunet, (1,1,1) albunet_public, (2,1,2) resnet50);
+  Sliding sample rate (pneumothorax portion 0.8 → 0.4 across epochs via a torch
+  dataset sampler); Learning Process recipes (4 parts: part 0 10-12 epochs from
+  pretrained model, lr ~1e-3/1e-4, sample rate 0.8, ReduceLROnPlateau,
+  validation about 0.835, optional lower-resolution 512x512 pretraining; part 1
+  uptrain lr ~1e-5 sample rate 0.6 cosine; part 2 uptrain sample rate 0.4;
+  second stage uptrain lr 1e-5/1e-6 sample rate 0.5; "I can't provide a fully
+  reproducible solution because during learning process I was uptrain my models
+  A LOT"); Augmentations (albumentations HorizontalFlip, OneOf contrast/gamma/
+  brightness p=0.3, OneOf elastic/grid/optical distortion p=0.3,
+  ShiftScaleRotate, Resize); Uptrain from lower resolution (all experiments
+  except resnet50 uptrained on 1024x1024 after 512x512 with frozen encoder on
+  early epochs); Small batch size without accumulation (batch 2-4, run on one
+  sometimes two 1080-Ti); Checkpoints averaging (top3 checkpoints per fold per
+  pipeline on inference); Horizontal flip TTA; Best experiments (albunet_public
+  best on public LB, albunet_valid/seunet/resnet50 best on validation); Final
+  Submission (best PL model albunet_public at PL 0.8871 with worse ensembling
+  scores, overfitting suspected, both final submissions ensembles — one
+  trusting the public LB with "weak" triplet thresholds, one trusting
+  validation with "strict" thresholds; Private Leaderboard 0.8679 and 0.8641;
+  author's post-hoc suspicion that the best solution would trust validation
+  scores with "weak" triplet thresholds).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary first-hand account of the winning pipeline, including the triplet
+  threshold search that contrasts with the 3rd-place fixed-0.5 choice and the
+  4th-place learned empty-mask branch. The write-up reports two private scores
+  (0.8679, 0.8641) matching the team's two final submissions; the rank-1 value
+  0.8679 is confirmed by the leaderboard API. The GitHub link in the write-up
+  (sneddy/kaggle-pneumathorax) redirects to sneddy/pneumothorax-segmentation
+  (source-siimacr-1st-code).
