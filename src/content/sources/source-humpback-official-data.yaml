@@ -1,0 +1,32 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-humpback-official-data
+title: "Humpback Whale Identification — official competition data page"
+url: "https://www.kaggle.com/competitions/humpback-whale-identification/data"
+kind: official-competition
+authors:
+  - "Kaggle (data provided by Happywhale)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy. Dataset
+  Description ("thousands of images of humpback whale flukes. Individual
+  whales have been identified by researchers and given an Id... there are
+  only a few examples for each of 3,000+ whale Ids"); File descriptions
+  (train.zip, train.csv mapping Image to whale Id with the new_whale
+  convention, test.zip, sample_submission.csv at 509.45 kB); the
+  rules-acceptance gate ("To see this data you need to agree to the
+  competition rules"); Data Explorer summary (5.95 GB; 33.3k files; train,
+  test, sample_submission.csv, train.csv). The Metadata License section
+  rendered without a visible value.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Dataset facts used for the data claims: researcher-assigned whale Ids, a
+  few examples per Id across 3,000+ Ids, and the file layout. The page does
+  not list bounding-box or landmark files among the official competition
+  data; the community bounding-box/landmark annotations used by the reviewed
+  solutions come from separate Kaggle discussion posts (recorded under the
+  third-place write-up source). No dataset was downloaded for this guide.

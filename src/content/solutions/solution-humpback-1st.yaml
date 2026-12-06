@@ -1,0 +1,266 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
+schema_version: 1
+id: solution-humpback-1st
+status: draft
+title: "First-place Humpback Whale solution - per-ID binary classification with SENet154, flip-as-distinct-IDs, pseudo-labels, and class-balance post-processing"
+summary: >-
+  Earhian, Venn, Tom, and Alex ("Earhian|Venn|Tom|A.L.@KAIL") reframed the
+  open-set identification task as a 2-class (binary) classification problem
+  per whale class, trained SENet154 on 512x256 RGB+mask inputs, treated
+  horizontally flipped images as distinct whale identities (+0.006), added
+  ~2000 high-confidence test images as pseudo-labels (+0.001), applied a
+  class-balance top-1/top-2 swap post-processing (+0.001~0.002), and reached
+  0.973 with 4-fold cross validation; the official final private leaderboard
+  row is 0.97309 for rank 1.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-humpback-whale-identification
+team: "Earhian|Venn|Tom|A.L.@KAIL"
+authors:
+  - "Yiheng Wang (yiheng)"
+  - "Peiyuan Liao (alexanderliao)"
+  - "Tom57 (thomastilli)"
+  - "earhian (qiaojian)"
+source_ids:
+  - source-humpback-1st-writeup
+  - source-humpback-1st-code
+  - source-humpback-official-leaderboard
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-humpback-official-leaderboard
+scores:
+  - metric_id: map-at-5
+    value: 0.97309
+    split: private-lb
+    configuration: "Official final private leaderboard row for Earhian|Venn|Tom|A.L.@KAIL (353 entries); the write-up attributes 0.973 to 4-fold cross validation with class-balance post-processing on top of the trick stack."
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: map-at-5
+    value: 0.96
+    split: public-lb
+    configuration: "Single SENet154 model before the trick stack; the write-up reports '0.96 (both public & private)' for the single model."
+    fold_summary: null
+    claim_id: approach-01
+  - metric_id: map-at-5
+    value: 0.96
+    split: private-lb
+    configuration: "Single SENet154 model before the trick stack; the write-up reports '0.96 (both public & private)' for the single model."
+    fold_summary: null
+    claim_id: approach-01
+validation:
+  strategy: custom
+  details: >-
+    The write-up reports 4-fold cross-validation with class-balance
+    post-processing for the final 0.973 system; the pinned repository bundles
+    five train/valid split CSV pairs (input/train_split_1..5.csv and
+    valid_split_1..5.csv), so the exact fold structure of the final selection
+    is not fully pinned by the sources. No validation or CV score is reported
+    separately from the leaderboard numbers; the intermediate 0.969 (tricks
+    before 4-fold CV) does not state which split it refers to.
+  source_ids:
+    - source-humpback-1st-writeup
+    - source-humpback-1st-code
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - pseudo-labeling
+  - test-time-augmentation
+resources:
+  - id: run-01
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: "https://github.com/earhian/Humpback-Whale-Identification-1st-"
+  code_revision: "2bcb126fb255670b0da57b8a104e47267a8c3a17"
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    Code available at the pinned revision: train.py/test.py scripts (not
+    notebooks), targeting python 3.6, torch 0.4.1, torchvision 0.2.1 per
+    readme.md; the readme documents a three-step SENet154 training schedule
+    and points to an externally hosted model_50A_slim_ensemble.csv on Google
+    Drive. The repository ships no LICENSE file (GitHub API reports no
+    license), so reuse rights are not established. The mask channel came from
+    a team-trained segmentation model (450 open-source labeled images per the
+    comment thread) and the bundled input/bboxs.csv has no documented
+    provenance; the readme also adds whale-categorization-playground images
+    to the training input. Not executed for this guide; 2019-era dependencies
+    imply substantial environment drift.
+claims:
+  - id: approach-01
+    statement: >-
+      The team reframed the task as 2-class classification for each whale
+      class (after an initial softmax + fixed-threshold approach scored
+      below 0.9), selected SENet154 as the best backbone, trained on 512x256
+      4-channel inputs (RGB + masks from a segmentation model trained on 450
+      open-source labels) in two stages (first labels with >10 samples, then
+      all samples with all but the last two layers fixed), reached 0.96 on
+      both public and private leaderboards with a single model, improved to
+      0.969 with tricks, and achieved 0.973 with 4-fold cross-validation and
+      class-balance post-processing.
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-1st-writeup
+        locator: "Overview; Network input and training steps"
+        support_summary: "The write-up states the softmax+threshold baseline (<0.9), the switch to per-class 2-class classification to use new_whale images, SENet154 as best backbone, the 0.96 single-model result, the 0.969 trick result, and the 0.973 4-fold-CV result."
+      - source_id: source-humpback-1st-code
+        locator: "readme.md (Solution; Train steps 1-3); train.py transform_train; test.py"
+        support_summary: "The pinned readme documents the three-step SENet154 schedule (lr 3e-4 then 3e-5, min_num_class 10 then 0) and the 512x256 resize with the mask concatenated as a fourth channel in train.py/test.py."
+    supports_claim_refs:
+      - "competition-humpback-whale-identification#approach-1st-01"
+    reproduction_ids: []
+    conditions: "Historical 2019 competition; single-model 0.96 refers to the pre-trick system; trick deltas (+0.006 flip, +0.001 pseudo-labels, +0.001~0.002 class balance) are author-reported and not independently ablated in the reviewed sources beyond the write-up's own sequence."
+    limitations: "The write-up does not state hardware, total GPU hours, or which split the 0.969 refers to; the repository bundles five split files while the write-up says 4-fold CV, so the final fold structure is not fully pinned."
+  - id: flip-01
+    statement: >-
+      The team flipped training images and treated flipped id-whales as
+      different whales while keeping new whales the same, which the
+      write-up credits with +0.006; in a comment the author states that most
+      fluke patterns are not horizontally symmetrical, and the model output
+      has 10008 units (5004 classes doubled by flip) with all-zero targets
+      for new_whale images.
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-1st-writeup
+        locator: "Flip images (+0.006); comment thread (qiaojian replies)"
+        support_summary: "The write-up section 'Flip images (+0.006)' credits Heng's idea; author comments state 'for most, patterns not horizontally symmetrical', 'i treat them as 5004 class and new_whale', and confirm the (10008,) all-zero target for new_whale images."
+    supports_claim_refs:
+      - "competition-humpback-whale-identification#flip-01"
+    reproduction_ids: []
+    conditions: "Gain measured in this competition's fluke imagery with the team's training pipeline; the author attributes the effect to marking asymmetry."
+    limitations: "The +0.006 delta is author-reported; the flip trick is not ablated against other augmentations in the reviewed sources, and tasks with symmetric markings get no documented benefit."
+  - id: pseudo-01
+    statement: >-
+      The team added around 2000 test images with model confidence above 0.96
+      into the training set as pseudo-labels, credited with +0.001.
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-1st-writeup
+        locator: "Pseudo labels (+ 0.001)"
+        support_summary: "The write-up states that ~2000 test images with confidence >0.96 were added to the training set, credited with +0.001."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Confidence threshold 0.96 and count ~2000 as reported by the authors for their final pipeline."
+    limitations: "The leakage boundary between pseudo-labeled test images and the scored test set is not documented in the reviewed sources; the gain is author-reported and small."
+  - id: balance-01
+    statement: >-
+      The team observed that the number of predicted labels correlates with
+      scores and applied a class-balance post-processing step (+0.001~0.002):
+      for the top-5 predictions, if the confidence gap between class1 and
+      class2 is below 0.3, class2 is unused in all top-1 predictions, and
+      class1 has appeared in top-2 predictions many times, the positions of
+      class1 and class2 are switched.
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-1st-writeup
+        locator: "Class balance (+0.001 ~ 0.002)"
+        support_summary: "The write-up gives the correlation observation and the exact swap rule for top-1/top-2 positions."
+    supports_claim_refs:
+      - "competition-humpback-whale-identification#decision-01"
+    reproduction_ids: []
+    conditions: "Applied on top of the 4-fold-CV system; the rule's thresholds (0.3 confidence gap, top-2 usage count) are tuned to this submission pipeline."
+    limitations: "The gain range is author-reported; the post-processing interacts with the MAP@5 deduplication rule, so its effect is not separable from the decision procedure."
+  - id: ensemble-01
+    statement: >-
+      Ensembling the SENet154 model with other networks (SE-ResNeXt101, DPN131)
+      did not produce any boost and was not used in the final system.
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-1st-writeup
+        locator: "Overview"
+        support_summary: "The write-up states the team tried ensembling se154 with seresnext101 and dpn131 but got no boost."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Reported for this competition and the team's specific backbones; no numeric comparison is given."
+    limitations: "Absence of a documented boost is not evidence that heterogeneous ensembling cannot help other pipelines."
+  - id: baseline-01
+    statement: >-
+      The team's initial approach, softmax over whale classes plus a fixed
+      threshold, did not reach a good result (below 0.9 MAP@5) and was
+      replaced by per-class binary classification.
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-1st-writeup
+        locator: "Overview"
+        support_summary: "The write-up opens with the softmax+fixed-threshold attempt and its <0.9 result, motivating the per-class 2-class formulation."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Reported as the team's starting point before the per-class reformulation."
+    limitations: "No numeric detail of the threshold choice is given."
+  - id: final-01
+    statement: >-
+      The official final private leaderboard records rank 1 for
+      Earhian|Venn|Tom|A.L.@KAIL at 0.97309 MAP@5 from 353 entries.
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-official-leaderboard
+        locator: "Final leaderboard row 1"
+        support_summary: "The leaderboard lists rank 1, team Earhian|Venn|Tom|A.L.@KAIL, score 0.97309, 353 entries, with a link to this write-up."
+    supports_claim_refs:
+      - "competition-humpback-whale-identification#final-01"
+    reproduction_ids: []
+    conditions: "Final closed-competition private leaderboard; winners determined by private ranking per the rules."
+    limitations: "The leaderboard does not decompose the score into components."
+  - id: code-01
+    statement: >-
+      The pinned repository targets python 3.6 with torch 0.4.1 and
+      torchvision 0.2.1, documents the three-step SENet154 training schedule,
+      and distributes part of the final ensemble artifact (model_50A_slim_ensemble.csv)
+      only through an external Google Drive link; it ships no license file.
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-1st-code
+        locator: "readme.md (Dependencies; Train; mask); GitHub API repository metadata"
+        support_summary: "The readme lists the dependency versions and training steps, links the Drive-hosted ensemble CSV, and the GitHub API reports no license for the repository."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Repository state at pinned commit 2bcb126 (2019-03-11)."
+    limitations: "No LICENSE file means reuse rights are unclear; the 2019 toolchain implies environment drift for any re-run."
+unsuccessful_attempts:
+  - description: >-
+      Initial softmax-over-classes plus fixed-threshold formulation scored
+      below 0.9 MAP@5 and was replaced by per-class binary classification.
+    claim_id: baseline-01
+    conditions: "Reported by the topic author in the write-up Overview; no numeric threshold detail given."
+  - description: >-
+      Ensembling SENet154 with SE-ResNeXt101 and DPN131 produced no boost and
+      was dropped from the final system.
+    claim_id: ensemble-01
+    conditions: "Reported by the topic author in the write-up Overview; no numeric comparison given."
+transfer_limits:
+  - >-
+    The 0.97309 private score comes from per-ID binary classification with
+    flip-as-distinct-IDs, pseudo-labels, and class-balance top-1/top-2 swap
+    post-processing; it is NOT directly score-comparable with the
+    nearest-neighbour embedding-retrieval score of the third-place solution
+    (solution-humpback-3rd), which uses a different decision procedure and a
+    tuned new_whale similarity threshold. The two numbers embed different
+    open-set decision rules, so the 0.002 gap cannot be read as a model-quality
+    difference.
+  - >-
+    The flip-as-distinct-IDs gain (+0.006) was measured on fluke imagery where
+    the author states markings are mostly not horizontally symmetrical; tasks
+    with symmetric or rotation-invariant markings get no documented benefit.
+  - >-
+    Pseudo-labeling used ~2000 test images at confidence >0.96; the leakage
+    boundary with the scored test set is undocumented, so the +0.001 should be
+    treated as an author-reported, condition-bound gain.
+  - >-
+    The mask input channel depended on a team-trained segmentation model (450
+    open-source labels) and a bundled bboxs.csv of unstated provenance; a
+    reproduction must re-derive equivalent annotations before expecting similar
+    results.
+  - >-
+    No hardware or total GPU-hour documentation exists for this solution; the
+    2019 single-GPU compute context of the competition means the reported
+    scores say nothing about modern multi-GPU budgets.
