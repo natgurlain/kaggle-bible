@@ -1,0 +1,31 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdsong-official-data
+title: "Cornell Birdcall Identification — official competition data page"
+url: "https://www.kaggle.com/competitions/birdsong-recognition/data"
+kind: official-competition
+authors:
+  - "Cornell Lab of Ornithology (via Kaggle)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle data page inspected on 2026-12-06 through the r.jina.ai rendering
+  proxy (HTTP 200). Files: train_audio contains short recordings of
+  individual birds contributed by xenocanto.org users; test_audio contains
+  roughly 150 mp3 soundscapes of about 10 minutes each recorded at three
+  remote North American sites. Sites 1 and 2 are labeled in 5-second
+  increments; site 3 is labeled at file level only (its seconds values are
+  null). test.csv columns: site, row_id, seconds, audio_id. train.csv
+  columns: ebird_code, recodist, location, date, filename plus metadata.
+  Two example soundscapes were provided courtesy of Jack Dumbacher
+  (California Academy of Sciences). The page states the training data was
+  "generated in meaningfully different contexts" than the test soundscapes.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Establishes the grouped, weakly timed structure of the test data (5-second
+  windows within long recordings for sites 1-2, file-level labels for site
+  3) and the provenance of the training audio (xeno-canto contributor
+  recordings of individual birds). Competition data was not downloaded.

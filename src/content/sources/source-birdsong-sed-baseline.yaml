@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdsong-sed-baseline
+title: "hidehisaarai1213/introduction-to-sound-event-detection SED baseline kernel"
+url: "https://www.kaggle.com/code/hidehisaarai1213/introduction-to-sound-event-detection"
+kind: code
+authors:
+  - "Hidehisa Arai (hidehisaarai1213)"
+published_at: "2020-08-14"
+accessed_at: "2026-12-06"
+revision: "best version scriptVersionId 40372870 (V2, best score 0.619) as rendered on 2026-12-06"
+locator_notes: >-
+  Kaggle notebook page inspected on 2026-12-06 through the r.jina.ai
+  rendering proxy (HTTP 200). Rendered metadata: published
+  2020-08-14T10:26:19Z; 94,482 views; Runtime 40m52s on GPU P100; Best
+  Score 0.619 (V2, scriptVersionId 40372870); license Apache 2.0; table of
+  contents: About, Model for SED task, Train SED model with only weak
+  supervision, Prediction with SED model, Postprocess; inputs include the
+  competition data and community resampled birdsong train-audio datasets.
+  The kernel body cells were not read line by line; the rendered page was
+  inspected.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  The sound-event-detection baseline the 1st-place solution states it was
+  "based on" (1st-place write-up and repository README both credit
+  hidehisaarai1213). Registered because the winning pipeline's architecture
+  choices are described relative to this baseline. Not executed; no data
+  downloaded.

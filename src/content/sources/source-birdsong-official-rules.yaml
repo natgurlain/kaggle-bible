@@ -1,0 +1,34 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdsong-official-rules
+title: "Cornell Birdcall Identification — official competition rules"
+url: "https://www.kaggle.com/competitions/birdsong-recognition/rules"
+kind: official-competition
+authors:
+  - "Cornell Lab of Ornithology (via Kaggle)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle rules page inspected on 2026-12-06 through the r.jina.ai rendering
+  proxy (HTTP 200). Host: Cornell Lab of Ornithology; sponsor: Google
+  Research. Prizes: USD 25,000 total (12,000 / 8,000 / 5,000). Winner
+  license: Open Source (OSI-approved, no commercial restriction).
+  Competition data licensed CC BY-NC-SA 4.0 for non-commercial use. Team
+  limit: 5. Submission limits: 2 submissions per day, up to 2 final
+  selections. Timeline: competition started 2020-06-15; entry/merger
+  deadline 2020-09-08 23:59 UTC; final submission deadline 2020-09-15
+  23:59 UTC. Automated machine-learning tools (AMLT) are permitted as stated
+  on the page. External data must be free to all participants and posted to
+  the forum before the entry deadline; hand-labeling of validation or test
+  data is not permitted. Winners are determined solely by private
+  leaderboard ranking.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Historical contest terms. The external-data posting requirement and the
+  private-leaderboard-only ranking are the two rules that shaped the
+  reviewed solutions: the 3rd-place team's external audio had to be rule-
+  compliant, and both top teams optimized for the private split. This
+  summary is not legal advice.

@@ -1,0 +1,37 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdsong-official-overview
+title: "Cornell Birdcall Identification — official competition overview"
+url: "https://www.kaggle.com/competitions/birdsong-recognition/overview"
+kind: official-competition
+authors:
+  - "Cornell Lab of Ornithology (via Kaggle)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle pages are JS-rendered; inspected on 2026-12-06 through the
+  r.jina.ai rendering proxy, with two separate fetches (overview and the
+  /overview suffix), both HTTP 200. Overview tab Description: the task is to
+  identify a wide variety of bird vocalizations in soundscape recordings;
+  the recordings "contain weak labels" because anthropogenic sounds and
+  other bird or non-bird calls may be present in the background while one
+  labeled species calls in the foreground; the page states the domain
+  mismatch between training data (short recordings of individual birds) and
+  soundscape recordings (long recordings in which multiple species often
+  call at the same time); host attribution is the Cornell Lab of Ornithology
+  Center for Conservation Bioacoustics. The Evaluation subsection did not
+  appear in either rendered fetch on 2026-12-06 (re-confirmed as instructed
+  by the authoring brief); metric wording is therefore corroborated by the
+  meta-Kaggle inventory row (source-birdsong-meta-inventory) and by the
+  1st- and 3rd-place solution READMEs instead.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official task framing: identify which birds are vocalizing in long, noisy
+  soundscape recordings rather than classifying isolated individual-bird
+  recordings. The weak-label caveat and the training/test context mismatch
+  are stated on the page itself and are the competition's defining data
+  characteristics. The missing Evaluation render is recorded as a source
+  limitation in the guide rather than filled from memory.

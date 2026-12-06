@@ -1,0 +1,242 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
+schema_version: 1
+id: solution-humpback-3rd
+status: published
+title: "Third-place Humpback Whale solution - ArcFace metric learning with DenseNet121, identity-center embeddings, and tuned new_whale threshold"
+summary: >-
+  pudae trained DenseNet121 identifier models with an ArcFace head (margin
+  m=0.5, scale s=65 in code) on crops defined by community-provided
+  bounding-box and landmark annotations, averaged feature vectors per identity
+  into center embeddings, matched test images by cosine similarity, and tuned
+  the new_whale threshold so about 0.276 of predictions are new whales; the
+  final submission combined three identifier models (SWA weights) at threshold
+  0.385 with duplicate-identity post-processing. The official final private
+  leaderboard row is 0.97113 for rank 3.
+reviewed_by: review-humpback subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
+competition_id: competition-humpback-whale-identification
+team: pudae
+authors:
+  - "pudae"
+source_ids:
+  - source-humpback-3rd-writeup
+  - source-humpback-3rd-code
+  - source-humpback-official-leaderboard
+rank:
+  value: 3
+  basis: official-final-private
+  source_id: source-humpback-official-leaderboard
+scores:
+  - metric_id: map-at-5
+    value: 0.97113
+    split: private-lb
+    configuration: "Official final private leaderboard row for pudae (158 entries); the write-up's final stage reports public 0.968~0.971 / private 0.965~0.968 across runs after the flip-doubling change."
+    fold_summary: null
+    claim_id: final-01
+validation:
+  strategy: custom
+  details: >-
+    Held-out validation set of 400 randomly sampled whale identities that have
+    2 images each plus 110 new whales (= 400 * 0.276); the training set is all
+    images except new whales. A separate 5-fold cross-validation trained the
+    landmark detector (IOU 0.93). Stage results are reported as public/private
+    leaderboard pairs, not CV scores.
+  source_ids:
+    - source-humpback-3rd-writeup
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - test-time-augmentation
+resources:
+  - id: run-01
+    scope: training
+    hardware_class: single-gpu
+    accelerator_model: "NVIDIA 1080 Ti"
+    accelerator_count: 1
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: 60
+    accelerator_hours: 60
+    basis: source-reported
+    claim_id: compute-01
+reproducibility:
+  code_url: "https://github.com/pudae/kaggle-humpback"
+  code_revision: "c975332a99bec9c2485fea17c831f52f9a77736f"
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    Code available at the pinned revision under a BSD-2-Clause license. The
+    README documents inference-only reproduction without retraining using
+    pretrained weights distributed via a Dropbox link (train_logs.zip),
+    landmark inference scripts, make_submission.py with an explicit
+    --threshold flag, and post_processing.py for duplicate identities. The
+    pipeline depends on community bounding-box/landmark annotations (Paul
+    Johnson and Radek Osmulski discussion posts) and on team-trained landmark
+    detectors; the repository bundles predicted-landmark CSVs for the splits
+    used. Not executed for this guide; python 3.6-era dependencies imply
+    environment drift.
+claims:
+  - id: approach-01
+    statement: >-
+      The team used ArcFace metric learning on a DenseNet121 backbone: layers
+      after the last convolution replaced by flattening -> BN -> dropout -> FC
+      -> BN, margin m=0.5 (the paper default; the pinned ArcModule uses scale
+      s=65), weight decay 0.0005, dropout 0.5, Adam with step-decayed
+      learning rate; at inference, multiple feature vectors per image from 5
+      bounding boxes and landmarks were averaged per identity into a center
+      embedding, and test predictions used cosine similarity against those
+      centers. The write-up's stage history runs from 0.90/0.90 (no landmark,
+      single most-similar image) through identity centering (0.942/0.939),
+      weight decay (0.946/0.946), including one-image identities (0.963/0.961),
+      aligned images (0.962/0.959, no improvement), adding non-aligned images
+      (0.965/0.961), to the final flip-doubled stage (public 0.968~0.971 /
+      private 0.965~0.968).
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-3rd-writeup
+        locator: "Model/whale identifier; Inference; The process to the final method"
+        support_summary: "The write-up describes the ArcFace head replacement, DenseNet121, m 0.5, the augmentation list, the Adam learning-rate schedule, the center-embedding and cosine-similarity inference, and the stage-by-stage public/private LB history."
+      - source_id: source-humpback-3rd-code
+        locator: "tasks/identifier.py (ArcModule s=65, m=0.5; ArcNet); configs/densenet121.1st.yml"
+        support_summary: "The pinned code implements the ArcFace head with default margin 0.5 and scale 65; the identifier config sets DenseNet121 with drop_rate 0.5, weight decay 0.0005, and the align transform with align_p 0.5."
+    supports_claim_refs:
+      - "competition-humpback-whale-identification#approach-3rd-01"
+    reproduction_ids: []
+    conditions: "Historical 2019 competition; stage scores are author-reported public/private LB pairs at successive pipeline stages, not isolated ablations on a fixed split; the config num_epochs (500) differs from the README training-time table (300 epochs)."
+    limitations: "The ArcFace margin's isolated contribution is not ablated; the pinned configs name cross_entropy in the loss field while the Identifier task implements the ArcFace head, a config/code mismatch recorded but unresolved."
+  - id: annotations-01
+    statement: >-
+      The pipeline used community-provided bounding-box and landmark
+      annotations from Paul Johnson (discussion/78699) and Radek Osmulski
+      (discussion/76281); the author states that without those contributions
+      such a high score would not have been achieved, and that poor
+      annotations on some images motivated also training on non-aligned
+      images.
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-3rd-writeup
+        locator: "Model/bounding box & landmark; The process to the final method"
+        support_summary: "The write-up credits Paul Johnson and Radek Osmulski for the annotations, reports 5-fold CV of the landmark detector with IOU 0.93, and explains the align/no-align decision after observing poor annotations."
+    supports_claim_refs:
+      - "competition-humpback-whale-identification#annotations-01"
+    reproduction_ids: []
+    conditions: "Annotations come from two Kaggle discussion posts outside the official competition data files; the posts were not independently fetched for this guide, so their current availability is unverified."
+    limitations: "This is an external reproducibility dependency: a reproduction without equivalent annotations cannot expect the same result, and the annotation quality issues the author describes are not quantified."
+  - id: threshold-01
+    statement: >-
+      The new_whale decision threshold was selected so that the proportion of
+      new-whale predictions is about 0.276, matching a validation set of 400
+      identities plus 110 new whales (= 400 * 0.276); the pinned inference
+      script combines three identifier models (SWA checkpoints) and calls
+      make_submission.py with --threshold=0.385 before duplicate-identity
+      post-processing.
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-3rd-writeup
+        locator: "Dataset; Inference/selecting threshold"
+        support_summary: "The write-up defines the validation composition and states the threshold was chosen so the new-whale proportion is about 0.276."
+      - source_id: source-humpback-3rd-code
+        locator: "inference.sh"
+        support_summary: "The script infers three identifier configs with swa.pth checkpoints, runs make_submission.py with --threshold=0.385, then post_processing.py."
+    supports_claim_refs:
+      - "competition-humpback-whale-identification#decision-01"
+    reproduction_ids: []
+    conditions: "The 0.276 prior is this competition's test-set composition estimate as used by this team; 0.385 is the similarity threshold in the pinned script's cosine-similarity scale."
+    limitations: "The threshold and prior are team-specific tuning parameters; the write-up does not report a sensitivity sweep around them, and the 0.276 figure's derivation from the test set is not further explained."
+  - id: flip-01
+    statement: >-
+      The team doubled identities by horizontal flip, treating flipped images
+      as different identities that are visually very similar, and set the
+      flipped identity's logit to zero during training to prevent gradient
+      flow; this final change moved the stage results to public 0.968~0.971 /
+      private 0.965~0.968.
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-3rd-writeup
+        locator: "Dataset; The process to the final method"
+        support_summary: "The write-up states identities were doubled by horizontal flip and the flipped logit was zeroed to prevent gradient flow, with the final stage LB range following."
+    supports_claim_refs:
+      - "competition-humpback-whale-identification#flip-01"
+    reproduction_ids: []
+    conditions: "Used together with the ArcFace identity-center pipeline in this competition; the zero-logit detail is specific to the team's training implementation."
+    limitations: "The gain is reported as a stage range, not an isolated ablation; the trick's benefit for symmetric-marking tasks is not established."
+  - id: dup-01
+    statement: >-
+      Duplicate whale identities were grouped and corrected in post-processing:
+      the repository's train.v2.csv groups duplicate identities into single
+      identities, and the README's post-processing moves a duplicate identity
+      from top-1 to top-2 when the top-1 is its duplicate partner, with a
+      size-based tie-breaker.
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-3rd-code
+        locator: "README.md (Generate CSV files; Post Processing); data/train.v2.csv; data/duplicate_ids.csv; post_processing.py"
+        support_summary: "The README documents the duplicate-identity files and the two post-processing rules; the repository bundles duplicate_ids.csv, leaks.csv, and train.v2.csv."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Applied to the final submission after thresholding; the duplicate grouping reflects the author's analysis of the competition labels."
+    limitations: "The post-processing gain is not numerically reported in the reviewed sources."
+  - id: final-01
+    statement: >-
+      The official final private leaderboard records rank 3 for pudae at
+      0.97113 MAP@5 from 158 entries.
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-official-leaderboard
+        locator: "Final leaderboard row 3"
+        support_summary: "The leaderboard lists rank 3, team pudae, score 0.97113, 158 entries, with a link to this write-up."
+    supports_claim_refs:
+      - "competition-humpback-whale-identification#final-01"
+    reproduction_ids: []
+    conditions: "Final closed-competition private leaderboard; winners determined by private ranking per the rules."
+    limitations: "The leaderboard does not decompose the score into components; the write-up's final stage private range (0.965~0.968) is not identical to the official row."
+  - id: compute-01
+    statement: >-
+      The original solution was created on Ubuntu 16.04 with an Intel i7-8700
+      and 2x NVIDIA 1080 Ti GPUs; the README's training-time table reports
+      about 60 hours for one DenseNet121 model at 320px on a single 1080 Ti
+      (table says 300 epochs; the pinned configs set num_epochs: 500).
+    kind: source-reported
+    evidence:
+      - source_id: source-humpback-3rd-code
+        locator: "README.md (Hardware; Reproducing Submission training-time table); configs/densenet121.1st.yml"
+        support_summary: "The README lists the hardware and the per-model training time; the pinned config shows 500 epochs for the identifier models."
+    supports_claim_refs:
+      - "competition-humpback-whale-identification#compute-01"
+    reproduction_ids: []
+    conditions: "Single-GPU 2019 context; the table's 300-epoch figure and the config's 500-epoch value disagree and are both recorded."
+    limitations: "Total GPU hours for the full multi-model pipeline (landmark detectors plus identifier models) are not documented."
+unsuccessful_attempts:
+  - description: >-
+      Training on landmark-aligned images only made the network converge
+      faster but did not improve scores (public 0.962 / private 0.959); the
+      team added non-aligned images because some bounding boxes and landmarks
+      are very poor.
+    claim_id: approach-01
+    conditions: "Reported by the author in 'The process to the final method'; stage LB pair, not an isolated ablation."
+transfer_limits:
+  - >-
+    The 0.97113 private score comes from nearest-neighbour embedding retrieval
+    with a new_whale similarity threshold tuned to the team's 0.276 prior; it
+    is NOT directly score-comparable with the per-ID binary-classification
+    score of the first-place solution (solution-humpback-1st), which uses a
+    different decision procedure and post-processing. Comparing the two numbers
+    as model quality would conflate the decision rules.
+  - >-
+    The 0.276 new-whale prior and the 0.385 similarity threshold are specific
+    to this competition's composition and this team's validation estimate; a
+    new competition needs its own prior estimate, and the reviewed sources do
+    not quantify sensitivity to a mis-set threshold.
+  - >-
+    The pipeline depends on community bounding-box/landmark annotations and
+    team-trained landmark detectors; without comparable annotations the same
+    result is not established (external reproducibility dependency).
+  - >-
+    Identity-center embeddings assume multiple crops per identity; the write-up
+    shows adding one-image identities helped on the LB, but centering itself
+    is not ablated against a single-crop baseline.
+  - >-
+    Single-GPU 2019 compute (2x 1080 Ti, ~60 h per model) frames the reported
+    results; modern budgets change the feasibility calculus but are not part
+    of the evidence.

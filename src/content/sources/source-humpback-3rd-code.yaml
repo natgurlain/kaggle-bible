@@ -1,0 +1,48 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-humpback-3rd-code
+title: "pudae/kaggle-humpback — third-place code repository"
+url: "https://github.com/pudae/kaggle-humpback"
+kind: code
+authors:
+  - "pudae"
+published_at: "2019-03-08"
+accessed_at: "2026-12-06"
+revision: "c975332a99bec9c2485fea17c831f52f9a77736f"
+locator_notes: >-
+  Inspected on 2026-12-06 through the GitHub API and raw.githubusercontent.com
+  at the pinned master commit c975332 (pushed 2019-03-08; created 2019-03-08;
+  163 stars; default branch master; BSD-2-Clause license; description "Code
+  for 3rd place solution in Kaggle Humpback Whale Identification Challenge.").
+  README.md used: Hardware (Ubuntu 16.04 LTS, Intel i7-8700 @ 3.20GHz, 2x
+  NVIDIA 1080 Ti), Reproducing Submission (inference without retraining via
+  downloaded pretrained models from a Dropbox link), the CSV file list
+  (landmark.{split}.{fold}.csv predicted landmarks, duplcate_ids.csv,
+  leaks.csv from discussion/80086, split.keypoint.{fold}.csv, train.v2.csv
+  grouping duplicate identities), the training-time table (densenet121, 1x
+  1080 Ti, image size 320, 300 epochs, 60 hours), swa.py weight averaging,
+  inference flags (--tta_landmark, --tta_flip), and Post Processing (duplicate
+  identity top-1/top-2 rules). Configs used: configs/densenet121.1st.yml and
+  densenet121.2nd.yml (densenet121, num_outputs 10010, feature_size 10,
+  drop_rate 0.5, batch_size 32, num_epochs 500, adam lr 0.0005 weight_decay
+  0.0005, multi_step milestones [250, 350] gamma 0.5, align_transform size
+  320 align_p 0.5). inference.sh used: three identifier configs (1st/2nd/3rd)
+  inferred with swa.pth checkpoints, then make_submission.py
+  --threshold=0.385, then post_processing.py. tasks/identifier.py used:
+  ArcModule (s=65, m=0.5 default) and ArcNet, confirming the ArcFace head.
+  File tree used: losses/loss_factory.py, tasks/, models/, transforms/,
+  datasets/, data/ (train.csv, train.v2.csv, keypoints.csv, duplicate_ids.csv,
+  leaks.csv, annotations.addition.json, landmark and split CSVs),
+  configs/ (densenet121.1st/2nd/3rd.yml, landmark.densenet.0-4.yml).
+access_status: accessible
+content_reviewed: true
+license: "BSD-2-Clause"
+notes: >-
+  Code repository accompanying the 3rd-place write-up, which links it in its
+  UPDATE section. The README's training-time table says 300 epochs while the
+  pinned configs set num_epochs: 500; the discrepancy is recorded in the
+  guide and not resolved. The identifier configs name loss cross_entropy in
+  the config file while the Identifier task implements the ArcFace head
+  (ArcModule) in code; the write-up's ArcFace description matches the code.
+  Inspected but not executed; no competition data or model weights were
+  downloaded.

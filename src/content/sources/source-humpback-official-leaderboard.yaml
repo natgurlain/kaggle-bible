@@ -1,0 +1,29 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-humpback-official-leaderboard
+title: "Humpback Whale Identification — final leaderboard"
+url: "https://www.kaggle.com/competitions/humpback-whale-identification/leaderboard"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (fetched
+  twice; the full 9,044-byte rendering was retrieved with curl and parsed
+  directly). Final private-standings rows used: rank 1 Earhian|Venn|Tom|A.L.@KAIL
+  0.97309 (353 entries) with a write-up link; rank 2 WhaleTao 0.97208 (200
+  entries) with a write-up link; rank 3 pudae 0.97113 (158 entries) with a
+  write-up link. The rendering omitted the rank-4 row entirely (the list jumps
+  from 3 to 5), mirroring a rendering gap seen on the SIIM-ISIC leaderboard.
+  Unique write-up links observed in the rendering: 13 (ranks 1, 2, 3, 5, 7,
+  9, 10, 11, 13, 24, 25, 27, 31); the pre-authoring audit recorded 14 write-up
+  links, a difference not re-established in this pass and left unresolved.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official final standings used for rank and private-score provenance of the
+  two reviewed solutions. Scores are the final private-leaderboard values;
+  the competition is closed ("Late Submission" state on the overview page).

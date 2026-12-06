@@ -1,0 +1,29 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-tgs-salt-official-leaderboard
+title: "TGS Salt Identification Challenge — final leaderboard"
+url: "https://www.kaggle.com/competitions/tgs-salt-identification-challenge/leaderboard"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy. The rendered
+  final standings begin at rank 2: no rank-1 row appeared in the fetched
+  table. Rows used: rank 2 "Tim & Sberbank AI Lab" 0.89590; rank 3
+  "[ods.ai] topcoders" 0.89545; rank 4 "teamname" 0.89543 with a description
+  link to the 4th-place write-up; rank 11 "[ods.ai] Salts and Spices" 0.89151
+  with a description link to the 11th-place write-up. Twelve rows in the
+  rendered table (ranks 4, 5, 9, 11, 14, 15, 21, 24, 26, 27, 30, 32) carry
+  write-up description links. Scores are final private-leaderboard values as
+  displayed (five decimal places).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Used to verify the ranks and final private scores of the two solution
+  records in this guide (author-report basis would not have been promoted).
+  The absent rank-1 row and the exact public/private split percentages were
+  not available in the rendered fetch and are recorded as gaps, not inferred.

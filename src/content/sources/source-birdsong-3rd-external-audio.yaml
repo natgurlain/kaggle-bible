@@ -1,0 +1,33 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdsong-3rd-external-audio
+title: "ludovick/xenoexternalwav0 external xeno-canto audio dataset"
+url: "https://www.kaggle.com/datasets/ludovick/xenoexternalwav0"
+kind: documentation
+authors:
+  - "ludovick (via Kaggle)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle dataset page inspected on 2026-12-06 through the r.jina.ai
+  rendering proxy (HTTP 200). The page renders as a data explorer of
+  xeno-canto recordings: XC*.mp3 file names, per-species label columns
+  (Red Crossbill about 8%, House Sparrow about 5%, and 20,420 further
+  species files), recording dates spanning 2013-2020, mono and stereo
+  files, durations up to about 177 seconds. The render is a raw data-explorer
+  table and is partially garbled; the facts above are what the rendered text
+  supports.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Participant-published audio dataset (registered as documentation because
+  the content model has no dataset kind). Linked from the 3rd-place
+  repository README as "Extra samples in .wav resampled at 32 kHz"
+  (together with the companion dataset xenoexternalwav1) and used as the
+  additional audio recordings that "turned out to be the key" for the team's
+  two strongest models per the write-up. The companion dataset
+  xenoexternalwav1 was not separately fetched. The page shows no license
+  metadata in the render, which bounds reproducibility claims about this
+  artifact. Not downloaded.

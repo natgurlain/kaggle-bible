@@ -1,0 +1,42 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdsong-3rd-code
+title: "TheoViel/kaggle_birdcall_identification training repository"
+url: "https://github.com/TheoViel/kaggle_birdcall_identification/tree/2de708b9871cf388f91b9b0a33e738a24cca565d"
+kind: code
+authors:
+  - "Theo Viel (theoviel)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: "2de708b9871cf388f91b9b0a33e738a24cca565d"
+locator_notes: >-
+  Repository README.md read as text at the pinned commit on 2026-12-06 via
+  raw.githubusercontent.com; commit existence, author (Théo VIEL,
+  2020-09-28T22:03:50Z, "Update README.md") and MIT license confirmed
+  through the GitHub API. README sections used: Context (training data is
+  weakly labeled — "we know which birds there are in the recordings, but we
+  don't know when"; test data is "much more noisier"; 264 species, with
+  sites 1-2 requiring the set of species present every 5 seconds and site 3
+  weakly labeled only; "The metric used to assess performances is the
+  F1-score"); Solution Overview (augmentation list including the external
+  background dataset; modeling blend with the same public-to-private scores
+  as the write-up and the note that the extra-data ResNeXt50 "alone scores
+  better than our ensemble"; validation: "no reliable validation strategy";
+  post-processing summary); Data (resampled competition train audio from
+  ttahara/birdsong-resampled-train-audio-00..04; extra samples from
+  ludovick/xenoexternalwav0 and xenoexternalwav1, wav resampled at 32 kHz;
+  background-noise dataset theoviel/bird-backgrounds); Repository structure
+  (input/, kept_logs/, notebooks/, output/, src/; paths in params.py);
+  Inference (inference notebook, model-weights datasets theoviel/birds-cp-1,
+  birds-cp-2, birds-checkpoints-3; weight file names
+  resnext50_32x4d_extra_IDX.pt, resnext101_32x8d_wsl_extra_IDX.pt,
+  resnest50_fast_1s1x64d_mixup5_IDX.pt, resnest50_fast_1s1x64d_conf_IDX.pt
+  for folds IDX 0-4).
+access_status: accessible
+content_reviewed: true
+license: "MIT"
+notes: >-
+  Linked as the cleaned, documented solution repository from the 3rd-place
+  write-up, which establishes the attribution. Read as text at the pinned
+  commit; not executed. No competition data, external data or model weights
+  were downloaded. MIT license per the GitHub API.

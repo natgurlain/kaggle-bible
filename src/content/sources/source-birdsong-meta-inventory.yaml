@@ -1,0 +1,32 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdsong-meta-inventory
+title: "Kaggle meta-Kaggle competition inventory — Cornell Birdcall Identification row"
+url: "https://www.kaggle.com/datasets/kaggle/meta-kaggle"
+kind: official-competition
+authors:
+  - "Kaggle (meta-Kaggle dataset)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: "dataset version 2322 (inventory snapshot 2026-09-22)"
+locator_notes: >-
+  data/competition-inventory.csv row id=19596 in this repository, backed by
+  data/competition-inventory.manifest.json (meta-Kaggle Competitions.csv
+  version 2322, snapshot 2026-09-22, sha256 fbc760cd…67aab, 12,296 rows).
+  The Kaggle dataset page itself was not re-fetched during this review; the
+  repository inventory is the registered artifact.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Inventory facts used here: title "Cornell Birdcall Identification";
+  subtitle "Build tools for bird population monitoring"; category Research;
+  metric FScoreBetaMicro, name "F-Score Beta (Micro)", direction maximize;
+  enabled 2020-06-15T17:04:13Z; deadline 2020-09-15T23:59:00Z; record state
+  closed; USD 25,000 across 3 prizes; maximum team size 5; 1,390 teams;
+  1,630 competitors; 17,938 submissions. Registered following the SIIM and
+  home-credit meta-inventory precedent. Because the official overview's
+  Evaluation subsection did not render in the inspected fetches, this
+  inventory row is the registered source for the metric name and direction;
+  the exact beta weighting is not documented here or in the reviewed
+  solution sources, and is recorded as an unresolved question in the guide.
