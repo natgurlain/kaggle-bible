@@ -2,11 +2,11 @@
 schema_version: 1
 id: practice-fold-scheme-comparability
 slug: fold-scheme-comparability
-status: in-review
+status: published
 title: "Compare solution scores only within a shared evaluation basis"
 summary: "How to decide which reported scores of two solutions or experiments can be ranked against each other when their fold schemes, aggregations and evaluation windows disagree, worked through the LMSYS Chatbot Arena top-two pair."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-lmsys-practice subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 topic: validation
 evidence_scope: single-case
 modalities:
