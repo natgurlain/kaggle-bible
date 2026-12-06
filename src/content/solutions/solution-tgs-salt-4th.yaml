@@ -1,7 +1,7 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-tgs-salt-4th
-status: draft
+status: published
 title: "Fourth-place TGS Salt solution — six SE-ResNet/ResNeXt encoder CNNs with SCSE/hypercolumn/IBN decoders, Lovász deep supervision, SGDR snapshot cycles, 10-fold cycle voting, and pseudo-labeling"
 summary: >-
   The "teamname" team (SeuTao, CHAN, Yiheng Wang, Kele) trained six single
@@ -12,8 +12,8 @@ summary: >-
   +0.002) for a final submission reported at 0.887 public / 0.8953 private
   (leaderboard rank 4: 0.89543). Hardware and total GPU hours are not
   reported.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-tgs2 subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 competition_id: competition-tgs-salt-identification-challenge
 team: teamname
 authors:

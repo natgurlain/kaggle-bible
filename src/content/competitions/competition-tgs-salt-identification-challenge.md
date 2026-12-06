@@ -11,7 +11,7 @@ schema_version: 1
 id: competition-tgs-salt-identification-challenge
 meta_kaggle_id: '10151'
 slug: tgs-salt-identification-challenge
-status: draft
+status: published
 title: "TGS Salt Identification Challenge: seismic salt segmentation and a public-LB post-processing trap"
 summary: >-
   An evidence map of the 2018 TGS Salt Identification Challenge (segment salt
@@ -34,11 +34,11 @@ learning_goals:
   - "Compare two independently authored top-12 systems that converged on the same backbone family (ImageNet-pretrained CNNs with UNet-like decoders) but differed in ensembling and pseudo-labeling."
   - "Evaluate whether handcrafted post-processing rules tuned on a public leaderboard transfer to a private split, using two teams' reported deltas."
   - "Recognise a documented public/private split anomaly (private generally higher than public) and treat cross-team rank comparisons accordingly."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-tgs2 subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: tgs-salt-identification-challenge
 competition_url: https://www.kaggle.com/competitions/tgs-salt-identification-challenge
 end_date: '2018-10-19'

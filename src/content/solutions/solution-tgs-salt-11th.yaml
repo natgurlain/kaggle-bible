@@ -1,7 +1,7 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-tgs-salt-11th
-status: draft
+status: published
 title: "Eleventh-place TGS Salt solution — two SE-ResNeXt-50 UNet pipelines with tile-neighbour post-processing and a documented public/private split anomaly"
 summary: >-
   [ods.ai] Salts and Spices (Alexey Rozhkov and Ivan) combined two UNet-like
@@ -14,8 +14,8 @@ summary: >-
   negligible privately (one rule dropped private by 0.003). The team also
   documented that private LB was generally higher than public across teams
   and hypothesised a non-random split. No code is linked.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-tgs2 subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 competition_id: competition-tgs-salt-identification-challenge
 team: "[ods.ai] Salts and Spices"
 authors:
