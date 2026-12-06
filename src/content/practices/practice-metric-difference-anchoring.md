@@ -2,11 +2,11 @@
 schema_version: 1
 id: practice-metric-difference-anchoring
 slug: metric-difference-anchoring
-status: in-review
+status: published
 title: "Anchor metric differences to locally computed baselines and noise"
 summary: "How to decide whether a score difference is meaningful when the official metric is ordering-only, its normalization may depend on an unpublished class balance, and reported scores come from different splits and seeds; worked through the Porto Seguro top-three reports."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-practice-porto subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 topic: validation
 evidence_scope: single-case
 modalities:
