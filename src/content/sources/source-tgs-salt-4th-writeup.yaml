@@ -1,0 +1,43 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-tgs-salt-4th-writeup
+title: "4th Place Solution（code updated） — TGS Salt Identification Challenge (SeuTao, CHAN, Yiheng Wang, Kele)"
+url: "https://www.kaggle.com/competitions/tgs-salt-identification-challenge/writeups/teamname-4th-place-solution-code-updated"
+kind: author-writeup
+authors:
+  - "SeuTao (Tao Shen)"
+  - "CHAN"
+  - "Yiheng Wang"
+  - "Kele"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy. The page's
+  Citation block reads "SeuTao, CHAN, Yiheng Wang, Kele. 4th Place Solution
+  （code updated）. ... 2018. Kaggle"; the exact posting date was not shown
+  ("Posted 8 years ago"), so published_at stays null. Sections used: Solution
+  development §1 single-model design (101 random-pad to 128x128, random LR
+  flip; encoders resnet34, se-resnext50, resnext101_ibna, se-resnet101,
+  se-resnet152, se-resnet154; decoders SCSE, hypercolumn, IBN block,
+  dropout; Lovasz-softmax deep supervision; 6 single models), §2 training
+  (SGD momentum 0.9, weight decay 0.0002, LR 0.01→0.001 changed each epoch;
+  cosine-annealing snapshot ensemble, 50 epochs/cycle, 7 cycles/fold, 10
+  folds), §3 ensemble voting (+0.001 public / +0.001 private), §4
+  post-processing (~10 handcrafted rules from 2D/3D jigsaw results: +0.010~
+  0.011 public / +0.001 private), §5 data distillation / pseudo-labeling
+  (+0.002 public / +0.002 private), §6 untried ideas (mean teacher), §7
+  ideas that did not work (oc module). Author comments used: the 4th-place
+  author's reply that 10-fold majority voting used different thresholds at
+  each cycle (not averaging), and the reply that jigsaw-derived vertical
+  masks "didn't help in private LB" and that "Data distill maybe the only
+  worked trick in our solution". Team name "teamname" comes from the final
+  leaderboard rank-4 row, which links this write-up.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the 4th-place team. The write-up reports
+  public/private score deltas per component rather than ablations on a shared
+  local split; component gains are coupled inside the final pipeline. No
+  hardware or total GPU hours are stated.

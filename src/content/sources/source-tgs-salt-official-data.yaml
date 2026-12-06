@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-tgs-salt-official-data
+title: "TGS Salt Identification Challenge — official data page (Background, Data)"
+url: "https://www.kaggle.com/competitions/tgs-salt-identification-challenge/data"
+kind: official-competition
+authors:
+  - "Kaggle / Texas Geoscience Society (TGS)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy. Sections
+  used: Background (reflection seismology; salt density ~2.14 g/cc vs
+  surrounding rock; seismic velocity 4.5 km/sec; sharp salt-sediment
+  reflection; amorphous salt with little internal reflectivity) and Data
+  ("The data is a set of images chosen at various locations chosen at random
+  in the subsurface. The images are 101 x 101 pixels and each pixel is
+  classified as either salt or sediment. In addition to the seismic images,
+  the depth of the imaged location is provided for each image. The goal of
+  the competition is to segment regions that contain salt."). File listing
+  and download counts were not captured by the rendering proxy.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Used for the task/data description because the overview page's Description
+  subsection was absent from both rendered fetches of the main competition
+  page (source-tgs-salt-official-overview). Competition data was not
+  downloaded; this competition is closed.

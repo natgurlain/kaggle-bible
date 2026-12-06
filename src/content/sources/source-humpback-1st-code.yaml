@@ -1,0 +1,40 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-humpback-1st-code
+title: "earhian/Humpback-Whale-Identification-1st- — first-place code repository"
+url: "https://github.com/earhian/Humpback-Whale-Identification-1st-"
+kind: code
+authors:
+  - "earhian (qiaojian)"
+published_at: "2019-03-01"
+accessed_at: "2026-12-06"
+revision: "2bcb126fb255670b0da57b8a104e47267a8c3a17"
+locator_notes: >-
+  Inspected on 2026-12-06 through the GitHub API and raw.githubusercontent.com
+  at the pinned master commit 2bcb126 (pushed 2019-03-11; created 2019-03-01;
+  639 stars; default branch master). readme.md documents dependencies
+  (python==3.6, torch==0.4.1, torchvision==0.2.1), the three-step senet154
+  training schedule at train.py line 301 (step 1 freeze=False,
+  min_num_class=10, lr=3e-4 until map5>=0.98; step 2 freeze=True,
+  min_num_class=0, lr=3e-4; step 3 freeze=True, lr=3e-5), test at test.py
+  line 99, the mask file (input/masks.zip) plus the externally hosted
+  model_50A_slim_ensemble.csv Google Drive link, and the use of
+  whale-categorization-playground data added to input/train. File tree used:
+  train.py, test.py, dataSet/ (reader.py, transform.py), models/ (model.py,
+  modelZoo/senet.py, arcFaceloss.py, triplet_loss.py, lovasz.py, dpn.py,
+  inceptionV4.py, nasnet.py, ployNet.py, xception.py), utils/metric.py, and
+  input/ (bboxs.csv, label.csv, masks.zip, train_split_1..5.csv,
+  valid_split_1..5.csv). train.py confirms 512x256 resize with the mask
+  concatenated as a fourth channel; test.py confirms num_TTA = 2 and
+  CUDA_VISIBLE_DEVICES='0'. The repository ships no LICENSE file (GitHub API
+  reports license: null), so reuse rights are not established.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Code repository accompanying the 1st-place write-up; the write-up links it
+  as "code". The lead's brief named the repository
+  earhian/humpback-whale-identification, but that path returns 404 on GitHub;
+  the canonical repository is earhian/Humpback-Whale-Identification-1st-
+  (trailing dash). It contains training/inference scripts, not notebooks.
+  Inspected but not executed; no competition data was downloaded.
