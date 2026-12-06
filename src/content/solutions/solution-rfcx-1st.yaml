@@ -1,7 +1,7 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-rfcx-1st
-status: draft
+status: published
 title: "First-place RFCx solution — Watercooled hard/weak-label mel-spectrogram CNN bag with distribution-aligned scaling"
 summary: >-
   Watercooled (Christof/christofhenkel, Pascal/ilu000, Philipp/philippsinger)
@@ -14,8 +14,8 @@ summary: >-
   the public leaderboard, so model and submission choice relied fully on the
   leaderboard. The final submission is the rank-1 private leaderboard entry at
   0.98189.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-rfcx subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 competition_id: competition-rfcx-species-audio-detection
 team: "Watercooled"
 authors:

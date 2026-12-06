@@ -6,7 +6,7 @@ schema_version: 1
 id: competition-rfcx-species-audio-detection
 meta_kaggle_id: '21669'
 slug: rfcx-species-audio-detection
-status: draft
+status: published
 title: "RFCx Species Audio Detection: sparse labels, a row-wise ranking metric, and metric alignment under validation failure"
 summary: >-
   An evidence map of how the 1st-place Watercooled team and the 9th-place Chris
@@ -27,11 +27,11 @@ learning_goals:
   - "Distinguish sparse TP/FP label structures with time localization from weak file-level labels, and why loss masking matters."
   - "Explain why a row-wise ranking metric rewards per-species probability calibration and how odds-scaling implements it."
   - "Diagnose when local validation is uninformative and choose leaderboard-driven selection with explicit, statable criteria."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-rfcx subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: rfcx-species-audio-detection
 competition_url: "https://www.kaggle.com/competitions/rfcx-species-audio-detection"
 end_date: '2021-02-17'

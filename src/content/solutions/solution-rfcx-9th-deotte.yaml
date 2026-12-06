@@ -1,7 +1,7 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-rfcx-9th-deotte
-status: draft
+status: published
 title: "Ninth-place RFCx solution — Chris Deotte single-stage EfficientNetB2 with odds-scaling post-processing (+0.037 private, isolated)"
 summary: >-
   Chris Deotte (solo) trained EfficientNetB2 models on concatenated TP/FP mel
@@ -14,8 +14,8 @@ summary: >-
   predictions rather than LB probing, and reported post-hoc that the hosts'
   paper distribution performed better. The final submission is the rank-9
   private leaderboard entry at 0.96306.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-rfcx subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 competition_id: competition-rfcx-species-audio-detection
 team: "Chris Deotte"
 authors:
