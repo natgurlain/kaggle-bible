@@ -1,0 +1,63 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-1st-writeup
+title: "Comprehensive 1st Place Write-Up — LLM Detect AI Generated Text"
+url: "https://www.kaggle.com/competitions/llm-detect-ai-generated-text/writeups/comprehensive-1st-place-write-up"
+kind: author-writeup
+authors:
+  - "Raja Biswas (Kaggle: conjuring92)"
+  - "Nicholas Broad (Kaggle: nbroad)"
+  - "Udbhav Bamba (Kaggle: ubamba98)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle write-up page linked from the final leaderboard's rank-1 row.
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy; the full
+  body rendered (no comment section appeared in the render, and the
+  discussion mirror discussion/473295 redirects to this page). Sections
+  used: tldr (hosts revealed little about the generated essays; diverse
+  generated essays aimed at generalization and private-leaderboard
+  similarity; modeling less important than datamix; multiple single models
+  in the 0.970+ range), Datamix (incremental curation for size/diversity/
+  complexity; entire Persuade corpus with all 15 prompts; human texts from
+  OpenAI GPT2 output dataset, ELLIPSE, NarrativeQA, Wikipedia, NLTK Brown,
+  IMDB reviews; four generation-source categories: proprietary LLMs
+  gpt-3.5/gpt-4/claude/cohere/gemini/palm, open-source LLMs llama/falcon/
+  mistral/mixtral, existing datasets incl. T5-synthetic, DAIGT V2 subset,
+  OUTFOX, Ghostbuster data, gpt-2-output, and fine-tuned open-source LLMs
+  on PERSUADE via instruction tuning, one-topic-held-out, and span-wise
+  generation; generation configs incl. contrastive search, guidance scale/
+  typical_p/suppress_tokens, high temperature/top-k, fill-in-the-blank
+  MLM-style prompting, with/without source texts, rewriting; augmentations
+  incl. spelling correction, character edits, synonym replacement,
+  obfuscation, back translation, capitalization, sentence swap; heavily
+  preprocessed variant; best models trained on 160k samples of which 40k
+  human), Models (Mistral-7B (Q)LoRA r=64 lora_alpha=16 lora_dropout=0.1
+  bias=none task_type=SEQ_CLS target_modules q/k/v/o_proj on
+  mistralai/Mistral-7B-v0.1; DeBERTa-v3-large sequence classification with
+  BCE loss and continuous labels; DeBERTa-v3-small with custom tokenizer
+  from train+test essays, MLM training, pseudo-labeled test essays, one
+  epoch; DeBERTa-v3-large pairwise ranking loss with margin; Ghostbuster
+  variant with Llama 7b + Tiny Llama 1.1B, unigram/trigram on NLTK Brown,
+  first 25 tokens ignored, 100 features from 10 operations across 10
+  probability series, SVM + Random Forest ensemble, Rapids training, tiny
+  Llama fine-tuned on PERSUADE; variation of Ahmet's unsupervised approach
+  with mistral-based weak labelling, dynamic-threshold neighbors, mean
+  aggregation), Ensemble (rank-averaging instead of raw probabilities:
+  min score rank 1 to max rank n, ranks averaged between models, minor
+  weighting by public LB and intuition, most weight on mistral-7b), links
+  to nbroad/r100-ensemble and github.com/rbiswasfc/llm-detect-ai, and
+  acknowledgments to Raja (@conjuring92) and Udbhav (@ubamba98).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the first-place team. The write-up is
+  authored in a team voice and credits Raja Biswas and Udbhav Bamba; the
+  leaderboard render shows the rank-1 team name only as emoji. Per-model
+  private/public scores quoted in the solution record come from the
+  author's earlier short-summary discussion post (source-llmdetect-1st-
+  summary-post), not from this page. All scores are author-reported; the
+  official 0.987824 comes from the leaderboard (see
+  source-llmdetect-official-leaderboard).

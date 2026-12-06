@@ -1,0 +1,36 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-persuade-thread
+title: "Train prompts exact match with PERSUADE corpus — Nicholas Broad discussion post"
+url: "https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/452172"
+kind: author-writeup
+authors:
+  - "Nicholas Broad (Kaggle: nbroad)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle discussion post by Nicholas Broad (leaderboard badge "1st in this
+  Competition" via the write-ups), inspected on 2026-12-06 through the
+  r.jina.ai rendering proxy. Content used: the two prompts in
+  train_prompts.csv are exactly from the PERSUADE corpus (also used for the
+  feedback competitions); a strikethrough note that the hosts had said there
+  were 10 total prompts (2 train, 8 test) followed by the statement "The
+  test prompts have been identified" linking discussion 453410; side-by-side
+  comparison of a train.csv essay and the corresponding PERSUADE text
+  showing cleaning differences (hyphen removal, trailing whitespace,
+  character-set differences); the full list of all 15 PERSUADE prompts with
+  "For this competition, prompts 2 and 12 are in the training set"; a linked
+  analysis notebook (nbroad/persuade-train-essays-analysis).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Community-authored identification of the prompt provenance, not an official
+  host statement; the official data page says seven prompts total (two in
+  train, remaining in test) without naming the corpus. The post documents
+  that participants could identify the test prompts from PERSUADE, which
+  matters for the comparability caveats (prompt-split public/private test;
+  hosts never revealed the test generative models). The linked discussion
+  453410 ("test prompts identified") was not separately fetched in this
+  review.

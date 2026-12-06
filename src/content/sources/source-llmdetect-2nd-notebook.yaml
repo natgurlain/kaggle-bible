@@ -1,0 +1,28 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-2nd-notebook
+title: "DAIGT 2nd place — wowfattie inference notebook"
+url: "https://www.kaggle.com/code/wowfattie/daigt-2nd-place"
+kind: code
+authors:
+  - "Guanshuo Xu (Kaggle: wowfattie)"
+published_at: "2024-01-22"
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle notebook "DAIGT 2nd place" by Guanshuo Xu, linked from the 2nd-place
+  write-up as the inference code. Inspected on 2026-12-06 through the
+  r.jina.ai rendering proxy; page metadata only (cells are client-rendered
+  and were not read). Verified metadata: published 2024-01-22T01:06:31Z;
+  Runtime 2m 20s on GPU T4 x2; inputs are the competition data plus datasets
+  DAIGTconfigs and daigttrained11; displayed Private Score 0.983412; Best
+  Score 0.973543 (V56, scriptVersionId 159919560); log "140.2 second run -
+  successful"; Apache 2.0 license.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  The displayed private score 0.983412 matches the official final
+  leaderboard value for rank 2. The write-up's model table (in
+  source-llmdetect-2nd-dataset) reports the final ensemble at 0.9672 public
+  / 0.9834 private, consistent with this metadata.

@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-3rd-notebook
+title: "[LLM-DAIG] 3rd place solution — evgeniimaslov2 inference notebook"
+url: "https://www.kaggle.com/code/evgeniimaslov2/llm-daig-3rd-place-solution"
+kind: code
+authors:
+  - "Yevhenii Maslov (Kaggle: evgeniimaslov2)"
+published_at: "2024-01-27"
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle notebook "[LLM-DAIG] 3rd place solution" by Yevhenii Maslov, linked
+  from the 3rd-place write-up with scriptVersionId 160663257. Inspected on
+  2026-12-06 through the r.jina.ai rendering proxy; page metadata only
+  (cells are client-rendered and were not read). Verified metadata:
+  published 2024-01-27T20:14:45Z; Runtime 10m 10s on GPU P100; inputs
+  include the competition data and datasets DAIGT External Train Dataset,
+  DAIGT Proper Train Dataset, DAIGT V2 Train Dataset, daigt-misc, plus
+  notebook essay-gec; displayed Private Score 0.975009; Best Score 0.975009
+  (V2, scriptVersionId 160663257); log "610.3 second run - successful";
+  Apache 2.0 license.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  The displayed private score (0.975009) differs slightly from the official
+  final leaderboard value for rank 3 (0.974994); both are recorded without
+  reconciling them. The write-up also links a training-code dataset
+  (evgeniimaslov2/llm-daig-src-code), which was not separately registered.

@@ -1,0 +1,45 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-1st-summary-post
+title: "1st place short solution summary — Raja Biswas discussion post"
+url: "https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470121"
+kind: author-writeup
+authors:
+  - "Raja Biswas (Kaggle: conjuring92; leaderboard badge '1st in this Competition')"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle discussion post "1st place short solution summary [Updated with
+  code link]" by Raja Biswas, inspected on 2026-12-06 through the
+  r.jina.ai rendering proxy with the comment thread rendered. Post content
+  used: links to the GitHub repo, nbroad/r100-ensemble inference notebook,
+  and conjuring92/ai-mix-v26 datamix; datamix of ~160k examples (~40k
+  human) built from all Persuade prompts balanced with general texts;
+  instruction tuning on PERSUADE and contrastive decoding highlighted;
+  per-model leaderboard scores — best (Q)LoRA Mistral-7B-v0.1 model 0.984
+  private / 0.966 public (LoRA on QKVO r=64); Ghostbuster variation (Llama
+  7b + Tiny Llama 1.1B) 0.974 private / 0.957 public; custom-vocabulary
+  DeBERTa-v3-small trained from scratch during the inference run (4096-token
+  Persuade-specific vocabulary per the author's comment) with MLM
+  pre-training and mistral-generated pseudo-labels 0.943 private / 0.942
+  public; DeBERTa-v3-large ranking loss 0.963 private / 0.961 public;
+  Ahmet-approach variation 0.971 private / 0.957 public; rank-based
+  blending; thanks to @ubamba98 and @nbroad. Comments used: author states
+  models consistently performed slightly better on private test prompts
+  than public ones because the team prioritized essay generation for the
+  test prompts (with per-prompt false-negative-rate figures); "We best sub
+  run time was ~6hrs"; "We had a hard time in getting Ghostbuster to work,
+  eventually we removed the structured search part"; the team was unsure
+  of relative performance against tf-idf notebooks and relied on diversity/
+  complexity and attack-robustness checks.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Author's own short summary predating the comprehensive write-up; the
+  comprehensive write-up (source-llmdetect-1st-writeup) references it. The
+  comment thread rendered fully; no official host ruling on data-release
+  questions appears in it. An audit lead claiming "50-150 h/person"
+  training time for this team could not be located in this or any other
+  inspected comment thread and is not cited by this record.

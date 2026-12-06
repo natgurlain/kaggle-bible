@@ -1,0 +1,52 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-efficiency-writeup
+title: "[3rd Place Efficiency Prize] Simple Solution — chg0901 write-up"
+url: "https://www.kaggle.com/competitions/llm-detect-ai-generated-text/writeups/beat-tfidf-3rd-place-efficiency-prize-simple-solut"
+kind: author-writeup
+authors:
+  - "HongCheng (Kaggle: chg0901)"
+  - "Z.F (Kaggle: gali1eo)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle write-up page titled "[3rd Place Efficiency Prize] Simple
+  Solution". Inspected on 2026-12-06 through the r.jina.ai rendering proxy;
+  the body rendered fully but no comment section appeared in the render
+  (the competition discussion tab shows the same write-up posted by Z.F
+  (gali1eo) with a later comment by user Veruna). Body used: author joined
+  in late December when leaderboard scores were already high and chose the
+  efficiency prize, later finding teammates in the discussion; baseline is
+  the hubert101/0-960-phrases-are-keys notebook (scriptVersionId
+  153589869), a tfidf pipeline on the idea from @datafan07 with runtime of
+  more than 2 hours; runtime optimization phases — (1) removing lightgbm
+  (roughly 0.001 public-LB degradation, saves 1 hour), (2) reducing 3,5
+  ngrams (~4 million features) to 3,4 (roughly half) with roughly 0.003
+  degradation but half the runtime saved, (3) cutting catboost iterations
+  1000 -> 100 -> 10 while performance stays almost the same, (4) removing
+  MNB (+0.005 local CV, +0.003 public LB), (5) Bayes optimization of catboost
+  parameters for 10 iterations; verbatim hyperparameters SGDClassifier
+  (max_iter=8000, tol=1e-4, loss="modified_huber", random_state=2000) and
+  CatBoostClassifier (iterations=10, verbose=0, depth=4, l2_leaf_reg=
+  7.34674002393291, learning_rate=0.5996646210492591, allow_const_label=
+  True, loss_function='CrossEntropy'); after all optimizations runtime is
+  8 minutes with "the AUC is above 0.956 in the public leaderboard";
+  aerdem4's unsupervised clustering ensembling idea adds roughly 0.0015
+  public score for 60 seconds but "will cause a performance degradation in
+  the private score" (author attributes this to hidden-test imbalance);
+  cleaning code saves roughly 20 seconds; code link
+  chg0901/v69-957-0-955-phrases-are-keys.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the registered Efficiency-track record. The
+  rank is author-reported from the write-up title ("[3rd Place Efficiency
+  Prize]"); the efficiency standings table was not readable in the inspected
+  sources (see source-llmdetect-efficiency-lb-notebook), and adjacent
+  author-reported placements on the leaderboard/write-up slugs (Kelvin
+  "1st place efficiency prize", Zaakcii Ru "[2nd Efficiency Solution]",
+  SuperFei "4th place in efficiency lb") are consistent with this placement
+  but are not official confirmation. The public AUC figure is stated as a
+  lower bound ("above 0.956"), not an exact value.

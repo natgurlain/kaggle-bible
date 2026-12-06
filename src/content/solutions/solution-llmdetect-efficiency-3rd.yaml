@@ -1,0 +1,204 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-llmdetect-efficiency-3rd
+status: draft
+title: Efficiency-track third-place LLM Detect AI Generated Text solution - tfidf + CatBoost runtime optimization on CPU
+summary: >-
+  HongCheng (chg0901) and Z.F (gali1eo) entered late and targeted the
+  CPU-only Efficiency Prize: they took the hubert101 "0.960| Phrases are
+  keys" tfidf pipeline (reported >2h runtime), removed lightgbm (-0.001
+  public), cut 3,5 ngrams to 3,4 (-0.003, half the runtime), reduced
+  CatBoost iterations 1000 -> 100 -> 10, removed MNB (+0.005 CV, +0.003
+  public), and Bayes-optimized CatBoost for 10 iterations, reporting an 8-
+  minute runtime with public AUC above 0.956. They also document an
+  unsupervised-cluster ensemble that added ~0.0015 public but degraded the
+  private score. The pinned notebook displays private AUC 0.902804. The
+  Efficiency Prize is ranked by a separate runtime-weighted metric, so this
+  rank is not comparable to main-track leaderboard ranks.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-llm-detect-ai-generated-text
+team: "HongCheng (Kaggle: chg0901) + Z.F (Kaggle: gali1eo) team; teammates found via the competition discussion"
+authors:
+  - "HongCheng (Kaggle: chg0901)"
+  - "Z.F (Kaggle: gali1eo)"
+source_ids:
+  - source-llmdetect-efficiency-writeup
+  - source-llmdetect-efficiency-notebook
+  - source-llmdetect-tfidf-baseline-notebook
+  - source-llmdetect-efficiency-lb-notebook
+  - source-llmdetect-official-efficiency
+rank:
+  value: 3
+  basis: author-report
+  source_id: source-llmdetect-efficiency-writeup
+scores:
+  - metric_id: roc-auc
+    value: 0.956
+    split: public-lb
+    configuration: Author-reported lower bound — "the runtime can be reduced to 8 mins and the AUC is above 0.956 in the public leaderboard" after all runtime optimizations; the exact public value is not stated in the inspected sources.
+    fold_summary: null
+    claim_id: final-public-01
+  - metric_id: roc-auc
+    value: 0.902804
+    split: private-lb
+    configuration: Private score displayed on the pinned notebook chg0901/v69-957-0-955-phrases-are-keys (Best Score V2, scriptVersionId 159680222); the notebook's logged run at access time is marked "failure" (41.1 seconds).
+    fold_summary: null
+    claim_id: notebook-score-01
+validation:
+  strategy: null
+  details: No fold protocol is documented for this submission. The author reports using local CV for the MNB-removal ablation (+0.005 CV) and public-LB deltas for the other optimizations (lightgbm removal -0.001 public; 3,5-to-3,4 ngrams -0.003); selection was public-LB-driven, and the author explicitly documents that adding the unsupervised-cluster ensemble degraded the private score despite improving public by ~0.0015.
+  source_ids:
+    - source-llmdetect-efficiency-writeup
+techniques:
+  - tf-idf
+  - linear-classifier
+  - gradient-boosting
+  - blending
+resources:
+  - id: pipeline
+    scope: full-pipeline
+    hardware_class: cpu-only
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: 0.13
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: resources-runtime-01
+reproducibility:
+  code_url: https://www.kaggle.com/code/chg0901/v69-957-0-955-phrases-are-keys
+  code_revision: scriptVersionId 159680222 (Best Score V2; notebook published 2024-01-30)
+  status: partial
+  reproduction_ids: []
+  notes: >-
+    The pinned Kaggle notebook is Apache 2.0 and was inspected on 2026-12-06
+    as page metadata only (cells are client-rendered and were not read); it
+    was copied from Z.F's notebook gali1eo/3rd-place-efficiency-solution-v69.
+    One input dataset is a "[Private Dataset]" (with the DAIGT V2 Train
+    Dataset and the competition data), so inputs are not fully restorable;
+    the logged run at access time is marked "failure". The write-up's
+    8-minute figure and the notebook's 41-second logged run are not
+    reconciled in the inspected sources. Not executed; not reproduced.
+claims:
+  - id: baseline-01
+    statement: The author joined in late December when leaderboard scores were already high and chose the Efficiency Prize, finding teammates in the discussion. The baseline was the hubert101/0-960-phrases-are-keys notebook (scriptVersionId 153589869), a tfidf pipeline on the idea from @datafan07, whose runtime the author states was more than 2 hours; the rendered hubert101 notebook metadata shows a 1m 40s GPU P100 run and best score 0.894051, which the inspected sources do not reconcile with the >2-hour figure.
+    kind: source-reported
+    evidence:
+      - source_id: source-llmdetect-efficiency-writeup
+        locator: "Opening paragraphs; Runtime optimization intro"
+        support_summary: Late entry, efficiency-track decision, baseline choice, and the >2-hour runtime statement.
+      - source_id: source-llmdetect-tfidf-baseline-notebook
+        locator: "Notebook metadata (Runtime 1m 40s GPU P100; Best Score 0.894051 V84; log 99.5s successful)"
+        support_summary: Baseline notebook's rendered runtime and score metadata.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The write-up's runtime figure likely describes the CPU pipeline or an earlier version; the notebook render shows a GPU run.
+    limitations: The baseline pipeline's cells were not inspected; its private input datasets are not restorable from the render.
+  - id: runtime-optimizations-01
+    statement: >-
+      Five runtime optimizations were applied to the baseline: (1) removing
+      lightgbm (roughly 0.001 public-LB degradation, saves 1 hour); (2)
+      reducing the 3,5 ngram sparse matrix (~4 million features) to 3,4
+      (roughly half the features) with roughly 0.003 degradation but half
+      the runtime saved; (3) reducing CatBoost training iterations 1000 ->
+      100 -> 10 with performance staying almost the same; (4) removing MNB
+      (+0.005 local CV, +0.003 public LB); (5) Bayes optimization of
+      CatBoost parameters for 10 iterations. After all optimizations the
+      author reports runtime of 8 minutes with public AUC above 0.956;
+      cleaning code saved roughly 20 more seconds.
+    kind: source-reported
+    evidence:
+      - source_id: source-llmdetect-efficiency-writeup
+        locator: "Runtime optimization phases 1-5; Clean code section"
+        support_summary: Verbatim optimization list with per-step deltas and the final runtime/AUC statement.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: All deltas are author-reported leaderboard/CV values from sequential changes; the ngram and iteration steps trade small score for large runtime savings.
+    limitations: The public AUC is stated as a lower bound ("above 0.956"); no per-step private values are reported; not reproduced.
+  - id: hyperparams-01
+    statement: The final linear models use SGDClassifier(max_iter=8000, tol=1e-4, loss="modified_huber", random_state=2000) and CatBoostClassifier(iterations=10, verbose=0, depth=4, l2_leaf_reg=7.34674002393291, learning_rate=0.5996646210492591, allow_const_label=True, loss_function='CrossEntropy'), the latter found by Bayes optimization for the 10-iteration budget.
+    kind: source-reported
+    evidence:
+      - source_id: source-llmdetect-efficiency-writeup
+        locator: "Runtime optimization phase 5 (verbatim hyperparameter block)"
+        support_summary: Verbatim SGD and CatBoost configurations.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Configuration for the optimized 10-iteration CatBoost budget.
+    limitations: The Bayes-search space and budget are not documented beyond "10 iters".
+  - id: cluster-ensemble-01
+    statement: Adding @aerdem4's unsupervised-clustering ensembling idea (notebook daigt-superfast-unsupervised-baseline) improved the public score by roughly 0.0015 for only 60 seconds of additional runtime, but "will cause a performance degradation in the private score"; the author attributes the degradation to an imbalance of the hidden test data. Whether the cluster ensemble was included in the final submitted kernel is not stated in the inspected sources.
+    kind: source-reported
+    evidence:
+      - source_id: source-llmdetect-efficiency-writeup
+        locator: "Another ensembling section"
+        support_summary: Verbatim public gain, runtime cost, private degradation, and the author's imbalance hypothesis.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported public-LB gain with a documented private degradation.
+    limitations: The author's imbalance explanation is an opinion, not a measured analysis; final inclusion is undocumented.
+  - id: final-public-01
+    statement: After all five runtime optimizations, the author reports "the runtime can be reduced to 8 mins and the AUC is above 0.956 in the public leaderboard"; the 0.956 figure is a stated lower bound, not an exact leaderboard value, and no exact public score appears in the inspected sources.
+    kind: source-reported
+    evidence:
+      - source_id: source-llmdetect-efficiency-writeup
+        locator: "Closing sentence of the Runtime optimization section"
+        support_summary: Verbatim final runtime and public-AUC statement.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported public leaderboard value after sequential optimizations.
+    limitations: The exact public value is unstated; no private value is reported in the write-up; not reproduced.
+  - id: notebook-score-01
+    statement: The pinned notebook chg0901/v69-957-0-955-phrases-are-keys (published 2024-01-30, Apache 2.0, owner HongCheng, editor Z.F, copied from Z.F's 3rd-place-efficiency-solution-v69) displays private score 0.902804 (Best Score V2, scriptVersionId 159680222), logs a 41-second CPU run marked "failure" at access time, and takes no GPU accelerator; the title's "0.955"/"957" figures are not explained in the inspected sources.
+    kind: source-reported
+    evidence:
+      - source_id: source-llmdetect-efficiency-notebook
+        locator: "Notebook metadata (Private Score 0.902804; Runtime 41s; log '41.1 second run - failure'; collaborators; copy source)"
+        support_summary: Pinned artifact's displayed score, runtime, run status, and provenance.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Page metadata only; cells not inspected; the logged run had failed at access time.
+    limitations: The displayed private score (0.902804) is far below the write-up's public figure ("above 0.956"); the inspected sources do not reconcile the notebook version with the write-up's described final kernel.
+  - id: rank-provenance-01
+    statement: The Efficiency-track 3rd place rank is author-reported from the write-up title "[3rd Place Efficiency Prize] Simple Solution" and the same write-up's posting by Z.F (gali1eo) in the competition discussion; the host-maintained Efficiency Leaderboard notebook's standings table could not be read in the inspected snapshot, so no official efficiency standings corroborate the rank. Author-reported placements of adjacent efficiency ranks on the leaderboard (Kelvin's write-up slug "1st place efficiency prize" at main rank 40, Zaakcii Ru's discussion "[2nd Efficiency Solution]" at main rank 44, SuperFei's slug "4th place in efficiency lb" at main rank 47) are consistent with this placement but are not official confirmation.
+    kind: source-reported
+    evidence:
+      - source_id: source-llmdetect-efficiency-writeup
+        locator: "Write-up title"
+        support_summary: Author-reported "[3rd Place Efficiency Prize]" placement.
+      - source_id: source-llmdetect-efficiency-lb-notebook
+        locator: "Notebook snapshot (metadata rendered; standings table not rendered)"
+        support_summary: The efficiency standings artifact exists but its table was unreadable in the inspected render.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-report basis; the efficiency track is ranked separately from the main leaderboard.
+    limitations: No official efficiency standings were readable; adjacent placements are author-reported slugs/posts, not host announcements.
+  - id: resources-runtime-01
+    statement: The Efficiency Prize is CPU-only by official rule ("Must not have a GPU enabled. The Efficiency Prize is CPU Only."), and the pinned notebook lists no GPU accelerator with a 41-second logged run; the write-up reports the optimized pipeline at 8 minutes (with ~20 seconds saved by cleaning code) against the baseline's reported >2 hours. The Efficiency metric adds RuntimeSeconds/32400 to AUC/(Benchmark - max AUC), so runtime is a scored term.
+    kind: source-reported
+    evidence:
+      - source_id: source-llmdetect-official-efficiency
+        locator: "Efficiency Prize Evaluation section (CPU Only; Efficiency Score formula)"
+        support_summary: CPU-only eligibility rule and the runtime-weighted metric.
+      - source_id: source-llmdetect-efficiency-writeup
+        locator: "Runtime optimization summary; Clean code section"
+        support_summary: 8-minute optimized runtime and the 20-second cleaning saving.
+      - source_id: source-llmdetect-efficiency-notebook
+        locator: "Notebook metadata (Runtime 41s; no GPU tag; log '41.1 second run - failure')"
+        support_summary: Pinned notebook's CPU-consistent runtime metadata.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: wall_hours 0.13 approximates the write-up's 8-minute figure; the notebook's 41-second logged run (marked failed) is a different measurement.
+    limitations: The relationship between the write-up's 8 minutes, the notebook's 41 seconds, and the competition's RuntimeSeconds measurement is not documented in the inspected sources.
+unsuccessful_attempts:
+  - description: Unsupervised-cluster ensemble addition
+    claim_id: cluster-ensemble-01
+    conditions: Raised public ~0.0015 but degraded the private score (author attributes to hidden-test imbalance); final inclusion undocumented. Recorded as the only documented negative outcome in this write-up.
+transfer_limits:
+  - "Separate-metric non-comparability: the Efficiency Prize is ranked by a minimized runtime-weighted score (Efficiency = AUC / (Benchmark - max AUC) + RuntimeSeconds / 32400, per the official Efficiency Prize Evaluation page) on CPU-only finalist submissions, not by the main-track ROC AUC leaderboard; efficiency-track ranks and prizes are separate, and this record's rank is not a main-track rank. Main-track and efficiency-track scores must not be compared across tracks."
+  - "Rank provenance: the 3rd-place Efficiency Prize rank is author-reported (write-up title and discussion posting); the host-maintained efficiency standings table could not be read in the inspected snapshot, so no official efficiency standings corroborate it."
+  - "Runtime figures differ by version: the write-up reports >2 hours for the baseline and 8 minutes after optimization, while the pinned notebook logs a 41-second run marked 'failure' and the hubert101 baseline notebook renders a 1m 40s GPU run; the inspected sources do not reconcile these measurements."
+  - "Public/private divergence: the write-up's public AUC figure ('above 0.956') is far above the pinned notebook's displayed private score (0.902804), consistent with this competition's documented prompt-split public/private divergence and the author's own documented private degradation of the cluster ensemble; public-LB-driven selection is high-risk here."
+  - "Documentation gaps: training hyperparameters beyond the verbatim SGD/CatBoost block, the training-data construction beyond the acknowledged DAIGT V2 dataset, the Bayes-search space, and the hardware beyond the CPU-only rule are undocumented; one input dataset is private, so the artifact is not fully restorable."

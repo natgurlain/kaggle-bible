@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-tfidf-baseline-notebook
+title: "0.960| Phrases are keys — hubert101 tfidf baseline notebook"
+url: "https://www.kaggle.com/code/hubert101/0-960-phrases-are-keys"
+kind: code
+authors:
+  - "HuBERT (Kaggle: hubert101; notebook owner)"
+  - "s3nh (Kaggle: damianpanek; notebook editor)"
+published_at: "2023-12-17"
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle notebook "0.960| Phrases are keys", the early public tfidf pipeline
+  used as the baseline by both the 3rd-place main-track team ("one of the
+  earliest public notebooks") and the Efficiency-track team ("the well-known
+  0.960 notebook"). Inspected on 2026-12-06 through the r.jina.ai rendering
+  proxy; page metadata and table of contents only (cells are
+  client-rendered and were not read). Verified metadata: published
+  2023-12-17T11:33:06Z; collaborators HuBERT (Owner) and s3nh (Editor);
+  Runtime 1m 40s on GPU P100; inputs include the competition data and four
+  "[Private Dataset]" entries; Best Score 0.894051 (V84, scriptVersionId
+  155336765); log "99.5 second run - successful"; Apache 2.0 license; 18
+  comments; table of contents includes the note "This notebook draws from
+  the original paragraph by ERTUĞRUL DEMIR". The Efficiency-track write-up
+  cites scriptVersionId 153589869 for its baseline.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  The Efficiency-track write-up states the baseline's runtime was more than
+  2 hours; the rendered notebook metadata shows a 1m 40s GPU run (and a
+  99.5-second successful logged run), so the write-up figure likely
+  describes the CPU pipeline or an earlier version — the inspected sources
+  do not reconcile them. The notebook's displayed best score (0.894051) is
+  far below its title figure 0.960, consistent with the public/private
+  divergence pattern of this competition. Private input datasets mean the
+  pipeline is not fully restorable from the render.

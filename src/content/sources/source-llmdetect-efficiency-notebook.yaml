@@ -1,0 +1,37 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-efficiency-notebook
+title: "V69-957-0.955| Phrases are keys — chg0901 efficiency notebook"
+url: "https://www.kaggle.com/code/chg0901/v69-957-0-955-phrases-are-keys"
+kind: code
+authors:
+  - "HongCheng (Kaggle: chg0901; notebook owner)"
+  - "Z.F (Kaggle: gali1eo; notebook editor)"
+published_at: "2024-01-30"
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle notebook "V69-957-0.955| Phrases are keys", linked from the
+  Efficiency-track write-up as the code. Inspected on 2026-12-06 through the
+  r.jina.ai rendering proxy; page metadata only (cells are client-rendered
+  and were not read). Verified metadata: published 2024-01-30T14:05:33Z;
+  copied from Z.F's notebook gali1eo/3rd-place-efficiency-solution-v69
+  (+124,-118); collaborators HongCheng (Owner) and Z.F (Editor); Runtime
+  41s with no GPU accelerator listed (CPU-consistent with the Efficiency
+  Prize rule); inputs are the competition data, one "[Private Dataset]" and
+  the DAIGT V2 Train Dataset; displayed Private Score 0.902804; Best Score
+  0.902804 (V2, scriptVersionId 159680222); log "41.1 second run - failure";
+  Apache 2.0 license.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  Three inconsistencies are recorded rather than reconciled: the write-up
+  reports an 8-minute optimized runtime while the notebook logs a 41-second
+  run; the notebook's logged run at access time is marked "failure"; and the
+  displayed private score (0.902804) is far below the write-up's public AUC
+  figure ("above 0.956"), consistent with the competition's documented
+  public/private divergence under the prompt-split test design. The
+  notebook's title figure "0.955"/"957" is not explained in the inspected
+  sources. One input dataset is private, so inputs are not fully
+  restorable.
