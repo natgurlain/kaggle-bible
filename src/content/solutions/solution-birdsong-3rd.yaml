@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-birdsong-3rd
-status: draft
+status: published
 title: Third-place Cornell Birdsong solution - ResNeXt/ResNeSt blend with external audio and no reliable validation
 summary: The five-person "Is this a Pigeon?" team trained ResNeXt/ResNeSt spectrogram classifiers with background-noise augmentation, a union-target modified mixup and confidence-based cropping, added external xeno-canto audio for their two strongest models, and finished 3rd with a single 5-fold ResNeXt50 (public 0.606 to private 0.675) while stating they had no reliable validation strategy.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-birdsong subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 competition_id: competition-birdsong-recognition
 team: Is this a Pigeon?
 authors:

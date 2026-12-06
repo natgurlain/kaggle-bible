@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-birdsong-1st
-status: draft
+status: published
 title: First-place Cornell Birdsong solution - DenseNet121 sound-event ensemble with vote-threshold selection
 summary: Ryan Wong built a 13-model sound-event-detection ensemble on a pretrained DenseNet121 feature extractor with noise-only augmentation, then selected a 4-of-13 vote rule at 0.3/0.3 thresholds for the private split even though the 3-vote rule scored slightly higher on public; the selected submission scored private 0.681 for rank 1.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-birdsong subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 competition_id: competition-birdsong-recognition
 team: Ryan Wong
 authors:

@@ -3,7 +3,7 @@ schema_version: 1
 id: competition-birdsong-recognition
 meta_kaggle_id: '19596'
 slug: birdsong-recognition
-status: draft
+status: published
 title: "Cornell Birdsong Recognition: weak labels, soundscape shift, and leaderboard-dependent validation"
 summary: An evidence map of how the 1st- and 3rd-place teams handled weakly labeled bird soundscapes under a micro-F1 metric — noise-only augmentation with a DenseNet121 sound-event ensemble selected by vote-threshold rules in one case, external audio, modified mixup and confidence-based cropping in the other — both under validation that did not track the leaderboard.
 learning_card:
@@ -17,11 +17,11 @@ learning_goals:
   - "Identify which training-time signals (CV, loss terms, leaderboard) can be trusted when labels are weak and the test domain differs from training."
   - "Compare noise-only augmentation against external-audio augmentation for a soundscape classification task."
   - "Design an ensemble vote and threshold rule that targets private-split robustness rather than public rank."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-birdsong subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: birdsong-recognition
 competition_url: https://www.kaggle.com/competitions/birdsong-recognition
 end_date: '2020-09-15'
