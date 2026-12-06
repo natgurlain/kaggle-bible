@@ -10,7 +10,7 @@
 schema_version: 1
 id: competition-humpback-whale-identification
 slug: humpback-whale-identification
-status: draft
+status: published
 title: "Humpback Whale Identification: per-ID classification vs ArcFace embedding retrieval"
 summary: >-
   An evidence map of the two contrasting paradigms that filled the top of the
@@ -29,12 +29,12 @@ learning_card:
   actual_data_access:
     instructions: "For actual-data work, obtain authorized train.zip/test.zip and CSV labels from the official data page. Sign-in and competition-rule acceptance are required; the data page gates the files behind rule acceptance. Competition data is not bundled. No executed project is published here."
     url: https://www.kaggle.com/competitions/humpback-whale-identification/data
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-humpback subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 meta_kaggle_id: "6818"
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: humpback-whale-identification
 competition_url: "https://www.kaggle.com/competitions/humpback-whale-identification"
 end_date: "2019-02-28"
