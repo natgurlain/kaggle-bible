@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-happywhale-community-bbox-awsaf49
+title: "Happywhale: BoundingBox [YOLOv5] Dataset — community dataset by Awsaf (awsaf49)"
+url: "https://www.kaggle.com/datasets/awsaf49/happywhale-boundingbox-yolov5-dataset"
+kind: documentation
+authors:
+  - "Awsaf (awsaf49)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy. Dataset page
+  "Happywhale: BoundingBox [YOLOv5] Dataset" (updated ~5 years ago at
+  inspection): About section states "No description available"; the page shows
+  a yolov5 training-config yaml (names: whale, nc: 1) and a Data Explorer
+  listing of 578.42 MB across 643 files (yolov5 folder, train/val txt and
+  cache files, train/test csv); the License field renders as "Unknown". The
+  4th-place write-up links this dataset as the starting point for its yolov5m
+  detection labels ("We started by using this public notebook's predictions as
+  labels").
+access_status: accessible
+content_reviewed: true
+license: "Unknown (as rendered on the dataset page)"
+notes: >-
+  Community bounding-box dataset used as the 4th-place team's detection
+  starting point; evidence that top pipelines began from community annotations
+  released mid-competition. The dataset page itself carries no description and
+  an unknown license, which is itself a reproducibility caveat. The dataset
+  was not downloaded for this guide.

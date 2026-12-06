@@ -1,0 +1,310 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
+schema_version: 1
+id: solution-happywhale-1st
+status: draft
+title: "First-place Happywhale solution - sub-center ArcFace with dynamic margins, bbox-mix augmentation, knn+logit ensemble, and two-round pseudo-labeling"
+summary: >-
+  Preferred Dolphin (knshnb and charmq) built an ensemble of two closely
+  related pipelines around sub-center ArcFace (k=2) with Optuna-tuned dynamic
+  margins on EfficientNet-B5/B6/B7 and EfficientNetV2-M/L backbones with GeM
+  pooling (p=3), trained on mixed community bounding-box crops (fullbody:
+  fullbody_charm:backfin:detic:none = 0.60:0.15:0.15:0.05:0.05, including the
+  team's own yolov5 fullbody model), combined knn and logit predictions
+  (ratio 0.5, raised to 0.8 after pseudo-labeling), set the new_individual
+  threshold so 0.165 of first predictions are new individuals, applied two
+  rounds of pseudo-labeling that produced the final-day score jump to
+  0.89680/0.87579, and submitted a ~50-model ensemble; the official final
+  private leaderboard row is 0.87579 for rank 1.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-happy-whale-and-dolphin
+team: "Preferred Dolphin"
+authors:
+  - "knshnb (write-up author; first pipeline)"
+  - "charmq (tyamaguchi17; second pipeline)"
+source_ids:
+  - source-happywhale-1st-writeup
+  - source-happywhale-1st-code-knshnb
+  - source-happywhale-1st-code-charmq
+  - source-happywhale-official-leaderboard
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-happywhale-official-leaderboard
+scores:
+  - metric_id: map-at-5
+    value: 0.87579
+    split: private-lb
+    configuration: "Official final private leaderboard row for Preferred Dolphin (105 entries); the write-up attributes 0.89680/0.87579 to the final-day second pseudo-label submission, ensembled over around 50 models including models trained without pseudo labels and with first-round pseudo labels."
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: map-at-5
+    value: 0.89680
+    split: public-lb
+    configuration: "Write-up-reported public score of the final-day second pseudo-label submission (reported as the pair 0.89680/0.87579)."
+    fold_summary: null
+    claim_id: pseudo-01
+  - metric_id: map-at-5
+    value: 0.87336
+    split: private-lb
+    configuration: "Post-competition confirmation reported by the authors: an ensemble of only 2 models (the best from each pipeline) scored 0.89385/0.87336, which the authors state could still win first place."
+    fold_summary: null
+    claim_id: ensemble-01
+validation:
+  strategy: custom
+  details: >-
+    The write-up states the team mainly checked a single-fold validation score
+    locally during development and trained final models on the whole training
+    data for submission; no multi-fold CV structure is documented for the
+    final system. Dynamic-margin hyperparameters were tuned with Optuna on
+    256x256 images with efficientnet_b0, and the acquired hyperparameters were
+    reported to transfer to larger images and architectures. No CV score is
+    reported separately from leaderboard numbers.
+  source_ids:
+    - source-happywhale-1st-writeup
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - pseudo-labeling
+  - test-time-augmentation
+  - blending
+resources:
+  - id: run-01
+    scope: training
+    hardware_class: multi-gpu
+    accelerator_model: "NVIDIA Tesla V100 (32GB)"
+    accelerator_count: null
+    vram_gb_per_device: 32
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: approach-01
+reproducibility:
+  code_url: "https://github.com/knshnb/kaggle-happywhale-1st-place"
+  code_revision: "3dd9f462b69a77c3b064d51a1656303880722bcd"
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    Two repositories back this solution: knshnb/kaggle-happywhale-1st-place
+    (HEAD 3dd9f46, pushed 2026-11-05) and
+    tyamaguchi17/kaggle-happywhale-1st-place-solution-charmq (HEAD c4ca5e2,
+    pushed 2022-05-24); both are linked from the write-up's [Update
+    2022-05-24] section. The knshnb README warns that its HEAD environment was
+    upgraded after the competition (PyTorch 2, Lightning 2, albumentations 2,
+    Python 3.14) and the reported scores were NOT re-verified after the
+    upgrade; competition-era code (Python 3.10, PyTorch 1.11, Lightning 1.5,
+    original Dockerfile) is at the kaggle-submission tag (tag object
+    8a9707e61cd7d24cff13e0b8829f7183ad92e90f). The knshnb repo bundles the
+    round-2 pseudo-label CSV and a two-step train/ensemble reproduction flow;
+    the charmq repo documents its own run.train training/inference commands.
+    Neither repository ships a LICENSE file (GitHub API reports none), so
+    reuse rights are not established. No reproduction was executed for this
+    guide; the compute was provided by Preferred Networks per the write-up.
+claims:
+  - id: approach-01
+    statement: >-
+      The team's solution was an ensemble of two pipelines built on sub-center
+      ArcFace (k=2) with dynamic margins, explicitly lineage-credited to the
+      Google Landmark Recognition 2020 3rd-place solution (boliu0) and the
+      landmark-recognition-2021 1st-place solution (christofhenkel). Backbones
+      were imagenet-pretrained efficientnet_b5/b6/b7 and efficientnetv2_m/l
+      (best single model efficientnet_b7); GeM pooling with p=3 replaced GAP;
+      a normalization layer (BatchNorm, slightly better than LayerNorm) sat
+      before the ArcFace head; the second-final feature map was concatenated
+      with the last for local information; a second head classified species
+      and sub-center ArcFace beat a simple linear head there. Flip-as-distinct-
+      classes (used in the previous humpback competition) was NOT adopted
+      because images come from different angles; instead sub-center ArcFace
+      k=2 was combined with normal horizontal-flip augmentation.
+    kind: source-reported
+    evidence:
+      - source_id: source-happywhale-1st-writeup
+        locator: "Overview; Key Points; Backbone & Neck; Head; Training"
+        support_summary: "The write-up states the sub-center ArcFace with dynamic margins basis and the two landmark-competition credits, the backbone list and efficientnet_b7 as best single model, GeM p=3, BN-before-head with BN>LN, the two-feature-map concatenation, the species head, the k=2 sub-center choice with the different-angles rationale for rejecting flip-as-distinct-classes, and the 30-epoch AdamW 1.6e-3 / 20-epoch Adam 1e-4 training settings with head LR 10x backbone on batch 16-32 over 2-8x V100-32GB."
+      - source_id: source-happywhale-1st-code-knshnb
+        locator: "README.md (Environment; Reproducing the winning score)"
+        support_summary: "The knshnb README documents the train/ensemble two-step flow with efficientnet_b6/b7 config examples and the pseudo-label round handling, consistent with the write-up's pipeline description."
+    supports_claim_refs:
+      - "competition-happy-whale-and-dolphin#approach-1st-01"
+    reproduction_ids: []
+    conditions: "Historical 2022 competition; the write-up describes knshnb's pipeline as 'slightly better in CV' than charmq's; the two pipelines differ in optimizer and epoch count."
+    limitations: "charmq's pipeline is documented only through the training-settings contrast and his repository README; no isolated ablation of the sub-center k=2 choice against plain ArcFace is reported."
+  - id: bbox-01
+    statement: >-
+      Training crops mixed several bounding-box sources at the ratio
+      fullbody:fullbody_charm:backfin:detic:none = 0.60:0.15:0.15:0.05:0.05,
+      using community bbox datasets from jpbremer and phalanx plus the team's
+      own yolov5 model trained on fullbody annotations ("fullbody_charm");
+      adding backfin boxes significantly improved performance (robustness to
+      backfin-only images) and adding non-cropped images at a small ratio
+      worked as regularization; at test time predictions were averaged between
+      fullbody and fullbody_charm crops. Main image size 1024x1024, with some
+      models at 1200x1200 and 1440x1440 for ensembling diversity.
+    kind: source-reported
+    evidence:
+      - source_id: source-happywhale-1st-writeup
+        locator: "Dataset"
+        support_summary: "The write-up names the two community contributors, the own-yolov5 fullbody_charm model, the exact mix ratio, the backfin robustness rationale, the no-crop regularization note, and the test-time fullbody/fullbody_charm prediction mean."
+    supports_claim_refs:
+      - "competition-happy-whale-and-dolphin#external-data-01"
+    reproduction_ids: []
+    conditions: "The community bbox datasets were released during the competition and are required external inputs; the ratio is the team's tuned choice."
+    limitations: "Provenance details of the community datasets beyond the write-up's thanks are not documented here; reproductions must re-derive or fetch equivalent crops."
+  - id: postprocess-01
+    statement: >-
+      Predictions combined two metrics: knn (largest cosine similarity per
+      training class over the top-500 nearest training examples via sklearn
+      NearestNeighbors, with test-time augmentation averaging original and
+      flipped queries over original and flipped training images) and logit
+      (raw model output without margins). knn worked much better in CV but
+      only slightly better on the public LB than logit — attributed to highly
+      imbalanced data and train/test distribution differences (knn favors
+      classes with more training data) — so knn and logit predictions were
+      mixed at knn_ratio=0.5, raised to 0.8 after pseudo-labeling. Individuals
+      with ensembled predictions below a threshold were labeled
+      "new_individual"; the threshold was set so the ratio of new_individual
+      as the first prediction is 0.165.
+    kind: source-reported
+    evidence:
+      - source_id: source-happywhale-1st-writeup
+        locator: "Postprocess"
+        support_summary: "The write-up describes both metrics, the top-500 NearestNeighbors implementation, the flip TTA over both query and train images, the CV-vs-public-LB discrepancy and its stated cause, the 0.5/0.8 knn_ratio values, and the 0.165 first-prediction new_individual ratio."
+    supports_claim_refs:
+      - "competition-happy-whale-and-dolphin#newindividual-01"
+    reproduction_ids: []
+    conditions: "The 0.165 ratio was chosen through submission trials during the competition, not from a documented test-set prior."
+    limitations: "No sensitivity sweep around the 0.165 threshold is reported; the knn-vs-logit explanation is the authors' attribution."
+  - id: pseudo-01
+    statement: >-
+      Pseudo-labeling was run in two rounds and drove the final-day score
+      jump: on the day before the deadline a pseudo-label submission moved the
+      pair from 0.88589/0.85959 to 0.89343/0.87062, and the second round of
+      pseudo-labeling on the final day reached 0.89680/0.87579 (the official
+      final private score). The authors note additional rounds might have
+      improved further but time ran out. Pseudo-labeling boosted the public LB
+      "a lot", attributed to extremely imbalanced data.
+    kind: source-reported
+    evidence:
+      - source_id: source-happywhale-1st-writeup
+        locator: "Other"
+        support_summary: "The write-up gives the exact three-stage score progression, the final-day timing, the imbalanced-data attribution, and the missed third round."
+      - source_id: source-happywhale-1st-code-knshnb
+        locator: "README.md (Reproducing the winning score)"
+        support_summary: "The knshnb README states that before the final training round the team repeated 2 rounds of Step 1-2 for pseudo labeling and bundles input/pseudo_labels/round2.csv so the first two rounds can be skipped."
+    supports_claim_refs:
+      - "competition-happy-whale-and-dolphin#pseudolabel-01"
+    reproduction_ids: []
+    conditions: "Scores are the team's submission-trial LB pairs on the public/private split of the live competition; the final 0.87579 is the official row."
+    limitations: "The confidence threshold and image counts for the pseudo labels are not stated in the write-up; the leakage boundary between pseudo-labeled test images and the scored test set is undocumented (the rules prohibit hand-labeling, but model-generated labels on test images are the team's described practice)."
+  - id: ensemble-01
+    statement: >-
+      The final submission ensembled around 50 models, including models trained
+      without pseudo labels and with first-round pseudo labels. After the
+      competition the authors confirmed that an ensemble of only 2 models (the
+      best from each pipeline) scored 0.89385/0.87336, which they state could
+      still win first place; the knshnb README separately notes a single
+      efficientnet_b7 model scored enough for 3rd place and that an
+      efficientnet_b6+b7 ensemble could win 1st place.
+    kind: source-reported
+    evidence:
+      - source_id: source-happywhale-1st-writeup
+        locator: "Other"
+        support_summary: "The write-up states the ~50-model final ensemble composition and the 2-model 0.89385/0.87336 confirmation."
+      - source_id: source-happywhale-1st-code-knshnb
+        locator: "README.md (Reproducing the winning score)"
+        support_summary: "The knshnb README reports the single-efficientnet_b7 3rd-place-equivalent score and the b6+b7 two-model first-place-equivalent ensemble."
+    supports_claim_refs:
+      - "competition-happy-whale-and-dolphin#comparability-01"
+    reproduction_ids: []
+    conditions: "Post-competition confirmations are author-reported re-scoring, not independently verified."
+    limitations: "The ensemble size (~50) is approximate per the write-up; the 2-model confirmation does not decompose the official 0.87579."
+  - id: final-01
+    statement: >-
+      The official final private leaderboard records rank 1 for Preferred
+      Dolphin at 0.87579 MAP@5 from 105 entries, with a link to this write-up.
+    kind: source-reported
+    evidence:
+      - source_id: source-happywhale-official-leaderboard
+        locator: "Final leaderboard row 1"
+        support_summary: "The leaderboard lists rank 1, team Preferred Dolphin, score 0.87579, 105 entries, with a write-up link."
+    supports_claim_refs:
+      - "competition-happy-whale-and-dolphin#final-01"
+    reproduction_ids: []
+    conditions: "Final closed-competition private leaderboard; winners determined by private ranking per the rules; the host recap notes the leaderboard was cleaned and some teams disqualified after the competition."
+    limitations: "The leaderboard does not decompose the score into components."
+  - id: code-01
+    statement: >-
+      Both code repositories are public but ship no license file (GitHub API
+      reports no license for either), so reuse rights are not established. The
+      knshnb repository's HEAD environment was upgraded after the competition
+      and its README explicitly states the reported scores were not
+      re-verified after the upgrade; competition-era code (Python 3.10,
+      PyTorch 1.11, PyTorch Lightning 1.5, original Dockerfile) is preserved
+      at the kaggle-submission tag.
+    kind: source-reported
+    evidence:
+      - source_id: source-happywhale-1st-code-knshnb
+        locator: "README.md (Environment); GitHub API repository metadata"
+        support_summary: "The README documents the uv-managed upgraded environment, the non-re-verification warning, and the kaggle-submission tag pointer; the API reports no license."
+      - source_id: source-happywhale-1st-code-charmq
+        locator: "README.md; GitHub API repository metadata"
+        support_summary: "The charmq README documents its training/inference commands; the API reports no license and a 2022-05-24 last push."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Repository state at the pinned revisions inspected on 2026-12-06."
+    limitations: "No LICENSE file means reuse rights are unclear; the knshnb HEAD upgrade means HEAD does not reproduce the competition-era environment."
+  - id: notworked-01
+    statement: >-
+      The write-up's "What did not work" section lists: 4-channel inputs with
+      a segmentation mask (the humpback 1st-place technique), 6-channel inputs
+      combining fullbody and backfin crops, rectangular image inputs such as
+      (512, 1024), aspect-ratio-preserving bounding-box expansion instead of
+      resizing, AdaCos and triplet loss, focal loss, learning the GeM pooling
+      p, ConvNeXt, Swin Transformer (384 too small), dolg, using pseudo labels
+      for knn, and cutmix.
+    kind: source-reported
+    evidence:
+      - source_id: source-happywhale-1st-writeup
+        locator: "What did not work"
+        support_summary: "The write-up lists all eleven items verbatim as attempted-and-failed in this competition's setting."
+    supports_claim_refs:
+      - "competition-happy-whale-and-dolphin#flip-contrast-01"
+    reproduction_ids: []
+    conditions: "Reported for this competition and these backbones only; no numeric comparisons are given."
+    limitations: "Absence of a documented boost here is not evidence these techniques fail generally — notably, the 4th-place team found ConvNeXt/DOLG effective, a direct disagreement between teams."
+unsuccessful_attempts:
+  - description: >-
+      4-channel inputs with a segmentation mask (the previous humpback
+      competition's 1st-place technique), 6-channel dual-crop inputs,
+      rectangular inputs, aspect-ratio-preserving bbox expansion, AdaCos,
+      triplet loss, focal loss, learned GeM p, ConvNeXt, Swin at 384, dolg,
+      pseudo labels for knn, and cutmix did not work in this team's setting.
+    claim_id: notworked-01
+    conditions: "Author-reported list in the write-up's 'What did not work' section; conditions are this team's backbones and pipeline, not isolated ablations."
+transfer_limits:
+  - >-
+    The 0.87579 private score comes from a ~50-model sub-center ArcFace
+    ensemble with bbox-mix augmentation, knn+logit blending, and two rounds of
+    pseudo-labeling; it is NOT attributable to any single component. The
+    authors' own post-competition check shows a 2-model ensemble (0.87336
+    private) could still have won, so the score gap to 2nd place (0.87262)
+    cannot be read as a model-quality difference.
+  - >-
+    The pipeline depends on community bounding-box datasets (jpbremer,
+    phalanx) and the team's own yolov5 fullbody model; a reproduction must
+    obtain or re-derive equivalent crops before expecting similar results.
+  - >-
+    The new_individual decision (0.165 first-prediction ratio, knn_ratio 0.8)
+    is a team-specific tuned decision rule; transferring the model without
+    reproducing the decision procedure is not supported by the evidence.
+  - >-
+    The explicit rejection of flip-as-distinct-classes is conditioned on this
+    dataset's mixed-angle imagery; other photo-ID datasets with symmetric or
+    fixed-viewpoint markings might still benefit from humpback-style flip
+    tricks.
+  - >-
+    Hardware documentation covers training batch/GPU class only (2-8x V100
+    32GB, Preferred Networks compute); no wall-clock or total GPU-hour totals
+    are documented.

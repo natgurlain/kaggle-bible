@@ -1,0 +1,39 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-happywhale-official-overview
+title: "Happywhale - Whale and Dolphin Identification — official competition overview"
+url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin"
+kind: official-competition
+authors:
+  - "Kaggle (competition hosted for Happywhale / Animal.us)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle pages are JS-rendered; inspected on 2026-12-06 through the r.jina.ai
+  rendering proxy. Overview tab sections used: Description (photo-ID framing;
+  researchers track marine life by shape and markings on tails, dorsal fins,
+  heads and other body parts; identification times reduced by over 99%;
+  multi-species dataset built by 28 research institutions; attention to dorsal
+  fins and lateral body views), Evaluation (MAP@5 formula with U = number of
+  images, precision at cutoff k, rel indicator, and the per-observation dedup
+  rule with examples [A,B,C,D,E], [A,A,A,A,A], [A,B,A,C,A]), Submission File
+  (up to 5 individual_id labels per image; new_individual for individuals not
+  seen in training data; image,predictions format with space-separated
+  labels), Timeline (Feb 1, 2022 start; Apr 11, 2022 entry and team-merger
+  deadlines; Apr 18, 2022 final submission; 11:59 PM UTC), Prizes (1st
+  $12,000; 2nd $8,000; 3rd $5,000; $25,000 total), Citation (Ted Cheeseman,
+  Ken Southerland, Walter Reade, and Addison Howard, 2022), host attribution
+  (Happywhale; Research Prediction Competition), participation widgets
+  (10,596 entrants; 2,070 participants; 1,588 teams; 39,284 submissions), a
+  "Late Submission" badge, and the metric tag "MAP@{K}". The competition
+  header image URL (/competitions/22962/images/header) confirms the Kaggle
+  competition id 22962.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official task framing, metric, timeline, and participation source. The
+  metric tag renders as the generic "MAP@{K}" while the Evaluation prose names
+  and defines MAP@5 specifically; the Evaluation prose is treated as the
+  metric definition (same convention as the Humpback guide).

@@ -1,0 +1,44 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-happywhale-3rd-writeup-part
+title: "3rd solution【Part】 — Happywhale lafe (backfin part models)"
+url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin/writeups/lafe-3rd-solution-part"
+kind: author-writeup
+authors:
+  - "lafe"
+  - "tik_boa"
+  - "cuteffff"
+  - "老肥"
+  - "Jupiter"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy as
+  discussion/319789, which redirects to /writeups/lafe-3rd-solution-part. The
+  host recap lists it as "3rd Place part 1". Citation block reads "lafe,
+  tik_boa, cuteffff, 老肥, Jupiter. 3rd solution【Part】... 2022. Kaggle";
+  the body thanks teammates @biglafe, @tikboa, @qiuyanxinjupiter, @cuteffff;
+  comment-thread comments by @librauee carry a "3rd in this Competition"
+  badge, confirming the team's final rank. Posting date rendered only as
+  "Posted 5 years ago". Content used: part models use @jpbremer's public
+  backfin-detection-with-yolov5 notebook data ("We just use the public one"
+  per comments); model 1 effv1-b7 + ArcFace @512x512 (cv ~880), model 2
+  effv1-b7 + CurricularFace + bnneck @512x512 (cv ~880); trained on Kaggle
+  TPU for 3 folds of a 10-fold random split with pseudo labels from the
+  ensemble model; per-fold ensemble concatenates 2 part + 6 body model
+  embeddings (8 x 512 = 4096 dims) after per-512-dim L1 normalization, then
+  nearest-neighbor distance + new_id replacement post-processing (~0.930 local
+  cv); Bayesian (Optuna) search of per-embedding-block weights; comments add
+  ~17,000 pseudo labels boosting about 0.03-0.04, that "0.88 is not LB, just
+  local cv", and that v2-XL reached cv ~0.875 on the same data. Training
+  notebooks linked (librauee, fold 1).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  One of three lafe threads (part / total / supplement); all three rendered
+  fully at inspection. The rank-3 leaderboard row is missing from the
+  leaderboard renderings, so this thread's badges and the host recap list are
+  the rank evidence; no final private score is stated here. No own code
+  repository; public training notebooks are referenced.

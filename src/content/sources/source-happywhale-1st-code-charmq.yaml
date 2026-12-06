@@ -1,0 +1,29 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-happywhale-1st-code-charmq
+title: "tyamaguchi17/kaggle-happywhale-1st-place-solution-charmq — 1st-place solution code (charmq's pipeline)"
+url: "https://github.com/tyamaguchi17/kaggle-happywhale-1st-place-solution-charmq"
+kind: code
+authors:
+  - "charmq (tyamaguchi17)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: "c4ca5e2fe63cf5952fc8afaf0e85d7613a29d00b (master HEAD, pushed 2022-05-24)"
+locator_notes: >-
+  Inspected on 2026-12-06 via the GitHub API (repository metadata, HEAD
+  commit) and the raw README.md. Repository description: '1st place solution
+  source code of Kaggle Happy Whale competition'. README used: "This is the
+  charmq's part of the Preferred Dolphin's solution"; happywhale_data/
+  dataset layout (backfin/fullbody/yolov5 CSVs, individual_id.npy, species.npy,
+  pseudo_labels/); two-step reproduction with run.train commands (training
+  efficientnet-b7 with pseudo label round2.csv; inference over the four
+  train/test x fullbody/fullbody_charm bbox combinations; result npz files
+  merged for the ensemble). GitHub API reports no license; last push 2022-05-24.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Code source for charmq's half of the winning team, linked from the
+  [Update 2022-05-24] section of the 1st-place write-up. No LICENSE file is
+  present, so reuse rights are not established. Only the README and repository
+  metadata were inspected at this revision; no reproduction was executed.

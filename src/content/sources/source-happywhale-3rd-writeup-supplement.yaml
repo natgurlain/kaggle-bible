@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-happywhale-3rd-writeup-supplement
+title: "3rd solution - supplement to the post-processing section — Happywhale lafe (tik_boa)"
+url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin/discussion/320191"
+kind: author-writeup
+authors:
+  - "tik_boa (lafe team; poster badge '3rd in this Competition')"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy as
+  discussion/320191; the host recap lists it as "3rd Place supplement". The
+  post header rendered with @tik_boa and a "3rd in this Competition" badge.
+  Content used: post-processing strategies tried and their outcomes —
+  re-rank with GPU acceleration and a segmentation strategy (not work, citing
+  arxiv 1701.08398), DBA / neighbor blending (not work), GNN re-rank based on
+  graph convolution (not work, citing arxiv 2012.07620), feature-dimension
+  processing (PCA part/whole, SVD part/SVD, RMAC), and Bayesian weight search
+  (greatly improves before 0.875; once models reach 0.880, search and concat
+  become equivalent); reference code PyRetri, gnn-re-ranking, fast-reid.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Short supplement documenting unsuccessful post-processing for the 3rd-place
+  team; used for the guide's "Unsuccessful approaches" section and the
+  reranking-failure contrast with other teams. The 0.875/0.880 figures are the
+  team's internal scores, not labeled public/private in the post.

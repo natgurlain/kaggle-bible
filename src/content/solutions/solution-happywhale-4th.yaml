@@ -1,0 +1,254 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
+schema_version: 1
+id: solution-happywhale-4th
+status: draft
+title: "Fourth-place Happywhale solution - yolov5 detection with 9 rounds of OOF fixing, dynamic-margin ArcFace on DOLG ConvNext, dual id+species heads, and species-specific new_individual thresholds"
+summary: >-
+  All Data Are Ext (Bo Liu/boliu0 and Qishen Ha/haqishen — the SIIM-ISIC
+  Melanoma 1st-place team covered elsewhere in this repository) trained a
+  yolov5m detector seeded from a public bounding-box dataset and refined it
+  through 9 rounds of OOF-confidence inspection and fixing to OOF IoU 0.93863,
+  then trained Dynamic Margin ArcFace models on DOLG CNN backbones (ConvNext
+  best; vision transformers and sub-center ArcFace documented as not working)
+  with dual heads for individual_id and species. Training tuned on 5 folds,
+  scaled to a 9-fold pseudo-label ensemble, then three pseudo-labeling rounds
+  (average single-model public LB 0.855/0.862/0.865) ending in a 12-model
+  feature-concatenation ensemble (ConvNext B/L/XL, EfficientNet B7, V2L,
+  NFNet-L2; sizes 640-1024). Because final models trained on 100% of the data,
+  new_individual thresholds were tuned with per-species relative thresholds on
+  CV plus an overall level on LB, boosting public LB from 0.882/0.883 to 0.888;
+  the official final private leaderboard row is 0.86517 for rank 4.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-happy-whale-and-dolphin
+team: "All Data Are Ext"
+authors:
+  - "Bo Liu (boliu0; topic author per the discussion index)"
+  - "Qishen Ha (haqishen; named as long-time teammate in the write-up)"
+source_ids:
+  - source-happywhale-4th-writeup
+  - source-happywhale-official-leaderboard
+  - source-happywhale-community-bbox-awsaf49
+rank:
+  value: 4
+  basis: official-final-private
+  source_id: source-happywhale-official-leaderboard
+scores:
+  - metric_id: map-at-5
+    value: 0.86517
+    split: private-lb
+    configuration: "Official final private leaderboard row for All Data Are Ext (107 entries); corresponds to the 12-model ensemble from the last two pseudo-labeling rounds per the write-up's training steps."
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: map-at-5
+    value: 0.888
+    split: public-lb
+    configuration: "Write-up-reported public LB after adjusting the LB-optimal overall new_individual threshold by CV-optimal species-relative thresholds (from 0.882/0.883 to 0.888)."
+    fold_summary: null
+    claim_id: threshold-01
+  - metric_id: map-at-5
+    value: 0.865
+    split: public-lb
+    configuration: "Average single-model public LB in the third (final) pseudo-labeling round; the write-up reports the per-round averages 0.855/0.862/0.865."
+    fold_summary: null
+    claim_id: training-01
+validation:
+  strategy: custom
+  details: >-
+    Step 1 tuned everything on 5 folds, training on 80% of the training data
+    per fold and deliberately "sacrificing" some individual_ids so that
+    cross-validation was possible. Step 2 ensembled 9-fold models to generate
+    pseudo labels. Steps 3-6 trained the 6 best models on 100% of the training
+    data plus pseudo-labeled test data across three rounds, leaving no
+    validation set for the final system; the new_individual thresholds were
+    therefore tuned on the live leaderboard (per-species relative thresholds
+    on CV, overall level on LB). No fold-level CV scores are reported.
+  source_ids:
+    - source-happywhale-4th-writeup
+techniques:
+  - convolutional-network
+  - pseudo-labeling
+  - training-augmentation
+resources:
+  - id: run-01
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    No code repository is published for this solution. The write-up is
+    references-only: it links the awsaf49 public bounding-box dataset (578.42
+    MB, 643 files, license rendered as "Unknown"), the two landmark-competition
+    discussion threads for dynamic-margin ArcFace and DOLG, and its own
+    augmentation list. The detection pipeline is described in enough detail to
+    rebuild (yolov5m @512, 40 epochs, 9 rounds of OOF inspection/fixing, 20%
+    bbox expansion), but no training code, weights, or fold files were
+    inspected. Not executed for this guide.
+claims:
+  - id: detection-01
+    statement: >-
+      The detection pipeline trained yolov5m at image size 512 for 40 epochs,
+      starting from the awsaf49 public bounding-box dataset's predictions as
+      labels, then ran 9 rounds of visualizing low-OOF-confidence examples and
+      either removing them or fixing their ground-truth boxes, reaching OOF IoU
+      0.93863 with most OOF predictions correct (some test-set boxes still
+      off). Predicted boxes were expanded by 20% before cropping into the
+      ArcFace model. The authors note in hindsight they probably should have
+      started from scratch and labeled thousands of images like other top
+      teams did.
+    kind: source-reported
+    evidence:
+      - source_id: source-happywhale-4th-writeup
+        locator: "Detection"
+        support_summary: "The write-up gives the yolov5m configuration, the public-dataset seed, the 9-round inspection loop, the final OOF IoU, the 20% expansion, and the hindsight note."
+      - source_id: source-happywhale-community-bbox-awsaf49
+        locator: "About Dataset; Data Explorer"
+        support_summary: "The dataset page confirms the linked community bbox dataset exists (578.42 MB, 643 files) but renders no description and an unknown license."
+    supports_claim_refs:
+      - "competition-happy-whale-and-dolphin#approach-4th-01"
+      - "competition-happy-whale-and-dolphin#external-data-01"
+    reproduction_ids: []
+    conditions: "The 0.93863 figure is OOF IoU of the detection stage on the team's own validation loop, not a MAP@5 score."
+    limitations: "The write-up does not document detector training hardware or total time; the seed dataset's license is unknown per its page."
+  - id: model-01
+    statement: >-
+      The modeling part was heavily influenced by the recent landmark
+      competitions: Dynamic Margin ArcFace (introduced by the authors in
+      landmark-recognition-2020, discussion/187757) with DOLG CNN backbones
+      (introduced to the Kaggle community by christofhenkel in
+      landmark-retrieval-2021, discussion/277099). Other components of the top
+      landmark solutions did not work here, including sub-center ArcFace and
+      vision transformers (all ViTs underperformed CNNs); the best CNN was
+      ConvNext. The model output two heads: individual_id and species.
+      Augmentations were HorizontalFlip, RandomContrast, ShiftScaleRotate,
+      HueSaturationValue, plus mixup.
+    kind: source-reported
+    evidence:
+      - source_id: source-happywhale-4th-writeup
+        locator: "Model"
+        support_summary: "The write-up names both landmark threads with their discussion links, states the authors introduced dynamic-margin ArcFace, lists sub-center ArcFace and ViTs among what did not work, names ConvNext as the best CNN, and gives the dual-head and augmentation configuration."
+    supports_claim_refs:
+      - "competition-happy-whale-and-dolphin#approach-4th-01"
+      - "competition-happy-whale-and-dolphin#lineage-01"
+    reproduction_ids: []
+    conditions: "Reported for this competition's data; the ViT/sub-center failures contradict the 1st-place team's positive report on sub-center ArcFace k=2 — teams disagreed."
+    limitations: "No numeric comparison between ConvNext and the other backbones is given; the disagreement with the 1st-place team is retained unresolved."
+  - id: training-01
+    statement: >-
+      The training schedule was: (1) tune everything on 5 folds (80% data per
+      fold, sacrificing some individual_ids for CV); (2) ensemble 9-fold
+      models to make pseudo labels; (3) train the 6 best models on 100% of
+      training data plus pseudo-labeled test data; (4) make new pseudo labels
+      from the step-3 ensemble; (5) repeat steps 3-4 for two more rounds;
+      (6) ensemble the 12 models from the last two rounds. Average
+      single-model public LB across the three pseudo-label rounds was
+      0.855, 0.862, 0.865. The final six backbone types were ConvNext Base,
+      Large, XLarge, EfficientNet B7, V2L, and NFNet L2 (three non-ConvNext
+      trained for diversity), at diversified image sizes 640-1024; the
+      ensemble concatenated single-model features before computing cosine
+      similarity.
+    kind: source-reported
+    evidence:
+      - source_id: source-happywhale-4th-writeup
+        locator: "Training steps; Ensemble"
+        support_summary: "The write-up lists the six numbered steps, the per-round public-LB averages, the final six backbone types with the diversity rationale, the image-size list, and the feature-concatenation ensemble method."
+    supports_claim_refs:
+      - "competition-happy-whale-and-dolphin#pseudolabel-01"
+    reproduction_ids: []
+    conditions: "The 0.855/0.862/0.865 values are average single-model public LB, not ensemble scores; the fold structure ('sacrificing' ids) is unusual and not a standard group split."
+    limitations: "No CV numbers are reported for the tuned 5-fold stage; the write-up does not state which 6 of the 12 models enter the final ensemble beyond the backbone list."
+  - id: threshold-01
+    statement: >-
+      Because the final models trained on 100% of the training data, there were
+      no validation scores and new_individual thresholds had to be tuned on
+      the leaderboard. Different species have different prediction difficulty,
+      so the team (1) tuned each species' relative threshold on CV, (2) tuned
+      the overall threshold level on LB, and (3) adjusted the LB-optimal
+      overall level by the CV-optimal species-relative thresholds. This
+      adjustment boosted public LB from 0.882 or 0.883 to 0.888. Test-set
+      species were predicted using an ensemble of 15 models' species heads.
+    kind: source-reported
+    evidence:
+      - source_id: source-happywhale-4th-writeup
+        locator: "new_individual threshold"
+        support_summary: "The write-up describes the no-validation situation, the three-step tuning procedure, the 0.882/0.883 -> 0.888 public-LB boost, and the 15-model species-head ensemble."
+    supports_claim_refs:
+      - "competition-happy-whale-and-dolphin#newindividual-01"
+    reproduction_ids: []
+    conditions: "The 0.005-0.006 public-LB boost is author-reported; per-species relative threshold values are not given."
+    limitations: "Tuning thresholds on the live leaderboard carries selection risk the authors acknowledge ('risky'); no private-split confirmation of the boost is reported."
+  - id: final-01
+    statement: >-
+      The official final private leaderboard records rank 4 for All Data Are
+      Ext at 0.86517 MAP@5 from 107 entries, with a link to this write-up.
+    kind: source-reported
+    evidence:
+      - source_id: source-happywhale-official-leaderboard
+        locator: "Final leaderboard row 4"
+        support_summary: "The leaderboard lists rank 4, team All Data Are Ext, score 0.86517, 107 entries, with a write-up link."
+    supports_claim_refs:
+      - "competition-happy-whale-and-dolphin#final-01"
+    reproduction_ids: []
+    conditions: "Final closed-competition private leaderboard; winners determined by private ranking per the rules; the host recap notes leaderboard cleaning and disqualifications after the competition."
+    limitations: "The leaderboard does not decompose the score; the rank-3 row is missing from the rendering, so ranks 1-2 and 4 are the only top rows verifiable from it."
+  - id: notworked-01
+    statement: >-
+      The write-up's "Things that didn't work" section lists: vision
+      transformers; reranking post-processing; using the previous humpback whale
+      competition's data to pretrain; and using horizontal flip to double the
+      number of individual_ids — "a trick that worked well in previous humpback
+      whale competition".
+    kind: source-reported
+    evidence:
+      - source_id: source-happywhale-4th-writeup
+        locator: "Things that didn't work"
+        support_summary: "The write-up lists all four items, explicitly framing the HFlip-id-doubling failure as a departure from the humpback competition's winning trick."
+    supports_claim_refs:
+      - "competition-happy-whale-and-dolphin#flip-contrast-01"
+    reproduction_ids: []
+    conditions: "Reported for this team's setting; no numeric comparisons given."
+    limitations: "The 1st-place team's sub-center ArcFace (also a landmark-competition component) DID work for them, so 'landmark components didn't work' is team-specific; reranking also failed for the lafe team, agreeing across teams."
+unsuccessful_attempts:
+  - description: >-
+      Vision transformers underperformed CNNs; reranking post-processing did
+      not help; pretraining on the previous humpback whale competition's data
+      did not help; doubling individual_ids by horizontal flip (a humpback
+      winning trick) did not work here.
+    claim_id: notworked-01
+    conditions: "Author-reported list in the write-up's 'Things that didn't work' section; conditions are this team's data and pipeline."
+transfer_limits:
+  - >-
+    The 0.86517 private score embeds a 12-model feature-concatenation ensemble
+    plus leaderboard-tuned species-specific new_individual thresholds; it is
+    not attributable to the ConvNext backbone alone, and the authors' own
+    single-model round averages (0.855-0.865 public) show most of the score
+    comes from the pipeline rather than one architecture choice.
+  - >-
+    The detection pipeline depended on a public community bbox dataset with an
+    unknown rendered license plus 9 rounds of manual OOF inspection/fixing —
+    substantial human-in-the-loop effort that a reproduction must budget for.
+  - >-
+    The negative results (ViTs, sub-center ArcFace, humpback-data pretraining,
+    HFlip id-doubling) are conditioned on this team's setting and directly
+    disagree with the 1st-place team on sub-center ArcFace; treat them as
+    team-specific evidence, not universal rules.
+  - >-
+    No hardware, wall-clock, or GPU-hour documentation exists for this
+    solution; the 12-model ensemble implies substantial compute that is
+    undocumented.
+  - >-
+    The write-up carries no byline or date in its rendered form; authorship
+    attribution (boliu0 author, haqishen teammate) rests on the discussion
+    index and the body's teammate mention.
