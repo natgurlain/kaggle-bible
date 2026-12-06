@@ -235,7 +235,7 @@ claims:
     supports_claim_refs: []
     reproduction_ids: []
     conditions: "Configuration of the final 576x576 models; the 704x704 model used 2 per GPU."
-    limitations: "The write-up says EMA after 6 epochs while the readme command passes --ema_start 7; the discrepancy is recorded, not resolved.; the write-up says "Epochs: 15" while the readme section 5.2 command for the same final 576x576 model passes --epochs 20; recorded, not resolved (Adam3 stays constant 1e-4 until epoch 25, so the optimizer claim is consistent under either count)"
+    limitations: "The write-up says EMA after 6 epochs while the readme command passes --ema_start 7; the discrepancy is recorded, not resolved; the write-up says 'Epochs: 15' while the readme section 5.2 command for the same final 576x576 model passes --epochs 20, recorded, not resolved (Adam3 stays constant 1e-4 until epoch 25, so the optimizer claim is consistent under either count)"
   - id: attention-loss-01
     statement: >-
       The models used CBAM attention (the author "tried all kinds of attention
