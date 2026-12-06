@@ -1,0 +1,36 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-happywhale-1st-code-knshnb
+title: "knshnb/kaggle-happywhale-1st-place — 1st-place solution code (knshnb's pipeline)"
+url: "https://github.com/knshnb/kaggle-happywhale-1st-place"
+kind: code
+authors:
+  - "knshnb"
+published_at: null
+accessed_at: "2026-12-06"
+revision: "3dd9f462b69a77c3b064d51a1656303880722bcd (master HEAD, pushed 2026-11-05)"
+locator_notes: >-
+  Inspected on 2026-12-06 via the GitHub API (repository metadata, HEAD
+  commit, tag reference) and the raw README.md. Repository description: '1st
+  place solution for Kaggle "Happywhale - Whale and Dolphin Identification"'.
+  README used: dependencies managed with uv; HEAD environment was upgraded
+  after the competition (PyTorch 2, Lightning 2, albumentations 2, Python
+  3.14) and the reported scores were NOT re-verified after the upgrade; the
+  competition-era code (Python 3.10, PyTorch 1.11, PyTorch Lightning 1.5,
+  requirements.txt and original Dockerfile) is at the `kaggle-submission` tag
+  (tag object 8a9707e61cd7d24cff13e0b8829f7183ad92e90f per the API);
+  input/ dataset layout including pseudo_labels/ and fullbody/fullbody_charm/
+  backfin bbox CSVs; two-step reproduction (src/train.py train+inference,
+  src/ensemble.py knn/logit mean + model ensemble + pseudo-label export);
+  round2 pseudo-label CSV bundled as default; post-submission notes that a
+  single efficientnet_b7 model scored enough for 3rd place and that an
+  efficientnet_b6+b7 two-model ensemble could win 1st place. GitHub API
+  reports no license.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Code source for knshnb's half of the winning team. No LICENSE file is
+  present, so reuse rights are not established. The HEAD README explicitly
+  warns that the upgraded environment was not re-verified against the
+  reported scores; competition-era code lives at the kaggle-submission tag.

@@ -1,0 +1,60 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-happywhale-1st-writeup
+title: "1st place solution — Happywhale Preferred Dolphin (knshnb and charmq)"
+url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin/writeups/preferred-dolphin-1st-place-solution"
+kind: author-writeup
+authors:
+  - "knshnb (write-up author; 'my pipeline' per the text)"
+  - "charmq (tyamaguchi17; named teammate, second pipeline)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy; this is the
+  canonical write-up URL linked from the rank-1 leaderboard row (the same
+  content is discussion/320192 per the host recap). The rendered page showed
+  no byline or posting date; authorship is attributed from the body ("I
+  appreciate my team member @charmq"; "an ensemble of two pipelines
+  implemented by @charmq and me") and from the two code repositories linked in
+  the [Update 2022-05-24] section (knshnb/kaggle-happywhale-1st-place and
+  tyamaguchi17/kaggle-happywhale-1st-place-solution-charmq). Sections used:
+  Overview (sub-center ArcFace with dynamic margins; lineage credited to the
+  Google Landmark Recognition 2020 3rd-place solution by @boliu0 and the
+  landmark-recognition-2021 1st-place solution by @christofhenkel), Key
+  Points, Dataset (bbox datasets from @jpbremer and @phalanx plus own yolov5
+  fullbody model "fullbody_charm"; mix ratio
+  fullbody:fullbody_charm:backfin:detic:none = 0.60:0.15:0.15:0.05:0.05;
+  test-time mean of fullbody and fullbody_charm predictions; image sizes
+  1024/1200/1440), Backbone & Neck (efficientnet_b5/b6/b7, efficientnetv2_m/l;
+  best single model efficientnet_b7; GeM pooling p=3 instead of GAP; BN before
+  ArcFace head slightly better than LN; second-final-feature-map concatenation),
+  Head (ArcFace with dynamic margins; Optuna-tuned on 256x256 efficientnet_b0;
+  sub-center ArcFace k=2 with normal flip augmentation instead of
+  flip-as-distinct-classes because images come from different angles; second
+  species head; sub-center ArcFace beat a simple linear head), Training
+  (single-fold local CV checks then whole-train submission; head LR 10x
+  backbone LR; knshnb 30 epochs AdamW lr_backbone=1.6e-3 warmup-cosine, charmq
+  20 epochs Adam lr_backbone=1e-4 cosine; batch 16-32 on 2-8x NVIDIA Tesla
+  V100 32GB; Albumentations augmentation list), Postprocess (knn largest
+  cosine similarity per class over top-500 training examples with
+  sklearn NearestNeighbors + flip TTA; logit = model output without margins;
+  knn better in CV but only slightly better on public LB; knn_ratio=0.5,
+  raised to 0.8 after pseudo-labeling; new_individual threshold set so the
+  ratio of new_individual as first prediction is 0.165), Other (pseudo
+  labeling boosted public LB a lot; 0.88589/0.85959 -> 0.89343/0.87062 the
+  day before the deadline; second round 0.89680/0.87579; final submission
+  ~50 models; post-competition 2-model ensemble 0.89385/0.87336 "could still
+  win first place"), What did not work (4-channel mask input, 6-channel dual
+  crops, rectangular images, aspect-ratio-preserving bbox expansion, AdaCos,
+  triplet loss, focal loss, learned GeM p, ConvNeXt, Swin at 384, dolg,
+  pseudo labels for knn, cutmix), Acknowledgement (Preferred Networks compute).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the 1st-place team. The write-up is one author's
+  account ("mainly explain my pipeline") of the two-pipeline team; charmq's
+  pipeline is documented only by the separate charmq repository and by the
+  training-settings contrast in the Training section. No hardware beyond the
+  V100 statement is given; no total GPU hours.

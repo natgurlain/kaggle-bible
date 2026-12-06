@@ -1,0 +1,34 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-happywhale-official-rules
+title: "Happywhale - Whale and Dolphin Identification — official competition rules"
+url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin/rules"
+kind: official-competition
+authors:
+  - "Kaggle / Animal.us (dba HappyWhale)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy; the first
+  fetch returned only the page navigation, and a second fetch after ~12s
+  pacing rendered the full rules text. Sections used: Competition-Specific
+  Terms (sponsor Animal.us dba HappyWhale, Portland OR; total prizes $25,000
+  with $12,000/$8,000/$5,000; WINNER LICENSE TYPE Open-Source; DATA ACCESS AND
+  USE Competition, Academic, and Non-Commercial Use Only), Team Limits (max
+  team size 5), Submission Limits (5 entries per day; up to 2 final
+  submissions for judging), Section 5 (submissions may not use or incorporate
+  information from hand labeling or human prediction of the validation dataset
+  or test data records), Section 7.C External Data (external data permitted
+  only if publicly available and equally accessible to all participants at no
+  cost), Section 8 (public code sharing on the competition forum deemed
+  licensed under an OSI-approved license), Section 9 Determining Winners
+  (winners determined solely by private-leaderboard ranking), Section A.1
+  Winner License (OSI-approved license not limiting commercial use).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official rules source. The external-data clause is directly relevant to the
+  community-annotation datasets the top teams relied on: they were required to
+  be public and free for all participants during the competition.

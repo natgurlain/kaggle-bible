@@ -1,0 +1,63 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-happywhale-4th-writeup
+title: "4th place solution — Happywhale All Data Are Ext (boliu0 and haqishen; DOLG ConvNext + dynamic-margin ArcFace)"
+url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin/writeups/all-data-are-ext-4th-place-solution"
+kind: author-writeup
+authors:
+  - "Bo Liu (boliu0; topic author per the discussion index)"
+  - "Qishen Ha (haqishen; named as long-time teammate in the body)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (write-up URL
+  and discussion/320040 both fetched; identical content, discussion URL
+  redirects to the write-up URL). IMPORTANT: the rendered write-up page
+  carries NO byline and NO date — recorded honestly as a source limitation.
+  Authorship is attributed from the discussion index, which lists the topic
+  "4th place solution" under [Bo](https://www.kaggle.com/boliu0), and from
+  the body's "my long time teammate @haqishen". Team name "All Data Are Ext"
+  comes from the rank-4 leaderboard row. Content used: TL;DR (Yolov5
+  detection; dynamic-margin ArcFace with DOLG CNN, best backbone ConvNext;
+  two heads for ids and species; 3 rounds of pseudo labeling; per-species
+  new_individual threshold tuning), Detection (yolov5m @512 for 40 epochs
+  starting from the awsaf49 public bounding-box predictions; 9 rounds of
+  low-OOF-confidence visualization with example removal or GT fixing; final
+  OOF IoU 0.93863; hindsight note that starting from scratch with thousands
+  of labels, like other top teams, was probably better; some test bboxes still
+  off; 20% bbox expansion before cropping), Model (dynamic-margin ArcFace
+  introduced by the authors in landmark-recognition-2020 discussion/187757;
+  DOLG introduced to the Kaggle community by @christofhenkel in
+  landmark-retrieval-2021 discussion/277099; sub-center ArcFace and vision
+  transformers did NOT work here — all ViTs underperform CNNs; best CNN
+  ConvNext; dual head predicting individual_id and species; augmentation list
+  plus mixup), Training steps (1: tune on 5 folds training on 80% and
+  "sacrificing" some individual_ids for CV; 2: ensemble 9-fold models to make
+  pseudo labels; 3: train 6 best models on 100% train + pseudo-labeled test;
+  4-5: two more pseudo rounds; 6: ensemble the 12 models from the last two
+  rounds; average single-model public LB across the 3 rounds 0.855/0.862/
+  0.865), Ensemble (final six models ConvNext Base/Large/XLarge, EfficientNet
+  B7, V2L, NFNet L2; diversified image sizes 640-1024; ensemble by
+  concatenating single-model features before cosine similarity),
+  new_individual threshold (final models trained on 100% data so thresholds
+  tuned on LB; species differ in difficulty; (1) per-species RELATIVE
+  thresholds on CV, (2) overall level on LB, (3) adjust; boosted public LB
+  from 0.882/0.883 to 0.888; species of test set predicted by an ensemble of
+  15 models' species heads), Things that didn't work (vision transformers;
+  reranking post-processing; pretraining on the previous humpback whale
+  competition's data; HFlip-doubling of individual_ids — "a trick that worked
+  well in previous humpback whale competition"). No code repository is
+  published; the write-up links only Kaggle datasets/notebooks and the two
+  landmark discussion threads.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the 4th-place team. Cross-reference: "All Data
+  Are Ext" (boliu0 + haqishen) is the SIIM-ISIC Melanoma Classification
+  1st-place team covered in this repository
+  (solution-siim-isic-1st-place, authors Bo Liu, Qishen Ha, Gary), which makes
+  this the same team's second top-5 appearance; recorded as an editorial
+  observation in the guide. The missing byline/date is a source limitation,
+  not an inference.
