@@ -20,11 +20,11 @@ learning_card:
   actual_data_access:
     instructions: "For actual-data work, obtain authorized train.csv and image data from the official data page. Sign-in and rule acceptance are required, and the data is CC BY-NC 4.0 for non-commercial use. Competition data is not bundled. No executed project is published here."
     url: https://www.kaggle.com/competitions/siim-isic-melanoma-classification/data
-reviewed_by: review-siim subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
-reviewed_at: '2026-12-05'
+reviewed_by: review-practice-siim subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 meta_kaggle_id: "20270"
-kaggle_bible_completeness_level: 2
-kaggle_bible_completeness_label: evidence-map
+kaggle_bible_completeness_level: 3
+kaggle_bible_completeness_label: full-guide
 editorial_status: published
 kaggle_slug: siim-isic-melanoma-classification
 competition_url: "https://www.kaggle.com/competitions/siim-isic-melanoma-classification"
@@ -60,7 +60,8 @@ solution_ids:
   - solution-siim-isic-2nd-place
   - solution-siim-isic-3rd-place
   - solution-siim-isic-4th-place
-practice_ids: []
+practice_ids:
+  - practice-rare-positive-rebalancing
 source_ids:
   - source-siim-isic-official-overview
   - source-siim-isic-official-data
@@ -386,7 +387,9 @@ SIIM-ISIC Melanoma Classification (Kaggle id 20270, May–August 2020) asks for 
 
 **Coverage:** reviewed. Four solution records are registered — 1st ("All Data Are Ext"), 2nd ("aloe"), 3rd ("Deloitte Analytics Spain"), and 4th ("Atagi Yuya") — each backed by its own write-up, plus three code repositories (1st, 2nd, 3rd), the 1st-place team's arXiv paper, four official competition pages, the SIIM host summary, and the meta-Kaggle inventory row. Official pages and write-ups were inspected through a rendering proxy on 2026-12-04. Other leaderboard teams (ranks 5–49, visible in the render) and the many public notebooks referenced by the solutions are not registered; only the four documented top teams have structured records.
 
-**Suggested first experiment — editorial inference:** on a small authorized sample, train one EfficientNet-family model twice under identical folds — once with the binary target (BCE), once with a 9-class diagnosis target (cross-entropy, MEL-class softmax) — comparing fold-stable CV, and stop when the diagnosis-target CV stops improving. This mirrors the 1st-place team's reported ~+0.01 target gain [View evidence](#evidence-solution-siim-isic-1st-place-target-01); it is a design sketch supported by [claim:lesson-01], not a reproduction, and it presumes the `diagnosis` column is available and does not fit the winning compute budget unless measured.
+## Suggested first experiment
+
+Editorial inference: on a small authorized sample, train one EfficientNet-family model twice under identical folds — once with the binary target (BCE), once with a 9-class diagnosis target (cross-entropy, MEL-class softmax) — comparing fold-stable CV, and stop when the diagnosis-target CV stops improving. This mirrors the 1st-place team's reported ~+0.01 target gain [View evidence](#evidence-solution-siim-isic-1st-place-target-01); it is a design sketch supported by [claim:lesson-01], not a reproduction, and it presumes the `diagnosis` column is available and does not fit the winning compute budget unless measured.
 
 ## Problem, data, and evaluation
 
@@ -415,6 +418,8 @@ The 1st-place team's scheme is the most explicitly documented: 5-fold CV on comb
 The 2nd-place team validated on 2020 data only (5-fold, Deotte's triple stratified splits), treated single folds as unstable, and favored solutions with both reasonably high CV and LB because the public test slice held too few melanomas [View evidence](#evidence-solution-siim-isic-2nd-place-validation-01). The 3rd-place team used CV for experiments but trained finals on all data without validation, choosing epochs from earlier CV results; one commenter (28th place) reported the full-data approach "worked worse for us", so it is not universally validated [View evidence](#evidence-solution-siim-isic-3rd-place-epochs-01). The 4th-place team does not document its fold structure; it states CV was run at multiple resolutions with 384x384 best and that selection was CV-driven [View evidence](#evidence-solution-siim-isic-4th-place-approach-01).
 
 These schemes are not directly comparable: cv_all mixes years with very different positive rates and is not comparable to a 2020-only CV number; the 2nd-place CV excludes test data while its pseudo-labeled model also saw test images; the 3rd-place finals had no validation at all. Only the final leaderboard scores are comparable across teams, and even those rest on different selected submissions.
+
+The dedicated [rare-positive rebalancing practice](/practices/rare-positive-rebalancing/) turns this audit into a transferable method: test each class-balance move as one measured change against a frozen baseline on identical stable folds under the fixed official metric, judge by fold-stable local-CV movement when the evaluation slice is small or positive-sparse, and keep threshold work separate from the measured score.
 
 ## Top-solution comparison
 
@@ -449,15 +454,15 @@ Documented attempts that did not help, as reported by the teams themselves:
 
 This list is not exhaustive: absence of a documented failure does not mean every experiment worked.
 
-## Compute and reproducibility
+## Compute and reproduction
 
 Compute configurations differ widely and are reported only partially. The 1st-place team trained on up to 8 NVIDIA Tesla V100 GPUs in mixed precision (batch 64, cosine annealing with one warm-up epoch, 15 epochs for most models, 18 for Model 1); total GPU-hours are not reported [View evidence](#evidence-solution-siim-isic-1st-place-resources-training-01). The 2nd-place team used 4 NVIDIA Quadro RTX 6000 24GB for the main models, earlier on 4 GTX 1080 Ti 11GB from a HOSTKEY grant (PyTorch 1.6, AMP, batch 64 or 32 with gradient accumulation 2); total GPU-hours are not reported [View evidence](#evidence-solution-siim-isic-2nd-place-resources-training-01). The 3rd-place team trained on Kaggle TPU kernels (TPU v3-8, 8 cores); TPU-hours are not reported [View evidence](#evidence-solution-siim-isic-3rd-place-resources-training-01). The 4th-place team does not state its hardware.
 
 Code availability: the 1st, 2nd, and 3rd place teams published MIT-licensed repositories (inspected as text on 2026-12-04; not executed). The 4th-place write-up links no repository. The 1st-place team also published an arXiv paper (2010.05351) corroborating the write-up's validation, target, ensemble, and hardware claims. No solution was reproduced; no weights or gated data were downloaded. Data access is restricted: the competition data is CC BY-NC 4.0 for non-commercial academic research and competition use, and the prior-year ISIC datasets used by the teams are third-party repackagings whose current availability is not verified here.
 
-## Bounded lesson
+## Transfer limits
 
-The bounded lesson [claim:lesson-01]: for a rare-positive image task, the documented top solutions converged on (a) pooling auxiliary same-domain years to stabilize validation, (b) replacing or enriching the binary target when a richer label set exists, and (c) combining heterogeneous models by rank-averaging or weighted blending rather than trusting a single model's public score. A participant could test (a) and (b) cheaply on a small authorized sample before committing to the 1st-place compute budget; a disconfirming experiment is to train the same architecture with and without the pooled-year validation and compare fold stability, or with and without the richer target and check whether the ~+0.01 gain replicates on a different split.
+The transfer limits [claim:lesson-01]: for a rare-positive image task, the documented top solutions converged on (a) pooling auxiliary same-domain years to stabilize validation, (b) replacing or enriching the binary target when a richer label set exists, and (c) combining heterogeneous models by rank-averaging or weighted blending rather than trusting a single model's public score. A participant could test (a) and (b) cheaply on a small authorized sample before committing to the 1st-place compute budget; a disconfirming experiment is to train the same architecture with and without the pooled-year validation and compare fold stability, or with and without the richer target and check whether the ~+0.01 gain replicates on a different split.
 
 The lesson is bounded: it presumes auxiliary same-domain data and a richer label hierarchy; it does not establish that any specific backbone wins; the ensemble and target gains are not ablated in isolation; and the 2nd-place final private score is unavailable, so the top-two gap cannot be computed from the inspected sources. Competition-specific ingredients — Deotte's triple stratified folds, cpmpml's soft cross-entropy, the specific public notebooks — are implementation details, not transferable methods. A validation-practice cross-link (for example practice-validation-checks or practice-oof-ensembling) is future work: this record's `practice_ids` is empty until a practice's evidence matches this competition's imbalance and external-data setting.
 
