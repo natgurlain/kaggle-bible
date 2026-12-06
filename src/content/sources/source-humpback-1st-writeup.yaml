@@ -1,0 +1,49 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-humpback-1st-writeup
+title: "1st solution(classification) && code — Humpback Whale Identification (Earhian|Venn|Tom|A.L.@KAIL)"
+url: "https://www.kaggle.com/competitions/humpback-whale-identification/writeups/earhian-venn-tom-a-l-kail-1st-solution-classificat"
+kind: author-writeup
+authors:
+  - "Yiheng Wang (yiheng)"
+  - "Peiyuan Liao (alexanderliao)"
+  - "Tom57 (thomastilli)"
+  - "earhian (qiaojian)"
+published_at: "2019-03-04"
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Solution Writeup labelled "1st place · Mar 4, 2019"; inspected on
+  2026-12-06 through the r.jina.ai rendering proxy (fetched twice; the second
+  fetch captured the previously truncated Class balance paragraph and the
+  comment thread). Sections used: Overview (softmax+fixed-threshold baseline
+  <0.9; per-whale 2-class classification; senet154 best; single model 0.96
+  public & private; tricks to 0.969; 4-fold CV with class-balance
+  post-processing to 0.973; ensembling with seresnext101/dpn131 no boost),
+  Network input and training steps (512x256; 4 channels RGB + masks trained
+  from 450 open-source labels; step 1 labels with >10 samples; step 2 all
+  samples with all but last two layers fixed), Flip images (+0.006; flipped
+  id-whales treated as different whales, new whales kept the same), Pseudo
+  labels (+0.001; ~2000 test images with confidence >0.96 added to training),
+  Class balance (+0.001~0.002; top-1/top-2 swap rule), and the code link to
+  https://github.com/earhian/Humpback-Whale-Identification-1st-. Authors
+  block and Citation line list Yiheng Wang, Peiyuan Liao, Tom57, earhian; the
+  write-up thanks teammates "Venn, Tom and Alex" and the leaderboard team name
+  is "Earhian|Venn|Tom|A.L.@KAIL", so two team handles are not in the author
+  block. Comment-thread material used: earhian ("for most, patterns not
+  horizontally symmetrical"; "i treat them as 5004 class and new_whale"; "For
+  new_whale images, is the target a (10008,) tensor with all zero value? yes";
+  "My horizontal stripes is 8. I created local feature by horizontal avg
+  pooling"; playground images from whale-categorization-playground) and Yiheng
+  Wang ("I trained a segmentation model with 450 images"). The URL slug ends
+  in "classificat" because Kaggle truncates write-up slugs; this is the
+  canonical link shown on the leaderboard.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the 1st-place team (98 comments; 230
+  appreciation votes at inspection). The write-up does not state hardware,
+  total GPU hours, or the fold structure of the final selection beyond "4 fold
+  cross validation"; the pinned repository bundles five train/valid split CSV
+  pairs, a discrepancy recorded in the guide.
