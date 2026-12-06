@@ -1,0 +1,58 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-rfcx-4th-writeup
+title: "4th place solution (5th public LB) — Rainforest Connection Species Audio Detection (Hot Pursuit)"
+url: "https://www.kaggle.com/competitions/rfcx-species-audio-detection/writeups/hot-pursuit-4th-place-solution-5th-public-lb"
+kind: author-writeup
+authors: []
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200;
+  URL located via web search, http redirected to https). The rendered fetch
+  did not include an author block or date line; a search-engine snippet of
+  the same URL shows "Solution Writeup · 4th place · Feb 18, 2021", and the
+  comment thread of source-rfcx-2nd-writeup labels user Kupchanski "4th in
+  this Competition"; the team name "Hot Pursuit" comes from the write-up URL
+  slug. Sections used: opening ("The major issue in this competition was
+  obviously the labelling quality. True- and False-Positives audios contain
+  lots of unlabelled regions that adds too much noise for the models. As a
+  consequence, till the very end of the competition we haven't managed to
+  establish a reliable local validation strategy and were mostly relying on
+  the Public LB scores"); class-distribution insight (labeled regions in TP
+  audios were balanced across classes, but test predictions contained mostly
+  the 3rd class as top-1 probability and the 18th class as top-2, suggesting
+  completely different test class distributions; additional multipliers for
+  the 3rd and 18th class — "class balancing"); 1st stage (only TP labels on
+  26 classes for each song_type; SED-classifiers EfficientNet-B1 and B3;
+  random crops around TP regions; BCE loss; SpecAugment, noise, and CutMix
+  cutting TP regions and pasting them into random time regions of other TP
+  and FP audios; public LB 0.909 -> 0.940 after balancing; private 0.915 ->
+  0.938); 2nd stage (pseudolabels from stage-1 SED framewise output on TP
+  (OOF), FP and test data; SED-classification sub-stage with TP pseudolabels
+  plus random 2000 FP-pseudolabel samples per fold, soft labels 0.9,
+  EfficientNet-B0/B1, MobileNetV2, DenseNet121, random 5-second crops around
+  pseudolabeled regions, modified LSEP loss, raw-audio augmentations
+  (GaussianNoiseSNR, PinkNoiseSNR, PitchShift, TimeShift, VolumeControl),
+  TTA with 6 crop sizes 2/5/10/20/30/60 s, best single 5-fold model public
+  0.957 / private 0.963; usual-classification sub-stage with TP+FP
+  pseudolabels and pre-training on test pseudolabels, EfficientNet-B1,
+  ResNet34, SE-ResNeXt50, BCE, SpecAugment+CutMix, best single 5-fold model
+  public 0.952 / private 0.959); 3rd stage (overall ensemble public 0.965 /
+  private 0.969; best 0.969 public / 0.971 private achieved by adding
+  single-class semantic-segmentation models for classes 3, 11 and 18 with
+  class_score = class_score * (1 + 0.1 * num_instances) if num_instances > 0
+  else class_score * 0.9); "What didn't work" (PANN pretrained weights or
+  other audio pretrained models — imagenet performs best; "fat" encoders;
+  focal loss with soft penalty, though it works for other participants;
+  multiclass segmentation; raw-audio classification with 1-D convolutions).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary first-hand account of the fourth-place pipeline. Team members are
+  not named in the rendered write-up; member Kupchanski is corroborated by
+  the team's GitHub repository (source-rfcx-4th-code) and by a comment badge
+  on source-rfcx-2nd-writeup. The write-up's own title notes the team was 5th
+  on the public leaderboard while finishing 4th privately.

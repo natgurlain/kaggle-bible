@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-rfcx-discussion-197735
+title: "Discussion 197735 — 'Why are the actual species hidden?' (Rainforest Connection Species Audio Detection)"
+url: "https://www.kaggle.com/c/rfcx-species-audio-detection/discussion/197735"
+kind: author-writeup
+authors: []
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200).
+  The rendered thread is titled around the hidden species taxonomy: the
+  opening post (beluga, labeled "7th in this Competition") asks why species_id
+  and songtype_id are numeric with no taxonomy, and subsequent comments
+  (tugstugi, hengck23, Ali Abdin, and others) discuss the hidden species names
+  and songtype_id. Several comments render as "This comment has been deleted."
+  The hand-labeling permission statement that the 3rd-place team attributes to
+  this discussion (source-rfcx-3rd-writeup: "it was mentioned that using
+  hand-labeled species was allowed") was NOT visible in the rendered fetch —
+  it may sit in a deleted or non-rendered comment. The thread is therefore
+  cited as a lead-quality reference for that statement, and the statement is
+  labeled author-reported in the guide. The rules page (source-rfcx-official-
+  rules) independently establishes the verified boundary: submissions may not
+  use hand labeling or human prediction of the validation or test data records.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Community discussion thread cited by the 3rd-place solution as the place
+  where hand-labeling was said to be allowed. Registered for honest access
+  recording: the relevant statement was not present in the inspected render,
+  so it is not treated as inspected evidence; the verified hand-labeling
+  boundary comes from the official rules page. kind author-writeup follows
+  the repository precedent for discussion-topic sources.

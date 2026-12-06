@@ -1,0 +1,68 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-rfcx-2nd-writeup
+title: "2nd place solution — Rainforest Connection Species Audio Detection (Selim Seferbekov)"
+url: "https://www.kaggle.com/competitions/rfcx-species-audio-detection/writeups/selim-seferbekov-2nd-place-solution"
+kind: author-writeup
+authors:
+  - "Selim Seferbekov (selimsef)"
+published_at: "2021-02-19"
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200,
+  direct URL; the full text was first located on the author's public Writeups
+  listing at https://www.kaggle.com/selimsef/writeups after the slug
+  selimsef-2nd-place-solution returned Kaggle's generic page). Badge:
+  "Solution Writeup · 2nd place · Feb 19, 2021". Sections used: Overview
+  ("simple classification models (24 binary classes) with logmel
+  spectrograms"; bootstrap stage trained on TP/FP with masked BCE loss; soft
+  pseudo labels generated with a 0.5-second sliding window; training with
+  pseudo labels plus p=0.5 sampling of TP/FP places "partially solves
+  confirmation bias problem"; pseudo-label rounds repeated until the public
+  LB stopped improving, "around 4-10 rounds to converge"; initial models at
+  0.86 on TP/FP alone "easily reached 0.96x with pseudo labeling"; "extremely
+  hard to beat 0.97 even with improved first stage models"); Melspectrogram
+  parameters (256 mel bins, 512 hop length, original SR, 4096 nfft); FreqConv
+  (extra CNN input channel holding the mel-bin index scaled to 0–1; "this
+  significantly improved validation metrics", log loss around 0.04 on crops
+  around TP/FP after the first pseudo-label round, "though it only slightly
+  improved results on the LB"); First stage (all TP/FP without sampling,
+  crops around the signal center; time warping, random frequency masking
+  below/above the signal, gaussian noise, volume gain, spectrogram mixup with
+  constant alpha 0.5 and hard clipped labels); Pseudolabeling stages (p=0.5
+  TP/FP sampling, otherwise a random crop from the full spectrogram —
+  "Without TP/FP sampling labels can become very soft and the score decreases
+  after 2 or 3 rounds"; after training 4 folds of effnet/rexnet, OOF labels
+  generated and their predictions ensembled, training repeated from scratch;
+  mixup alpha 0.5 with soft labels, which "hurts logloss on FP a bit but
+  ... significantly increases recall on TP"); Validation ("Local validation
+  did not have high correlation with the public leaderboard. Logloss on TP
+  was somehow correlated but still it was not robust"; therefore no
+  checkpoint selection — fixed 60 epochs (~200 batches each) with CosineLR
+  and AdamW; "My best models on validation - auc 0.999, log loss 0.03 did
+  not produce great results (0.95). After the competition though It turned
+  out that they can be easily improved with postprocessing to 97x-98x
+  range"); Final ensemble (4 models with 4 folds from Effnet and Rexnet
+  families — Rexnet-200 and EffnetB3 at 4 s, Rexnet-150 and EffnetB1 at 8 s
+  training/inference; Rexnet less overfitting than EfficientNet alone;
+  0.5-second sliding window, max probabilities per full clip, then averaging
+  across models); Lessons learned ("I did not know about the paper"; assumed
+  the relabeled train set had a class distribution similar to test and that
+  models would learn it; "I was wrong and simple post-processing could
+  significantly improve results (though this happened due to severe class
+  imbalance)"). Comments include the masked-BCE code (mask has the same shape
+  as labels, 1 for known TP/FP classes, 0 for others), the author's statement
+  that post-processing would have lifted his models to "982-983 depending on
+  submission", and "single 4 fold model scores 0.97 on public LB". The
+  author's Kaggle competitions profile independently shows "2/1143" with a
+  gold medal and a solo entry for this competition.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary first-hand account of the runner-up pipeline, the confirmation-bias
+  pseudo-labeling fix, and the documented validation trap (best local
+  validation AUC 0.999 reaching only 0.95 on the leaderboard). No code
+  repository is linked in the write-up; a commenter asked for one and none
+  was provided in the rendered thread.

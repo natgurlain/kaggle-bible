@@ -1,0 +1,27 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-rfcx-9th-pp-notebook
+title: "Rainforest Post Process - LB 0.970+ (Chris Deotte)"
+url: "https://www.kaggle.com/code/cdeotte/rainforest-post-process-lb-0-970"
+kind: code
+authors:
+  - "Chris Deotte (cdeotte)"
+published_at: "2021-02-18"
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200).
+  Rendered metadata: published 2021-02-18; runtime 15 s; log line "15.3
+  second run - successful"; competition notebook for Rainforest Connection
+  Species Audio Detection; private score 0.97461 (best, V2); license Apache
+  2.0; tags NumPy and pandas; input "RFCX Minimal". The source-rfcx-9th-
+  writeup comment thread shares the MODE 1/2/3 post-processing code with the
+  paper's d2 distribution vector and a FUDGE parameter. Notebook cells were
+  not read line by line; the notebook was not executed by the project.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  Runnable public artifact of the ninth-place post-processing method; cited
+  for reproducibility status only. Its displayed private 0.97461 post-processes
+  an external submission and is not the author's competition score.

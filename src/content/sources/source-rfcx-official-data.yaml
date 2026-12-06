@@ -1,0 +1,34 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-rfcx-official-data
+title: "Rainforest Connection Species Audio Detection — official data page"
+url: "https://www.kaggle.com/competitions/rfcx-species-audio-detection/data"
+kind: official-competition
+authors:
+  - "Kaggle / Rainforest Connection (RFCx)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200).
+  Dataset Description: for each test audio file, predict the probability that
+  each of the given species is audible in the audio clip; training files
+  contain both the species identification and the time the species was heard,
+  and "the time localization is not part of the test predictions"; training
+  data also includes false-positive label occurrences "to assist with
+  training". Files: train_tp.csv (true-positive labels with time localization),
+  train_fp.csv (false-positive labels with time localization),
+  sample_submission.csv (species columns carry an `s` prefix), train/, test/,
+  and tfrecords/{train,test}. Columns: recording_id, species_id, songtype_id,
+  t_min, f_min, t_max, f_max, and is_tp (tfrecords only). Data Explorer:
+  61.55 GB and 6,786 files. The License section header rendered without a
+  value. No audio or CSV files were downloaded.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official source for the task framing (per-file species probabilities, no
+  temporal output at test time), the TP/FP file structure, and the label
+  columns. The data page render did not state the species count or recording
+  counts; those figures in the guide come from the reviewed solution
+  write-ups.

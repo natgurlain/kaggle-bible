@@ -1,0 +1,310 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-rfcx-9th-deotte
+status: draft
+title: "Ninth-place RFCx solution — Chris Deotte single-stage EfficientNetB2 with odds-scaling post-processing (+0.037 private, isolated)"
+summary: >-
+  Chris Deotte (solo) trained EfficientNetB2 models on concatenated TP/FP mel
+  spectrogram crops with a masked BCE loss, then treated post-processing as
+  the competition's central lever: because WLRLAP here is essentially row-wise
+  AUC, per-species probability calibration to the estimated test distribution
+  dominates, and odds-scaling the submission columns moved his private score
+  from 0.926 to 0.963 (+0.037) on the same submissions — 0.921 to 0.958 for
+  the single model. He computed the scaling factors from his own model's test
+  predictions rather than LB probing, and reported post-hoc that the hosts'
+  paper distribution performed better. The final submission is the rank-9
+  private leaderboard entry at 0.96306.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-rfcx-species-audio-detection
+team: "Chris Deotte"
+authors:
+  - "Chris Deotte (cdeotte)"
+source_ids:
+  - source-rfcx-9th-writeup
+  - source-rfcx-9th-pp-notebook
+  - source-rfcx-leaderboard-api
+  - source-rfcx-official-leaderboard
+rank:
+  value: 9
+  basis: official-final-private
+  source_id: source-rfcx-leaderboard-api
+scores:
+  - metric_id: wlrlap
+    value: 0.96306
+    split: private-lb
+    configuration: >-
+      Rank-9 final private leaderboard entry — the write-up's final submission:
+      an ensemble of a variety of image sizes and backbones with odds-scaling
+      post-processing ("with post process achieves private LB 0.963"; the
+      leaderboard row reads 0.96306).
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: wlrlap
+    value: 0.926
+    split: private-lb
+    configuration: >-
+      The same final submission without post-processing ("My final submission
+      without post process achieves private LB 0.926"); baseline for the
+      isolated post-processing comparison.
+    fold_summary: null
+    claim_id: pp-gain-01
+  - metric_id: wlrlap
+    value: 0.921
+    split: private-lb
+    configuration: >-
+      Single model (EfficientNetB2, masked BCE, 384x384 mel crops) without
+      post-processing; baseline for the single-model isolated comparison.
+    fold_summary: null
+    claim_id: pp-gain-01
+  - metric_id: wlrlap
+    value: 0.958
+    split: private-lb
+    configuration: >-
+      The single model with odds-scaling post-processing ("scores private LB
+      0.958 with post process"); +0.037 over the 0.921 single-model baseline,
+      isolated before/after on the same submission.
+    fold_summary: null
+    claim_id: pp-gain-01
+validation:
+  strategy: null
+  details: >-
+    The write-up documents val_loss monitoring for hyperparameter tuning only;
+    no cross-validation scheme or CV-leaderboard correlation analysis is
+    reported. Post-processing factors were computed from the author's own
+    model predictions on the test set (the sigmoid-model column-mean method)
+    because he had no time to probe the leaderboard 24 times and found the
+    hosts' paper only on the last day; in comments he reports that the paper's
+    distribution vector performed better post-hoc (private 0.970 with MODE=1
+    plus the paper's d2 vector versus 0.963 computed from his own predictions).
+  source_ids:
+    - source-rfcx-9th-writeup
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - blending
+resources:
+  - id: training
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+  - id: pp-inference
+    scope: inference
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: pp-notebook-01
+reproducibility:
+  code_url: "https://www.kaggle.com/code/cdeotte/rainforest-post-process-lb-0-970"
+  code_revision: null
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The post-processing notebook is public under Apache 2.0 and displays
+    private score 0.97461 with a successful 15.3-second run (inspected
+    2026-12-06; not executed by the project). The write-up's comment thread
+    shares the MODE 1/2/3 code with the paper's d2 distribution vector and a
+    FUDGE parameter. Training code, the full model list behind the
+    image-size/backbone ensemble, and the fitted FACTORS array for the
+    competition submission are not published; no reproduction was assessed.
+claims:
+  - id: metric-01
+    statement: >-
+      The author explains that in this competition the metric is essentially
+      row-wise AUC per test sample (each row a recording, each column a species
+      probability), unlike the column-wise AUC of other competitions, so each
+      column must represent well-calibrated probabilities: common species need
+      large values and rare species small values.
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-9th-writeup
+        locator: "How To Score LB 0.950+"
+        support_summary: >-
+          The write-up contrasts column-wise and row-wise AUC and states the
+          calibration requirement for common versus rare species columns.
+    supports_claim_refs:
+      - competition-rfcx-species-audio-detection#metric-01
+    reproduction_ids: []
+    conditions: Author's interpretation of the WLRLAP metric; the official overview's Evaluation subsection did not render during review, so the precise formula is not documented in the reviewed sources.
+    limitations: The exact weighting behind "Weighted Label Ranking Average Precision" is not stated in the reviewed sources; see the guide's unresolved questions.
+  - id: distribution-01
+    statement: >-
+      The training data has roughly 6x as many false positives as true positives
+      per species, so an unsure model predicts the train mean of 1/7 for every
+      species; the test distribution differs sharply — species 3 appears in
+      roughly 90% of test samples and species 19 in roughly 1% — so unsure
+      predictions should instead approach 90% and 1% respectively.
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-9th-writeup
+        locator: "Train Distribution"
+        support_summary: >-
+          The write-up states the 6x FP-vs-TP ratio, the 1/7 uncertainty
+          collapse, and the species-3 (~90%) versus species-19 (~1%) test
+          frequencies.
+    supports_claim_refs:
+      - competition-rfcx-species-audio-detection#distribution-shift-01
+    reproduction_ids: []
+    conditions: Author-reported distributions; the test frequencies are the author's estimates from his predictions, not host-published numbers.
+    limitations: No confidence intervals or measurement method are given for the ~90%/~1% figures; the hosts' paper (Table 2, Section 2.4) is cited as an alternative source of factors but was not independently fetched.
+  - id: pp-formula-01
+    statement: >-
+      Post-processing scales odds per species column: odds = p/(1-p), new odds
+      = factor * old odds, prob = new odds/(1+new odds); scaling leaves 0 and 1
+      predictions unchanged and only affects unsure middle predictions. A
+      runnable scale() function is provided. FACTORS can be computed three
+      ways: (1) a sigmoid-output BCE model's per-column test means converted to
+      odds and divided by the training odds; (2) LB probing with all-zero rows
+      and one column of ones, updated to random sub-1 values to avoid sorting
+      uncertainty; (3) the factors in the hosts' paper (Table 2, Section 2.4).
+      The author used method 1; in comments he adds the crop-odds nuance
+      (50/50 TP/FP crops give 1:1 crop odds, but full-clip odds after
+      sliding-window max are more like 2:1, so the higher train odds enter the
+      factor) and iterative factor recomputation until stable.
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-9th-writeup
+        locator: "Test Distribution - Post Process; Sample Code; Increase LB by +0.040!; comment thread (crop-odds and iterative-factor replies)"
+        support_summary: >-
+          The write-up gives the odds formulas, the scale() code, the three
+          FACTOR methods with the author's choice, and the comment-thread
+          explanations of crop-vs-full-clip odds and iterative recomputation.
+    supports_claim_refs:
+      - competition-rfcx-species-audio-detection#metric-alignment-01
+    reproduction_ids: []
+    conditions: Applies to probability-format submissions (the author warns to use probabilities between 0 and 1, not logits); factors presume an estimable test distribution.
+    limitations: Method 2 (public-LB probing) is flagged by the author as risky for the private split; the fitted FACTORS used for the 0.963 submission are not published.
+  - id: pp-gain-01
+    statement: >-
+      Post-processing produced an isolated gain on the private split: the final
+      submission scored 0.926 without and 0.963 with post-processing (+0.037,
+      the section heading rounds this to "+0.040"), and the single model scored
+      0.921 without and 0.958 with (+0.037). Commenters report analogous lifts
+      on other submissions (CPMP best 0.9739 private; tugstugi 0.909 -> 0.950;
+      Sinan 0.90990 -> 0.94729; Miguel Pinto 0.940 -> 0.950 with MODE=3;
+      fffrrt 0.918 -> 0.951 with mode 3, and 0.949 vs 0.951 when scaling only
+      species 3 and 18).
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-9th-writeup
+        locator: Headline; "Increase LB by +0.040!"; comment thread
+        support_summary: >-
+          The headline states 0.926 -> 0.963 (+0.037); the +0.040 section gives
+          the single-model 0.921 -> 0.958 and ensemble 0.926 -> 0.963 figures;
+          commenters report independent PP lifts on their own submissions.
+    supports_claim_refs:
+      - competition-rfcx-species-audio-detection#metric-alignment-01
+      - competition-rfcx-species-audio-detection#comparability-01
+    reproduction_ids: []
+    conditions: >-
+      Isolated before/after comparison on the same submissions (private split);
+      the gain presumes the author's factor estimates. Commenter lifts are
+      author-reported by third parties on their own submissions and are not
+      controlled comparisons against this solution.
+    limitations: The heading's "+0.040" and the body's "+0.037" differ by rounding; no variance or split-stability information is given for the deltas.
+  - id: model-01
+    statement: >-
+      The model pipeline converted each audio file to a mel spectrogram with
+      librosa feature.melspectrogram and power_to_db at sampling rate 32,000,
+      n_mels 384, n_fft 2048, hop_length 512, win_length 2048, producing
+      (384, 3751) arrays normalized as (img+87)/128; training used random
+      384x384 crops (20 Hz-16 kHz, 6.14 seconds) each containing at least 75%
+      of a true or false positive; the TP and FP CSVs were concatenated with a
+      48-element label/mask vector (24 labels plus 24 mask flags) feeding a
+      masked BCE loss; the network was EfficientNetB2 with albu CoarseDropout
+      and RandomBrightnessContrast, Adam lr 1e-3 with reduce-on-plateau, and a
+      GlobalAveragePooling2D + Dense(24, sigmoid) head; val_loss was monitored
+      for hyperparameter tuning.
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-9th-writeup
+        locator: "Model Details"
+        support_summary: >-
+          The write-up gives the full mel parameters, normalization, crop
+          geometry and 75% coverage rule, the label/mask vector layout, the
+          masked BCE code, the backbone, augmentations, optimizer, head, and
+          the val_loss monitoring note.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Single-stage TP/FP crop training; the ensemble behind the final submission spans "a variety of image sizes and backbones" that the write-up does not enumerate.
+    limitations: Epoch count, batch size, and fold structure are undocumented; the ensemble composition is unknown.
+  - id: paper-distribution-01
+    statement: >-
+      In the comment thread the author reports that using MODE=1 with the
+      hosts' paper d2 distribution vector yields private LB 0.970, versus 0.963
+      computed from his own test predictions during the competition, concluding
+      "the paper's test distribution is the correct one and better than i could
+      calculate from my test predictions".
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-9th-writeup
+        locator: Comment thread (Chris Deotte reply to Psi)
+        support_summary: >-
+          The author's comment states the 0.970-with-paper result and the
+          conclusion that the paper's distribution is better than his own
+          estimate.
+    supports_claim_refs:
+      - competition-rfcx-species-audio-detection#metric-alignment-01
+    reproduction_ids: []
+    conditions: Post-hoc remark made after the competition; the 0.970 figure post-processes a competition submission outside the official leaderboard.
+    limitations: The paper itself (sciencedirect S1574954120300637) was not independently fetched during this review; the 0.970 result is not a leaderboard-verified score.
+  - id: pp-notebook-01
+    statement: >-
+      The public post-processing notebook "Rainforest Post Process - LB 0.970+"
+      (Apache 2.0, published 2021-02-18) runs successfully in 15.3 seconds and
+      displays private score 0.97461 (best, V2); its comment thread shares the
+      MODE 1/2/3 implementation with the paper's d2 vector and a FUDGE
+      parameter.
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-9th-pp-notebook
+        locator: Rendered notebook metadata (published time, runtime, log, private score, license)
+        support_summary: >-
+          The notebook page shows the Apache 2.0 license, the 2021-02-18
+          publication time, the 15.3-second successful run, and private score
+          0.97461.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Kaggle notebook inference over an external submission; not executed by the project.
+    limitations: Notebook cells were not read line by line; the displayed score post-processes some submission and is not the author's competition score.
+  - id: final-result-01
+    statement: >-
+      The final private leaderboard places Chris Deotte at rank 9 with 0.96306
+      (source-rfcx-leaderboard-api), matching the rendered leaderboard row
+      ("Chris Deotte 0.96306, 93 entries") and the write-up's reported 0.963
+      final private score; the write-up badge reads "Solution Writeup · 9th
+      place · Feb 18, 2021".
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-leaderboard-api
+        locator: "privateLeaderboard; rank 9 row"
+        support_summary: The API private standings list rank 9 at 0.96306 (GOLD), matching the rendered leaderboard row for Chris Deotte.
+      - source_id: source-rfcx-official-leaderboard
+        locator: Final standings; rank 9 row
+        support_summary: The rendered page shows rank 9, Chris Deotte, 0.96306, 93 entries, with the write-up link.
+      - source_id: source-rfcx-9th-writeup
+        locator: Badge; headline
+        support_summary: The write-up badge reads 9th place and the headline reports the final 0.963 private score.
+    supports_claim_refs:
+      - competition-rfcx-species-audio-detection#leaderboard-01
+    reproduction_ids: []
+    conditions: Final private leaderboard entry (solo competitor per the profile and comment-thread congratulations on "solo gold").
+    limitations: A leaderboard row does not reproduce the pipeline; the ensemble behind the final score is not enumerated in the write-up.
+unsuccessful_attempts: []
+transfer_limits:
+  - "The +0.037 private gain is an isolated before/after post-processing comparison on this competition's WLRLAP; it presumes probability-format submissions and an estimable test-label distribution, and it does not transfer to threshold-based or column-wise metrics without re-derivation."
+  - "Computing FACTORS from public-LB probing is risky for the private split (the author's own comment); the hosts' paper distribution performed better post-hoc (0.970 with MODE=1 plus the paper's d2 versus 0.963 from the author's own predictions), so factor provenance materially changes the result."
+  - "The headline's '+0.040' rounds the body's '+0.037'; deltas are reported to three decimals without variance or split-stability information."
+  - "Training compute, the ensemble's full model list, and the competition-submission FACTORS are undocumented, so the 0.96306 entry is not reconstructible from the published artifacts alone."
