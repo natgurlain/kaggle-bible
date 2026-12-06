@@ -148,6 +148,17 @@ claims:
     reproduction_ids: []
     conditions: Final standings render inspected on 2026-12-06; the first fetch rendered only the page header.
     limitations: The cause of the missing rank-2 row is not documented in the inspected sources; scores are on the private split.
+  - id: rules-01
+    statement: The competition rules permitted a maximum of 2 entries per day with up to 2 final selections for judging, prohibited submissions using hand labeling or human prediction of the validation or test data, and determined potential winners solely by the private leaderboard ranking.
+    kind: source-reported
+    evidence:
+      - source_id: source-birdsong-official-rules
+        locator: Submission Limits; General Rules 5. Competition Entry; 9. Determining Winners
+        support_summary: The rules page states a maximum of 2 entries per day and up to 2 final submissions for judging, prohibits submissions using hand labeling or human prediction of the validation or test data, and determines potential winners solely by the private leaderboard ranking.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Historical competition terms; rules page rendered through the inspection proxy on 2026-12-06.
+    limitations: The rules page does not state the private split share; the approximately 73% figure is documented in leaderboard-01.
   - id: validation-gap-01
     statement: Both reviewed top teams reported that local validation did not track the leaderboard — the 1st-place author states "My CV didn't match the public LB at all, so I mainly relied on the LB for feedback", and the 3rd-place team states "We had no reliable validation strategy" and that the private leaderboard "was really a coinflip".
     kind: source-reported
@@ -263,7 +274,7 @@ Two independent top-team accounts were inspected live on 2026-12-06. The 1st-pla
 
 The task is soundscape classification: given long recordings from fixed sites, identify which bird species are calling, with sites 1 and 2 labeled in 5-second increments and site 3 labeled only at the file level [claim:site-structure-01]. The labels are weak — which species are present in a labeled window is known, but not when they call — and background anthropogenic and non-bird calls are present throughout [claim:weaklabels-01]. The official overview states the central difficulty directly: the training data are short recordings of individual birds contributed by xeno-canto users, while the test soundscapes are long, noisier recordings in which multiple species often call at the same time, and the data page says the training data was "generated in meaningfully different contexts" [claim:domainshift-01]. The 3rd-place README puts the species count at 264 and describes site 3 as weakly labeled only.
 
-The metric is recorded as F-Score Beta (Micro), maximized, in the machine-imported inventory; the official overview's Evaluation subsection did not appear in either rendered fetch inspected on 2026-12-06, so the exact beta weighting is not documented in the reviewed sources, and both reviewed READMEs describe the scoring as a row-wise micro-averaged F1 [claim:metric-01]. The rules shaped the reviewed solutions: external data had to be free to all participants and posted to the forum before the entry deadline, hand-labeling of validation or test data was not permitted, teams could make 2 submissions per day with at most 2 final selections, and winners were determined solely by private leaderboard ranking computed on approximately 73% of the test data [claim:leaderboard-01].
+The metric is recorded as F-Score Beta (Micro), maximized, in the machine-imported inventory; the official overview's Evaluation subsection did not appear in either rendered fetch inspected on 2026-12-06, so the exact beta weighting is not documented in the reviewed sources, and both reviewed READMEs describe the scoring as a row-wise micro-averaged F1 [claim:metric-01]. The rules shaped the reviewed solutions: external data had to be free to all participants and posted to the forum before the entry deadline, hand-labeling of validation or test data was not permitted, teams could make 2 submissions per day with at most 2 final selections, and winners were determined solely by private leaderboard ranking [claim:rules-01]; that ranking was computed on approximately 73% of the test data [claim:leaderboard-01].
 
 ## Approaches
 
