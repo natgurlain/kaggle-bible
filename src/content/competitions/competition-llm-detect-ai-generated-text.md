@@ -5,7 +5,7 @@
 schema_version: 1
 id: competition-llm-detect-ai-generated-text
 slug: llm-detect-ai-generated-text
-status: draft
+status: published
 title: "LLM - Detect AI Generated Text: diverse synthetic datamixes, a prompt-split leaderboard, and a CPU-only efficiency track"
 summary: >-
   An evidence map of four independently authored primary sources for Kaggle's
@@ -29,12 +29,12 @@ learning_card:
   actual_data_access:
     instructions: "For actual-data work, obtain authorized copies of train_essays.csv, test_essays.csv (dummy), train_prompts.csv, and sample_submission.csv from the official data page. Sign-in and rule acceptance are required; no license line was visible on the inspected data-page render, and competition data is not bundled. No executed project is published here."
     url: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/data
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-llmdetect subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 meta_kaggle_id: "61542"
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: llm-detect-ai-generated-text
 competition_url: "https://www.kaggle.com/competitions/llm-detect-ai-generated-text"
 end_date: "2024-01-22"

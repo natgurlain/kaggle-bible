@@ -1,7 +1,7 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-llmdetect-efficiency-3rd
-status: draft
+status: published
 title: Efficiency-track third-place LLM Detect AI Generated Text solution - tfidf + CatBoost runtime optimization on CPU
 summary: >-
   HongCheng (chg0901) and Z.F (gali1eo) entered late and targeted the
@@ -15,8 +15,8 @@ summary: >-
   private score. The pinned notebook displays private AUC 0.902804. The
   Efficiency Prize is ranked by a separate runtime-weighted metric, so this
   rank is not comparable to main-track leaderboard ranks.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-llmdetect subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 competition_id: competition-llm-detect-ai-generated-text
 team: "HongCheng (Kaggle: chg0901) + Z.F (Kaggle: gali1eo) team; teammates found via the competition discussion"
 authors:

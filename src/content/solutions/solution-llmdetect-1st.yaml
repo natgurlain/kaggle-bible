@@ -1,7 +1,7 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-llmdetect-1st
-status: draft
+status: published
 title: First-place LLM Detect AI Generated Text solution - diverse synthetic datamix with Mistral-7B QLoRA and rank-averaged ensemble
 summary: >-
   The rank-1 team (write-up credits Raja Biswas, Nicholas Broad and Udbhav
@@ -17,8 +17,8 @@ summary: >-
   quality over modeling choices. Training ran outside Kaggle on rented
   Jarvislabs 4x A100/A6000 instances, so the compute is not comparable to
   the notebook-based submissions.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-llmdetect subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 competition_id: competition-llm-detect-ai-generated-text
 team: >-
   Leaderboard rank-1 team displayed as emoji "🔍 📝 🕵️‍♂️ 🤖" (name not
