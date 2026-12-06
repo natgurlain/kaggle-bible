@@ -1,0 +1,50 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-2nd-writeup
+title: "2nd place solution with code and data — Guanshuo Xu write-up"
+url: "https://www.kaggle.com/competitions/llm-detect-ai-generated-text/writeups/guanshuo-xu-2nd-place-solution-with-code-and-data"
+kind: author-writeup
+authors:
+  - "Guanshuo Xu (Kaggle: wowfattie)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle write-up page linked from the final leaderboard's rank-2 row.
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy with the
+  comment thread rendered. Body used: late start; initial DeBERTa
+  finetuning on datasets shared by other competitors produced "nearly
+  perfect CV but much lower and unstable public LB score"; pivot to tfidf
+  kernels and then to reproducing James's post (discussion 465882) about
+  large diverse datasets — "In several days I created about half a million
+  human/AI pairs from the SlimPajama dataset with various LLMs"; deberta-v3-
+  large finetuning on that set gave public/private 0.916/0.967; test prompts
+  are from the Persuade corpus only (5 prompts) and the source articles
+  could not be found (other than the Venus one), raising the concern that
+  hosts generated test texts from those articles; to close the gap, language-
+  model finetuning on student essays via h2o-llmstudio so LLMs mimic student
+  writing "including citations from the original articles and even typos";
+  finetuning the general classifier on that data improved public/private to
+  around 0.94/0.98; final kernel = ensemble of two deberta-v3-large and one
+  deberta-large, additionally finetuned on the DAIGT-V4 train dataset and
+  added to the ensemble, giving 0.967/0.983; best public score came from
+  blending the deberta predictions with a 0.961 tfidf kernel "but the
+  private score is lower"; links to the inference notebook
+  (wowfattie/daigt-2nd-place) and training code/data
+  (wowfattie/daigtpretraindata). Comments used: author reports "I have
+  NVIDIA RTX A6000 x 3"; LM finetuning used llama2 and mistral models, with
+  a later correction that some llama chat versions were used for data
+  generation; the 0.961 tfidf kernel was copied from
+  yongsukprasertsuk/llm-daigtext-0-961.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the second-place team (solo author voice).
+  The linked dataset wowfattie/daigtpretraindata rendered as the author's
+  22-page winner-presentation PDF in this review and carries the model table
+  and pretraining/finetuning recipes (see source-llmdetect-2nd-dataset).
+  The public-up/private-down pattern is documented by the author himself
+  (blend best on public, lower on private) and by the presentation's
+  statement that public and private test data are split by prompt. No
+  GitHub repository is linked in the inspected sources for this team.

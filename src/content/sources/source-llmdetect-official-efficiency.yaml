@@ -1,0 +1,39 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-official-efficiency
+title: "LLM - Detect AI Generated Text — Efficiency Prize Evaluation (official page)"
+url: "https://www.kaggle.com/competitions/llm-detect-ai-generated-text/overview/efficiency-prize-evaluation"
+kind: official-competition
+authors:
+  - "The Learning Agency Lab (host); Kaggle"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Dedicated Efficiency Prize Evaluation page, linked from the overview's
+  Prizes section; inspected on 2026-12-06 through the r.jina.ai rendering
+  proxy (the render shows the full overview shell with the Efficiency Prize
+  Evaluation section). Content used: efficiency-track rationale (accurate
+  models are computationally heavy; goal is models usable by educational
+  organizations with limited computational capabilities); eligibility
+  conditions (submission among team-selected or auto-selected finalists;
+  ranked on the Private Leaderboard higher than the sample_submission.csv
+  benchmark; "Must not have a GPU enabled. The Efficiency Prize is CPU
+  Only."); a submission may be eligible for both prizes; awards ranked by
+  the efficiency metric on private test data; Efficiency Score formula
+  Efficiency = AUC / (Benchmark - max AUC) + RuntimeSeconds / 32400,
+  minimized, where AUC is the main-metric score, Benchmark is the
+  sample_submission.csv score, max AUC is the maximum private-leaderboard
+  AUC of all submissions, and RuntimeSeconds is the submission's evaluation
+  time; the host-maintained Efficiency Leaderboard notebook
+  (kaggle.com/code/ryanholbrook/detect-llm-text-efficiency-lb) is updated
+  daily during the competition with public ranks only, and with private
+  efficiency scores after the competition ends.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The efficiency track is ranked by this separate minimized metric, not by
+  the main ROC AUC leaderboard; efficiency-track ranks and prizes are
+  independent of main-track ranks. The formula is quoted as printed; the
+  sources do not explain the denominator's sign convention.

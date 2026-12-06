@@ -1,0 +1,47 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-2nd-dataset
+title: "wowfattie/daigtpretraindata — 2nd-place training code/data (rendered as the author's winner presentation PDF)"
+url: "https://www.kaggle.com/datasets/wowfattie/daigtpretraindata"
+kind: code
+authors:
+  - "Guanshuo Xu (Kaggle: wowfattie)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle dataset linked from the 2nd-place write-up as "training code and
+  data". Inspected on 2026-12-06 through the r.jina.ai rendering proxy; the
+  request resolved through a storage redirect to the file
+  2nd_place_Guanshuo.pdf (22 pages, PDF header dated Mon, 05 Feb 2024) —
+  the author's Kaggle Winner presentation. PDF content used: data facts
+  (15 prompts from the Persuade corpus; only student-written essays provided
+  in training; 5 prompts in test data; ~9,000 test data points; "Private and
+  public test data split by prompt"); modeling difficulties (distribution
+  difference between participant-generated and organizer-generated text as
+  the major issue; public/private distribution difference from prompt
+  splitting as minor; strong correlation between test rows making the ~9k
+  test set high-variance); pretraining recipe reproducing James Day's post
+  (SlimPajama; ~500,000 long docs from a C4 subset; random truncation point;
+  1024-token prompt before the cut, LLM generates the next 1024 tokens as
+  positive, original continuation as negative; deberta finetuned one epoch,
+  max length 768); finetuning recipe (LM finetuning on student essays via
+  h2o-llmstudio; causal language modeling; max prompt length 256, max answer
+  1024, max length 1280, one epoch; generation LLMs h2ogpt-4096-llama2-7b,
+  -chat, llama2-13b, -13b-chat and Mistral-7B-v0.1; ~18,000 generated essays
+  over the 5 prompts at temperatures 1.0-1.3); model table (per-model
+  public/private LB for three ftdata models 0.9414/0.9819, 0.9320/0.9804,
+  0.9388/0.9786 and three v4data models 0.9441/0.9490, 0.9378/0.9372,
+  0.9052/0.9283; ftdata three-model blend 0.9431/0.9818; six-model ensemble
+  0.9672/0.9834; ftdata ~9,000 negatives vs 18,000 positives, v4data ~28,000
+  negatives vs 45,000 positives).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The dataset page's own metadata (version history, license, file listing)
+  was not visible in this render because the proxy followed a file redirect
+  to the PDF; only the PDF content was inspected. The PDF is the author's
+  presentation, not the training code itself; no separate code artifact was
+  read. The six-model ensemble row (0.9672/0.9834) matches the write-up's
+  reported 0.967/0.983 and the notebook's displayed private score.

@@ -1,0 +1,34 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-1st-dataset
+title: "LLM - Detect AI Datamix (conjuring92/ai-mix-v26)"
+url: "https://www.kaggle.com/datasets/conjuring92/ai-mix-v26"
+kind: code
+authors:
+  - "Raja Biswas (Kaggle: conjuring92) and 2 collaborators"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle dataset "LLM - Detect AI Datamix", inspected on 2026-12-06 through
+  the r.jina.ai rendering proxy. Content used: About Dataset text (datamix
+  created by the winning team for the competition; incremental development
+  focused on size, diversity and complexity; entire Persuade corpus with all
+  15 prompts; human sources incl. OpenAI GPT2 output dataset, ELLIPSE,
+  NarrativeQA, Wikipedia, NLTK Brown, IMDB reviews; four generation-source
+  categories incl. proprietary LLMs gpt-3.5/gpt-4/claude/cohere/gemini/palm
+  and fine-tuned open-source LLMs on PERSUADE via instruction tuning,
+  one-topic-hold-out and span-wise generation; generation configs and
+  augmentations as in the write-up); Apache 2.0 license; files
+  train_essays.parquet (192.84 MB) and valid_essays.parquet (version 1:
+  194.72 MB, 2 files); related notebooks include nbroad/r100-ensemble.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  The dataset card's fine-tuned-LLM list additionally includes OPT (the
+  write-up's list omits it); the card was not otherwise compared line-by-
+  line with the write-up. Dataset files were not downloaded. This is the
+  datamix release linked from Raja Biswas's summary discussion post and the
+  GitHub setup script (as conjuring92/ai-mix-v26, with ai-mix-v16 and
+  ai-bin7-mix-v1 as earlier/auxiliary releases).

@@ -1,0 +1,31 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-1st-notebook
+title: "R100_Ensemble — nbroad inference notebook (1st place)"
+url: "https://www.kaggle.com/code/nbroad/r100-ensemble"
+kind: code
+authors:
+  - "Nicholas Broad (Kaggle: nbroad)"
+published_at: "2024-01-22"
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle notebook "R100_Ensemble" by nbroad, linked from the comprehensive
+  1st-place write-up as "Our highest scoring selected submission". Inspected
+  on 2026-12-06 through the r.jina.ai rendering proxy; page metadata only
+  (cells are client-rendered and were not read). Verified metadata:
+  published 2024-01-22T05:34:30Z; Runtime 37m 20s on GPU T4 x2; inputs
+  include the competition data, four datasets marked "[Dataset no longer
+  available]", the Llama 2 7b-hf V1 model, notebook llm-detect-pip-rb, two
+  "[Private Datasource]" entries and D402_prepare_train_for_retrieval;
+  displayed Private Score 0.987402; Apache 2.0 license.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  The displayed private score (0.987402) differs slightly from the official
+  final leaderboard value for rank 1 (0.987824); both are recorded without
+  reconciling them. The notebook's 37m 20s runtime is not reconciled with
+  the team's comment that the best submission run took ~6 hours. Some input
+  datasets are marked no longer available, so inputs are not fully
+  restorable.
