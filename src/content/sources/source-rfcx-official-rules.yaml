@@ -1,0 +1,31 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-rfcx-official-rules
+title: "Rainforest Connection Species Audio Detection — official competition rules"
+url: "https://www.kaggle.com/competitions/rfcx-species-audio-detection/rules"
+kind: official-competition
+authors:
+  - "Kaggle / Rainforest Connection (RFCx)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200).
+  Sections used: Submission Limits (maximum 5 entries per day, up to 2 final
+  submissions for judging); Team Limits (maximum team size 5); Competition
+  Timeline (start November 17, 2020; merger and entry deadline February 10,
+  2021 11:59 PM UTC; end/final-submission deadline February 17, 2021 11:59 PM
+  UTC); "TOTAL PRIZES AVAILABLE: $15,000" with Leaderboard Prizes of $5,000 /
+  $4,000 / $3,000 plus three $1,000 "TPU Star" prizes; "DATA ACCESS AND USE:
+  Academic, Research & Non-Commercial Use"; General Rules Section 5 ("Submissions
+  may not use or incorporate information from hand labeling or human prediction
+  of the validation dataset or test data records"); Section 7.C (External Data
+  must be publicly available to all participants at no cost); Section 9
+  (potential winners determined solely by the private leaderboard ranking).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary source for prizes, timeline, submission limits, team size, the
+  hand-labeling boundary for validation/test records, the external-data
+  condition, and private-leaderboard winner determination.

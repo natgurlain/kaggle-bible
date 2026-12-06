@@ -1,0 +1,33 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-rfcx-meta-inventory
+title: "Kaggle meta-Kaggle competition inventory — Rainforest Connection Species Audio Detection row"
+url: "https://www.kaggle.com/datasets/kaggle/meta-kaggle"
+kind: official-competition
+authors:
+  - "Kaggle (meta-Kaggle dataset)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: "dataset version 2322 (inventory snapshot 2026-09-22)"
+locator_notes: >-
+  data/competition-inventory.csv row id=21669 in this repository, backed by
+  data/competition-inventory.manifest.json (meta-Kaggle Competitions.csv
+  version 2322, snapshot 2026-09-22, sha256 fbc760cd…67aab, 12,296 rows).
+  The Kaggle dataset page itself was not re-fetched during this review; the
+  repository inventory is the registered artifact. Inventory facts used:
+  title "Rainforest Connection Species Audio Detection"; subtitle "Automate
+  the detection of bird and frog species in a tropical soundscape"; category
+  Research; metric WeightedLabelRankingAveragePrecision, name "Weighted Label
+  Ranking Average Precision", direction maximize; enabled
+  2020-11-17T18:11:59Z; deadline 2021-02-17T23:59:00Z; record state closed;
+  USD 15,000 across 3 prizes; maximum team size 5; 1,143 teams; 1,385
+  competitors; 33,339 submissions. Registered following the Cornell Birdsong
+  and Eedi meta-inventory precedent. Because the official overview's
+  Evaluation subsection did not render in the inspected fetches, this row is
+  the registered source for the metric name and direction.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The inventory's team count (1,143) matches the leaderboard API's public
+  entry count, and the prize total (USD 15,000) matches the rules page.

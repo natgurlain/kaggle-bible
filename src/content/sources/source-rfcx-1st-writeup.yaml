@@ -1,0 +1,65 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-rfcx-1st-writeup
+title: "1st place solution — Rainforest Connection Species Audio Detection (Watercooled)"
+url: "https://www.kaggle.com/competitions/rfcx-species-audio-detection/writeups/watercooled-1st-place-solution"
+kind: author-writeup
+authors:
+  - "Christof (christofhenkel)"
+  - "Pascal (ilu000)"
+  - "Philipp 'Psi' (philippsinger)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200).
+  The rendered fetch did not include the write-up badge/date line (a
+  search-engine snippet of the same URL shows "Solution Writeup · 1st place ·
+  Feb 19, 2021"); the text is signed "Christof, Pascal & Philipp" and links
+  @christofhenkel and @ilu000. Sections used: TLDR (ensemble of CNNs on mel
+  spectrograms predicting at recording level with "weak labels" or at time
+  level with "hard labels"; masking in the loss to account only for provided
+  annotations; "sophisticated scaling of model predictions" for missing
+  annotations and inconsistent train/test labeling); Data setup & CV
+  ("nearly impossible to get a proper validation setup"; attempts to treat
+  all top-3 predicted labels as TPs when calculating WLRLAP and to compute
+  masked AUC only on labeled segments, with "no good correlation that we
+  could find to the public LB"; full reliance on public LB for model and
+  submission choice; the public split was "a random split from the full test
+  population"); Models (mel-spec transformation and augmentations like mixup
+  and coarse dropout on GPU via torchlibrosa; hard-label models on TP/FP with
+  time-aware loss, log-spectrogram input to an EfficientNet backbone, pooling
+  restricted to mean pool over the frequency axis, 24 species channels times
+  a time dimension, BCE evaluated only on labeled segments; hand-labeled
+  train parts with diminishing returns and a substantial LB boost from adding
+  species-18 TP labels; a second stage replacing masked label parts with
+  pseudo predictions downweighted by 0.5 and scaled like test predictions;
+  mixup lambda=3, SpecAugment, gaussian noise; weak-label models on the full
+  60-second log-spectrogram with scaled pseudo labels plus partial hand
+  labels, pseudo weight 0.3–0.5 vs 1 for real labels; noisy-student random
+  pseudo-label sampling from a pool of stage-1 hard-label models; backbones
+  efnetb0, efnetb3, seresnext26, mobilenetv2_120d trained on full data
+  (no folds) with several seeds; a bag of around 120 models, some with
+  horizontal-flip TTA); How we are blending; Post processing (test
+  distribution substantially different from train labels; public-LB probing
+  extracted a test label distribution aligning with the hosts' research
+  paper; average 3 labels per row confirmed by probing and the paper; linear
+  (probas *= factor) or power (probas **= factor) scaling per species to
+  match the top-3 distribution to the estimated test distribution; labels per
+  row as low as 1 or as high as 8 per the paper; topX distribution estimated
+  from per-row probability sums and factors optimized by minimizing total
+  error); What did not work (bounding-box object detection reaching >0.7
+  WLRLAP on full 60-second recordings in a simple CV setting but never
+  continued on smaller crops; raw-wave Res1DNet and wav2vec "did not
+  sufficiently well"; close to 2,000 experiments overall).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary first-hand account of the winning pipeline and of the validation
+  failure and distribution-aligned post-processing. The team name
+  "Watercooled" comes from the write-up URL slug; the leaderboard render
+  omitted the rank-1 row, and the comment thread of source-rfcx-9th-writeup
+  labels Psi (philippsinger) "1st in this Competition", corroborating the
+  team's placement. The write-up links torchlibrosa as a dependency but
+  publishes no training repository or models.

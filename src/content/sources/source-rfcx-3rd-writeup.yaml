@@ -1,0 +1,70 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-rfcx-3rd-writeup
+title: "3rd Place Solution — Rainforest Connection Species Audio Detection (SidChin)"
+url: "https://www.kaggle.com/competitions/rfcx-species-audio-detection/writeups/sidchin-3rd-place-solution"
+kind: author-writeup
+authors:
+  - "Ee Kin Chin (dicksonchin93)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200).
+  The rendered fetch did not include an author block or date line; the
+  comment thread of source-rfcx-2nd-writeup labels dicksonchin93 ("Ee Kin
+  Chin") "3rd in this Competition", and the team name "SidChin" comes from
+  the write-up URL slug. Sections used: TLDR (mean blend of 8 models trained
+  on True-positive labels of all recording ids in train_tp.csv — given plus
+  hand-labeled — also from some train_fp.csv recording ids with hand-labeled
+  labels, heavy augmentations; some models also trained on pseudo labels and
+  a hand-labeled external dataset; post-processing by thresholding species 3;
+  "From 308 submissions it is obvious that we have tested a lot of
+  techniques"); Data Preparation ("I couldn't get a proper validation
+  framework setup after trying out many techniques"; discussion 197735 cited
+  as mentioning that using hand-labeled species was allowed; after labeling
+  100 recording ids, "> 0.9 public lb score and pretty consistent local CV
+  scores that somewhat correlates with the public lb"; continued labeling the
+  entire train_tp.csv "seeing that it has only around 1.3k recording ids",
+  reaching "300 recording ids in a day"; further train_fp.csv labeling helped
+  "only minimally"; suspicious true positives removed; external Dryad dataset
+  doi:10.5061/dryad.c0g2t found "with a proper license", manually labeled in
+  train_tp.csv format and re-uploaded as dicksonchin93/eleutherodactylus-frogs;
+  extra-labels dataset dicksonchin93/extra-labels-for-rcfx-competition-data
+  with the author's best single model at 0.970 on public LB); Modeling (mel
+  spectrograms at 32 kHz, hop 716, window 1366, 224 or 128 mels, image
+  dimensions (num_mel_bins, 750); three standardized mel-spectrogram layers
+  best; iterative-stratification 5-fold over unique recording ids with
+  multilabel targets, two partitions mixed; 5-second windows for training and
+  prediction with an overlapping sliding-window max at prediction time;
+  augmentation list including random 5-s samples anchored to t_min/t_max,
+  pink/white noise, reverberation, time stretch, 16/48 kHz resampling to
+  32 kHz, train-time window types with hann at test, 10% masking of
+  non-labeled chunks, FMix or audio mixup with max labels, spec mix with
+  label dropping, bandpass noise, and Freesound50k water/engine/traffic/
+  speech/bark noise categories with derivative-work-restricted samples
+  removed); architectures (plain classifiers with GEM pooling, no SED:
+  Efficientnet-b7, Efficientnet-b8, HRNet w64, deitbase224,
+  vit_large_patch16_224, ecaresnet50, and 2x resnest50 from
+  meaninglesslives); loss (BCE for confident samples, modified Lsoft applied
+  only to non-positive samples for noisy/non-confident ones); pseudo labels
+  ("I didn't get much boost from pseudo labels"; 0.8 threshold on 5-second
+  windows; "Using raw predictions didn't help the model at all on lb"); post
+  processing (species 3 set to 1 at a 0.95 threshold, "boosted the score
+  slightly"); Things that failed (models without pretrained weights;
+  timeshift; Cornell-comp confused species as distractor noise; plane sounds;
+  PCEN, deltas or CQT; Random Power; TTA with different window types;
+  manifold mixup with resnest50; Switchnorm and Exemplar norm initial layers;
+  Context Gating; three-chunk concatenation; lsep and asymmetric loss; rain
+  sounds; fixed validation mask; SIREN layers).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary first-hand account of the third-place pipeline: hand-labeling of
+  the whole train_tp.csv, the licensed external frog dataset, iterative-
+  stratification folds over recording ids, and an extensive failed-approaches
+  list. The write-up references meaninglesslives (resnest50 models) as a
+  contributing team member; both handles appear in the competition's
+  write-up/comment threads. The hand-labeling permission is author-reported
+  via this write-up's citation of discussion 197735.

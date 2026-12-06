@@ -1,0 +1,31 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-rfcx-4th-code
+title: "Kupchanski/kaggle-RFCX-competition — Rainforest Connection Species Audio Detection top-4 solution code (Hot Pursuit, 4th place)"
+url: "https://github.com/Kupchanski/kaggle-RFCX-competition"
+kind: code
+authors:
+  - "Kupchanski"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  README.md inspected on 2026-12-06 via raw.githubusercontent.com
+  (https://raw.githubusercontent.com/Kupchanski/kaggle-RFCX-competition/main/README.md,
+  HTTP 200). The README states: "Rainforest Connection Species Audio
+  Detection - top 4 solution code"; "Our team won gold medal (4th place) on
+  data science competition at Kaggle"; it links the competition and the
+  solution write-up discussion 220342; it thanks teammates; and it lists
+  packages opencv, albumentations, pytorch 1.6.0, torchvision,
+  pytorch-lightning, smp, numpy, pandas, matplotlib. The repository's license
+  field was not inspected, and repository contents beyond the README were
+  not reviewed.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Corroborates the 4th-place team's placement and points to public solution
+  code for the Hot Pursuit team. The write-up itself (source-rfcx-4th-writeup)
+  renders without an author block; the GitHub owner Kupchanski is also
+  labeled "4th in this Competition" in the comment thread of
+  source-rfcx-2nd-writeup.

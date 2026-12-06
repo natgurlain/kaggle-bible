@@ -1,0 +1,31 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-rfcx-official-overview
+title: "Rainforest Connection Species Audio Detection — official competition overview"
+url: "https://www.kaggle.com/competitions/rfcx-species-audio-detection/overview"
+kind: official-competition
+authors:
+  - "Kaggle / Rainforest Connection (RFCx)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200,
+  three fetch attempts). The rendered content carries the host framing (RFCx
+  acoustic monitoring of remote ecosystems), the task statement ("automate the
+  detection of bird and frog species in tropical soundscape recordings", "limited,
+  acoustically complex training data"), and the note that soundscapes contain
+  more than bird and frog noises ("expect to hear an insect or two, which your
+  model will need to filter out"). The Evaluation subsection (WLRLAP
+  description) and the Prizes & Awards section did not render in any of the
+  three fetches; prize amounts and metric behavior were therefore taken from
+  the official rules page, the machine-imported inventory row, and the
+  reviewed solution write-ups instead.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official task-framing source. The missing Evaluation subsection is recorded
+  as a gap in the guide's Source limitations section; it mirrors the fetch
+  behavior seen for the Cornell Birdsong overview in the published evidence
+  map.

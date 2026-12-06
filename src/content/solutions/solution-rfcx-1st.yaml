@@ -1,0 +1,301 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-rfcx-1st
+status: published
+title: "First-place RFCx solution — Watercooled hard/weak-label mel-spectrogram CNN bag with distribution-aligned scaling"
+summary: >-
+  Watercooled (Christof/christofhenkel, Pascal/ilu000, Philipp/philippsinger)
+  blended hard-label time-aware masked-BCE EfficientNet models with weak-label
+  recording-level models trained on noisy-student pseudo-labels sampled from a
+  pool of stage-1 models, in a bag of around 120 CNNs over GPU-computed mel
+  spectrograms; predictions were rescaled per species to an estimated test
+  distribution recovered by public-LB probing aligned with the hosts' paper.
+  The team reports that local validation could not be made to correlate with
+  the public leaderboard, so model and submission choice relied fully on the
+  leaderboard. The final submission is the rank-1 private leaderboard entry at
+  0.98189.
+reviewed_by: review-rfcx subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
+competition_id: competition-rfcx-species-audio-detection
+team: "Watercooled"
+authors:
+  - "Christof (christofhenkel)"
+  - "Pascal (ilu000)"
+  - "Philipp 'Psi' (philippsinger)"
+source_ids:
+  - source-rfcx-1st-writeup
+  - source-rfcx-9th-writeup
+  - source-rfcx-leaderboard-api
+  - source-rfcx-official-leaderboard
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-rfcx-leaderboard-api
+scores:
+  - metric_id: wlrlap
+    value: 0.98189
+    split: private-lb
+    configuration: >-
+      Final selected submission — the rank-1 private leaderboard entry for the
+      team whose write-up is this solution: a blend of hard-label (time-aware
+      masked BCE) and weak-label (recording-level) CNNs on mel spectrograms
+      with distribution-aligned per-species scaling. The write-up reports no
+      numeric score of its own; this value comes from the final private
+      standings (source-rfcx-leaderboard-api), whose rows match the rendered
+      leaderboard wherever both overlap.
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: wlrlap
+    value: 0.7
+    split: local-cv
+    configuration: >-
+      Bounding-box object-detection attempt in a simple CV setting on full
+      60-second recordings; the write-up reports ">0.7 LWLRAP" and the approach
+      was not continued on smaller crops or other settings. Recorded as a lower
+      bound, not an exact score.
+    fold_summary: null
+    claim_id: failure-01
+validation:
+  strategy: null
+  details: >-
+    No usable validation strategy. The authors state it was "really tricky,
+    nearly impossible to get a proper validation setup going" because training
+    labels were sparse and labeled differently from test data. They tried
+    treating all top-3 predicted labels as true positives when calculating
+    WLRLAP (since a recording averages 3 TPs) and computing AUC only on
+    segments with known labels (masked AUC), but found "no good correlation
+    that we could find to the public LB", and therefore relied fully on the
+    public leaderboard for choosing models and submissions. The public split
+    was a random split from the full test population.
+  source_ids:
+    - source-rfcx-1st-writeup
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - pseudo-labeling
+  - test-time-augmentation
+  - blending
+resources:
+  - id: training
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    The write-up was inspected as rendered text on 2026-12-06; it links
+    torchlibrosa (qiuqiangkong/torchlibrosa) as the public GPU mel-spectrogram
+    and augmentation dependency but publishes no training repository, final
+    models, or inference notebook. No reproduction was assessed. Blend
+    composition ("around 120 models"), seeds, and hardware are undocumented.
+claims:
+  - id: architecture-01
+    statement: >-
+      Hard-label models were trained on the provided TP (target 1) and FP
+      (target 0) labels with time-aware loss: a log-spectrogram tensor of
+      variable time length fed an EfficientNet backbone with the pooling layer
+      restricted to mean pooling over the frequency axis only, producing 24
+      species channels times a time dimension; BCE loss was evaluated only on
+      the labeled segments and ignored everywhere else, because presence or
+      absence is unknown for the majority of the recording.
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-1st-writeup
+        locator: "Models; Hard label models"
+        support_summary: >-
+          The write-up describes the TP/FP training, the EfficientNet backbone,
+          frequency-only mean pooling, the 24-species-by-time output, and the
+          masked BCE evaluation over labeled segments only.
+    supports_claim_refs:
+      - competition-rfcx-species-audio-detection#task-01
+    reproduction_ids: []
+    conditions: Training-time architecture and loss for the hard-label family; applied to TP/FP annotations with time localization.
+    limitations: No isolated ablation against unmasked or frequency-pooled variants is reported; the species count of 24 comes from the model output description.
+  - id: weaklabel-01
+    statement: >-
+      Weak-label models consumed the log-spectrogram of the full 60-second
+      recording with all labels, trained on pseudo-labels from the hard-label
+      models (scaled to the expected true distribution) plus partial hand
+      labels (only TPs and FPs spanning the whole 60 seconds), with pseudo
+      labels weighted 0.3-0.5 against 1 for real labels; to avoid learning
+      nothing new, pseudo labels were randomly re-sampled per recording from a
+      pool of stage-1 hard-label models each training pass (noisy-student
+      concept).
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-1st-writeup
+        locator: "Models; Weak label models"
+        support_summary: >-
+          The write-up explains why fitting only on known TPs fails and FPs
+          cannot be used directly, describes the scaled pseudo labels and
+          partial hand labels, the 0.3-0.5 pseudo weight, and the random
+          per-recording pseudo-label sampling from a pool of stage-1 models.
+    supports_claim_refs:
+      - competition-rfcx-species-audio-detection#task-01
+    reproduction_ids: []
+    conditions: Recording-level (clipwise) prediction matching the submission format; depends on the stage-1 hard-label pool existing.
+    limitations: No ablation isolates the noisy-student sampling from ordinary augmentation; pool size and sampling schedule are given only as an example ("for example, you fit 10 hard label models").
+  - id: ensemble-01
+    statement: >-
+      The blend comprised around 120 models across efnetb0, efnetb3,
+      seresnext26 and mobilenetv2_120d backbones, each trained on the full
+      data (no folds) with several seeds; some models added horizontal-flip
+      test-time augmentation. Mel-spectrogram transformation and augmentations
+      (mixup with lambda=3, SpecAugment, gaussian noise, coarse dropout) were
+      computed on GPU via torchlibrosa.
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-1st-writeup
+        locator: "Models; Weak label models; How we are blending"
+        support_summary: >-
+          The write-up lists the backbones, the no-fold multi-seed full-data
+          training, the ~120-model bag, the horizontal-flip TTA, and the GPU
+          torchlibrosa mel/augmentation pipeline with mixup lambda=3,
+          SpecAugment and gaussian noise.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Full-data training without folds presumes leaderboard-driven selection rather than CV-based model choice.
+    limitations: The exact blend composition, weights, and seed counts are not enumerated; no component-level ablation is reported.
+  - id: postproc-01
+    statement: >-
+      Because the test label distribution is substantially different from the
+      provided train labels, the team probed the public leaderboard to extract
+      a test label distribution that aligned well with the hosts' research
+      paper, used the average of 3 labels per row (confirmed by probing and
+      the paper), applied per-species linear (probas *= factor) or power
+      (probas **= factor) scaling to match the top-3 prediction distribution
+      to the estimated test distribution, and — knowing labels per row range
+      from 1 to 8 (paper) — estimated the most likely topX distribution from
+      per-row probability sums (minimum count 1) and optimized the scaling
+      factors by minimizing the total sum of errors.
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-1st-writeup
+        locator: "Post processing"
+        support_summary: >-
+          The write-up describes the LB-probed test distribution, its agreement
+          with the hosts' paper, the 3-labels-per-row average, the linear/power
+          per-species scaling, the 1-to-8 labels-per-row range from the paper,
+          and the topX estimation with error-minimizing factor optimization.
+    supports_claim_refs:
+      - competition-rfcx-species-audio-detection#metric-alignment-01
+      - competition-rfcx-species-audio-detection#distribution-shift-01
+    reproduction_ids: []
+    conditions: Post-processing applied to the blended predictions; the paper is a third-party reference the team had to locate; LB probing consumes submission budget.
+    limitations: No isolated before/after gain is reported for the scaling step; the hosts' paper was not independently fetched during this review; the fitted factors are not published.
+  - id: validation-failure-01
+    statement: >-
+      The authors report that proper validation was nearly impossible under
+      sparse, differently-distributed labels: top-3-TP WLRLAP variants and
+      masked AUC on labeled segments showed no good correlation with the public
+      leaderboard, so they fully relied on public-LB feedback for model and
+      submission selection.
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-1st-writeup
+        locator: "Data setup & CV"
+        support_summary: >-
+          The write-up states the validation attempts verbatim ("treating all
+          top 3 predicted labels as TPs when calculating the LWLRAP",
+          "calculating AUC only on segments where we know the labels (masked
+          AUC)"), the absence of correlation with the public LB, and the full
+          reliance on the leaderboard.
+    supports_claim_refs:
+      - competition-rfcx-species-audio-detection#validation-failure-01
+    reproduction_ids: []
+    conditions: Author-reported experience over the competition's experiment volume (~2,000 experiments).
+    limitations: Self-reported; no controlled comparison of validation designs is provided, and the cause of the mismatch is not explained.
+  - id: handlabel-01
+    statement: >-
+      Adding hand-labeled parts of the train set showed diminishing returns for
+      species missed by the TP/FP detector; adding TP labels for species 18
+      gave a substantial boost to the LB score, and the authors believe hand
+      labels in the model mix helped diversity and generalization.
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-1st-writeup
+        locator: "Models; Hard label models"
+        support_summary: >-
+          The write-up reports the diminishing returns, the species-18 boost,
+          and the diversity/generalization belief, and wonders how the test
+          labeling was made given background songs labeled as FP.
+    supports_claim_refs:
+      - competition-rfcx-species-audio-detection#handlabel-01
+    reproduction_ids: []
+    conditions: Hand labeling of training recordings only; the rules prohibit hand labeling of validation/test records (source-rfcx-official-rules, Section 5).
+    limitations: The species-18 boost is not quantified; hand-labeling volume and cost are undocumented.
+  - id: experiment-scale-01
+    statement: The team ran close to 2,000 experiments throughout the competition.
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-1st-writeup
+        locator: "What did not work"
+        support_summary: The write-up states "we ran close to 2,000 experiments throughout the course of this competition".
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported total experiment count over the competition period.
+    limitations: Experiment definitions, compute, and hardware behind the count are undocumented.
+  - id: failure-01
+    statement: >-
+      Documented unsuccessful attempts: bounding-box object detection on the
+      available training boxes reached >0.7 WLRLAP on full 60-second recordings
+      in a simple CV setting but was never continued on smaller crops or other
+      settings; raw-waveform architectures (Res1DNet and the then-new wav2vec)
+      "did not sufficiently well".
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-1st-writeup
+        locator: "What did not work"
+        support_summary: >-
+          The write-up describes the bounding-box object-detection attempt and
+          its CV result, and states that Res1DNet and wav2vec on the raw wave
+          did not work sufficiently well.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The bounding-box result is a simple-CV figure on full recordings, not a leaderboard result; the raw-wave attempts are summarized without configurations.
+    limitations: No failure configurations, baselines, or metrics beyond the quoted ">0.7" are given; "did not sufficiently well" is the authors' judgment without numbers.
+  - id: final-result-01
+    statement: >-
+      The final private leaderboard places this team at rank 1 with 0.98189
+      (source-rfcx-leaderboard-api), the rendered leaderboard page corroborates
+      the API for every overlapping rank, and the write-up is the competition's
+      1st-place solution; Psi (philippsinger) is labeled "1st in this
+      Competition" in the comment thread of source-rfcx-9th-writeup.
+    kind: source-reported
+    evidence:
+      - source_id: source-rfcx-leaderboard-api
+        locator: "privateLeaderboard; rank 1 row"
+        support_summary: The API private standings list rank 1 at 0.98189 (GOLD, inTheMoney), and overlapping ranks match the rendered leaderboard page exactly.
+      - source_id: source-rfcx-1st-writeup
+        locator: Page title; signature "Christof, Pascal & Philipp"
+        support_summary: The write-up is titled "1st place solution" and is the winning team's own account.
+      - source_id: source-rfcx-9th-writeup
+        locator: Comment thread; Psi comment badge
+        support_summary: A comment by Psi (philippsinger) is labeled "1st in this Competition", corroborating the winner's identity.
+    supports_claim_refs:
+      - competition-rfcx-species-audio-detection#leaderboard-01
+    reproduction_ids: []
+    conditions: Final private leaderboard entry; the API does not name teams, so attribution is triangulated from the write-up badge and comment-thread rank labels.
+    limitations: A leaderboard row does not reproduce the pipeline or attribute the score to any component; the rendered page omitted the rank-1 row, so the API is the direct evidence.
+unsuccessful_attempts:
+  - description: Bounding-box object detection on the training bounding boxes; reached >0.7 WLRLAP on full 60-second recordings in a simple CV setting but was not continued on smaller crops or other settings.
+    claim_id: failure-01
+    conditions: "Simple-CV figure on full recordings; no leaderboard or crop-level result reported."
+  - description: Raw-waveform architectures Res1DNet and wav2vec, explored to improve the ensemble, "did not sufficiently well".
+    claim_id: failure-01
+    conditions: "Exploratory architecture search within the ~2,000-experiment program; no configurations or metrics reported."
+transfer_limits:
+  - "The ~120-model bag, multi-seed full-data training, and LB-probing post-processing presume a submission budget and compute the reviewed sources do not quantify; the team reports no hardware."
+  - "No trustworthy local validation existed for this team, so leaderboard-driven selection confounds model quality with public/private distribution alignment; the public split was a random split of the test population."
+  - "The distribution-aligned scaling depends on recovering the test distribution via LB probing and an external hosts' paper; neither is guaranteed in other competitions, and the fitted factors are not published."
+  - "No training code, models, or inference notebook were published, so the pipeline is reconstructible only from the write-up's prose and the public torchlibrosa dependency."
