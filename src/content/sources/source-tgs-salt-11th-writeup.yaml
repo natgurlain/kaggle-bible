@@ -1,0 +1,52 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-tgs-salt-11th-writeup
+title: "11th place solution writeup — TGS Salt Identification Challenge ([ods.ai] Salts and Spices)"
+url: "https://www.kaggle.com/competitions/tgs-salt-identification-challenge/writeups/ods-ai-salts-and-spices-11th-place-solution-writeu"
+kind: author-writeup
+authors:
+  - "Alexey Rozhkov (@alexisrozhkov)"
+  - "Ivan (@sawseen)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (the first
+  fetch returned an empty body with a CAPTCHA warning; a second fetch of the
+  same content under the /c/ URL returned the full write-up). The write-up
+  presents two pipelines: "@alexisrozhkov's pipeline" (UNet-like model,
+  SE-ResNeXt-50 ImageNet-pretrained backbone, SCE gating, hypercolumns, deep
+  supervision, 101→128 replicate padding, random invert/cutout/gamma/
+  crop/flip augmentation, SGD momentum 0.9 weight decay 0.0001 batch 16,
+  cosine annealing 50-epoch cycles × 10 with best-snapshot-per-cycle, BCE +
+  BCE/Lovász-Hinge losses, 5-fold random split without stratification after
+  depth/area/type stratification degraded results, metric evaluated after
+  cropping masks back to 101) and "@sawseen's pipeline" (modified UNet,
+  SE-ResNeXt-50, dilated convolutions 1–5, hypercolumns, ASP_OC_Module,
+  dropout, replicate padding, rotation/crop-scale/flip augmentation, SGD,
+  32-epoch pretraining then SGDR 4 cycles × 64 epochs, BCE + Lovász(Elu+1)
+  loss mixtures, 5-fold without stratification, 2 best snapshots per fold).
+  Ensembling section: 5 folds × 2 best cycles = 10 predictions averaged per
+  fold, thresholded (conservative 0.5 vs best-metric), ranges aligned,
+  re-averaged and thresholded. Postprocessing section: tile-neighbour
+  heuristics built from the publicly shared mosaic CSV (vertical-tile
+  extrapolation, cap zeroing, sandwiched-tile row replacement, and the
+  downward-extraction rule); the authors report the heuristics "improved
+  public lb score significantly, [while] the effect on private lb score was
+  negligible (~0.1 increase vs 0.001)" and that one rule "caused 0.003 drop
+  on private lb". The authors also record that "for majority of teams private
+  lb score is higher than public" and hypothesise a non-random public/private
+  split, possibly excluding few-pixel masks. Team name "[ods.ai] Salts and
+  Spices" comes from the final leaderboard rank-11 row, which links this
+  write-up; the rendering proxy did not show a posting date.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the 11th-place team. No repository is linked
+  from the write-up. The postprocessing paragraph's "~0.1 increase vs 0.001"
+  is quoted as written; the 4th-place team's independent +0.010~0.011 public
+  vs +0.001 private post-processing gain (source-tgs-salt-4th-writeup) is
+  consistent with a 0.01 public figure, and the ambiguity is recorded in the
+  guide rather than silently corrected. The split-anomaly paragraph is the
+  authors' observation and hypothesis, not an organizer statement.

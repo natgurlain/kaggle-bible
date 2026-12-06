@@ -1,0 +1,240 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-tgs-salt-4th
+status: draft
+title: "Fourth-place TGS Salt solution — six SE-ResNet/ResNeXt encoder CNNs with SCSE/hypercolumn/IBN decoders, Lovász deep supervision, SGDR snapshot cycles, 10-fold cycle voting, and pseudo-labeling"
+summary: >-
+  The "teamname" team (SeuTao, CHAN, Yiheng Wang, Kele) trained six single
+  models on 101→128 padded seismic tiles with SGD, cosine-annealing snapshot
+  cycles (50 epochs × 7 cycles × 10 folds), combined them by majority voting
+  across cycles, added ~10 handcrafted post-processing rules (+0.010~0.011
+  public / +0.001 private), then pseudo-labeled the test set (+0.002 /
+  +0.002) for a final submission reported at 0.887 public / 0.8953 private
+  (leaderboard rank 4: 0.89543). Hardware and total GPU hours are not
+  reported.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-tgs-salt-identification-challenge
+team: teamname
+authors:
+  - "SeuTao (Tao Shen)"
+  - "CHAN"
+  - "Yiheng Wang"
+  - "Kele"
+source_ids:
+  - source-tgs-salt-4th-writeup
+  - source-tgs-salt-4th-code
+  - source-tgs-salt-official-leaderboard
+rank:
+  value: 4
+  basis: official-final-private
+  source_id: source-tgs-salt-official-leaderboard
+scores:
+  - metric_id: iou-sweep-map
+    value: 0.89543
+    split: private-lb
+    configuration: >-
+      Final submission: ensemble of pseudo-label-trained model_34, model_50
+      and model_101 with post-processing ("final_sub-vertical-empty-smooth");
+      matches the final leaderboard rank-4 row. The repository README rounds
+      this score to 0.8953.
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: iou-sweep-map
+    value: 0.887
+    split: public-lb
+    configuration: >-
+      Public LB score of the same final submission, as reported in the
+      repository README's data-distillation table.
+    fold_summary: null
+    claim_id: final-01
+validation:
+  strategy: random-kfold
+  details: >-
+    10-fold cross-validation with a cosine-annealing snapshot ensemble: 50
+    epochs per cycle, 7 cycles per fold, LR annealed from 0.01 to 0.001 in
+    each epoch. Final predictions combined the cycles by majority voting
+    (author comment: different threshold at each cycle, not averaging). No
+    public/private split anomaly is discussed by this team.
+  source_ids:
+    - source-tgs-salt-4th-writeup
+    - source-tgs-salt-4th-code
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - out-of-fold
+  - blending
+  - pseudo-labeling
+resources:
+  - id: training
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: "https://github.com/SeuTao/Kaggle_TGS2018_4th_solution"
+  code_revision: "446a00a1b18ff14106b38f518ffedec0c8f43c1a"
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    README inspected at the pinned commit on 2026-12-06 (content identical to
+    the master-branch README fetched). The README pins torch 0.3.1 and
+    torchvision 0.2.1 (a later 2023 commit bumped torch to 1.13.1 in the
+    dependency files without updating the README pins). Code was not
+    executed; no competition data was downloaded (the competition is closed).
+claims:
+  - id: approach-01
+    statement: >-
+      The team designed six single models: 101×101 tiles randomly padded to
+      128×128 with random LR flip; encoders resnet34, se-resnext50,
+      resnext101_ibna, se-resnet101, se-resnet152 and se-resnet154; decoders
+      with SCSE, hypercolumn (except for the resnext101_ibna and
+      se-resnet101 backbones), IBN blocks and dropout; and a deep-supervision
+      structure trained with Lovász softmax. Training used SGD (momentum
+      0.9, weight decay 0.0002, LR 0.01→0.001 changed each epoch) with a
+      cosine-annealing snapshot ensemble of 50-epoch cycles, 7 cycles per
+      fold over 10 folds.
+    kind: source-reported
+    evidence:
+      - source_id: source-tgs-salt-4th-writeup
+        locator: "Solution development §1 Single model design; §2 Training"
+        support_summary: >-
+          The write-up lists the input padding/augmentation, the six encoder
+          families, the SCSE/hypercolumn/IBN decoder components, the Lovász
+          deep supervision ("a great idea from Heng"), the SGD hyper-
+          parameters, and the snapshot-ensemble schedule.
+      - source_id: source-tgs-salt-4th-code
+        locator: "README; Solution Development → Single model design"
+        support_summary: >-
+          The README repeats the same design list and documents the training
+          and prediction commands (train.py per fold, predict.py --mode=
+          InferModel10Fold).
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported design of the final single models; no isolated ablation per component."
+    limitations: "Which decoder components helped which backbone is not quantified; hardware is not stated."
+  - id: ensemble-postproc-01
+    statement: >-
+      Ensembling by voting across all SGDR cycles added +0.001 public and
+      +0.001 private LB, and ~10 handcrafted post-processing rules derived
+      from 2D/3D jigsaw results added +0.010~0.011 public but only +0.001
+      private (README table: 4-model ensemble 0.874 public / 0.892 private;
+      with post-processing 0.884 public / 0.893 private). In a comment the
+      author adds that the jigsaw-derived vertical masks "didn't help in
+      private LB".
+    kind: source-reported
+    evidence:
+      - source_id: source-tgs-salt-4th-writeup
+        locator: "§3 Model ensemble; §4 Post processing; author comment reply"
+        support_summary: >-
+          The write-up reports the voting gain (+0.001/+0.001), the ~10
+          handcraft rules with 0.010~0.011 public and 0.001 private boost,
+          and the comment that the vertical masks did not help privately.
+      - source_id: source-tgs-salt-4th-code
+        locator: "README tables: Model ensemble performance; Post processing"
+        support_summary: >-
+          The README tables show the ensemble at 0.874/0.892 and the same
+          ensemble with post-processing at 0.884/0.893, and name the
+          post-processed submission file.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: >-
+      Deltas are leaderboard gains of components added to the then-current
+      pipeline, not isolated controlled comparisons on a shared local split.
+    limitations: >-
+      The public/private divergence of the post-processing gain is reported
+      but not analysed; the rules themselves are described only as "around
+      10 handcraft rules" in the prose (the jigsaw map code is in the repo).
+  - id: pseudo-01
+    statement: >-
+      Data distillation (pseudo-labeling) was added mid-competition: pseudo
+      labels from the post-processed ensemble prediction, test set split in
+      two halves, equal-probability sampling of train/test images per mini-
+      batch, three networks retrained, predictions voted, repeated with the
+      halves swapped; the write-up reports +0.002 public and +0.002 private.
+      The final submission (34+50+101 pseudo-trained models with
+      post-processing) is reported at 0.887 public / 0.8953 private, placing
+      4th.
+    kind: source-reported
+    evidence:
+      - source_id: source-tgs-salt-4th-writeup
+        locator: "§5 Data distill (Pseudo Labeling)"
+        support_summary: >-
+          The write-up gives the +0.002/+0.002 figures, links the repository,
+          and warns that pseudo-labeling "is pretty tricky and has the risk
+          of overfitting".
+      - source_id: source-tgs-salt-4th-code
+        locator: "README; Data distill (Pseudo Labeling) steps and table; Final Ensemble"
+        support_summary: >-
+          The README lists the six-step pseudo-labeling flow, the per-model
+          progression table ending in "model 34+50+101 with post processing
+          (final sub) | 0.887 | 0.8953 | 4", and the final ensemble command.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: >-
+      The author states he was unsure whether pseudo-labeling would boost
+      private LB until results were published; the +0.002 figures are
+      leaderboard deltas inside the evolving pipeline.
+    limitations: "No controlled local split isolates the pseudo-labeling gain; the risk of fitting test-time noise is the authors' own caveat."
+  - id: final-01
+    statement: >-
+      The official final private leaderboard shows "teamname" at rank 4 with
+      0.89543, matching the repository README's final-submission row
+      (0.887 public / 0.8953 private, placement 4) up to the leaderboard's
+      extra decimal precision.
+    kind: source-reported
+    evidence:
+      - source_id: source-tgs-salt-official-leaderboard
+        locator: "Final standings, rank 4 row (teamname, 0.89543, write-up link)"
+        support_summary: "The rendered final leaderboard places teamname 4th with 0.89543."
+      - source_id: source-tgs-salt-4th-code
+        locator: "README data-distillation table, final-sub row"
+        support_summary: "The README reports the final submission at 0.887 public / 0.8953 private, placement 4."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Leaderboard displays five decimals; README rounds to four."
+    limitations: "The leaderboard row does not attribute the score to pipeline components."
+  - id: failure-01
+    statement: >-
+      The team documented that the oc module (a component from another top
+      team) did not work for them, and that mean teacher was never tried for
+      lack of time; the author's comment suggests data distillation was the
+      only trick that worked in their final solution.
+    kind: source-reported
+    evidence:
+      - source_id: source-tgs-salt-4th-writeup
+        locator: "§6 Ideas that hadn't tried; §7 Ideas that didn't work; author comment"
+        support_summary: >-
+          The write-up lists mean teacher as untried and the oc module as not
+          working ("Can't get it work"); an author comment says "Data distill
+          maybe the only worked trick in our solution".
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author's own retrospective; no experiment details for the oc module failure."
+    limitations: "Absence of a documented gain elsewhere is not evidence a technique fails."
+unsuccessful_attempts:
+  - description: >-
+      The oc module ("the secret weapon of @alex's team") could not be made
+      to work in this pipeline.
+    claim_id: failure-01
+    conditions: "No configuration or failure detail is documented beyond the write-up's one-line note."
+transfer_limits:
+  - >-
+    The post-processing gains are leaderboard deltas tied to this competition's
+    101×101 tile format, the publicly shared mosaic CSV structure, and the
+    official metric's per-image averaging; they do not transfer as measured
+    expectations to other segmentation tasks.
+  - >-
+    The 10-fold × 7-cycle × 6-model training scope is large and unquantified
+    in hardware terms; the documented recipe does not establish a compute
+    budget.
+  - >-
+    Code is pinned to a 2018 stack (torch 0.3.1, torchvision 0.2.1); running
+    it today requires dependency archaeology, and no reproduction was
+    attempted.

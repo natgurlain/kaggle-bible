@@ -1,0 +1,227 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-tgs-salt-11th
+status: draft
+title: "Eleventh-place TGS Salt solution — two SE-ResNeXt-50 UNet pipelines with tile-neighbour post-processing and a documented public/private split anomaly"
+summary: >-
+  [ods.ai] Salts and Spices (Alexey Rozhkov and Ivan) combined two UNet-like
+  pipelines on ImageNet-pretrained SE-ResNeXt-50 backbones — one with SCE
+  gating, hypercolumns and BCE/Lovász deep supervision, one with dilated
+  convolutions 1–5, an ASP_OC module and SGDR snapshots — each on 5-fold
+  random splits, ensembled by per-fold prediction averaging and thresholding,
+  and finished with tile-neighbour heuristics built from the public mosaic
+  CSV. The heuristics improved the public LB significantly but were
+  negligible privately (one rule dropped private by 0.003). The team also
+  documented that private LB was generally higher than public across teams
+  and hypothesised a non-random split. No code is linked.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-tgs-salt-identification-challenge
+team: "[ods.ai] Salts and Spices"
+authors:
+  - "Alexey Rozhkov (@alexisrozhkov)"
+  - "Ivan (@sawseen)"
+source_ids:
+  - source-tgs-salt-11th-writeup
+  - source-tgs-salt-official-leaderboard
+rank:
+  value: 11
+  basis: official-final-private
+  source_id: source-tgs-salt-official-leaderboard
+scores:
+  - metric_id: iou-sweep-map
+    value: 0.89151
+    split: private-lb
+    configuration: >-
+      Final two-pipeline ensemble (per-fold averaged predictions, thresholded,
+      range-aligned, re-averaged and thresholded); matches the final
+      leaderboard rank-11 row. The write-up reports no numeric public score.
+    fold_summary: null
+    claim_id: final-01
+validation:
+  strategy: random-kfold
+  details: >-
+    Each pipeline used a 5-fold random split without stratification; the
+    authors tried depth-, area- and "type"-based stratification and found it
+    degraded the result. Each pipeline kept the 2 best snapshots per fold
+    (cosine cycles for @alexisrozhkov, SGDR cycles for @sawseen); the folds
+    were not synchronised between the two pipelines. Split anomaly recorded
+    by the authors: "for majority of teams private lb score is higher than
+    public", which they hypothesise reflects a non-random public/private
+    split, possibly with few-pixel masks excluded from the private set; this
+    is their observation and hypothesis, not an organizer statement, and it
+    means cross-team rank comparisons on this leaderboard need care.
+  source_ids:
+    - source-tgs-salt-11th-writeup
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - out-of-fold
+  - blending
+resources:
+  - id: training
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    No repository or notebook is linked from the write-up; the pipeline is
+    documented only through the authors' prose. Hardware and total GPU hours
+    are not stated. Nothing was executed.
+claims:
+  - id: approach-01
+    statement: >-
+      The team combined two UNet-like pipelines on ImageNet-pretrained
+      SE-ResNeXt-50 backbones. @alexisrozhkov's pipeline added spatial/channel
+      squeeze-excitation gating, hypercolumns and zero/nonzero-mask deep
+      supervision, 101→128 replicate padding, random invert/cutout/gamma/
+      crop/flip augmentation, SGD (momentum 0.9, weight decay 0.0001, batch
+      16, LR found fast.ai-style at 5e-2) with 50-epoch cosine cycles × 10
+      keeping best snapshots, and BCE + (BCE + Lovász-Hinge×0.5) losses, with
+      masks cropped back to 101 before the loss to avoid zero-score corner
+      cases. @sawseen's pipeline used dilated convolutions with dilation 1–5,
+      hypercolumns, an ASP_OC module before the last convolution, dropout,
+      replicate padding, rotation/crop-scale/flip augmentation, 32-epoch
+      pretraining then SGDR 4 cycles × 64 epochs (LR 0.01→0.0001), and
+      BCE/Lovász(Elu+1) loss mixtures.
+    kind: source-reported
+    evidence:
+      - source_id: source-tgs-salt-11th-writeup
+        locator: "@alexisrozhkov's pipeline; @sawseen's pipeline sections"
+        support_summary: >-
+          The write-up lists both pipelines' backbones, decoder features,
+          padding modes (replicate beat reflect), augmentations, optimizers,
+          schedules, loss compositions and the 101-crop loss detail.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported configuration; no isolated ablation per component."
+    limitations: "The two pipelines' contributions are not separated; no code is available to inspect."
+  - id: ensemble-01
+    statement: >-
+      Each pipeline produced 5 folds × 2 best-cycle predictions; the 10
+      predictions per fold were averaged and thresholded (@alexisrozhkov used
+      a conservative 0.5, @sawseen a best-metric threshold he acknowledged
+      could overfit validation); the two pipelines' ranges were then aligned
+      and predictions averaged again, thresholded for submission.
+    kind: source-reported
+    evidence:
+      - source_id: source-tgs-salt-11th-writeup
+        locator: "Ensembling section"
+        support_summary: "The write-up describes the per-fold averaging, the two thresholding choices, and the final range-aligned re-averaging."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported; the validation-overfitting risk of the adventurous threshold is the authors' own caveat."
+    limitations: "No numeric comparison of thresholding choices is reported."
+  - id: postproc-01
+    statement: >-
+      Two days before the deadline the team added tile-neighbour post-processing
+      rules built from the publicly shared mosaic CSV (extrapolate near-vertical
+      ground-truth tiles downwards; zero tiles below fully-covered "cap" tiles;
+      replace sandwiched tiles' masks with the row above when it increases mask
+      area; analogous rules for predicted masks). The authors report the
+      heuristics "improved public lb score significantly" while "the effect on
+      private lb score was negligible (~0.1 increase vs 0.001)", and that some
+      rules which did not change the public LB "deteriorated result on private
+      lb significantly" — the downward-extraction rule alone caused a 0.003
+      private-LB drop.
+    kind: source-reported
+    evidence:
+      - source_id: source-tgs-salt-11th-writeup
+        locator: "Postprocessing section"
+        support_summary: >-
+          The write-up lists the five rule families and states the public/
+          private divergence, including the 0.003 private drop for the last
+          rule; the "~0.1 increase vs 0.001" phrasing is quoted as written.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: >-
+      Leaderboard deltas inside the final pipeline days before the deadline;
+      not isolated controlled comparisons. The "~0.1" figure is ambiguous as
+      written; the 4th-place team's independent +0.010~0.011 public vs +0.001
+      private gain from ~10 handcrafted rules is consistent with a 0.01 public
+      figure.
+    limitations: "The authors do not give per-rule numeric deltas beyond the 0.003 drop."
+  - id: split-anomaly-01
+    statement: >-
+      The authors observed that "for majority of teams private lb score is
+      higher than public" and hypothesised that the public/private split was
+      not random — for example, that organizers excluded few-pixel masks
+      (hard to predict, heavily penalised, and presumably less business-
+      relevant) from the private set. They treat this as a hypothesis, not a
+      confirmed fact.
+    kind: source-reported
+    evidence:
+      - source_id: source-tgs-salt-11th-writeup
+        locator: "Postprocessing section, closing observations"
+        support_summary: >-
+          The write-up states the private>public observation across teams and
+          the few-pixel-mask exclusion hypothesis explicitly.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Authors' observation and hypothesis at competition time; the inspected sources contain no organizer confirmation."
+    limitations: "The mechanism is unverified here; the official split percentages were not visible in the rendered leaderboard fetch."
+  - id: final-01
+    statement: >-
+      The official final private leaderboard shows "[ods.ai] Salts and Spices"
+      at rank 11 with 0.89151, and links this write-up.
+    kind: source-reported
+    evidence:
+      - source_id: source-tgs-salt-official-leaderboard
+        locator: "Final standings, rank 11 row ([ods.ai] Salts and Spices, 0.89151, description link)"
+        support_summary: "The rendered final leaderboard places the team 11th with 0.89151."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Final private-leaderboard value as displayed."
+    limitations: "The write-up itself reports no numeric score, so the leaderboard row is the only numeric anchor."
+  - id: failure-01
+    statement: >-
+      Documented negative results: mean-subtraction and derivative inputs
+      "didn't work well", reflect padding was worse than replicate (and
+      horizontal+replicate was the same), random-padding-selection augmentation
+      did not improve results, depth/area/type-based fold stratification
+      degraded the result, and some post-processing rules that did not change
+      the public LB significantly deteriorated the private LB.
+    kind: source-reported
+    evidence:
+      - source_id: source-tgs-salt-11th-writeup
+        locator: "@alexisrozhkov's pipeline (augmentations, tile adaptation, cross-validation); Postprocessing section"
+        support_summary: >-
+          The write-up records each negative observation in the pipeline
+          sections and the post-processing paragraph.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Authors' retrospective notes without controlled ablation numbers."
+    limitations: "No effect sizes are given for most of these negative results."
+unsuccessful_attempts:
+  - description: >-
+      Mean-subtraction and derivative inputs instead of raw tiles did not work
+      well; random selection as a padding augmentation did not improve results;
+      depth-, area- and type-based stratification degraded cross-validation.
+    claim_id: failure-01
+    conditions: "Authors' notes; no per-effect numbers documented."
+transfer_limits:
+  - >-
+    The tile-neighbour heuristics depend on this competition's annotation
+    structure (mosaic CSV, vertical tile adjacency, cap geometry) and their
+    measured public-LB benefit did not carry to the private leaderboard;
+    they should not be adopted on other tasks without a private-like
+    validation split.
+  - >-
+    The documented private>public split anomaly means rank comparisons across
+    teams on this leaderboard are delicate: a team's public-LB behaviour can
+    diverge from its private-LB outcome, and the hypothesised few-pixel-mask
+    exclusion is unverified.
+  - >-
+    No code or hardware details are published, so the recipe cannot be
+    reproduced or budgeted from the inspected sources.
