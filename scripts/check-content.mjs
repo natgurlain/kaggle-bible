@@ -474,6 +474,28 @@ function candidateAppears(candidate, normalizedOutput, segments) {
 	return segments.some((segment) => ` ${segment} `.includes(phrase));
 }
 
+// Pilot finding 4 (2026-12-06 reader-validation): template nav entries drifted
+// from the headings they link to — published guides carried dead
+// #practices-heading and #suggested-first-experiment anchors because the
+// section-nav emitted them unconditionally while the sections themselves were
+// conditional or slugified differently. Scan every built HTML page for
+// same-page fragment links (href="#...") whose target id is absent from that
+// page, so nav/heading drift fails the acceptance gate instead of shipping
+// dead anchors. Scope is same-page href="#..." links only; cross-page
+// fragments (e.g. href="/exercises/#...") are outside this scan.
+export function findDeadAnchors(html) {
+	const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
+	const dead = [];
+	for (const match of html.matchAll(/href="#([^"]+)"/g)) {
+		// A bare href="#" is a top-of-page link, not an anchor target, so the
+		// regex above (one or more characters) intentionally skips it.
+		const target = match[1];
+		if (ids.has(target)) continue;
+		dead.push(target);
+	}
+	return dead;
+}
+
 function validateCatalogRows(catalog, errors) {
 	const requiredStrings = [
 		'id', 'slug', 'title', 'subtitle', 'competition_url', 'category', 'enabled_at', 'deadline_at',
@@ -580,6 +602,18 @@ export async function validateBuildOutput(root, entries, collections, allEntries
 			if (candidateAppears(candidate, normalizedOutput, shortTextSegments)) {
 				errors.push(`${entry.file} (${entry.data.id}): non-published ${candidate.label} appears in the built public output`);
 			}
+		}
+	}
+
+	// Dead-anchor gate (pilot finding 4): every built HTML page must resolve its
+	// same-page fragment links against ids actually present on that page, so
+	// template nav/heading drift fails the acceptance gate.
+	for (const { file, content } of outputContents) {
+		if (!/\.html$/i.test(file)) continue;
+		const deadAnchors = [...new Set(findDeadAnchors(content))];
+		if (deadAnchors.length > 0) {
+			const route = path.relative(root, file).split(path.sep).join('/');
+			errors.push(`${route}: dead same-page anchor(s) ${deadAnchors.map((anchor) => `#${anchor}`).join(', ')}`);
 		}
 	}
 

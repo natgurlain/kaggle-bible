@@ -55,7 +55,7 @@
       "Explain a binary target, accuracy and a training/validation split."
     ],
     "access": {
-      "instructions": "Inspect https://www.kaggle.com/competitions/titanic/data and current rules yourself; obtain authorized train.csv and optional test.csv privately. Follow docs/titanic-actual-data-setup.md; no automatic acquisition or submission.",
+      "instructions": "Inspect https://www.kaggle.com/competitions/titanic/data and current rules yourself; obtain authorized train.csv and optional test.csv privately. Follow the recorded setup notes; no automatic acquisition or submission.",
       "provenance_url": "https://www.kaggle.com/competitions/titanic/data",
       "authorization": "Recorded run used the official, unmodified train.csv and test.csv downloaded on 2026-10-26 through the Kaggle API by the repository owner's Kaggle account after accepting the competition rules. Readers must obtain their own copy: sign in, inspect and accept the current competition rules yourself, and download the official files; this site does not distribute them.",
       "redistribution": "private-input"

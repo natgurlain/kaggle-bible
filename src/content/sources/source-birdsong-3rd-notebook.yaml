@@ -29,4 +29,16 @@ notes: >-
   the guide. The rendered private score 0.660 differs from the team's 0.675
   final standing, which the write-up attributes to the 5-fold ResNeXt50
   submission; the difference is recorded rather than reconciled. Not
-  executed; no data downloaded.
+  executed; no data downloaded. Reviewer-observed 2026-12-06: the version
+  view of the pinned scriptVersionId=42527667 URL renders Private 0.675
+  with a 4m12s GPU P100 runtime and a 252.4s log run, while the notebook's
+  current view renders Private 0.660 with a 2m57s GPU P100 runtime and a
+  176.8s log run; Best 0.664 (V47, scriptVersionId 42402052) matches both
+  views. The pinned-version view's 0.675 equals the team's 0.675 final
+  standing, a plausible explanation of the previously unreconciled
+  0.660-vs-0.675 gap recorded above. View reconciliation: the 0.660 /
+  2m57s values recorded in the locator_notes match the notebook's current
+  view, while the pinned scriptVersionId URL renders the pinned version
+  view (0.675 / 4m12s / 252.4s); the recorded values and the
+  reviewer-observed values above describe different views of the same
+  notebook.

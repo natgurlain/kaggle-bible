@@ -1,0 +1,41 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-official-leaderboard
+title: "LLM - Detect AI Generated Text — final leaderboard"
+url: "https://www.kaggle.com/competitions/llm-detect-ai-generated-text/leaderboard"
+kind: official-competition
+authors:
+  - "Kaggle (leaderboard)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected twice on 2026-12-06 through the r.jina.ai rendering proxy. Both
+  renders of the final (private) main leaderboard showed the standings table
+  (Team Members / Score / Entries / Last Solution) for ranks 1-49 with some
+  rows dropped (rank 13 and rank 29 did not render) and no per-team public
+  scores. Rows used: rank 1 team displayed as emoji "🔍 📝 🕵️‍♂️ 🤖" (gold,
+  0.987824, 331 entries, write-up slug comprehensive-1st-place-write-up);
+  rank 2 Guanshuo Xu (gold, 0.983412, 74 entries); rank 3 nlp team (gold,
+  0.974994, 280 entries); rank 9 LLMLab 0.947710 with write-up slug
+  "llmlab-1st-public-9th-private-llmlab-solution-summ"; rank 40 Kelvin
+  0.919670 with write-up slug "kelvin-1st-place-efficiency-prize-scientific-journ";
+  rank 44 Zaakcii Ru 0.917835; rank 47 SuperFei 0.916737 with write-up slug
+  "superfei-solution-of-4th-place-in-efficiency-lb". The banner sentence
+  "The private leaderboard is calculated with approximately 54% of the test
+  data. This competition has completed. This leaderboard reflects the final
+  standings." did not render in either proxy snapshot; it was confirmed via
+  a search-engine rendering of this same URL on 2026-12-06 and is recorded
+  here as observed content of this page.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Scores on this page are private-leaderboard ROC AUC values. The rank-1
+  team's display name rendered as emoji rather than text, so the team name
+  is not machine-readable from this render; members are identified in the
+  write-ups and discussion posts. The write-up slugs of ranks 9, 40 and 47
+  are the only direct evidence in the inspected sources of a public-to-
+  private rank shift and of efficiency-track placements adjacent to the
+  registered efficiency record; efficiency-track standings themselves are
+  not on this page (see source-llmdetect-efficiency-lb-notebook).

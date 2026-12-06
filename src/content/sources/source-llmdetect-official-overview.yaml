@@ -1,0 +1,44 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-official-overview
+title: "LLM - Detect AI Generated Text — official competition overview"
+url: "https://www.kaggle.com/competitions/llm-detect-ai-generated-text/overview"
+kind: official-competition
+authors:
+  - "The Learning Agency Lab (host); Vanderbilt University (collaborator); organizers per citation: Jules King, Perpetual Baffour, Scott Crossley, Ryan Holbrook, Maggie Demkin"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle pages are JS-rendered; inspected on 2026-12-06 through the
+  r.jina.ai rendering proxy. Sections used: Overview (task framing: detect
+  whether an essay was written by a student or an LLM; dataset mixes
+  student-written and LLM-generated essays; Featured Code Competition;
+  Start Oct 31, 2023, Close Jan 22, 2024), Description (middle and high
+  school essays; "multiple, unknown generative models"; Vanderbilt +
+  Learning Agency Lab collaboration with Kaggle; acknowledgments to Bill &
+  Melinda Gates Foundation, Schmidt Futures, Chan Zuckerberg Initiative),
+  Evaluation ("Submissions are evaluated on area under the ROC curve between
+  the predicted probability and the observed target"), Submission File
+  (id,generated probability per test id), Timeline (entry deadline and team
+  merger Jan 15, 2024; final submission Jan 22, 2024; 11:59 PM UTC), Prizes
+  (leaderboard $20,000/$10,000/$8,000/$7,000/$5,000 x3; Efficiency Prizes
+  $20,000/$10,000/$8,000/$7,000/$5,000; link to the Efficiency Prize
+  Evaluation page; winning one does not preclude the other), Code
+  Requirements (notebook submissions; CPU or GPU <= 9 hours; internet
+  disabled; "Freely & publicly available external data is allowed,
+  including pre-trained models"; submission.csv), Efficiency Prize
+  Evaluation section (CPU-only eligibility; efficiency formula; Efficiency
+  Leaderboard notebook link), Citation, Participation widgets (19,362
+  Entrants, 5,264 Participants, 4,358 Teams, 110,052 Submissions; Prizes &
+  Awards $110,000), Tags (Education, Primary and Secondary Schools, Binary
+  Classification, Text Generation; metric tag "Roc Auc Score").
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The overview's Efficiency Prize Evaluation section and the dedicated
+  Efficiency Prize Evaluation page render the same text; both were inspected
+  (see source-llmdetect-official-efficiency). The metric is ROC AUC,
+  maximized. The competition state rendered as closed with a "Late
+  Submission" badge visible in the header.

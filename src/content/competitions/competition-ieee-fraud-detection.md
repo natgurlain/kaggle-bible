@@ -12,11 +12,11 @@ summary: >-
   anonymized e-commerce transactions: predicting unseen clients rather than
   unseen transactions, reconstructing identifiers from anonymized columns, and
   validating under temporal and entity shift.
-reviewed_by: review-ieee subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
-reviewed_at: '2026-12-05'
+reviewed_by: review-practice-ieee subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 meta_kaggle_id: "14242"
-kaggle_bible_completeness_level: 2
-kaggle_bible_completeness_label: evidence-map
+kaggle_bible_completeness_level: 3
+kaggle_bible_completeness_label: full-guide
 editorial_status: published
 kaggle_slug: ieee-fraud-detection
 competition_url: "https://www.kaggle.com/competitions/ieee-fraud-detection"
@@ -46,7 +46,8 @@ learning_goals:
 solution_ids:
   - solution-ieee-fraud-fraudsquad
   - solution-ieee-fraud-uncles-puppies
-practice_ids: []
+practice_ids:
+  - practice-identity-column-audit
 source_ids:
   - source-ieee-fraud-official-overview
   - source-ieee-fraud-official-data
@@ -266,6 +267,120 @@ claims:
       Does not establish a specific model family or hyperparameters, and the
       2nd-place team's own last direct-uid submission was their best — the
       pattern is a default, not a law.
+  - id: technique-analysis-01
+    statement: >-
+      Both winning teams acted on the same entity-handling pattern —
+      reconstruct client keys, convert them into group aggregates instead of
+      raw identifiers, and validate forward-in-time — while their encoding,
+      feature-selection and post-processing choices diverged; no write-up
+      isolates a single technique's gain, and the 0.0017 AUC top-two gap is
+      of the same scale as the leaderboard-calibrated post-processing steps
+      both teams describe.
+    kind: editorial-inference
+    evidence: []
+    supports_claim_refs:
+      - "solution-ieee-fraud-fraudsquad#group-aggregation-01"
+      - "solution-ieee-fraud-fraudsquad#feature-selection-01"
+      - "solution-ieee-fraud-fraudsquad#final-model-01"
+      - "solution-ieee-fraud-fraudsquad#final-submission-01"
+      - "solution-ieee-fraud-uncles-puppies#train-test-screening-01"
+      - "solution-ieee-fraud-uncles-puppies#uid-aggregation-01"
+      - "solution-ieee-fraud-uncles-puppies#target-encoding-01"
+      - "solution-ieee-fraud-uncles-puppies#blend-01"
+      - "solution-ieee-fraud-uncles-puppies#pp-overfit-01"
+      - "solution-ieee-fraud-uncles-puppies#temporal-shift-failure-01"
+      - "solution-ieee-fraud-uncles-puppies#pseudo-labeling-failure-01"
+      - "competition-ieee-fraud-detection#leaderboard-01"
+    reproduction_ids: []
+    conditions: >-
+      Editorial comparison of the two solution records and their claims as
+      reviewed on 2026-12-04; stage scores are author-reported public-LB
+      values.
+    limitations: >-
+      No ablation in either write-up isolates a technique's contribution, and
+      the two teams' stage values are not comparable across teams; only the
+      final private scores are leaderboard-verified.
+  - id: compute-repro-01
+    statement: >-
+      Compute scope is unknown for both winning systems and reproduction is
+      absent for both: neither solution record lists a resource configuration
+      and neither write-up reports final-pipeline hardware, runtime or memory;
+      FraudSquad is recorded code-available (write-up-linked kernels not
+      executed during review) while the 2nd-place team is not-assessed
+      (promised code not located), no reproduction record is registered for
+      either solution, and the only reproduction-adjacent evidence is a
+      comment-thread report that a community blend of FraudSquad's stack plus
+      post-processing scored 0.967722/0.945884, matching the official
+      first-place private score.
+    kind: editorial-inference
+    evidence: []
+    supports_claim_refs:
+      - "solution-ieee-fraud-fraudsquad#fe-kernels-01"
+      - "solution-ieee-fraud-fraudsquad#final-submission-01"
+      - "solution-ieee-fraud-uncles-puppies#blend-01"
+      - "competition-ieee-fraud-detection#leaderboard-01"
+    reproduction_ids: []
+    conditions: >-
+      Editorial aggregation of the two solution records' resources and
+      reproducibility fields and this guide's review notes; sources were not
+      re-inspected for this change.
+    limitations: >-
+      The absence of resource fields is a property of the records and
+      write-ups, not evidence that the authors measured no compute; the
+      community score is a comment-thread report, not an executed artifact of
+      this record, so nothing in this section is reproduced.
+  - id: transfer-01
+    statement: >-
+      The transferable lesson is the entity-handling pattern — reconstructable
+      entity keys, aggregate conversion, and forward-in-time plus
+      entity-disjoint validation — bounded by this dataset's client turnover
+      and by competitor-inferred column semantics; the fraud-propagation
+      labeling rule is specific to this competition's construction, and the
+      pattern is a default rather than a law because the 2nd-place author's
+      best submission used direct uid features.
+    kind: editorial-inference
+    evidence: []
+    supports_claim_refs:
+      - "competition-ieee-fraud-detection#lesson-01"
+      - "competition-ieee-fraud-detection#shape-01"
+      - "competition-ieee-fraud-detection#label-01"
+      - "solution-ieee-fraud-fraudsquad#group-aggregation-01"
+      - "solution-ieee-fraud-uncles-puppies#uid-aggregation-01"
+      - "solution-ieee-fraud-uncles-puppies#pp-overfit-01"
+    reproduction_ids: []
+    conditions: >-
+      Aggregates the two solution records' transfer-limit fields and this
+      guide's bounded lesson as reviewed on 2026-12-04.
+    limitations: >-
+      Neither winning team's exact hyperparameters are reported, no
+      reproduction exists, and the sources do not establish which model family
+      would win on a comparable dataset.
+  - id: first-experiment-01
+    statement: >-
+      A bounded first experiment on authorized data is to reconstruct one
+      client key, measure the share of evaluation-period clients absent from
+      training, and compare the same baseline model with raw key columns
+      versus key-derived group aggregates under one frozen forward-in-time
+      holdout, recording AUC per fold and per client-familiarity slice, with
+      client-average post-processing tested as a separate local hypothesis;
+      this is a design sketch supported by the winning teams' central move,
+      not a reproduction.
+    kind: editorial-inference
+    evidence: []
+    supports_claim_refs:
+      - "competition-ieee-fraud-detection#lesson-01"
+      - "solution-ieee-fraud-fraudsquad#uid-reconstruction-01"
+      - "solution-ieee-fraud-fraudsquad#group-aggregation-01"
+      - "solution-ieee-fraud-fraudsquad#validation-strategy-01"
+      - "solution-ieee-fraud-fraudsquad#final-submission-01"
+      - "solution-ieee-fraud-uncles-puppies#pp-overfit-01"
+    reproduction_ids: []
+    conditions: >-
+      Proposes a test on data the reader is authorized to use; the split
+      configuration mirrors FraudSquad's train-4/skip-1/predict-last holdout.
+    limitations: >-
+      No expected score or gain can be inferred from the write-ups; the
+      experiment has not been run and would not validate any leaderboard rank.
 learning_card:
   outcome: >-
     Explain why entity-disjoint validation and aggregate identifier features
@@ -316,6 +431,8 @@ The 2nd-place team ran four month-based rolling folds (0|23456, 01|3456, 012|456
 
 The two schemes are not directly comparable: different fold definitions, different holdout sizes, and different entity analyses. Only the final leaderboard scores are comparable across teams. Both teams' local-CV values track the public LB closely enough that their stage scores are plausible, but none of the intermediate values was independently verified here.
 
+The dedicated [identity column audit practice](/practices/identity-column-audit/) turns this audit into a transferable method: measure entity overlap and distribution shift before model use, convert entity keys into group aggregates, slice validation by entity familiarity, and treat entity-level post-processing as a separately validated hypothesis.
+
 ## Top-solution comparison
 
 | Rank | Team | Final private LB | Central moves |
@@ -324,6 +441,22 @@ The two schemes are not directly comparable: different fold definitions, differe
 | 2 | 2 uncles and 3 puppies | 0.944210 | Frequency-encoding screening; permutation selection; uid aggregates; target encoding of uids and chains; RankBlend + leaderboard-calibrated post-processing [claim:leaderboard-01] |
 
 The 0.945884 and 0.944210 figures are the only leaderboard-verified scores in this record. The stage scores quoted in the Approaches section (0.942–0.9672) are author-reported public-LB values produced under different pipelines and splits; they are not comparable across teams, and the 2nd-place team's .9672 figure does not state its split explicitly [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-blend-01). The 0.0017 AUC gap between the two winners is of the same scale as the leaderboard-calibrated post-processing steps both teams describe, which is exactly why entity-disjoint validation matters more than leaderboard chasing.
+
+## Decisive techniques and evidence
+
+The two winning teams converged on entity handling but diverged on encoding, feature selection and post-processing. Every stage value below is an author-reported public-LB figure under a different pipeline; only the final private scores are leaderboard-verified, and no write-up isolates a single technique's gain. [claim:technique-analysis-01]
+
+**Entity reconstruction and aggregate conversion (both; the shared move).** FraudSquad reconstructed clients from `card1`, `addr1` and `D1`, and because 68.2% of private-test clients are unseen in training, converted UIDs into group aggregates (for example groupby-uid means over the C and M columns) and deleted the uid column [View evidence](#evidence-solution-ieee-fraud-fraudsquad-uid-reconstruction-01) [View evidence](#evidence-solution-ieee-fraud-fraudsquad-group-aggregation-01). The 2nd-place team built uid1/uid2 from card-start offsets, the card and address columns and the purchase email domain, converted them into transaction-count, time-gap and amount aggregates (0.952 public LB), then target-encoded uids and transaction chains (0.9606, attributed differently across the two write-ups) [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-uid-reconstruction-01) [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-uid-aggregation-01) [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-target-encoding-01). The bounded lesson records this as the transferable pattern, with the 2nd author's best direct-uid submission as its documented limit [claim:lesson-01].
+
+**Identifier distribution screening (2nd place; decisive for that team).** Many `card1` values appear only in test; the raw column was discarded and its frequency encoding kept, with every feature screened train-vs-test, raw and frequency-encoded [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-train-test-screening-01).
+
+**Feature-selection and time-consistency audits (1st place; documented, not isolated).** FraudSquad's suite — forward selection, RFE, permutation importance, adversarial validation, correlation analysis, time consistency, client consistency and train/test distribution checks — found about 5% of columns time-inconsistent (training AUC around 0.60 versus validation around 0.40; example `id_38` at 0.61/0.36) and removed 19 features; the V322–V339 block failed time consistency and was removed after V columns were grouped by similar NaN structure and reduced via PCA, maximum uncorrelated subsets, or group means [View evidence](#evidence-solution-ieee-fraud-fraudsquad-feature-selection-01) [View evidence](#evidence-solution-ieee-fraud-fraudsquad-v-columns-01). The 2nd-place team's permutation-importance selection (keep a feature only if permuting it improves no fold model; iterate to a fixed point) reached 0.942 public LB [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-fe-selection-01).
+
+**Model combination and entity-level post-processing (both; flagged risk).** FraudSquad combined three independently engineered gradient-boosting models (CatBoost 0.9639/0.9408, LGBM 0.9617/0.9384, XGB 0.9602/0.9324 public/private; a neural network at 0.9432 was built but unused) through a stack and an equal-weight ensemble, then replaced each client's predictions with that client's average, adding 0.001 LB [View evidence](#evidence-solution-ieee-fraud-fraudsquad-final-model-01) [View evidence](#evidence-solution-ieee-fraud-fraudsquad-final-submission-01). The 2nd-place team's RankBlend reached about 0.9662 and post-processing about 0.9672, with thresholds calibrated by leaderboard probing — a step the authors themselves flag as a strong overfitting risk, with more than half of the team's submissions spent calibrating it [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-blend-01) [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-pp-overfit-01).
+
+**Documented unsuccessful attempts.** The 2nd-place team's temporal-shift stacking with a per-uid lag variable raised CV but dropped the leaderboard by 0.01 [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-temporal-shift-failure-01), brief pseudo-labeling did not work [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-pseudo-labeling-failure-01), and FraudSquad's neural-network stream was excluded at 0.9432 LB [View evidence](#evidence-solution-ieee-fraud-fraudsquad-final-model-01). None is a controlled ablation.
+
+**Decisive versus merely present.** The entity-handling pattern is the only move both teams acted on consistently; encoding choices (frequency encoding, target encoding of uids and chains), selection suites and post-processing are team-specific and un-isolated. The top-two gap of 0.0017 AUC is the same scale as the leaderboard-calibrated post-processing steps both teams describe, so these sources cannot separate decisive techniques from merely present ones beyond that shared pattern. [claim:technique-analysis-01]
 
 ## Source coverage note
 
@@ -337,9 +470,29 @@ Two independent primary author groups are registered. FraudSquad: Konstantin Yak
 - Column semantics (`D1`, `card1`, `addr1`, the V-columns) are competitor-inferred; the host did not document them in the rendered pages.
 - The final leaderboard's 10th-place row was not visible in the rendered page; cited scores are as displayed.
 
+## Compute and reproduction
+
+**Resource scope (unknown for both systems).** Neither solution record lists a resource configuration, so both render "Resource profile: Not reported" on this guide's solution cards, and neither write-up reports final-pipeline hardware, runtime or memory. No compute budget can be quoted for either winning system, and neither rank nor stage score may be read as resource evidence. [claim:compute-repro-01]
+
+**Code availability (asymmetric).** FraudSquad's record is code-available: the write-ups link a UID-detection script (kyakovlev/ieee-uid-detection-v6), two FE kernels (kyakovlev/ieee-fe-for-local-test and kyakovlev/ieee-basic-fe-part-1) and the XGB model kernel (cdeotte/xgb-fraud-with-magic-0-9600), none executed during review; the kernels' author-reported scores (local validation 0.9245 and public LB 0.9485 without UIDs; 0.9377 and 0.9617 with UIDs) are recorded in the solution record [View evidence](#evidence-solution-ieee-fraud-fraudsquad-fe-kernels-01). The 2nd-place record is not-assessed: the team story promised public kernels or a repository "in the coming days", none were located during review, and the CPMP view documents the uid formulas and groupby code inline without an executable pipeline [claim:compute-repro-01].
+
+**Reproduction status.** No reproduction record is registered for either solution. The only reproduction-adjacent evidence is a comment-thread report that a community blend of FraudSquad's stack plus post-processing ("finalmodelblend") scored 0.967722/0.945884, matching the official first-place private score; kyakovlev replied that finalmodelblend is the result of a blend with the stacking model and postprocess over the final blend [View evidence](#evidence-solution-ieee-fraud-fraudsquad-final-submission-01) [View evidence](#evidence-leaderboard-01). That is a community report, not an executed artifact of this record, so no claim in this section is reproduced, and a repository link alone does not establish reproduction.
+
 ## Bounded lesson
 
 When a tabular competition's private test set is dominated by entities unseen in training — 68.2% of private-test clients for FraudSquad [View evidence](#evidence-solution-ieee-fraud-fraudsquad-group-aggregation-01) — direct entity keys overfit; converting them into group aggregates and validating with forward-in-time plus entity-disjoint splits is the transferable move [claim:lesson-01]. The lesson is bounded: it presumes reconstructable entity identifiers and a temporal entity shift; it does not establish that any specific model family wins, and neither winning team's exact hyperparameters are reported. Leaderboard-calibrated post-processing can win competitions, but both teams flag its overfitting risk, and the 2nd-place team spent more than half its submissions calibrating it [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-pp-overfit-01).
+
+## Transfer limits
+
+**What could transfer.** For a tabular competition whose private test set is dominated by entities unseen in training — 68.2% of private-test clients for FraudSquad [View evidence](#evidence-solution-ieee-fraud-fraudsquad-group-aggregation-01) — the entity-handling pattern carries over: reconstruct the entity key from the available identifier columns, convert it into group aggregates instead of raw keys, and validate with forward-in-time plus entity-disjoint splits [claim:lesson-01]. The bounded lesson above records the same move with its conditions [claim:transfer-01].
+
+**When it does not transfer.** The pattern presumes reconstructable entity identifiers and a temporal entity shift; it does not establish a model family, and neither winning team's exact hyperparameters are reported [claim:lesson-01]. Three specific limits are recorded in the solution records: (a) the client-level label propagation — a reported chargeback marks posterior linked transactions as fraud within a 120-day window — is specific to this dataset's construction [View evidence](#evidence-label-01); (b) the reconstructed identifiers rely on anonymized columns (`card1`, `addr1`, `D1`) whose semantics were inferred by competitors, not documented by the host [View evidence](#evidence-solution-ieee-fraud-fraudsquad-uid-reconstruction-01); and (c) post-processing thresholds tuned by leaderboard probing carry a flagged overfitting risk, and a reconstructed key that covers several cards breaks the fraud-propagation assumption [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-pp-overfit-01). The pattern is a default, not a law: the 2nd-place author's last direct-uid submission was his best, which contradicts the aggregate-first instinct and is unexplained in the sources [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-uid-aggregation-01) [claim:transfer-01].
+
+**Disconfirming experiment.** On one frozen forward-in-time split with per-client familiarity slices, run the same baseline model with raw key columns and with key-derived aggregates; if the aggregates do not improve holdout AUC across slices, the entity-handling lesson does not transfer to that dataset. This experiment is proposed, not measured. [claim:transfer-01]
+
+## Suggested first experiment
+
+On data the reader is authorized to use (sign-in and rule acceptance required; competition data is not bundled), reconstruct a client key from `card1`, `addr1` and `D1` as the winning teams did [View evidence](#evidence-solution-ieee-fraud-fraudsquad-uid-reconstruction-01), and measure the share of evaluation-period clients absent from training — FraudSquad computed 68.2% [View evidence](#evidence-solution-ieee-fraud-fraudsquad-group-aggregation-01). Under one frozen forward-in-time holdout (train the first 4 months, skip 1, predict the last; the leaderboard itself equals train 6 / skip 1 / predict 1 [View evidence](#evidence-solution-ieee-fraud-fraudsquad-validation-strategy-01)), compare the same baseline model with (a) direct uid/key features against (b) uid-group aggregate features with the key column deleted, recording AUC per fold and separately for clients seen versus absent from training [claim:lesson-01]. Stop when aggregate features no longer improve holdout AUC, and treat client-average post-processing as a separate hypothesis validated locally before any leaderboard probing [View evidence](#evidence-solution-ieee-fraud-fraudsquad-final-submission-01) [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-pp-overfit-01). This mirrors the winning teams' central move; it is a design sketch supported by [claim:first-experiment-01], not a reproduction, and no expected score can be inferred from the write-ups.
 
 ## Unresolved questions
 

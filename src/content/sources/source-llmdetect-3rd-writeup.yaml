@@ -1,0 +1,65 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-llmdetect-3rd-writeup
+title: "3rd place solution — nlp team write-up"
+url: "https://www.kaggle.com/competitions/llm-detect-ai-generated-text/writeups/nlp-team-3rd-place-solution"
+kind: author-writeup
+authors:
+  - "Yevhenii Maslov (Kaggle: evgeniimaslov2)"
+  - "Ivan Isaev (Kaggle: ivanisaev)"
+  - "KKY (Kaggle: evilpsycho42)"
+  - "Muhammad Ahmed (Kaggle: muhammad4hmed)"
+  - "Dmitrii Khizbullin (Kaggle: dmitriikhizbullin)"
+published_at: "2024-02-05"
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle write-up page linked from the final leaderboard's rank-3 row
+  (badge "Solution Writeup · 3rd place · Feb 5, 2024" rendered). Inspected
+  on 2026-12-06 through the r.jina.ai rendering proxy with the comment
+  thread rendered. Body used: solution is a weighted average of a tfidf
+  pipeline and 12 deberta-v3-large models; deobfuscation preprocessing
+  (@sorokin, discussion 457819) applied only to texts with more than 15
+  errors, with symbol removal/normalization; 4 models trained on 11k
+  selected generated/rephrased (essay- and sentence-level)/partially
+  rephrased essays using an iterative selection algorithm (initial model on
+  @alejopaullier's daigt-external-dataset; each iteration adds 500 human
+  and 500 generated samples the previous model failed with highest distance
+  from the true label; stop when LB stops improving) — best single model
+  0.927 public / 0.845 private; continuations of pile and SlimPajama
+  inspired by @jsday96's post (discussion 465882), filtered for length,
+  code/math, non-English, and non-letter ratio, generated with ~35
+  open-source models across 3 temperature scenarios with randomized
+  sampling penalties, trained at 500k/1m/1.2m samples with default
+  hyperparameters, max length 256 (1512 at inference), batch size 48 —
+  best single model (~1m samples) 0.956 public / 0.967 private; 5 models
+  finetuned on the selected 11k dataset had slightly higher public but
+  ~0.005 worse private; tfidf pipeline adjusted from the earliest public
+  notebook hubert101/0-960-phrases-are-keys (scriptVersionId 153589869):
+  +250 catboost/lightgbm iterations, voting weights [0.05, 0.225, 0.225,
+  0.5], plus 1k test-set pseudo-labels (confidence <0.01 or >0.99) added to
+  @thedrcat's daigt-v2 dataset — public unchanged, private 0.893 -> 0.927;
+  both pipeline variants selected (0.970 and 0.974 private); final ensemble
+  is a two-step weighted probability average (step 1 conditions tfidf vs
+  11k-dataset models on confident predictions <0.1 / >0.9, middle samples
+  use tfidf only; step 2 unconditional weighted average including the large
+  dataset models), improving private/public LB and local CV though CV was
+  "unreliable"; per-prompt postprocessing (prompts with >1000 samples):
+  UMAP on tfidf, distances to 7 closest human and 7 generated samples,
+  predictions scaled by human_distance/generated_distance ratio clipped to
+  (0.9, 1.1), slightly improving public and private; links to the inference
+  notebook (evgeniimaslov2/llm-daig-3rd-place-solution, scriptVersionId
+  160663257) and training code dataset (evgeniimaslov2/llm-daig-src-code).
+  Comments used: an 8-model ensemble scored 0.959 public / 0.967 private
+  ("ensemble of several models didn't help much"); training hardware was
+  "8 cores Intel Xeon, A6000 GPU with 48 GB RAM or A100-80GB GPU with 96 GB
+  RAM, depending on availability"; plain pytorch training loop.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the third-place team (five named authors;
+  write-up authored in team voice). The notebook's displayed private score
+  (0.975009) differs slightly from the leaderboard's 0.974994 for rank 3;
+  both are recorded in the guide without reconciling them. All deltas are
+  author-reported; nothing here reproduces them.

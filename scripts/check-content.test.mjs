@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { satteri } from '@astrojs/markdown-satteri';
-import { checkContent, validateBuildOutput, validateClaimMarkers } from './check-content.mjs';
+import { checkContent, findDeadAnchors, validateBuildOutput, validateClaimMarkers } from './check-content.mjs';
 import {
 	filterPublicContent,
 	filterPublicGuides,
@@ -493,6 +493,42 @@ test('built practice pages exist only for publicly publishable practice records'
 		const hiddenRouteErrors = [];
 		await validateBuildOutput(root, entries, collections, [practice], hiddenRouteErrors);
 		assert.ok(hiddenRouteErrors.some((error) => error.includes('non-public practice has a detail route')));
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test('built pages fail the dead-anchor gate when a nav link points at a missing id', async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-dead-anchor-'));
+	try {
+		const dist = path.join(root, 'dist');
+		await mkdir(path.join(dist, 'data'), { recursive: true });
+		await writeFile(path.join(dist, 'index.html'), '<main>built</main>');
+		await writeCatalog(dist);
+
+		const entries = { competitions: [], solutions: [], sources: [], practices: [], reproductions: [] };
+		const collections = Object.fromEntries(Object.keys(entries).map((name) => [name, new Map()]));
+
+		// Direct scan behavior: a fragment link without a matching id is dead, a
+		// matching id is fine, and a bare href="#" is a top-of-page link, not an anchor.
+		assert.deepEqual(findDeadAnchors('<nav><a href="#practices-heading">Related practices</a><a href="#">top</a></nav><h2 id="evidence-heading">Evidence</h2>'), ['practices-heading']);
+		assert.deepEqual(findDeadAnchors('<nav><a href="#evidence-heading">Evidence</a><a href="#">top</a></nav><h2 id="evidence-heading">Evidence</h2>'), []);
+
+		// A fixture guide page whose nav advertises #practices-heading without the
+		// section (the pilot's dead-anchor shape) must fail the gate.
+		await mkdir(path.join(dist, 'competitions/example-guide'), { recursive: true });
+		await writeFile(path.join(dist, 'competitions/example-guide/index.html'),
+			'<nav class="section-nav"><a href="#solutions-heading">Detailed solution records</a><a href="#practices-heading">Related practices</a></nav><main id="main-content"><h2 id="solutions-heading">Solution comparison</h2></main>');
+		const deadErrors = [];
+		await validateBuildOutput(root, entries, collections, [], deadErrors);
+		assert.ok(deadErrors.some((error) => error.includes('dist/competitions/example-guide/index.html') && error.includes('#practices-heading')));
+
+		// The same page with the heading present (plus a bare "#" link) must pass.
+		await writeFile(path.join(dist, 'competitions/example-guide/index.html'),
+			'<nav class="section-nav"><a href="#solutions-heading">Detailed solution records</a><a href="#practices-heading">Related practices</a><a href="#">top of page</a></nav><main id="main-content"><h2 id="solutions-heading">Solution comparison</h2><h2 id="practices-heading">Related reviewed practices</h2></main>');
+		const cleanErrors = [];
+		await validateBuildOutput(root, entries, collections, [], cleanErrors);
+		assert.deepEqual(cleanErrors, []);
 	} finally {
 		await rm(root, { recursive: true, force: true });
 	}
