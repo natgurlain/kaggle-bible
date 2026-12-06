@@ -17,10 +17,10 @@ learning_card:
   actual_data_access:
     instructions: "For actual-data work, obtain authorized train and test files from the official data page after accepting the competition rules. Sign-in may be required. Competition data is not bundled; no executed project is published here."
     url: https://www.kaggle.com/competitions/porto-seguro-safe-driver-prediction/data
-reviewed_by: review-porto subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
-reviewed_at: '2026-12-04'
-kaggle_bible_completeness_level: 2
-kaggle_bible_completeness_label: evidence-map
+reviewed_by: review-practice-porto subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
+kaggle_bible_completeness_level: 3
+kaggle_bible_completeness_label: full-guide
 editorial_status: published
 kaggle_slug: porto-seguro-safe-driver-prediction
 competition_url: https://www.kaggle.com/competitions/porto-seguro-safe-driver-prediction
@@ -42,7 +42,8 @@ solution_ids:
   - solution-porto-seguro-1st
   - solution-porto-seguro-2nd
   - solution-porto-seguro-3rd
-practice_ids: []
+practice_ids:
+  - practice-metric-difference-anchoring
 source_ids:
   - source-porto-seguro-official
   - source-porto-seguro-data
@@ -249,6 +250,8 @@ The first-place author used 5-fold CV with a fixed seed and no stratification, p
 
 No shared split, seed, or metric configuration exists between these reports, so their CV values must not be ranked against each other. The leakage boundary that mattered most in the documented attempts is target-derived features: Kele (second-place team) reported that after adding a target encoder, "the local CV did not work at all" because it induced overfitting (`solution-porto-seguro-2nd#unsuccessful-01`).
 
+The dedicated [metric difference anchoring practice](/practices/metric-difference-anchoring/) turns this comparison into a transferable method: read the metric's reward shape first, anchor every difference to a no-skill reference and the fold-to-fold spread of repeated runs on frozen folds, and treat a difference as established only when it exceeds both.
+
 ## Decisive techniques and evidence
 
 - **`calc` feature removal.** Present in all three reviewed reports as a deliberate step [claim:calc-features-01]. No isolated ablation is published, so the gain is unmeasured here; treat it as a documented consensus ingredient, not a verified improvement.
@@ -261,7 +264,7 @@ No shared split, seed, or metric configuration exists between these reports, so 
 
 Documented attempts that did not work: first place — GANs (weak CV, low 0.28x), upsampling, deeper/wider autoencoders, KNN (raw and on DAE features), nonlinear stacking, PCA, factor models, and xgboost in the final blend; bagging helped only marginally. Second place — nonlinear stacking team-wide ("without success"), and a target encoder that broke local CV ("the local CV did not work at all"). Third place — feature interactions and target encoding "didn't work", and CatBoost "couldn't scrape anything from categorical features". These are author-reported negatives without published ablation tables; other participants reported success with some of the same methods.
 
-## Compute and reproducibility
+## Compute and reproduction
 
 First place: single GTX 1080 Ti for all neural-net work, models runnable on a 32GB RAM machine with data swapping; total experimentation cost deliberately unquantified; no code published (only a console log attached). Second place: hardware unknown; the NN and LightGBM Kaggle kernels and a GitHub repository are linked, the kernel is not self-contained (missing `util` module and precomputed pickle inputs), and nothing was executed. Third place: hardware, code, and component scores all unknown. No reproduction of any system was attempted for this guide.
 
@@ -269,7 +272,7 @@ First place: single GTX 1080 Ti for all neural-net work, models runnable on a 32
 
 The bounded lesson supported by the reviewed sources: on this dataset, two of the three top teams that tried nonlinear stacking abandoned it for simple or weighted averaging [claim:lesson-averaging-01]. The lesson applies to ensembling decisions on large, anonymized, ordering-metric tabular problems where component CVs are unstable; it does not establish that stacking fails in general — Kele's heterogeneous stack reached private 0.292, and no shared validation exists to compare the options fairly.
 
-## Suggested first experiment — editorial inference
+## Suggested first experiment
 
 Run one LightGBM on raw features and one with `calc` removed plus `cat` one-hot encoded, on a single frozen stratified 5-fold split (fixed seed), and report per-fold Normalized Gini with fold variance [claim:experiment-01]. If the fold-level difference is smaller than fold-to-fold noise, stop and report that the ingredient is not isolated by this design. This design does not predict the winning score and is not a reproduction.
 
