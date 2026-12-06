@@ -81,8 +81,18 @@ const { code: renderedGuideHTML } = await guideMarkdown.render(guideBody, {
 	frontmatter: competition.data,
 });
 
-const experimentMatch = renderedGuideHTML.match(/<h2[^>]*id="suggested-first-experiment"[^>]*>[\s\S]*?(?=<h2|$)/);
+// Pilot finding (2026-12-06 reader-validation): this regex previously matched
+// only the exact id "suggested-first-experiment", so a heading slugified with a
+// suffix (Porto's "Suggested first experiment — editorial inference" becomes
+// "suggested-first-experiment--editorial-inference") was missed: the quick-start
+// block rendered empty while the nav still linked to a dead anchor. Capture the
+// id (with optional "--suffix") and reuse it for the quick-start and section-nav
+// links so they resolve against the heading actually present on the page;
+// guides without such a heading (first experiment written as body text, or
+// absent entirely, e.g. eedi/ieee/jigsaw/siim) omit the link and nav entry.
+const experimentMatch = renderedGuideHTML.match(/<h2[^>]*id="(suggested-first-experiment(?:--[^"]+)?)"[^>]*>[\s\S]*?(?=<h2|$)/);
 const firstExperimentHTML = experimentMatch?.[0] ?? '';
+const firstExperimentId = experimentMatch?.[1] ?? null;
 const guideBodyHTML = firstExperimentHTML ? renderedGuideHTML.replace(firstExperimentHTML, '') : renderedGuideHTML;
 const guideSections = [...guideBodyHTML.matchAll(/<h2[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(match => ({ id: match[1], title: match[2].replace(/<[^>]*>/g, '') }));
 
@@ -161,13 +171,13 @@ const citationSource = (reference: unknown) => {
 			<section class="quick-start" aria-labelledby="learn-heading">
         <h2 id="learn-heading">What you’ll learn</h2>
         <ul>{competition.data.learning_goals.map(goal => <li>{goal}</li>)}</ul>
-        <p><a href="#suggested-first-experiment">Try the first experiment →</a> · <a href="#approach-table">Compare approaches</a></p>
+        <p>{firstExperimentId ? <><a href={`#${firstExperimentId}`}>Try the first experiment →</a> · <a href="#approach-table">Compare approaches</a></> : <a href="#approach-table">Compare approaches</a>}</p>
         {firstExperimentHTML && <div class="prose" set:html={firstExperimentHTML} />}
       </section>
       <nav class="section-nav" aria-label="On this page"><details><summary>On this page</summary><ul>
-        <li><a href="#suggested-first-experiment">First experiment</a></li><li><a href="#approach-table">Compare approaches</a></li>
+        {firstExperimentId && <li><a href={`#${firstExperimentId}`}>First experiment</a></li>}<li><a href="#approach-table">Compare approaches</a></li>
         {guideSections.map(section => <li><a href={`#${section.id}`}>{section.title}</a></li>)}
-        <li><a href="#solutions-heading">Detailed solution records</a></li><li><a href="#practices-heading">Related practices</a></li><li><a href="#evidence-heading">Evidence and sources</a></li>
+        <li><a href="#solutions-heading">Detailed solution records</a></li>{linkedPractices.length > 0 && <li><a href="#practices-heading">Related practices</a></li>}<li><a href="#evidence-heading">Evidence and sources</a></li>
       </ul></details></nav>
       <section class="content-section" aria-labelledby="approach-table">
         <h2 id="approach-table">Compare approaches</h2>
@@ -286,6 +296,10 @@ const citationSource = (reference: unknown) => {
 				</div>
 			</section>
 
+			{/* Pilot finding (2026-12-06): this section and its #practices-heading nav entry share the
+				linkedPractices.length > 0 condition so the section-nav never advertises a dead anchor on
+				guides whose practice_ids is empty (birdsong, cassava, eedi, humpback, ieee, jigsaw, porto,
+				siim, tgs-salt at the time of the pilot). */}
 			{linkedPractices.length > 0 && (
 				<section class="content-section" aria-labelledby="practices-heading">
 					<h2 id="practices-heading">Related reviewed practices</h2>

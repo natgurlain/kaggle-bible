@@ -51,7 +51,7 @@
       "Explain binary targets, positive-class F1 and the vocabulary fitting boundary."
     ],
     "access": {
-      "instructions": "Inspect https://www.kaggle.com/competitions/nlp-getting-started/data and current rules yourself; obtain authorized train.csv and optional test.csv privately. Follow docs/nlp-actual-data-setup.md; no automatic acquisition or submission.",
+      "instructions": "Inspect https://www.kaggle.com/competitions/nlp-getting-started/data and current rules yourself; obtain authorized train.csv and optional test.csv privately. Follow the recorded setup notes; no automatic acquisition or submission.",
       "provenance_url": "https://www.kaggle.com/competitions/nlp-getting-started/data",
       "authorization": "Competition rules were accepted and the official train.csv and test.csv were downloaded on 2026-10-26 through the Kaggle API by the repository owner's Kaggle account. No accepted execution exists: the package rejected the training file. Readers must obtain their own copy.",
       "redistribution": "private-input"
