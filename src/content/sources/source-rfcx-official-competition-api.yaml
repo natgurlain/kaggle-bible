@@ -1,0 +1,34 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-rfcx-official-competition-api
+title: "Kaggle competition API — Rainforest Connection Species Audio Detection metadata (competitionId 21669)"
+url: "https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionId=21669"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 via a direct GET request (HTTP 200, JSON). Returns
+  official competition metadata used here: evaluationAlgorithm {id 328, name
+  "Weighted Label Ranking Average Precision", isMax true}; a metric-catalog
+  entry named "weightedlabelrankingaverageprecision" with description "LRAP is
+  the average over each ground truth label assigned to each sample, of the
+  ratio of true vs. total labels with lower score."; leaderboardPercentage 21
+  (the public leaderboard uses 21% of the test data, implying a private split of
+  approximately 79%); reward USD 15,000 with numPrizes 3; maxTeamSize 5;
+  maxDailySubmissions 5; numScoredSubmissions 2; totalTeams 1,143;
+  totalCompetitors 1,385; totalSubmissions 33,339; totalSolutionRows 1,992;
+  deadline 2021-02-17T23:59:00Z. Registered during the 2026-12-06 content pass
+  because the official overview's Evaluation subsection did not render in the
+  fetched pages; this API supplies the metric-catalog description and the
+  leaderboard-split percentage as official live evidence.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Kaggle's own competition-metadata endpoint for this competition. Corroborates
+  the inventory row (prizes, team size, lifecycle) and supplies the metric
+  catalog description plus the public/private leaderboard split. The full
+  weighted WLRLAP formula is not reproduced here.

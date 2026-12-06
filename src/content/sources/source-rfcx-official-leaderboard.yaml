@@ -11,24 +11,27 @@ accessed_at: "2026-12-06"
 revision: null
 locator_notes: >-
   Inspected on 2026-12-06 through the r.jina.ai rendering proxy (four fetch
-  attempts, including the legacy /c/ URL). Each render returned the standings
-  table for ranks 5, 7, 9, 12–49 — for example rank 5 "birdcall revenge"
-  0.96879 with 358 entries, rank 7 "Beluga & Peter" 0.96762 with 166 entries,
-  and rank 9 "Chris Deotte" 0.96306 with 93 entries plus a write-up link —
-  together with 14 write-up links across ranks 5–43 (ranks 5, 7, 9, 13, 14,
-  16, 21, 23, 25, 27, 32, 33, 38, 43). Ranks 1–4, 6, 8, 10–11 and 18 were
-  consistently absent from every render (a stable rendering artifact,
-  mirroring the missing rank-2 row seen in the Cornell Birdsong review), and
-  the page-header line about the private-split percentage did not render.
-  The top-4 standings used in the guide therefore come from the Kaggle
-  leaderboard API (source-rfcx-leaderboard-api), whose rows match this render
-  exactly wherever both overlap.
+  attempts at authoring time, including the legacy /c/ URL, plus a re-fetch
+  during the content pass). Each render returned the standings table for ranks
+  5, 7, 9, 12–49 — for example rank 5 "birdcall revenge" 0.96879 with 358
+  entries, rank 7 "Beluga & Peter" 0.96762 with 166 entries, and rank 9
+  "Chris Deotte" 0.96306 with 93 entries plus a write-up link — together with
+  write-up links across ranks 5–43. Ranks 1–4, 6, 8, 10–11 and 18 were
+  consistently absent from every render, at authoring time and during the
+  content pass (a stable rendering artifact, mirroring the missing rank-2 row
+  seen in the Cornell Birdsong review), and the page-header line about the
+  private-split percentage did not render. The top-4 standings used in the
+  guide come from the Kaggle leaderboard API (source-rfcx-leaderboard-api),
+  whose rows match this render exactly wherever both overlap and whose teams
+  array names the ranked teams; the ~79% private split is corroborated by the
+  official competition API's leaderboardPercentage (21% public, source-rfcx-
+  official-competition-api).
 access_status: accessible
 content_reviewed: true
 license: null
 notes: >-
   Rendered-standings source: corroborates the leaderboard API for every
   overlapping rank and supplies the write-up links used as discovery leads.
-  The private-split percentage (approximately 79% per a search-engine snippet
-  of this URL) is not present in the rendered fetches and is recorded as an
-  access limitation in the guide.
+  The rendered page's omission of ranks 1–4 and the private-split header is
+  recorded as an access limitation; team attribution and the private-split
+  percentage are taken from the leaderboard and competition APIs instead.

@@ -5,8 +5,8 @@ title: "1st place solution — Rainforest Connection Species Audio Detection (Wa
 url: "https://www.kaggle.com/competitions/rfcx-species-audio-detection/writeups/watercooled-1st-place-solution"
 kind: author-writeup
 authors:
-  - "Christof (christofhenkel)"
-  - "Pascal (ilu000)"
+  - "Pascal Pfeiffer (ilu000)"
+  - "Dieter (christofhenkel)"
   - "Philipp 'Psi' (philippsinger)"
 published_at: null
 accessed_at: "2026-12-06"
@@ -58,8 +58,18 @@ license: null
 notes: >-
   Primary first-hand account of the winning pipeline and of the validation
   failure and distribution-aligned post-processing. The team name
-  "Watercooled" comes from the write-up URL slug; the leaderboard render
-  omitted the rank-1 row, and the comment thread of source-rfcx-9th-writeup
-  labels Psi (philippsinger) "1st in this Competition", corroborating the
-  team's placement. The write-up links torchlibrosa as a dependency but
-  publishes no training repository or models.
+  "Watercooled" comes from the write-up URL slug and is confirmed by the
+  leaderboard API's teams array (source-rfcx-leaderboard-api), which lists the
+  rank-1 team as Watercooled with member display names Psi (philippsinger),
+  Dieter (christofhenkel) and Pascal Pfeiffer (ilu000); the rendered
+  leaderboard omitted the rank-1 row, and the comment thread of
+  source-rfcx-9th-writeup labels Psi (philippsinger) "1st in this
+  Competition", corroborating the team's placement. The write-up text is
+  signed "Christof, Pascal & Philipp" and links @christofhenkel and @ilu000.
+  The author list above uses the leaderboard API's member display names rather
+  than that informal signature; the two are reconciled by Kaggle handle —
+  christofhenkel (API display name "Dieter", signature "Christof"), ilu000 (API
+  display name "Pascal Pfeiffer", signature "Pascal"), and philippsinger (API
+  display name "Psi", signature "Philipp"). The write-up
+  links torchlibrosa as a dependency but publishes no training repository or
+  models.

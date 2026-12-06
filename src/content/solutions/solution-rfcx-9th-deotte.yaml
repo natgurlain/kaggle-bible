@@ -137,8 +137,8 @@ claims:
     supports_claim_refs:
       - competition-rfcx-species-audio-detection#metric-01
     reproduction_ids: []
-    conditions: Author's interpretation of the WLRLAP metric; the official overview's Evaluation subsection did not render during review, so the precise formula is not documented in the reviewed sources.
-    limitations: The exact weighting behind "Weighted Label Ranking Average Precision" is not stated in the reviewed sources; see the guide's unresolved questions.
+    conditions: Author's interpretation of the WLRLAP metric; the official overview's Evaluation subsection was absent from the fetched pages, but the official competition API's metric-catalog LRAP description is documented reviewed-source text, and the exact-head reviewer reported a fuller Evaluation definition at review time.
+    limitations: The full weighted formula beyond the catalog's LRAP description is not reproduced in the reviewed sources; see the guide's unresolved questions.
   - id: distribution-01
     statement: >-
       The training data has roughly 6x as many false positives as true positives

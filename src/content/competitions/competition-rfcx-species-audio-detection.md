@@ -53,16 +53,22 @@ metrics:
     direction: maximize
     aggregation: >-
       Machine-imported inventory metadata records
-      WeightedLabelRankingAveragePrecision, maximized; the official overview's
-      Evaluation subsection did not render in the three inspected fetches on
-      2026-12-06, so the precise formula and weighting are not documented in
-      the reviewed sources. The 9th-place author describes the metric as
-      essentially row-wise AUC per test sample — each row a recording, each
-      column a species probability — which is why per-species probability
-      calibration to the test distribution dominates; the 1st-place team's
-      post-processing treated the average number of labels per row as 3 (range
-      1–8 per the hosts' paper). The acronym is spelled WLRLAP in the inventory
-      and LWLRAP in the 1st-place write-up.
+      WeightedLabelRankingAveragePrecision, maximized, and Kaggle's official
+      competition API catalog describes LRAP as "the average over each ground
+      truth label assigned to each sample, of the ratio of true vs. total
+      labels with lower score" — documented reviewed-source text. The official
+      overview's Evaluation subsection was absent from all authoring-time and
+      content-pass fetches; the exact-head reviewer reported it rendered at
+      review time a fuller definition (a "label-weighted label-ranking average
+      precision", "a generalization of the mean reciprocal rank measure",
+      weighted by the number of ground truth labels), but that text could not
+      be re-rendered during the content pass. The 9th-place author describes
+      the metric as essentially row-wise AUC per test sample — each row a
+      recording, each column a species probability — which is why per-species
+      probability calibration to the test distribution dominates; the 1st-place
+      team's post-processing treated the average number of labels per row as 3
+      (range 1–8 per the hosts' paper). The acronym is spelled WLRLAP in the
+      inventory and LWLRAP in the 1st-place write-up.
     source_id: source-rfcx-meta-inventory
 solution_ids:
   - solution-rfcx-1st
@@ -70,6 +76,7 @@ solution_ids:
 practice_ids: []
 source_ids:
   - source-rfcx-official-overview
+  - source-rfcx-official-competition-api
   - source-rfcx-official-rules
   - source-rfcx-official-data
   - source-rfcx-official-leaderboard
@@ -129,12 +136,18 @@ claims:
     statement: >-
       The official metric is Weighted Label Ranking Average Precision (WLRLAP),
       maximized; the machine-imported inventory records the name and direction,
-      and the 9th-place author describes the metric as essentially row-wise AUC
-      per test sample (each column must represent per-species probabilities,
+      and Kaggle's official competition API catalog describes LRAP as "the
+      average over each ground truth label assigned to each sample, of the ratio
+      of true vs. total labels with lower score" — a per-observation ranking
+      measure. The 9th-place author describes the metric as essentially row-wise
+      AUC per test sample (each column must represent per-species probabilities,
       with common species large and rare species small). The official overview's
-      Evaluation subsection did not render in the three inspected fetches, so
-      the precise formula and weighting are not documented in the reviewed
-      sources.
+      Evaluation subsection was absent from all authoring-time fetches; the
+      exact-head reviewer reported that at review time it rendered the fuller
+      definition — a "label-weighted label-ranking average precision", "a
+      generalization of the mean reciprocal rank measure", where "each test
+      observation is weighted by the number of ground truth labels" — but the
+      content-pass re-fetches still truncated before that section.
     kind: source-reported
     evidence:
       - source_id: source-rfcx-meta-inventory
@@ -143,6 +156,13 @@ claims:
           The machine-imported inventory row records metric
           WeightedLabelRankingAveragePrecision, name "Weighted Label Ranking
           Average Precision", direction maximize.
+      - source_id: source-rfcx-official-competition-api
+        locator: "evaluationAlgorithm; metric catalog entry 'weightedlabelrankingaverageprecision'"
+        support_summary: >-
+          The official competition API records the evaluation algorithm name and
+          isMax, and its metric catalog describes LRAP as "the average over each
+          ground truth label assigned to each sample, of the ratio of true vs.
+          total labels with lower score".
       - source_id: source-rfcx-9th-writeup
         locator: "How To Score LB 0.950+"
         support_summary: >-
@@ -150,15 +170,20 @@ claims:
           with this metric being "essentially row wise AUC" and derives the
           per-species probability calibration requirement from it.
       - source_id: source-rfcx-official-overview
-        locator: "rendered fetches on 2026-12-06"
-        support_summary: Three rendered fetches of the overview omitted the Evaluation subsection entirely.
+        locator: "authoring-time and content-pass rendered fetches on 2026-12-06"
+        support_summary: >-
+          The rendered overview fetches omitted the Evaluation subsection
+          entirely at authoring time and again during the content pass; the
+          exact-head reviewer separately reported the section rendered the fuller
+          WLRLAP definition at review time.
     supports_claim_refs: []
     reproduction_ids: []
     conditions: Official ranking metric on the private leaderboard.
     limitations: >-
-      The exact weighting behind the metric name is not documented in the
-      reviewed sources; the acronym is spelled WLRLAP in the inventory and
-      LWLRAP in the 1st-place write-up; no official formula was inspected.
+      The full weighted formula is not reproduced in the reviewed sources; the
+      reviewer-reported Evaluation definition could not be re-rendered during
+      the content pass, so it is recorded as reviewer-reported; the acronym is
+      spelled WLRLAP in the inventory and LWLRAP in the 1st-place write-up.
   - id: labels-01
     statement: >-
       Training labels are sparse and split into true-positive (train_tp.csv)
@@ -324,26 +349,37 @@ claims:
       against the rendered page for all overlapping ranks) places rank 1 at
       0.98189, rank 2 at 0.97831, rank 3 at 0.97665, rank 4 at 0.97166, and
       rank 9 (Chris Deotte) at 0.96306 across 1,143 public entries; the top
-      three are separated by 0.00524. The rendered standings page omitted ranks
-      1-4; team attribution for ranks 1-4 comes from write-up badges and
-      comment-thread rank labels (Watercooled 1st, Selim Seferbekov solo 2nd,
-      SidChin 3rd, Hot Pursuit 4th). The leaderboard page header reports the
-      private split at approximately 79% of the test data, but that line did
-      not render in the fetched pages.
+      three are separated by 0.00524. The API's teams array names the ranked
+      teams directly — rank 1 Watercooled, rank 2 Selim Seferbekov (solo), rank
+      3 SidChin, rank 4 Hot Pursuit — with member display names (Watercooled:
+      Psi/philippsinger, Dieter/christofhenkel, Pascal Pfeiffer/ilu000; Hot
+      Pursuit: Yauhen Babakhin, Kupchanski, Pavel Iakubovskii (qubvel)); team
+      attribution is confirmed by the API, not inferential. The rendered
+      standings page still omitted ranks 1-4 in the inspected fetches. The
+      official competition API reports a 21% public-leaderboard share,
+      corroborating the ~79% private split.
     kind: source-reported
     evidence:
       - source_id: source-rfcx-leaderboard-api
-        locator: "privateLeaderboard ranks 1-9; publicLeaderboard entry count"
+        locator: "privateLeaderboard ranks 1-9; publicLeaderboard entry count; teams array"
         support_summary: >-
           The API returns private standings rank 1 at 0.98189, rank 2 at
           0.97831, rank 3 at 0.97665, rank 4 at 0.97166, rank 9 at 0.96306, and
           1,143 public entries; every rank overlapping the rendered page matches.
+          Its teams array names the ranked teams (Watercooled, Selim Seferbekov,
+          SidChin, Hot Pursuit, Chris Deotte) with member display names.
+      - source_id: source-rfcx-official-competition-api
+        locator: "leaderboardPercentage"
+        support_summary: >-
+          The competition API reports leaderboardPercentage 21, i.e. a 21%
+          public split and therefore a private split of approximately 79% of the
+          test data.
       - source_id: source-rfcx-official-leaderboard
         locator: "rendered standings; ranks 5, 7, 9, 12-49"
         support_summary: >-
           The rendered page shows rank 5 birdcall revenge 0.96879, rank 7 Beluga
-          & Peter 0.96762, rank 9 Chris Deotte 0.96306 with 93 entries, and 14
-          write-up links; ranks 1-4 are absent from the render.
+          & Peter 0.96762, rank 9 Chris Deotte 0.96306 with 93 entries; ranks
+          1-4 are absent from the render.
       - source_id: source-rfcx-9th-writeup
         locator: "comment thread; Psi comment badge"
         support_summary: >-
@@ -363,13 +399,13 @@ claims:
     supports_claim_refs: []
     reproduction_ids: []
     conditions: >-
-      Final private standings inspected on 2026-12-06; the API does not name
-      teams, so attribution is triangulated from write-up badges and comment
-      rank labels.
+      Final private standings inspected on 2026-12-06; the API's teams array
+      names teams and members directly, so attribution is confirmed.
     limitations: >-
-      The ~79% private-split line was observed only via a search-engine snippet
-      of the leaderboard URL and is absent from the rendered fetches; team-to-ID
-      mapping is inferential.
+      The rendered page still omitted ranks 1-4 and the ~79% header line in the
+      inspected fetches; the private-split percentage is corroborated by the
+      competition API's 21% leaderboardPercentage rather than the rendered
+      header.
   - id: prizes-01
     statement: >-
       The competition offered USD 15,000 total: leaderboard prizes of $5,000,
@@ -401,7 +437,9 @@ claims:
     statement: >-
       External-data use was reported by the 3rd-place team: it found a Dryad
       frog dataset (doi:10.5061/dryad.c0g2t) that it checked as carrying a proper
-      license, manually labeled it, and re-uploaded it as
+      license — the dataset page now renders that license as Creative Commons
+      Zero v1.0 Universal (CC0, public domain), corroborating the author-reported
+      licensing check — manually labeled it, and re-uploaded it as
       dicksonchin93/eleutherodactylus-frogs, and it augmented with Freesound50k
       noise categories after removing derivative-work-restricted samples. The
       rules require external data to be publicly available to all participants at
@@ -424,10 +462,12 @@ claims:
           participants at no cost and prohibit submissions using hand labeling or
           human prediction of validation/test data records.
       - source_id: source-rfcx-3rd-external-frogs
-        locator: "dataset title and abstract (rendered)"
+        locator: "dataset title, abstract, and license metadata"
         support_summary: >-
           The Dryad page renders as "Data: Digital recorders increase detection
-          of Eleutherodactylus frogs"; its license field did not render.
+          of Eleutherodactylus frogs"; its license metadata now renders as
+          Creative Commons Zero v1.0 Universal (SPDX CC0-1.0), "licensed for
+          reuse", corroborating the author-reported proper-license check.
       - source_id: source-rfcx-discussion-197735
         locator: "rendered thread"
         support_summary: >-
@@ -436,11 +476,12 @@ claims:
           by the 3rd-place team was not visible.
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: Historical rules context; the licensing check is author-reported.
+    conditions: >-
+      Historical rules context; the licensing check is author-reported and now
+      corroborated by the rendered CC0 license.
     limitations: >-
-      The Dryad license field did not render; the Freesound50k dataset was not
-      independently inspected; the discussion's permission statement is
-      author-reported via the 3rd-place write-up.
+      The Freesound50k dataset was not independently inspected; the discussion's
+      permission statement is author-reported via the 3rd-place write-up.
   - id: handlabel-01
     statement: >-
       Hand-labeling of training data was a decisive lever for two reviewed
@@ -514,31 +555,35 @@ claims:
   - id: gaps-01
     statement: >-
       This evidence map is bounded by source gaps: the official overview's
-      Evaluation subsection did not render in three fetches (metric formula and
-      weighting undocumented); the rendered leaderboard omitted ranks 1-4 (top
-      standings taken from the leaderboard API instead); the hand-labeling
-      permission statement attributed to discussion 197735 was not visible in
-      the rendered thread; the Dryad dataset's license field did not render; and
-      of the 18 known write-up links (14 on the rendered page plus the top-4
-      found via search), five were reviewed in full (ranks 1-4 and 9), leaving
-      the rest as leads.
+      Evaluation subsection was absent from all authoring-time fetches and from
+      the content-pass re-fetches, though the exact-head reviewer reported it
+      rendered at review time (metric behavior is anchored by the official
+      competition API's LRAP description and the reviewed write-ups); the
+      rendered leaderboard still omitted ranks 1-4 in the inspected fetches
+      (top standings and team names taken from the leaderboard API's teams array
+      instead); the hand-labeling permission statement attributed to discussion
+      197735 was not visible in the rendered thread; and of the 23 write-up
+      links in the leaderboard API's teams array, five were reviewed in full
+      (ranks 1-4 and 9), leaving the rest as leads.
     kind: editorial-inference
     evidence:
       - source_id: source-rfcx-official-overview
-        locator: "rendered fetches on 2026-12-06"
-        support_summary: Three rendered fetches omitted the Evaluation subsection.
+        locator: "authoring-time and content-pass rendered fetches on 2026-12-06"
+        support_summary: The rendered overview fetches omitted the Evaluation subsection at authoring time and again during the content pass.
       - source_id: source-rfcx-official-leaderboard
         locator: "rendered standings on 2026-12-06"
-        support_summary: The render omitted ranks 1-4 and showed 14 write-up links across ranks 5-43.
+        support_summary: The render omitted ranks 1-4 and showed write-up links across ranks 5-43.
+      - source_id: source-rfcx-leaderboard-api
+        locator: "teams array; solutionWriteUpUrl fields"
+        support_summary: >-
+          The leaderboard API's teams array carries 23 solutionWriteUpUrl links
+          across the 1,143 teams, which is the authoritative write-up count.
       - source_id: source-rfcx-discussion-197735
         locator: "rendered thread on 2026-12-06"
         support_summary: The hand-labeling permission statement was not visible in the rendered thread.
-      - source_id: source-rfcx-3rd-external-frogs
-        locator: "rendered dataset page on 2026-12-06"
-        support_summary: The Dryad license field did not render.
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: Coverage statement as of 2026-12-06.
+    conditions: Coverage statement as of the 2026-12-06 content pass.
     limitations: Additional write-ups may change the comparative picture; they were not inspected.
   - id: comparability-01
     statement: >-
@@ -565,7 +610,7 @@ claims:
     supports_claim_refs:
       - solution-rfcx-9th-deotte#pp-gain-01
     reproduction_ids: []
-    conditions: Editorial synthesis; private-split scores on approximately 79% of test data (percentage access-limited).
+    conditions: Editorial synthesis; private-split scores on approximately 79% of test data (corroborated by the competition API's 21% leaderboardPercentage).
     limitations: The small top-gap does not document private-split stability; post-processing gains were measured per team on its own submissions.
 ---
 
@@ -575,19 +620,19 @@ claims:
 
 Rainforest Connection Species Audio Detection (Kaggle id 21669, November 2020 – February 2021; host Rainforest Connection, USD 15,000 in prizes) asked participants to predict, for each test recording, the probability that each of 24 species is audible in a tropical soundscape, from sparse true-positive (TP) and false-positive (FP) training annotations with time/frequency localization [claim:task-01]. The instructive part is not the model menu — every reviewed top team used mel-spectrogram CNNs — but how they coped with a metric and a label structure that broke local validation: the WLRLAP metric behaves as row-wise ranking AUC, so per-species probability calibration to the test distribution dominates [claim:metric-01], and all four reviewed top teams reported validation that did not track the leaderboard [claim:validation-failure-01]. The winner recovered the test distribution by public-LB probing aligned with the hosts' paper and rescaled per-species predictions [claim:metric-alignment-01]; the 9th-place team's odds-scaling post-processing alone moved its private score 0.926 → 0.963 (+0.037, isolated) [View evidence](#evidence-solution-rfcx-9th-deotte-pp-gain-01); and the 2nd-place team's best-local-validation model (AUC 0.999) reached only 0.95 on the leaderboard [claim:lesson-01]. This is an advanced sparse-label detection case where metric alignment and distribution estimation are first-class techniques, not polish.
 
-**Coverage:** reviewed. Two solution records are registered — 1st place (Watercooled: christofhenkel, ilu000, philippsinger) and 9th place (Chris Deotte, solo) — each backed by its own write-up, plus the official overview, rules, data and leaderboard pages, the Kaggle leaderboard API, the meta-Kaggle inventory row, the 2nd-/3rd-/4th-place write-ups as comparative context, the 9th-place post-processing notebook, the 3rd-place external Dryad dataset, the 4th-place team's GitHub repository, and discussion 197735. Official pages and write-ups were inspected through a rendering proxy on 2026-12-06. The rendered leaderboard shows 14 write-up links across ranks 5–43 and omits ranks 1–4; five write-ups in total (ranks 1–4 and 9) were reviewed in full, and the remaining links are leads, not evidence [claim:gaps-01].
+**Coverage:** reviewed. Two solution records are registered — 1st place (Watercooled: christofhenkel, ilu000, philippsinger) and 9th place (Chris Deotte, solo) — each backed by its own write-up, plus the official overview, rules, data and leaderboard pages, the Kaggle competition API and leaderboard API, the meta-Kaggle inventory row, the 2nd-/3rd-/4th-place write-ups as comparative context, the 9th-place post-processing notebook, the 3rd-place external Dryad dataset, the 4th-place team's GitHub repository, and discussion 197735. Official pages and write-ups were inspected through a rendering proxy on 2026-12-06, and the competition/leaderboard APIs by direct request. The leaderboard API's teams array carries 23 write-up links; the rendered leaderboard shows links across ranks 5–43 and omits ranks 1–4; five write-ups in total (ranks 1–4 and 9) were reviewed in full, and the remaining links are leads, not evidence [claim:gaps-01].
 
 **Suggested first experiment — editorial inference:** train one masked-BCE crop model on your own sparse-label soundscape task, then submit two variants per round — raw probabilities versus odds-scaled probabilities with factors estimated from your model's test predictions (or from a host-published distribution if one exists) — and stop when two consecutive rounds fail to improve the scaled variant. This mirrors the isolated +0.037 before/after comparison reported by the 9th-place team [View evidence](#evidence-solution-rfcx-9th-deotte-pp-gain-01) and the winner's LB-probed scaling [View evidence](#evidence-solution-rfcx-1st-postproc-01); it is a design sketch supported by [claim:lesson-01], not a reproduction, and it presumes a submission budget of at least two submissions per round plus a WLRLAP-like row-wise metric.
 
 ## Evidence summary
 
-Five independent top-team write-ups were inspected live on 2026-12-06 (ranks 1, 2, 3, 4, 9). The 1st-place pipeline is a ~120-model bag of hard-label (time-aware masked BCE, frequency-only pooling) and weak-label (recording-level, noisy-student pseudo-labels) mel-spectrogram CNNs, with per-species linear/power scaling toward a test distribution recovered by LB probing and the hosts' paper; it scored private 0.98189. The 9th-place pipeline is a single-stage EfficientNetB2 with masked BCE over concatenated TP/FP crops, whose odds-scaling post-processing alone contributed +0.037 private (0.926 → 0.963, isolated); it scored private 0.96306. Context accounts: 2nd place ran 4–10 rounds of confirmation-bias-aware pseudo-labeling to 0.96x and documented a validation trap (local AUC 0.999 → 0.95 leaderboard); 3rd place hand-labeled the whole train_tp.csv (~1.3k ids) and added a licensed external frog dataset; 4th place used class multipliers for species 3/18 across three pseudo-label stages. Known gaps: the official Evaluation subsection never rendered, the rendered leaderboard omitted ranks 1–4 (top standings come from the leaderboard API), the hand-labeling permission statement in discussion 197735 was not visible in its render, and the Dryad license field did not render. The bounded lesson is stated in its own section below: under unusable validation and a row-wise ranking metric, align submissions to the metric and the estimated test distribution before adding model capacity — and state the distribution assumptions explicitly.
+Five independent top-team write-ups were inspected live on 2026-12-06 (ranks 1, 2, 3, 4, 9). The 1st-place pipeline is a ~120-model bag of hard-label (time-aware masked BCE, frequency-only pooling) and weak-label (recording-level, noisy-student pseudo-labels) mel-spectrogram CNNs, with per-species linear/power scaling toward a test distribution recovered by LB probing and the hosts' paper; it scored private 0.98189. The 9th-place pipeline is a single-stage EfficientNetB2 with masked BCE over concatenated TP/FP crops, whose odds-scaling post-processing alone contributed +0.037 private (0.926 → 0.963, isolated); it scored private 0.96306. Context accounts: 2nd place ran 4–10 rounds of confirmation-bias-aware pseudo-labeling to 0.96x and documented a validation trap (local AUC 0.999 → 0.95 leaderboard); 3rd place hand-labeled the whole train_tp.csv (~1.3k ids) and added a licensed external frog dataset; 4th place used class multipliers for species 3/18 across three pseudo-label stages. Known gaps: the official overview's Evaluation subsection was absent from all authoring-time and content-pass fetches, though the exact-head reviewer reported it rendered at review time (the metric's behavior is anchored by the official competition API's LRAP catalog description as documented reviewed-source text); the rendered leaderboard omitted ranks 1–4 (top standings come from the leaderboard API's teams array); the hand-labeling permission statement in discussion 197735 was not visible in its render; and the Dryad license now renders CC0, corroborating the 3rd-place team's author-reported licensing check. The bounded lesson is stated in its own section below: under unusable validation and a row-wise ranking metric, align submissions to the metric and the estimated test distribution before adding model capacity — and state the distribution assumptions explicitly.
 
 ## Problem, data, and evaluation
 
 The task is sparse-label soundscape detection: for each test recording, predict the probability that each given species is audible, with no temporal output at test time [claim:task-01]. Training provides two label files — true positives (train_tp.csv) and false positives (train_fp.csv) — each annotation carrying time and frequency localization; the data page states FP occurrences exist "to assist with training", and the time localization is not part of the test predictions [claim:labels-01]. This is the structural difference from the Cornell Birdsong weak-label setup: RFCx labels are sparse, split into TP/FP, and time-anchored, which is why masked losses and pseudo-labeling dominate the reviewed solutions. The label structure is extremely uneven: the 9th-place team reports roughly 6x more FP than TP rows per species, the 1st-place team's post-processing treats the average as 3 labels per recording (range 1–8 per the hosts' paper), and the test distribution is dominated by species 3 (~90% of samples) with species 19 (~1%) at the other extreme [claim:distribution-shift-01].
 
-The official metric is Weighted Label Ranking Average Precision (WLRLAP), maximized [claim:metric-01]. Its behavior matters more than its name: the 9th-place author explains that, unlike the column-wise AUC of most competitions, this metric is essentially row-wise AUC per recording, so each species column must be a calibrated probability — common species large, rare species small [View evidence](#evidence-solution-rfcx-9th-deotte-metric-01). The official overview's Evaluation subsection did not render in three fetches, so the precise formula and weighting remain an unresolved question; the acronym is spelled WLRLAP in the inventory and LWLRAP in the 1st-place write-up. The rules shaped the reviewed solutions: winners were determined solely by private-leaderboard ranking; the competition offered $15,000 total ($5,000/$4,000/$3,000 leaderboard prizes plus three $1,000 TPU Star prizes); teams were capped at 5 members with 5 submissions per day and 2 final selections; external data had to be publicly available to all participants at no cost; and submissions may not use hand labeling or human prediction of validation/test records [claim:prizes-01] [claim:external-data-01]. Hand-labeling of *training* data was not prohibited by the rules and was reported as allowed via discussion 197735 (author-reported; the statement was not visible in the rendered thread) [claim:handlabel-01].
+The official metric is Weighted Label Ranking Average Precision (WLRLAP), maximized [claim:metric-01]. Its behavior matters more than its name: the 9th-place author explains that, unlike the column-wise AUC of most competitions, this metric is essentially row-wise AUC per recording, so each species column must be a calibrated probability — common species large, rare species small [View evidence](#evidence-solution-rfcx-9th-deotte-metric-01). Kaggle's official competition API catalog describes LRAP as "the average over each ground truth label assigned to each sample, of the ratio of true vs. total labels with lower score"; the official overview's Evaluation subsection was absent from the authoring-time fetches, and although the exact-head reviewer reported it rendered at review time a fuller definition — a "label-weighted label-ranking average precision", "a generalization of the mean reciprocal rank measure", where "each test observation is weighted by the number of ground truth labels" — the content-pass re-fetches still truncated before that section, so the acronym is spelled WLRLAP in the inventory and LWLRAP in the 1st-place write-up. The rules shaped the reviewed solutions: winners were determined solely by private-leaderboard ranking; the competition offered $15,000 total ($5,000/$4,000/$3,000 leaderboard prizes plus three $1,000 TPU Star prizes); teams were capped at 5 members with 5 submissions per day and 2 final selections; external data had to be publicly available to all participants at no cost; and submissions may not use hand labeling or human prediction of validation/test records [claim:prizes-01] [claim:external-data-01]. Hand-labeling of *training* data was not prohibited by the rules and was reported as allowed via discussion 197735 (author-reported; the statement was not visible in the rendered thread) [claim:handlabel-01].
 
 ## Approaches
 
@@ -610,7 +655,7 @@ The practical consequence: in this regime, model selection and post-processing w
 | 1 | Watercooled (3 authors) | 0.98189 | ~120-model hard/weak-label mel-spectrogram CNN bag; noisy-student pseudo-labels | None usable; full leaderboard reliance | LB-probe + hosts'-paper distribution scaling (linear/power per species) |
 | 9 | Chris Deotte (solo) | 0.96306 | Single-stage EfficientNetB2, masked BCE on TP/FP crops; ensemble of image sizes/backbones | val_loss monitoring only; factors from own test predictions | Odds-scaling post-processing: +0.037 private, isolated |
 
-Rank provenance: both rank values use basis official-final-private from the leaderboard API (source-rfcx-leaderboard-api); the API does not name teams, so attribution is triangulated from write-up badges and comment-thread rank labels [claim:leaderboard-01]. Scores are split-labeled private-lb; the 1st-place write-up reports no numeric score of its own, and the 0.7 local-cv figure for the abandoned bounding-box attempt is a reported lower bound [View evidence](#evidence-solution-rfcx-1st-failure-01).
+Rank provenance: both rank values use basis official-final-private from the leaderboard API (source-rfcx-leaderboard-api); the API's teams array names the teams and members directly (Watercooled, Selim Seferbekov, SidChin, Hot Pursuit, Chris Deotte), so attribution is confirmed rather than inferential [claim:leaderboard-01]. Scores are split-labeled private-lb; the 1st-place write-up reports no numeric score of its own, and the 0.7 local-cv figure for the abandoned bounding-box attempt is a reported lower bound [View evidence](#evidence-solution-rfcx-1st-failure-01).
 
 The two registered records bracket the field's central axis. Watercooled spent its effort on model breadth (~120 models, multi-seed, multi-backbone) plus distribution-aware scaling; Deotte spent comparatively little on model breadth and won most of its margin at the submission layer, where the same post-processing step is worth +0.037 in isolation. Neither team could validate locally, so both leaned on leaderboard feedback — Deotte's factors from his own predictions being the more conservative choice he explicitly defends.
 
@@ -644,7 +689,7 @@ Reproduce the metric-alignment comparison cheaply on your own sparse-label sound
 - Pseudo-labeling needs confirmation-bias control (p=0.5 TP/FP resampling per the 2nd-place team; noisy-student random sampling per the 1st-place team); the 3rd-place team's experience ("didn't get much boost") shows it is not automatically decisive.
 - Distribution-aligned post-processing is metric-specific: it is decisive under row-wise ranking metrics with estimable test distributions, and its factor provenance matters (own predictions vs risky public-LB probes vs host paper — the 9th-place team found the paper's distribution outperformed its own estimate post-hoc).
 - Hand-labeling training data can substitute for missing validation signal (3rd place: >0.9 public LB after 100 hand-labeled ids), but it is labor-bound, allowed only for training data under the rules, and its permission was author-reported via discussion 197735.
-- External audio (licensed Dryad frog dataset, Freesound50k noise categories) was rule-compliant for the 3rd-place team, but its reproducibility is disclosure- and licensing-dependent; the license check is author-reported and the Dryad license field did not render during review.
+- External audio (licensed Dryad frog dataset, Freesound50k noise categories) was rule-compliant for the 3rd-place team, but its reproducibility is disclosure- and licensing-dependent; the author-reported license check is now corroborated by the dataset page rendering Creative Commons Zero v1.0 Universal (CC0).
 - No reviewed team had trustworthy local CV, so every leaderboard-driven conclusion here carries the public-LB-fitting confound; single-split deltas and private rank gaps are weak evidence of model quality [claim:comparability-01].
 - Audio pretraining did not pay off: the 4th-place team reports PANN/audio pretrained weights lost to ImageNet, and the 1st-place team's raw-wave attempts (Res1DNet, wav2vec) failed — mel-spectrogram ImageNet-pretrained CNNs were the safe floor.
 
@@ -655,22 +700,22 @@ This guide deliberately overlaps with, and differentiates from, the published [C
 - **Label structure and task.** Birdsong is soundscape classification with weak file-level/5-second labels for 264 species; RFCx is sparse-label detection with TP/FP annotations carrying time/frequency localization for 24 species, and no temporal output at test time [claim:task-01]. RFCx's TP/FP split is what forces masked losses and pseudo-labeling as first-class machinery.
 - **Metric.** Birdsong's micro-F1 is threshold-based; RFCx's WLRLAP behaves as row-wise ranking AUC [claim:metric-01]. Birdsong's decisive levers were vote thresholds and external audio; RFCx's decisive lever is probability calibration to the estimated test distribution — metric alignment as a first-class technique, quantified here by an isolated +0.037 [claim:metric-alignment-01].
 - **Validation response.** Birdsong's top teams fell back on leaderboard-driven selection with statable vote rules; RFCx's teams went further — recovering the test distribution itself (LB probing + host paper) and hand-labeling training data — because the row-wise metric rewards distribution knowledge more than decision-rule tuning [claim:handlabel-01] [claim:validation-failure-01].
-- **Comparability caveats.** (1) Audio overlap with Birdsong: shared technique vocabulary, incomparable scores. (2) Top-team scores here partly reflect public-LB fitting because no reviewed team had trustworthy local CV, so rank gaps conflate model quality with distribution alignment — the 9th-place team's post-processing alone was worth +0.037 private [claim:comparability-01]. (3) External-data licensing is author-reported (the 3rd-place team checked the Dryad license; hand-labeling was allowed per discussion 197735, cited as author-reported) [claim:external-data-01]. (4) The top is tight: private 0.98189 / 0.97831 / 0.97665 for ranks 1–3, a 0.00524 spread [claim:leaderboard-01].
+- **Comparability caveats.** (1) Audio overlap with Birdsong: shared technique vocabulary, incomparable scores. (2) Top-team scores here partly reflect public-LB fitting because no reviewed team had trustworthy local CV, so rank gaps conflate model quality with distribution alignment — the 9th-place team's post-processing alone was worth +0.037 private [claim:comparability-01]. (3) External-data licensing is author-reported and now corroborated: the 3rd-place team checked the Dryad license, and the dataset page renders it as CC0 (public domain); hand-labeling was allowed per discussion 197735, cited as author-reported [claim:external-data-01]. (4) The top is tight: private 0.98189 / 0.97831 / 0.97665 for ranks 1–3, a 0.00524 spread [claim:leaderboard-01].
 
 ## Source limitations
 
-- The official overview's Evaluation subsection did not appear in any of the three rendered fetches inspected on 2026-12-06 (re-confirmed as instructed); the metric name and direction are therefore taken from the machine-imported inventory row and corroborated by the reviewed write-ups, and the exact WLRLAP formula/weighting is an unresolved question.
-- The rendered leaderboard page consistently omitted ranks 1–4 (and ranks 6, 8, 10–11, 18) across four fetch attempts; top-4 standings were taken from the Kaggle leaderboard API instead, whose rows match the rendered page exactly wherever both overlap. The API does not name teams, so team attribution is triangulated from write-up badges, comment-thread rank labels, and the 4th-place team's README.
-- The private-split percentage (~79%) appears in a search-engine snippet of the leaderboard URL but was not present in the rendered fetches or the API response; it is recorded as access-limited.
+- The official overview's Evaluation subsection did not appear in the rendered fetches inspected on 2026-12-06 — both at authoring time and again during the content-pass re-fetches. The metric name and direction are taken from the machine-imported inventory row and the official competition API's metric catalog ("LRAP is the average over each ground truth label assigned to each sample, of the ratio of true vs. total labels with lower score"), corroborated by the reviewed write-ups; the exact-head reviewer separately reported the section rendered a fuller WLRLAP definition at review time, but that text could not be re-rendered during the content pass.
+- The rendered leaderboard page consistently omitted ranks 1–4 (and ranks 6, 8, 10–11, 18) across fetch attempts at authoring time and during the content-pass re-fetch; top-4 standings were taken from the Kaggle leaderboard API instead, whose rows match the rendered page exactly wherever both overlap. The API's teams array now names the teams and members directly (Watercooled, Selim Seferbekov, SidChin, Hot Pursuit, Chris Deotte), so team attribution is confirmed by the API rather than triangulated.
+- The private-split percentage (~79%) is corroborated by the official competition API's leaderboardPercentage field (21% public split, implying ~79% private); the rendered leaderboard header line carrying that figure was not present in the fetched pages.
 - The hand-labeling permission statement attributed to discussion 197735 was not visible in the rendered thread (several comments deleted); it is cited as author-reported via the 3rd-place write-up, and the verified boundary (no hand labeling of validation/test records) comes from the rules page.
-- The Dryad dataset page rendered its title and abstract but not its license field or file listing; the licensing check is author-reported by the 3rd-place team.
-- Only five of the 18 known write-up links were reviewed in full (ranks 1–4 and 9); the 14 write-up links on the rendered leaderboard page (ranks 5, 7, 13, 14, 16, 21, 23, 25, 27, 32, 33, 38, 43 and 9) plus the top-4 write-ups found via search are the known set, and the unreviewed links are leads, not evidence.
+- The Dryad dataset page now renders its license metadata as Creative Commons Zero v1.0 Universal (SPDX CC0-1.0, "licensed for reuse"), corroborating the 3rd-place team's author-reported proper-license check; the file listing was not captured.
+- The leaderboard API's teams array carries 23 solutionWriteUpUrl links, which is the authoritative write-up count; five write-ups were reviewed in full (ranks 1–4 and 9), and the unreviewed links are leads, not evidence.
 - Kaggle notebook pages were inspected as rendered metadata (runtime, hardware, scores, license); code cells were not read line by line, and no data, weights or notebooks were downloaded or executed.
 
 ## Unresolved questions
 
-- What exact weighting does "Weighted Label Ranking Average Precision" apply, and how does it relate to the authors' "row-wise AUC" wording?
-- Why did the rendered leaderboard omit ranks 1–4 — disqualification, rendering artifact, or page state — and is the ~79% private-split figure confirmed by the host?
+- What exact weighting does "Weighted Label Ranking Average Precision" apply beyond the official catalog's LRAP description, and how does it reconcile with the 9th-place author's "row-wise AUC" wording and the reviewer-reported "weighted by the number of ground truth labels" definition?
+- Why does the rendered leaderboard still omit ranks 1–4 in the fetched pages — disqualification, rendering artifact, or page state? (The ~79% private split is now corroborated by the competition API's 21% leaderboardPercentage.)
 - Did any reviewed team publish the fitted post-processing factors, and how stable were they across the public/private boundary?
 - What did the hosts' paper (Table 2, Section 2.4) state exactly about the test distribution, and does it match the LB-probed distribution the 1st-place team recovered?
 - How were the 1st-place team's ~120 models weighted in the blend, and what was the per-family contribution?
@@ -678,4 +723,4 @@ This guide deliberately overlaps with, and differentiates from, the published [C
 
 ## Sources, gaps, and corrections
 
-Sources registered for this record: the official overview, rules, data and leaderboard pages; the Kaggle leaderboard API endpoint for competitionId 21669; the meta-Kaggle inventory row for id 21669; the 1st-, 2nd-, 3rd-, 4th- and 9th-place write-ups; the 9th-place post-processing notebook; the 3rd-place external Dryad dataset; the 4th-place team's GitHub repository; and discussion 197735. All were inspected live on 2026-12-06 (rendering proxy for Kaggle pages and Dryad, raw.githubusercontent.com for the GitHub README, direct GET for the leaderboard API); access status and locator notes are recorded per source, including the four access limitations above. Known gaps: the WLRLAP formula, the private-split percentage, the discussion permission statement, the Dryad license field, and the unreviewed write-up links. One authoring-brief reconciliation is recorded here: the brief's audit leads attributed full names to the Watercooled authors (Pascal Pfeiffer, Dieter christofhenkel) and the Hot Pursuit members (Yauhen Babakhin, Pavel Iakubovskii/qubvel); the rendered write-ups corroborate only handles and first names (christofhenkel, ilu000, philippsinger/"Psi"; Kupchanski), so the records use the handle-level attribution that was actually inspected. This record is a pre-publication draft in editorial review; the publication flip — status, reviewer receipt and solution statuses — is applied by the editorial lead as a mechanical post-approval commit.
+Sources registered for this record: the official overview, rules, data and leaderboard pages; the Kaggle competition API and leaderboard API endpoints for competitionId 21669; the meta-Kaggle inventory row for id 21669; the 1st-, 2nd-, 3rd-, 4th- and 9th-place write-ups; the 9th-place post-processing notebook; the 3rd-place external Dryad dataset; the 4th-place team's GitHub repository; and discussion 197735. All were inspected live on 2026-12-06 (rendering proxy for Kaggle pages and Dryad, raw.githubusercontent.com for the GitHub README, direct GET for the competition and leaderboard APIs); access status and locator notes are recorded per source, including the access limitations above. Known gaps after the content pass: the full weighted WLRLAP formula, the discussion permission statement, and the unreviewed write-up links; the private-split percentage and the Dryad license are now corroborated by official/primary sources. Author-attribution reconciliation: the leaderboard API's teams array confirms the full display names for the top teams — Watercooled (Psi/philippsinger, Dieter/christofhenkel, Pascal Pfeiffer/ilu000), Selim Seferbekov (selimsef), SidChin (Ee Kin Chin/dicksonchin93, meaninglesslives), Hot Pursuit (Yauhen Babakhin/ybabakhin, Kupchanski, Pavel Iakubovskii (qubvel)/pavel92) and Chris Deotte (cdeotte) — so the earlier handle-level-only reconciliation is superseded by API-confirmed attribution. **Correction note (2026-12-06 content pass):** this is a correction pass on the published guide — it incorporates the official competition API's WLRLAP catalog description and leaderboard split, the reviewer-reported Evaluation definition, the Dryad CC0 license corroboration, the leaderboard API teams-array attribution, and the 23-writeup count; it changes no level, label, status, reviewer field, solution ranking or reported score.

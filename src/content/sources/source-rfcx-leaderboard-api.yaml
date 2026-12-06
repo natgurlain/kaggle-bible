@@ -10,23 +10,31 @@ published_at: null
 accessed_at: "2026-12-06"
 revision: null
 locator_notes: >-
-  Inspected on 2026-12-06 via a direct GET request (HTTP 200, JSON). The
-  response contains publicLeaderboard (1,143 entries) and privateLeaderboard.
-  Private standings used: rank 1 0.98189, rank 2 0.97831, rank 3 0.97665,
-  rank 4 0.97166, rank 5 0.96879, rank 7 0.96762, rank 9 0.96306; ranks 1–3
-  are marked GOLD and inTheMoney. Validation: every rank present in the
-  rendered leaderboard page (5, 7, 9, 12–49) matches this API's private
-  scores exactly, which anchors the API data against the visible page. The
-  API exposes teamId/submissionId but no team names; team attribution for
-  ranks 1–4 comes from the write-up badges and comment-thread rank labels
-  (source-rfcx-1st-writeup, source-rfcx-2nd-writeup, source-rfcx-3rd-writeup,
-  source-rfcx-4th-writeup, source-rfcx-4th-code). The response does not state
-  the private-split percentage.
+  Inspected on 2026-12-06 via a direct GET request (HTTP 200, JSON), at
+  authoring time and again during the content pass. The response contains
+  publicLeaderboard (1,143 entries), privateLeaderboard, and a teams array
+  (1,143 entries). Private standings used: rank 1 0.98189, rank 2 0.97831,
+  rank 3 0.97665, rank 4 0.97166, rank 5 0.96879, rank 7 0.96762, rank 9
+  0.96306; ranks 1–3 are marked GOLD and inTheMoney. Validation: every rank
+  present in the rendered leaderboard page (5, 7, 9, 12–49) matches this API's
+  private scores exactly, which anchors the API data against the visible page.
+  The teams array names each ranked team via teamName and member displayName:
+  rank 1 Watercooled (Psi/philippsinger, Dieter/christofhenkel, Pascal
+  Pfeiffer/ilu000), rank 2 Selim Seferbekov (selimsef), rank 3 SidChin (Ee Kin
+  Chin/dicksonchin93, meaninglesslives), rank 4 Hot Pursuit (Yauhen
+  Babakhin/ybabakhin, Kupchanski, Pavel Iakubovskii (qubvel)/pavel92), rank 9
+  Chris Deotte (cdeotte). It also carries 23 solutionWriteUpUrl fields, the
+  authoritative write-up count for this competition. Team attribution is
+  therefore confirmed by the API, not inferential. The response does not state
+  the private-split percentage; that is corroborated separately by the
+  official competition API's leaderboardPercentage (21% public, source-rfcx-
+  official-competition-api).
 access_status: accessible
 content_reviewed: true
 license: null
 notes: >-
   Kaggle's own leaderboard endpoint for this competition; registered because
-  the rendered leaderboard page consistently omitted ranks 1–4. Team-to-name
-  mapping is triangulated from write-up badges, comment-thread rank labels,
-  and the 4th-place team's GitHub README — the API alone does not name teams.
+  the rendered leaderboard page consistently omitted ranks 1–4. The teams
+  array (added/confirmed during the 2026-12-06 content pass) directly names
+  the top teams and their members, so the guide's rank attribution is
+  API-confirmed.
