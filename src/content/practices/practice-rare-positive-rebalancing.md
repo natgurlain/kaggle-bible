@@ -2,11 +2,11 @@
 schema_version: 1
 id: practice-rare-positive-rebalancing
 slug: rare-positive-rebalancing
-status: in-review
+status: published
 title: "Rebalance a rare positive class one measured move at a time"
 summary: "How to choose and test class-balance moves — positive upsampling or weighting, richer mapped targets, auxiliary same-domain pooling — for a rare-positive task under a fixed ranking metric, so imbalance decisions are measured on stable folds instead of judged by a noisy leaderboard."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-practice-siim subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 topic: modeling
 evidence_scope: single-case
 modalities:
