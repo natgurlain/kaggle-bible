@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-eedi-1st-inference-notebook
+title: "First-place pinned inference notebook — [EEDI] 1st Place Solution Notebook (scriptVersionId 211785645)"
+url: "https://www.kaggle.com/code/conjuring92/eedi-a2-pipeline?scriptVersionId=211785645"
+kind: code
+authors:
+  - "conjuring92"
+published_at: "2024-12-08"
+accessed_at: "2026-12-06"
+revision: "scriptVersionId 211785645"
+locator_notes: >-
+  Kaggle notebook page ("[EEDI] 1st Place Solution Notebook", final URL slug
+  eedi-1st-place-solution-notebook), the pinned inference notebook linked from
+  both the first-place write-up and the GitHub README. Inspected on 2026-12-06
+  through the r.jina.ai rendering proxy. Verified page metadata: published
+  2024-12-08T18:36:45Z; runtime 25m 15s on GPU T4 x2; inputs include the
+  competition, datasets eedi-embed-intfloat-cv476-ff-4bit,
+  eedi-embed-qwen14b-cv486-ff-4bit, eedi-utils-v04/v08, and models
+  eedi-cot-14b-dec6-awq, eedi-cot-32b-dec6-awq, eedi-cot-7b-base-dec4,
+  eedi-oracle-14b-dec7-cv646-awq-ff, plus a vLLM 0.6.3.post1 wheels notebook;
+  displayed Private Score 0.63881; license Apache 2.0. The notebook's source
+  cells are client-rendered and were not readable in the snapshot; the claim
+  content is limited to the page metadata above.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  The displayed private score 0.63881 matches the final leaderboard's rank-1
+  score, tying this pinned notebook version to the winning submission. The
+  25m 15s runtime on 2x T4 GPUs documents that the winning pipeline's
+  inference fit comfortably inside the 9-hour GPU notebook limit. The model
+  input names (AWQ-quantized reasoners and rankers, 4-bit embedding models)
+  corroborate the write-up's quantization and pipeline stages at the metadata
+  level only; the cell-level code was not inspected.

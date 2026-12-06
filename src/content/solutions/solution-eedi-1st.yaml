@@ -1,0 +1,326 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-eedi-1st
+status: draft
+title: First-place Eedi solution - staged Qwen2.5 retrieve-and-rerank with synthetic data and CoT distillation
+summary: >-
+  MTH 101 (write-up author rbiswasfc / Kaggle conjuring92) built a retrieve-and-rerank pipeline over a 2.5k+ misconception pool: a LoRA-tuned Qwen2.5-14B encoder retrieved top-32 plus dynamic-threshold candidates, then pointwise Qwen2.5-14B and Qwen2.5-32B rankers and a listwise Qwen2.5-72B ranker narrowed the ranking; training mixed 1.8k competition MCQs with ~10.6k Claude-generated, GPT-4o-judged synthetic MCQs, teacher pseudo-labels, distilled chain-of-thought from fine-tuned Qwen2.5-Math reasoners, and AutoAWQ quantization, reaching private MAP@25 0.63881.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-eedi-mining-misconceptions-in-mathematics
+team: MTH 101
+authors:
+  - "rbiswasfc (Kaggle: conjuring92)"
+source_ids:
+  - source-eedi-1st-writeup
+  - source-eedi-1st-code
+  - source-eedi-1st-inference-notebook
+  - source-eedi-official-leaderboard
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-eedi-official-leaderboard
+scores:
+  - metric_id: map-at-25
+    value: 0.63881
+    split: private-lb
+    configuration: Final official private leaderboard score for team MTH 101 (rank 1, gold). The pinned inference notebook (scriptVersionId 211785645) displays the same private score.
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: map-at-25
+    value: 0.524
+    split: public-lb
+    configuration: Author-reported public leaderboard for the best encoder-only submission (retriever ensemble Model 1 + Model 2 + Model 4), before the staged LLM rankers were added.
+    fold_summary: null
+    claim_id: encoder-only-01
+  - metric_id: map-at-25
+    value: 0.475
+    split: private-lb
+    configuration: Author-reported private leaderboard for the same encoder-only submission; the 0.049 public-to-private drop is the only public/private divergence documented for this team in the inspected sources.
+    fold_summary: null
+    claim_id: encoder-only-01
+validation:
+  strategy: group-kfold
+  details: Five folds over the competition dataset. A QuestionId-based split produced overly optimistic estimates with a large validation/leaderboard gap; GroupKFold on SubjectId was overly pessimistic; the author settled on GroupKFold on ConstructId, which gave a narrow validation/leaderboard gap and correlation up to ~0.62 in the public LB score range. During development, models were trained on folds 1-4 and validated on fold 0; synthetic data was marked as fold 99 and always included in training; final models were full fits on the entire dataset with the same development hyperparameters.
+  source_ids:
+    - source-eedi-1st-writeup
+    - source-eedi-1st-code
+techniques:
+  - transformer
+  - parameter-efficient-fine-tuning
+  - knowledge-distillation
+  - pseudo-labeling
+  - training-augmentation
+resources:
+  - id: training
+    scope: training
+    hardware_class: multi-gpu
+    accelerator_model: NVIDIA H100 (SMX 80GB or NVL 94GB)
+    accelerator_count: 2
+    vram_gb_per_device: 80
+    ram_gb: 256
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: resources-training-01
+  - id: inference
+    scope: inference
+    hardware_class: multi-gpu
+    accelerator_model: NVIDIA T4
+    accelerator_count: 2
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: 0.42
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: resources-inference-01
+reproducibility:
+  code_url: https://github.com/rbiswasfc/eedi-mining-misconceptions
+  code_revision: ac1e00d1e0b9d7eea3606a8c6f7aa814f7022e99
+  status: code-available
+  reproduction_ids: []
+  notes: Training repository (MIT license) inspected as text at the pinned commit on 2026-12-06 via the GitHub API and raw.githubusercontent.com; not executed. No competition data, author datasets, or model weights were downloaded. The README documents the rented vast.ai environment (2x H100), the Docker/accelerate training setup, per-stage training scripts, synthetic-data generation and judging scripts, and AutoAWQ quantization with task-specific calibration datasets; it names ten author-hosted Kaggle datasets across stages. The pinned inference notebook's private score matches the leaderboard, but its cells were client-rendered and not inspected. All ablation deltas are author-reported private leaderboard values; nothing in this review reproduces them.
+claims:
+  - id: approach-01
+    statement: >-
+      The system is a four-step retrieve-and-rerank pipeline: retrieval keeps the top 32 candidates plus up to 32 more above a dynamic threshold (top candidate similarity minus a constant); a fine-tuned Qwen2.5-14B pointwise ranker shortlists top 8; a fine-tuned Qwen2.5-32B pointwise ranker narrows to top 5; a fine-tuned Qwen2.5-72B listwise ranker finalizes the top 5. The final 25 predictions combine 72B ranks 1-5, 32B ranks 6-8, and 14B ranks 9-25.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 3 Pipeline (steps and final-25 assembly)"
+        support_summary: Verbatim pipeline description and final-25 composition.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported pipeline description; the pipeline structure itself is not ablated.
+    limitations: The pipeline diagram image itself was not readable in the rendered snapshot; the text description was used.
+  - id: data-synthetic-01
+    statement: >-
+      Training mixed 1.8k competition MCQs with synthetic MCQs. Synthetic data was generated in groups: questions were clustered by misconception co-occurrence, Claude 3.5 Sonnet generated 5 MCQs per cluster using a refined prompt with 4-5 reference examples (built with Anthropic's metaprompt tool), and a GPT-4o LLM-as-judge scored outputs 0-10 for curation. New external misconceptions were kept after string normalization and thenlper/gte-base similarity matching (merge at 0.995; remove at 0.95-0.995). The final released dataset contains 1.8k competition + 10.6k generated MCQs over 4,791 misconceptions.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 4 Data, 4.1 Synthetic Data (generation, curation, dedup) and 4.1.3 (dataset stats)"
+        support_summary: Generation pipeline, judge curation, dedup thresholds, and final dataset counts.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Generation and judging required Claude 3.5 Sonnet and GPT-4o API access.
+    limitations: The synthetic generation prompts and the co-occurrence clustering implementation are referenced via an external gist and the author's datasets; the full generation code was not independently audited.
+  - id: cot-01
+    statement: >-
+      Chain-of-thought was distilled from Claude 3.5 Sonnet: given the question, correct answer, an incorrect answer, and the ground-truth plus related misconceptions, Sonnet produced thought processes; Qwen2.5-Math-7B/14B/32B reasoners were fine-tuned on them. At ranker inference the misconception label is omitted from the input so the reasoner must infer it. Generation used vllm with temperature 0.7, top_p 0.8, repetition penalty 1.0, max tokens 256.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 4.2 Chain of Thought Distillation"
+        support_summary: Distillation setup, reasoner models, inference-time label omission, and sampling parameters.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Distillation required Claude 3.5 Sonnet API access.
+    limitations: The CoT datasets (eedi-cot-sonnet-6k and a competition-specific set) are author-hosted; contents not audited.
+  - id: validation-01
+    statement: The author rejected a QuestionId-based split as too optimistic and GroupKFold on SubjectId as too pessimistic, settling on GroupKFold on ConstructId (narrow validation/leaderboard gap, correlation up to ~0.62 in the public LB range). Development trained folds 1-4 and validated fold 0; synthetic data was fold 99 and always trained on; final models were full fits.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 5 Train-Validation Split"
+        support_summary: Split comparison, fold assignment, synthetic-data fold, and full-fit policy.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Development-stage protocol; final submitted models were full fits.
+    limitations: Fold-level scores were not tabulated in the readable text; only the gap/correlation characterization is reported.
+  - id: retriever-01
+    statement: Embedders were fine-tuned with MultipleNegativesRankingLoss (FlagEmbedding codebase), LoRA r=64 alpha=128 on all linear layers, learning rates 1e-5 (A) / 5e-5 (B), batch 128, 12 epochs, temperature 0.01, and one demonstration per misconception per batch to avoid in-batch-negative label noise. The author tracked map@25 and recall@32 but prioritized recall@32, choosing the high-recall Qwen2.5-14B encoder (Model 3) over the best map@25 encoder (Model 4) and excluding the BGE encoder (Model 2); hard negatives and re-ranker-score distillation improved map@25 but not recall@32.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 6 Retrievers (loss, LoRA settings, batch design, model selection rationale)"
+        support_summary: Training configuration and the recall-first selection logic.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The 14B encoder was pretrained on all synthetic data before curation.
+    limitations: Individual model scores (Models 1-4) are shown only in an unreadable image; only the selection rationale is text-verified.
+  - id: ranker-pointwise-01
+    statement: The 14B pointwise ranker scores each candidate misconception as a Yes/No logit difference against the question and incorrect answer, trained with cross-entropy on one positive plus batch_size-1 negative misconceptions per question-answer pair, LoRA r=64 alpha=128 on all linear layers with the lm_head frozen.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 6 Re-rankers (pointwise ranker training)"
+        support_summary: Scoring head, loss, negative sampling, and LoRA configuration.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Training configuration for the 14B pointwise ranker stage.
+    limitations: No ablation of the Yes/No scoring head against alternative ranking objectives is reported.
+  - id: ablation-fewshot-01
+    statement: Adding 0-2 few-shot reference misconception examples to ranker training inputs (and 1-2 at inference) raised the 14B ranker's private LB score from 0.495 to 0.531 (+0.036); at that point only competition data was used for training.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 6.1 Ablations (few-shot step)"
+        support_summary: Author-reported ablation with before/after private LB scores.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported private leaderboard measurement.
+    limitations: Not independently reproduced.
+  - id: ablation-distillation-01
+    statement: Pseudo-labelling synthetic examples with two pointwise 72B teachers (Qwen2.5-Math-72B and Qwen2.5-72B, each fine-tuned on the competition dataset only) and retraining the 14B reranker on competition plus pseudo-labeled data raised private LB from 0.531 to 0.575 (+0.044).
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 6.1 Ablations (pseudo-labelling step)"
+        support_summary: Author-reported ablation with teacher models and score change.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported private leaderboard measurement.
+    limitations: Not independently reproduced.
+  - id: ablation-negative-ratio-01
+    statement: Raising negatives per positive from 16 to 24 and doubling the number of synthetic examples raised the 14B reranker's private LB from 0.575 to 0.596 (+0.021).
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 6.1 Ablations (negative-ratio and synthetic-scaling step)"
+        support_summary: Author-reported combined ablation step.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported private leaderboard measurement; two changes applied together.
+    limitations: The two modifications are not individually separated in the author's report.
+  - id: ablation-cot-01
+    statement: Adding CoTs from the fine-tuned Qwen2.5-14B reasoner to 50% of training inputs (the rest without, so the model uses external reasoning when available) raised private LB from 0.596 to 0.615 (+0.019).
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 6.1 Ablations (CoT step)"
+        support_summary: Author-reported ablation with score change.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported private leaderboard measurement.
+    limitations: Not independently reproduced.
+  - id: ranker-32b-01
+    statement: A Qwen2.5-32B pointwise ranker trained exactly like the 14B (different seed) reached validation 0.663 vs 0.646 for the 14B, processed the top 8 down to top 5, and raised private LB from 0.615 to 0.625 (+0.010).
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 6.2 32B ranker"
+        support_summary: Validation comparison and score change.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported private leaderboard measurement.
+    limitations: Not independently reproduced.
+  - id: ranker-72b-01
+    statement: The Qwen2.5-72B listwise ranker saw all top-5 candidates plus CoTs from the 7B/14B/32B reasoners and up to 5 reference examples in one context; it had the best validation MAP@5 (0.661) and raised private LB from 0.625 to 0.638 (+0.013). Position-bias test-time augmentation (shuffling candidate order) was not run due to time constraints.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 6.3 72B listwise ranker"
+        support_summary: Input construction, validation MAP@5, score change, and unrun TTA.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported private leaderboard measurement.
+    limitations: Candidate-position-bias mitigation remains untested in the reported system.
+  - id: quantization-01
+    statement: Fine-tuned rankers were quantized with AutoAWQ using task-specific calibration datasets per model to mitigate degradation; the author tested calibration-dataset impact on a 32B reranker (results shown only in an unreadable image).
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 6.4 Quantization"
+        support_summary: Quantization method and calibration practice.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Applied to the fine-tuned rankers before submission.
+    limitations: The calibration-impact results are image-only and were not verifiable.
+  - id: final-result-01
+    statement: The final system scored 0.63881 on the private leaderboard, rank 1 of 1,446 teams; the pinned inference notebook displays the same private score with a 25m 15s runtime on 2x T4 GPUs.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-official-leaderboard
+        locator: "Final leaderboard rank 1 row (MTH 101, 0.63881)"
+        support_summary: Official final private score and rank.
+      - source_id: source-eedi-1st-inference-notebook
+        locator: "Notebook metadata (Private Score 0.63881, Runtime 25m 15s, GPU T4 x2)"
+        support_summary: Pinned notebook corroborates the score and documents inference compute.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Official final private leaderboard entry; the pinned notebook displays the same score.
+    limitations: Cell-level notebook code was not inspected; the score is page metadata.
+  - id: encoder-only-01
+    statement: The best encoder-only submission (retriever ensemble Model 1 + Model 2 + Model 4) scored 0.524 on the public and 0.475 on the private leaderboard, before the staged LLM rankers were added.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 6 Retrievers (encoder-only submission scores)"
+        support_summary: Author-reported public/private scores for the encoder-only baseline.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported leaderboard measurements.
+    limitations: Not independently reproduced.
+  - id: resources-training-01
+    statement: Training ran on rented vast.ai instances with 2x NVIDIA H100 (SMX 80GB or NVL 94GB), a Xeon Gold 6448Y 32-vCPU host, 256 GB RAM and 512 GB disk, using a pytorch 2.4.0 CUDA 12.4 cuDNN 9 Docker image, flash-attn, and accelerate DDP over both GPUs in bf16; the 32B pointwise ranker required the 2x H100 NVL setup.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-code
+        locator: "README (rented compute, Docker environment, training instructions)"
+        support_summary: Documented training hardware and environment.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Rented-instance configuration as documented in the repository README.
+    limitations: Rental cost and total GPU hours are not stated in the inspected sources.
+  - id: resources-inference-01
+    statement: The pinned inference notebook ran 25m 15s on 2x NVIDIA T4 GPUs, well inside the competition's 9-hour GPU notebook limit, using vLLM 0.6.3.post1 wheels and AWQ-quantized model inputs.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-inference-notebook
+        locator: "Notebook metadata (Runtime 25m 15s, GPU T4 x2, wheels and model inputs)"
+        support_summary: Documented inference runtime and hardware.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Pinned notebook version's Kaggle-measured runtime.
+    limitations: Cell-level code was not inspected; runtime is page metadata.
+  - id: unsuccessful-qwq-01
+    statement: Fine-tuning Qwen/QwQ-32B-Preview with the same steps used for Qwen2.5-32B produced worse results; the author concluded QwQ likely needs additional research to use properly.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 6.5 What didn't work"
+        support_summary: Author-reported failed backbone swap.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Naive port of the Qwen2.5-32B recipe; no QwQ-specific tuning attempted."
+    limitations: No scores reported for the QwQ attempt.
+  - id: unsuccessful-mergekit-01
+    statement: A model-merging strategy following the "Continuous Fine-tuning Without Loss Using Lora and Mergekit" document did not work for this team's rankers.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 6.5 What didn't work"
+        support_summary: Author-reported failed merging strategy.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Merging attempted on the team's fine-tuned rankers; the referenced document's exact procedure was not inspected here.
+    limitations: No scores reported. Notably, the efficiency-track winner used mergekit SLERP successfully on embedders (see solution-eedi-efficiency-1st), so this failure is team- and stage-specific, not a general verdict on merging.
+  - id: unsuccessful-retriever-01
+    statement: >-
+      Four retriever improvements failed to help: iterative hard-negative mining, increasing effective batch size via cross-device negatives, custom batching that kept same-SubjectId pairs together, and converting LLM retrievers to bi-directional encoders in the style of nvidia/NV-Embed-v2.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-1st-writeup
+        locator: "Section 6 Retrievers (failed strategies list)"
+        support_summary: Author-reported list of unsuccessful retriever experiments.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Attempted during retriever development; the author does not report which metric each failure affected.
+    limitations: No quantitative results reported for the failed variants.
+unsuccessful_attempts:
+  - description: QwQ-32B-Preview fine-tuned with the Qwen2.5-32B recipe
+    claim_id: unsuccessful-qwq-01
+    conditions: Naive recipe port; worse results; no further tuning reported.
+  - description: mergekit model-merging strategy for the rankers
+    claim_id: unsuccessful-mergekit-01
+    conditions: Following an external merging document; did not work for this team.
+  - description: Retriever variants (iterative hard-negative mining, cross-device negatives, SubjectId batching, NV-Embed-style bidirectional conversion)
+    claim_id: unsuccessful-retriever-01
+    conditions: None improved the retrieval pipeline beyond the final configuration.
+transfer_limits:
+  - "Compute span: training used rented 2x H100 instances and the final pipeline serves 14B/32B/72B rankers (AWQ-quantized) inside a 9-hour GPU notebook; the reported ablation deltas are not evidence that smaller budgets reach similar scores."
+  - "Data access: the synthetic-data recipe depends on Claude 3.5 Sonnet and GPT-4o API access for generation, LLM-as-judge curation, and CoT distillation; without those APIs the training-data recipe is not reproducible as described."
+  - "Score provenance: every ablation delta (the 0.495 -> 0.638 private-LB chain) is author-reported; nothing in this guide reproduces them, and the final 0.63881 comes from the official leaderboard and the author's notebook metadata."
+  - "Validation scope: development CV used GroupKFold on ConstructId with synthetic data always in training (fold 99), and final models were full fits, so CV numbers describe fold models rather than the submitted system; cross-team CV comparisons may be contaminated because top teams' synthetic training scopes overlap in method and partly in source data."
+  - "Team voice: the write-up is single-authored in voice (GitHub rbiswasfc / Kaggle conjuring92); the leaderboard team MTH 101 has five members who are not identified in the inspected sources."

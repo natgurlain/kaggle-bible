@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-eedi-efficiency-lb-notebook
+title: "Eedi Efficiency Leaderboard notebook (inversion) — efficiency-track standings"
+url: "https://www.kaggle.com/code/inversion/eedi-efficiency-lb"
+kind: code
+authors:
+  - "inversion (Kaggle notebook author); competition-organized leaderboard artifact"
+published_at: "2024-12-19"
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle notebook "Eedi - Efficiency LB" by inversion, the Efficiency
+  Leaderboard artifact linked from the official overview's Efficiency Prize
+  Evaluation section ("updated daily with the public efficiency score of each
+  team during the competition, and later updated with the private efficiency
+  scores after verification"). Inspected on 2026-12-06 through the r.jina.ai
+  rendering proxy. Verified page metadata: published 2024-12-19T18:00:44Z,
+  14,236 views, Apache 2.0, gold-medal notebook. The standings table itself is
+  client-rendered and did not appear in the snapshot, so no efficiency-track
+  ranks or scores could be read from it; the comments section was readable.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  Readable comments corroborate the track's mechanics: a commenter (dipamc77)
+  notes "score is 0.283 on public LB" and asks why a submission is not in the
+  top 100, and another replies that the score "uses a combination of time
+  taken to run and test data score", consistent with the overview's
+  runtime-weighted efficiency formula. Per the overview, the live notebook
+  shows ranks only (not scores) while the competition is active. Because the
+  standings table could not be read in this review, the Efficiency Track 1st
+  place rank recorded in the solution record rests on the author's write-up
+  (author-report basis), not on this artifact; this is recorded as a gap in
+  the guide.

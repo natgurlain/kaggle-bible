@@ -1,0 +1,40 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-eedi-efficiency-notebook
+title: "Efficiency-track pinned inference notebook — Qwen0.5 Sentence model (scriptVersionId 212466703)"
+url: "https://www.kaggle.com/code/dipamc77/qwen0-5-sentence-model?scriptVersionId=212466703"
+kind: code
+authors:
+  - "Dipam Chakraborty (Kaggle: dipamc77)"
+published_at: "2024-12-11"
+accessed_at: "2026-12-06"
+revision: "scriptVersionId 212466703"
+locator_notes: >-
+  Kaggle notebook page "Qwen0.5 Sentence model" by Dipam Chakraborty (dipamc77),
+  the inference code linked from the Efficiency Track write-up ("Inference Code
+  shared here"). Inspected on 2026-12-06 through the r.jina.ai rendering proxy.
+  Verified page metadata: published 2024-12-11T09:36:45Z; 641 views; noted as
+  "Copied from private notebook (+131,-268)"; Runtime 1m 14s; logs show a
+  "74.0 second run - successful"; inputs are the competition, one dataset marked
+  "[Dataset no longer available]", one "[Private Dataset]", and "hf-libraries",
+  plus model "merge_0p5_r50_b64_3xslerp"; displayed Private Score 0.32362 and
+  Best Score 0.32362 (V8); license Apache 2.0; language Python. The notebook's
+  source cells are client-rendered and were not readable in the snapshot; the
+  claim content is limited to the page metadata above.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  The pinned merged model artifact is named "merge_0p5_r50_b64_3xslerp", which
+  corroborates the write-up's statement that the best private result came from a
+  3-way SLERP merge (the write-up also describes a 6-model / 4-step merge
+  schedule; the reviewed sources do not fully reconcile the two counts). The
+  displayed private score 0.32362 is on the MAP@25 scale and is consistent with
+  the write-up's author-reported merging numbers (public LB 0.305 -> 0.330).
+  Two discrepancies are recorded rather than resolved: (1) the notebook's
+  Kaggle-measured 74.0-second run versus the write-up's "~14 minutes with prefix
+  caching" / "~30 minutes for a single ~400M embedder"; and (2) one input
+  dataset is marked "no longer available" and another is private, so the pinned
+  notebook's inputs are not fully restorable. The efficiency track is ranked by
+  a separate runtime-weighted metric, so this MAP@25-scale score is not
+  comparable to main-track leaderboard ranks.

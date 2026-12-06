@@ -1,0 +1,183 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-eedi-efficiency-1st
+status: draft
+title: Efficiency-track first-place Eedi solution - Qwen2.5-0.5B embedder with prefix caching and SLERP model merging
+summary: Dipam Chakraborty's Efficiency Track submission fine-tuned Qwen2.5-0.5B-Instruct as a single sentence embedder on competition data plus synthetic data for missing concepts, exploited decoder-only prefix caching so the shared question/subject/construct context is computed once per question across the three answer choices (~30 min to ~14 min), cached misconception embeddings, and then merged six full fine-tunes with mergekit SLERP over four merge steps (public LB 0.305 -> 0.330 for a two-model merge), reaching a pinned-notebook private MAP@25 of 0.32362 in a 74-second CPU run. The Efficiency Prize is ranked by a separate runtime-weighted metric, so this rank is not comparable to main-track leaderboard ranks.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-eedi-mining-misconceptions-in-mathematics
+team: Dipam Chakraborty (individual; the author's main-track entry was a 2-member team)
+authors:
+  - "Dipam Chakraborty (Kaggle: dipamc77)"
+source_ids:
+  - source-eedi-efficiency-writeup
+  - source-eedi-efficiency-notebook
+  - source-eedi-official-leaderboard
+rank:
+  value: 1
+  basis: author-report
+  source_id: source-eedi-efficiency-writeup
+scores:
+  - metric_id: map-at-25
+    value: 0.32362
+    split: private-lb
+    configuration: Private score displayed on the pinned inference notebook (scriptVersionId 212466703, merged model merge_0p5_r50_b64_3xslerp); the notebook logs a 74.0-second successful run. This is the submission's MAP@25 on the main metric, not the efficiency score; the Efficiency Prize itself is ranked by the separate runtime-weighted metric and its final standings could not be read in the inspected snapshot.
+    fold_summary: null
+    claim_id: score-01
+  - metric_id: map-at-25
+    value: 0.33
+    split: public-lb
+    configuration: Author-reported public leaderboard after merging just two of the fine-tuned embedders (up from 0.305); part of the merge-curve tuning that also produced the author's CV-overfitting caveat.
+    fold_summary: null
+    claim_id: merging-01
+validation:
+  strategy: null
+  details: No fold protocol is documented for the efficiency submission in the inspected sources. The author reports tuning the merge schedule by watching CV and public-LB curves ("CV and Public LB both improved after 4 merges, but the best Private LB came from 3 merges") and warns that merge-curve tuning risks overfitting CV. The author's separate main-track work used cross-validation that kept different-LLM synthetic datasets in separate train/validation splits, but that protocol is not stated to apply to the efficiency submission. Training hardware, fold structure, and hyperparameters for the 0.5B full fine-tunes are not documented in the write-up.
+  source_ids:
+    - source-eedi-efficiency-writeup
+techniques:
+  - transformer
+  - training-augmentation
+resources:
+  - id: training
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+  - id: inference
+    scope: inference
+    hardware_class: cpu-only
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: 0.02
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: resources-inference-01
+reproducibility:
+  code_url: https://www.kaggle.com/code/dipamc77/qwen0-5-sentence-model?scriptVersionId=212466703
+  code_revision: scriptVersionId 212466703 (published 2024-12-11)
+  status: partial
+  reproduction_ids: []
+  notes: No standalone training repository appears in the inspected sources; the pinned Kaggle notebook is the only published code artifact and its cells are client-rendered, so only page metadata (runtime, inputs, model name, private score, Apache 2.0 license) was verified on 2026-12-06. The notebook inputs include one dataset marked "[Dataset no longer available]" and one "[Private Dataset]", so inputs are not fully restorable. The write-up's merged-model description (six models, four merge steps) and the artifact name (merge_0p5_r50_b64_3xslerp, suggesting a 3-way SLERP) are not fully reconciled in the inspected sources; the author's note that the best private LB came from 3 merges is consistent with the artifact name. Not executed; not reproduced.
+claims:
+  - id: approach-01
+    statement: >-
+      The efficiency submission used a single Qwen2.5-0.5B-Instruct sentence embedder (full fine-tune) trained on competition data plus "good quality synthetic data on missing concepts". Switching from encoder-only models to the decoder-only Qwen2.5-0.5B allowed prefix caching: the question/subject/construct context is shared across the three answer choices of a question, so the KV cache is reused, cutting runtime from about 30 minutes (single ~400M-embedding-model approach) to about 14 minutes; misconception embeddings were also cached.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-efficiency-writeup
+        locator: "Efficiency Track Time/Score Tradeoff; Score/Time improvement ideas"
+        support_summary: Model choice, prefix/KV-cache reuse rationale, and reported runtime changes.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The write-up's synthetic-data generation protocol for "missing concepts" is referenced but not described in detail.
+    limitations: Runtime figures are author-reported estimates; see score-01 for the pinned notebook's measured 74.0-second run.
+  - id: merging-01
+    statement: The final submission merged six full fine-tunes of Qwen2.5-0.5B-Instruct with mergekit SLERP over four merge steps; merging just two models raised the public leaderboard from 0.305 to 0.330. The author had to hack mergekit because its configs were built for text-generation models.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-efficiency-writeup
+        locator: "Main idea - Model merging"
+        support_summary: Merge schedule, two-model public-LB gain, and mergekit adaptation.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: All merged models are full fine-tunes of the same base (Qwen2.5-0.5B-Instruct).
+    limitations: The merge procedure is described qualitatively; per-step scores beyond the two-model example are not tabulated in readable text.
+  - id: caveats-01
+    statement: >-
+      The author documents two merging caveats: merging only works well between similarly performing models (when merging with the base model, weight the fine-tuned side more), and tuning the merge schedule against CV/public-LB curves risks overfitting - CV and public LB kept improving through four merges while the best private LB came from three.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-efficiency-writeup
+        locator: "Main idea - Model merging (caveats)"
+        support_summary: Author-stated failure modes of merge-curve tuning.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-stated caveats from merge-curve tuning experience.
+    limitations: The author also states he "got a bit too lucky with the merging solution".
+  - id: score-01
+    statement: The pinned notebook (scriptVersionId 212466703) displays private score 0.32362 (also its best score, V8) and logs a 74.0-second successful run using merged model merge_0p5_r50_b64_3xslerp. The author's trade-off analysis assumes a private-LB maximum near 0.6 and a baseline near 0, yielding roughly 9 minutes of additional runtime per 0.01 MAP@25 improvement.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-efficiency-notebook
+        locator: "Notebook metadata (Private Score 0.32362, Best Score 0.32362 V8, logs '74.0 second run - successful', model merge_0p5_r50_b64_3xslerp)"
+        support_summary: Pinned artifact's displayed score and measured runtime.
+      - source_id: source-eedi-efficiency-writeup
+        locator: "Efficiency Track Time/Score Tradeoff"
+        support_summary: Author's runtime-vs-score trade-off arithmetic.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The 0.32362 figure is the submission's MAP@25, not the efficiency score.
+    limitations: The reviewed sources do not reconcile the notebook's 74.0-second run with the write-up's ~14-minute prefix-caching figure; the notebook runtime may reflect a later or partial re-run.
+  - id: tradeoff-01
+    statement: The author assessed that a ~400M reranker would improve the score but was too slow for the track's time/score trade-off, that smaller rerankers would not improve enough, that a shared-model reranker idea was not implemented for lack of time, and that CPU-side optimizations (OpenVINO) were not tried; he stuck to FP32 on CPU because FP16/BF16 were slower there.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-efficiency-writeup
+        locator: "Score/Time improvement ideas"
+        support_summary: Author's assessments of reranking and CPU-optimization options.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Assessments, not benchmarked results.
+    limitations: No quantitative reranker measurements are reported in the readable text.
+  - id: main-track-01
+    statement: The same author's separate main-track entry (rank 33, private MAP@25 0.52670) used a 32B embedder with CachedMultipleNegativesRankingLoss on a single GPU, a 32B pointwise binary-classifier reranker over the top 5, and a 32B listwise reranker over the top 2 (with positional-bias concerns), all LoRA; experiments mostly ran on 7B with 32B models trained in the final two days; synthetic misconceptions came from Claude-3.5-Sonnet and GPT-4o with GPT-4o filtering, and CV kept different-LLM datasets in separate splits; CoT as model input gave no big gain.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-efficiency-writeup
+        locator: "33rd Place solution on main track"
+        support_summary: Author's description of his distinct main-track pipeline.
+      - source_id: source-eedi-official-leaderboard
+        locator: "Final leaderboard rank 33 row (Dipam Chakraborty, 0.52670, silver)"
+        support_summary: Official score and rank for the main-track entry.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: This is a different submission from the efficiency entry; it is recorded here only to document the author's separate work and the score gap between tracks.
+    limitations: The main-track entry has its own validation protocol not detailed in the write-up.
+  - id: postcomp-01
+    statement: After the competition, the author found that SLERP-merging 7B LoRA adapters required merge_and_unload first and yielded only small gains over the 0.5B approach; he also opined that the efficiency-track metric favored runtime over score and that the track awarded no medals.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-efficiency-writeup
+        locator: "Some more learnings on merging; Personal opinions on Efficiency track"
+        support_summary: Post-competition merging experiment and author opinions.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Post-competition experimentation, outside the prize period.
+    limitations: Opinions are the author's personal assessment, not host statements.
+  - id: resources-inference-01
+    statement: The pinned notebook's Kaggle-measured run took 74.0 seconds ("74.0 second run - successful"); the Efficiency Prize is CPU-only by rule, and the author reports staying on FP32 CPU inference.
+    kind: source-reported
+    evidence:
+      - source_id: source-eedi-efficiency-notebook
+        locator: "Notebook metadata (Runtime 1m 14s; logs '74.0 second run - successful')"
+        support_summary: Measured notebook runtime.
+      - source_id: source-eedi-efficiency-writeup
+        locator: "Score/Time improvement ideas (FP32 on CPU)"
+        support_summary: Author's CPU precision choice.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The CPU-only eligibility requirement is stated on the official overview's Efficiency Prize Evaluation section.
+    limitations: wall_hours 0.02 approximates the 74.0-second run; the relationship between this run and the competition's RuntimeSeconds measurement is not documented in the inspected sources.
+unsuccessful_attempts:
+  - description: ~400M reranker for the efficiency submission
+    claim_id: tradeoff-01
+    conditions: Assessed as improving score but too slow for the track's time/score trade-off; not part of the final submission.
+  - description: SLERP-merging 7B LoRA adapters (post-competition experiment)
+    claim_id: postcomp-01
+    conditions: Required merge_and_unload first; produced only small gains over the 0.5B approach.
+transfer_limits:
+  - "Separate-metric non-comparability: the Efficiency Prize is ranked by a runtime-weighted score (Efficiency = MAP@25 / (Base - max MAP@25) + RuntimeSeconds / 32400, minimized, per the official overview) on CPU-only finalist submissions, not by the main-track MAP@25 leaderboard; efficiency-track ranks and prizes are separate, and scores or ranks across the two tracks are not comparable. The same author's main-track entry (rank 33, MAP@25 0.52670) versus this efficiency submission (MAP@25 0.32362) illustrates the gap."
+  - "Merge gains are author-reported and hit-and-trial: the SLERP schedule was tuned against CV/public-LB curves without a documented protocol, the author warns the tuning overfit CV (best private LB from 3 merges while curves kept improving through 4), and the artifact name (merge_0p5_r50_b64_3xslerp) versus the write-up's six-model/four-step description is not reconciled in the inspected sources."
+  - "Training details undocumented: the write-up does not state the training hardware, fold structure, or hyperparameters for the 0.5B full fine-tunes, and its \"good quality synthetic data on missing concepts\" is referenced without a generation protocol."
+  - "Runtime figures differ by version: the write-up reports ~30 minutes for the single-embedder approach and ~14 minutes with prefix caching, while the pinned notebook logs a 74.0-second run; the inspected sources do not explain the difference."
+  - "Rank provenance: efficiency-track 1st place is author-reported (write-up title and body); the official Efficiency Leaderboard notebook's standings table could not be read in the inspected snapshot, so no official efficiency standings corroborate the rank."
