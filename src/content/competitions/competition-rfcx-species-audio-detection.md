@@ -53,16 +53,22 @@ metrics:
     direction: maximize
     aggregation: >-
       Machine-imported inventory metadata records
-      WeightedLabelRankingAveragePrecision, maximized; the official overview's
-      Evaluation subsection did not render in the three inspected fetches on
-      2026-12-06, so the precise formula and weighting are not documented in
-      the reviewed sources. The 9th-place author describes the metric as
-      essentially row-wise AUC per test sample — each row a recording, each
-      column a species probability — which is why per-species probability
-      calibration to the test distribution dominates; the 1st-place team's
-      post-processing treated the average number of labels per row as 3 (range
-      1–8 per the hosts' paper). The acronym is spelled WLRLAP in the inventory
-      and LWLRAP in the 1st-place write-up.
+      WeightedLabelRankingAveragePrecision, maximized, and Kaggle's official
+      competition API catalog describes LRAP as "the average over each ground
+      truth label assigned to each sample, of the ratio of true vs. total
+      labels with lower score" — documented reviewed-source text. The official
+      overview's Evaluation subsection was absent from all authoring-time and
+      content-pass fetches; the exact-head reviewer reported it rendered at
+      review time a fuller definition (a "label-weighted label-ranking average
+      precision", "a generalization of the mean reciprocal rank measure",
+      weighted by the number of ground truth labels), but that text could not
+      be re-rendered during the content pass. The 9th-place author describes
+      the metric as essentially row-wise AUC per test sample — each row a
+      recording, each column a species probability — which is why per-species
+      probability calibration to the test distribution dominates; the 1st-place
+      team's post-processing treated the average number of labels per row as 3
+      (range 1–8 per the hosts' paper). The acronym is spelled WLRLAP in the
+      inventory and LWLRAP in the 1st-place write-up.
     source_id: source-rfcx-meta-inventory
 solution_ids:
   - solution-rfcx-1st
@@ -620,7 +626,7 @@ Rainforest Connection Species Audio Detection (Kaggle id 21669, November 2020 �
 
 ## Evidence summary
 
-Five independent top-team write-ups were inspected live on 2026-12-06 (ranks 1, 2, 3, 4, 9). The 1st-place pipeline is a ~120-model bag of hard-label (time-aware masked BCE, frequency-only pooling) and weak-label (recording-level, noisy-student pseudo-labels) mel-spectrogram CNNs, with per-species linear/power scaling toward a test distribution recovered by LB probing and the hosts' paper; it scored private 0.98189. The 9th-place pipeline is a single-stage EfficientNetB2 with masked BCE over concatenated TP/FP crops, whose odds-scaling post-processing alone contributed +0.037 private (0.926 → 0.963, isolated); it scored private 0.96306. Context accounts: 2nd place ran 4–10 rounds of confirmation-bias-aware pseudo-labeling to 0.96x and documented a validation trap (local AUC 0.999 → 0.95 leaderboard); 3rd place hand-labeled the whole train_tp.csv (~1.3k ids) and added a licensed external frog dataset; 4th place used class multipliers for species 3/18 across three pseudo-label stages. Known gaps: the official Evaluation subsection never rendered, the rendered leaderboard omitted ranks 1–4 (top standings come from the leaderboard API), the hand-labeling permission statement in discussion 197735 was not visible in its render, and the Dryad license field did not render. The bounded lesson is stated in its own section below: under unusable validation and a row-wise ranking metric, align submissions to the metric and the estimated test distribution before adding model capacity — and state the distribution assumptions explicitly.
+Five independent top-team write-ups were inspected live on 2026-12-06 (ranks 1, 2, 3, 4, 9). The 1st-place pipeline is a ~120-model bag of hard-label (time-aware masked BCE, frequency-only pooling) and weak-label (recording-level, noisy-student pseudo-labels) mel-spectrogram CNNs, with per-species linear/power scaling toward a test distribution recovered by LB probing and the hosts' paper; it scored private 0.98189. The 9th-place pipeline is a single-stage EfficientNetB2 with masked BCE over concatenated TP/FP crops, whose odds-scaling post-processing alone contributed +0.037 private (0.926 → 0.963, isolated); it scored private 0.96306. Context accounts: 2nd place ran 4–10 rounds of confirmation-bias-aware pseudo-labeling to 0.96x and documented a validation trap (local AUC 0.999 → 0.95 leaderboard); 3rd place hand-labeled the whole train_tp.csv (~1.3k ids) and added a licensed external frog dataset; 4th place used class multipliers for species 3/18 across three pseudo-label stages. Known gaps: the official overview's Evaluation subsection was absent from all authoring-time and content-pass fetches, though the exact-head reviewer reported it rendered at review time (the metric's behavior is anchored by the official competition API's LRAP catalog description as documented reviewed-source text); the rendered leaderboard omitted ranks 1–4 (top standings come from the leaderboard API's teams array); the hand-labeling permission statement in discussion 197735 was not visible in its render; and the Dryad license now renders CC0, corroborating the 3rd-place team's author-reported licensing check. The bounded lesson is stated in its own section below: under unusable validation and a row-wise ranking metric, align submissions to the metric and the estimated test distribution before adding model capacity — and state the distribution assumptions explicitly.
 
 ## Problem, data, and evaluation
 

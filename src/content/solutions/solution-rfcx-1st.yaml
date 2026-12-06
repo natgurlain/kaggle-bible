@@ -275,7 +275,7 @@ claims:
     evidence:
       - source_id: source-rfcx-leaderboard-api
         locator: "privateLeaderboard; rank 1 row"
-        support_summary: The API private standings list rank 1 at 0.98189 (GOLD, inTheMoney), and overlapping ranks match the rendered leaderboard page exactly.
+        support_summary: The API private standings list rank 1 at 0.98189 (GOLD, inTheMoney), overlapping ranks match the rendered leaderboard page exactly, and the API's teams array names the rank-1 team as Watercooled with member display names.
       - source_id: source-rfcx-1st-writeup
         locator: Page title; signature "Christof, Pascal & Philipp"
         support_summary: The write-up is titled "1st place solution" and is the winning team's own account.
@@ -285,7 +285,7 @@ claims:
     supports_claim_refs:
       - competition-rfcx-species-audio-detection#leaderboard-01
     reproduction_ids: []
-    conditions: Final private leaderboard entry; the API does not name teams, so attribution is triangulated from the write-up badge and comment-thread rank labels.
+    conditions: Final private leaderboard entry; the leaderboard API's teams array names the rank-1 team (Watercooled) and its members directly, so attribution is confirmed rather than triangulated.
     limitations: A leaderboard row does not reproduce the pipeline or attribute the score to any component; the rendered page omitted the rank-1 row, so the API is the direct evidence.
 unsuccessful_attempts:
   - description: Bounding-box object detection on the training bounding boxes; reached >0.7 WLRLAP on full 60-second recordings in a simple CV setting but was not continued on smaller crops or other settings.

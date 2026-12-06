@@ -65,7 +65,11 @@ notes: >-
   leaderboard omitted the rank-1 row, and the comment thread of
   source-rfcx-9th-writeup labels Psi (philippsinger) "1st in this
   Competition", corroborating the team's placement. The write-up text is
-  signed "Christof, Pascal & Philipp" and links @christofhenkel and @ilu000;
-  the author list above uses the API-confirmed display names. The write-up
+  signed "Christof, Pascal & Philipp" and links @christofhenkel and @ilu000.
+  The author list above uses the leaderboard API's member display names rather
+  than that informal signature; the two are reconciled by Kaggle handle —
+  christofhenkel (API display name "Dieter", signature "Christof"), ilu000 (API
+  display name "Pascal Pfeiffer", signature "Pascal"), and philippsinger (API
+  display name "Psi", signature "Philipp"). The write-up
   links torchlibrosa as a dependency but publishes no training repository or
   models.
