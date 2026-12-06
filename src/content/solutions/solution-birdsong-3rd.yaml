@@ -1,0 +1,281 @@
+schema_version: 1
+id: solution-birdsong-3rd
+status: published
+title: Third-place Cornell Birdsong solution - ResNeXt/ResNeSt blend with external audio and no reliable validation
+summary: The five-person "Is this a Pigeon?" team trained ResNeXt/ResNeSt spectrogram classifiers with background-noise augmentation, a union-target modified mixup and confidence-based cropping, added external xeno-canto audio for their two strongest models, and finished 3rd with a single 5-fold ResNeXt50 (public 0.606 to private 0.675) while stating they had no reliable validation strategy.
+reviewed_by: review-birdsong subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
+competition_id: competition-birdsong-recognition
+team: Is this a Pigeon?
+authors:
+  - "Loulou (louise2001)"
+  - "Ulrich G. (ulrich07)"
+  - "kkiller (kneroma)"
+  - "Theo Viel (theoviel)"
+  - "Amed (amedprof)"
+source_ids:
+  - source-birdsong-3rd-writeup
+  - source-birdsong-3rd-code
+  - source-birdsong-3rd-notebook
+  - source-birdsong-3rd-backgrounds
+  - source-birdsong-3rd-external-audio
+  - source-birdsong-official-rules
+  - source-birdsong-official-leaderboard
+rank:
+  value: 3
+  basis: official-final-private
+  source_id: source-birdsong-official-leaderboard
+scores:
+  - metric_id: f-score-beta-micro
+    value: 0.675
+    split: private-lb
+    configuration: 5-fold ResNeXt50 trained with additional external audio; the team's best submission and final leaderboard score ("Our best submission is actually the 5-fold ResNext50 alone, which was quite unpredictable").
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: f-score-beta-micro
+    value: 0.606
+    split: public-lb
+    configuration: Same 5-fold ResNeXt50 with additional external audio, on the public leaderboard.
+    fold_summary: null
+    claim_id: model-scores-01
+  - metric_id: f-score-beta-micro
+    value: 0.661
+    split: private-lb
+    configuration: 5-fold ResNeXt101 trained with additional external audio; the team reports both ResNets overfit the public LB without it.
+    fold_summary: null
+    claim_id: model-scores-01
+  - metric_id: f-score-beta-micro
+    value: 0.606
+    split: public-lb
+    configuration: Same ResNeXt101 model on the public leaderboard.
+    fold_summary: null
+    claim_id: model-scores-01
+  - metric_id: f-score-beta-micro
+    value: 0.641
+    split: private-lb
+    configuration: 5-fold ResNeSt50 (fast variant) without additional external audio.
+    fold_summary: null
+    claim_id: model-scores-01
+  - metric_id: f-score-beta-micro
+    value: 0.612
+    split: public-lb
+    configuration: Same ResNeSt50 model on the public leaderboard.
+    fold_summary: null
+    claim_id: model-scores-01
+  - metric_id: f-score-beta-micro
+    value: 0.62
+    split: private-lb
+    configuration: 5-fold ResNeSt50 (fast variant) trained with improved confidence-based crops.
+    fold_summary: null
+    claim_id: model-scores-01
+  - metric_id: f-score-beta-micro
+    value: 0.617
+    split: public-lb
+    configuration: Same improved-crop ResNeSt50 model on the public leaderboard.
+    fold_summary: null
+    claim_id: model-scores-01
+  - metric_id: f-score-beta-micro
+    value: 0.66
+    split: private-lb
+    configuration: Private score displayed by the pinned inference notebook (theoviel/inference-theo, scriptVersionId 42527667) as rendered on 2026-12-06; differs from the 0.675 final standing, which the write-up attributes to the 5-fold ResNeXt50 submission. Recorded, not reconciled.
+    fold_summary: null
+    claim_id: inference-resource-01
+validation:
+  strategy: stratified-kfold
+  details: >-
+    Stratified 5 folds with the prediction made on the first 5 seconds of
+    the validation audio; out-of-fold confidence drove the improved-cropping
+    selection. The authors state "We had no reliable validation strategy" and
+    that "private LB was really a coinflip for us"; no grouping by recording
+    site or file is documented, and no validation set matched the soundscape
+    test conditions.
+  source_ids:
+    - source-birdsong-3rd-writeup
+    - source-birdsong-3rd-code
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - blending
+resources:
+  - id: training
+    scope: training
+    hardware_class: single-gpu
+    accelerator_model: NVIDIA 2080 Ti
+    accelerator_count: 1
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: hardware-01
+  - id: inference
+    scope: inference
+    hardware_class: single-gpu
+    accelerator_model: NVIDIA P100
+    accelerator_count: 1
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: inference-resource-01
+reproducibility:
+  code_url: https://github.com/TheoViel/kaggle_birdcall_identification
+  code_revision: 2de708b9871cf388f91b9b0a33e738a24cca565d
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    Training repository README inspected as text at the pinned commit on
+    2026-12-06; not executed. Repository is MIT licensed (GitHub API).
+    Trained weights are published as Kaggle datasets (theoviel/birds-cp-1,
+    birds-cp-2, birds-checkpoints-3) and the inference notebook (Apache 2.0)
+    is pinned at scriptVersionId 42527667; none were downloaded or run.
+    Reproducibility additionally depends on two participant-published
+    external datasets (ludovick/xenoexternalwav0-1 and
+    theoviel/bird-backgrounds) whose pages show no license metadata, so
+    reuse of those artifacts is disclosure- and availability-dependent.
+claims:
+  - id: external-data-01
+    statement: The team trained its two strongest models (ResNeXt50 and ResNeXt101) with additional external audio recordings from xeno-canto (ludovick/xenoexternalwav0 and xenoexternalwav1) and used the external background-noise dataset theoviel/bird-backgrounds for augmentation; the authors state "training with more data turned out to be the key" and report both ResNets overfit the public LB without the extra data.
+    kind: source-reported
+    evidence:
+      - source_id: source-birdsong-3rd-writeup
+        locator: Modeling; Data Augmentation
+        support_summary: The write-up attributes the key gain to additional audio recordings, describes the background-noise dataset contents, and notes the public-LB overfitting of the ResNets.
+      - source_id: source-birdsong-3rd-code
+        locator: README.md, Data; Modeling
+        support_summary: The README lists the xenoexternalwav extra samples (resampled at 32 kHz) and the background dataset, and marks the two ResNeXt models as trained with extra data.
+      - source_id: source-birdsong-official-rules
+        locator: External Data terms
+        support_summary: The rules required external data to be free to all participants and posted to the forum before the entry deadline, the compliance context for this usage.
+    supports_claim_refs:
+      - competition-birdsong-recognition#external-data-01
+    reproduction_ids: []
+    conditions: External data was rule-compliant per the rules page; the companion dataset xenoexternalwav1 was not separately inspected.
+    limitations: Reproducibility depends on the continued availability and licensing of the third-party datasets, whose pages show no license metadata.
+  - id: mixup-01
+    statement: The team used a modified mixup whose target is the union of the two mixed samples' targets (forcing the model to predict both), applied with probability 0.5 and beta parameter 5; a topic-author comment reply confirms the mixup is applied in spectrogram space.
+    kind: source-reported
+    evidence:
+      - source_id: source-birdsong-3rd-writeup
+        locator: Data Augmentation; topic-author comment reply
+        support_summary: The write-up defines the union-target mixup and its parameters; the author replies "Spectrogram space" to a reader question about where mixup is applied.
+      - source_id: source-birdsong-3rd-code
+        locator: README.md, Solution Overview
+        support_summary: The README lists modified mixup among the training augmentations.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Applied during training on spectrograms.
+    limitations: No ablation isolates the modified mixup's contribution; a different team (39th place) comments that mixup "didn't work well at the beginning" for him.
+  - id: cropping-01
+    statement: >-
+      The team improved crop selection with confidence-based cropping — crops
+      are chosen by out-of-fold confidence, defined as the probability of the
+      ground-truth class on the 5-second crop starting at time t, instead of
+      random selection; one ResNeSt50 variant used improved crops.
+    kind: source-reported
+    evidence:
+      - source_id: source-birdsong-3rd-writeup
+        locator: Data Augmentation (Improved cropping)
+        support_summary: The write-up defines the OOF-confidence crop score and its use for the improved-crop ResNeSt50 variant.
+      - source_id: source-birdsong-3rd-code
+        locator: README.md, Solution Overview; repository structure
+        support_summary: The README lists confidence-based cropping and the repository includes notebooks for computing the confidence values.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Requires out-of-fold predictions from a trained model, adding a pipeline stage before crop selection.
+    limitations: The gain is reported only inside the combined system; no isolated measurement is given.
+  - id: validation-gap-01
+    statement: The team states "We had no reliable validation strategy, and used stratified 5 folds where the prediction is made on the 5 first second of the validation audios", and in Final words that "As we had no proper validation scheme, private LB was really a coinflip for us".
+    kind: source-reported
+    evidence:
+      - source_id: source-birdsong-3rd-writeup
+        locator: Modeling; Final words
+        support_summary: The write-up contains both statements verbatim.
+      - source_id: source-birdsong-3rd-code
+        locator: README.md, Modeling
+        support_summary: The README repeats the "no reliable validation strategy" statement.
+    supports_claim_refs:
+      - competition-birdsong-recognition#validation-gap-01
+    reproduction_ids: []
+    conditions: Author's own account of the team's validation practice.
+    limitations: No validation metric is reported that could substitute for leaderboard feedback.
+  - id: model-scores-01
+    statement: The final blend combined 4 models with reported public-to-private scores — resnext50 0.606 to 0.675 (trained with additional audio), resnext101 0.606 to 0.661 (with additional audio), resnest50 0.612 to 0.641, and resnest50 with improved crops 0.617 to 0.620; the final leaderboard score 0.675 equals the resnext50 private score, and the README states the extra-data ResNeXt50 "alone scores better than our ensemble".
+    kind: source-reported
+    evidence:
+      - source_id: source-birdsong-3rd-writeup
+        locator: Modeling; Final words
+        support_summary: The write-up lists the four models' public and private scores and states the best submission was the 5-fold ResNeXt50 alone.
+      - source_id: source-birdsong-3rd-code
+        locator: README.md, Modeling
+        support_summary: The README repeats the score table and the "alone scores better than our ensemble" note.
+      - source_id: source-birdsong-official-leaderboard
+        locator: Final standings; rank 3 row
+        support_summary: The leaderboard shows team "Is this a Pigeon?" at rank 3 with 0.675, matching the resnext50 private score.
+    supports_claim_refs:
+      - competition-birdsong-recognition#public-private-gap-01
+    reproduction_ids: []
+    conditions: Scores are on the public leaderboard and the private split (approximately 73% of test data per the leaderboard page).
+    limitations: The public-to-private gaps (+0.069 for resnext50) are large enough that single-split deltas are not stable evidence of model quality.
+  - id: postproc-01
+    statement: Post-processing zeroed predictions below threshold T=0.5, summed each window's prediction with its two neighbouring windows for sites 1-2 (max-aggregating for site 3), and kept the n most likely birds above T (n=3 for sites 1-2; n chosen by audio length for site 3).
+    kind: source-reported
+    evidence:
+      - source_id: source-birdsong-3rd-writeup
+        locator: Post-processing
+        support_summary: The write-up describes the threshold, the neighbour aggregation per site, and the top-n retention rule.
+      - source_id: source-birdsong-3rd-code
+        locator: README.md, Solution Overview
+        support_summary: The README summarizes the same post-processing pipeline.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Site-specific rules; site 3 (file-level labels) is handled differently from sites 1-2.
+    limitations: No ablation of the threshold or aggregation choices is reported.
+  - id: hardware-01
+    statement: >-
+      The team trained to fit in a single 2080 Ti — batch size 64 for the
+      smaller models was halved for the ResNeXt101, with 40 epochs (30 when
+      using external data), a linear scheduler with 0.05 warmup ratio and
+      learning rate 0.001.
+    kind: source-reported
+    evidence:
+      - source_id: source-birdsong-3rd-writeup
+        locator: Modeling
+        support_summary: The write-up states the 2080 Ti constraint, the halved batch for resnext101, and the epoch/schedule/learning-rate settings.
+      - source_id: source-birdsong-3rd-code
+        locator: README.md, Modeling
+        support_summary: The README repeats the training configuration.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Single-GPU consumer-hardware budget; VRAM per device is not stated in the sources.
+    limitations: Total accelerator hours are not reported.
+  - id: inference-resource-01
+    statement: The pinned inference notebook ran in 2m57s on a GPU P100 with inputs consisting of the competition data, the "birdcall check" dataset and the Birds Checkpoints 1/2/3 datasets; the rendered page displays private score 0.660 (best version 0.664, V47).
+    kind: source-reported
+    evidence:
+      - source_id: source-birdsong-3rd-notebook
+        locator: Rendered notebook metadata (runtime, hardware, inputs, scores)
+        support_summary: The notebook page shows the P100 runtime, the three inputs and the rendered private/best scores.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Kaggle notebook inference; the rendered 0.660 differs from the 0.675 final standing and is recorded, not reconciled.
+    limitations: The pinned script version redirect resolved to the notebook's current view; per-version score history beyond the rendered best is not established.
+  - id: final-result-01
+    statement: Kaggle's final leaderboard lists team "Is this a Pigeon?" at rank 3 with private score 0.675 across 108 entries, with a write-up link to this solution.
+    kind: source-reported
+    evidence:
+      - source_id: source-birdsong-official-leaderboard
+        locator: Final standings; rank 3 row
+        support_summary: The completed leaderboard shows rank 3, "Is this a Pigeon?", 0.675, 108 entries, and a link to the 3rd-place write-up.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final private leaderboard entry (approximately 73% of test data per the leaderboard page).
+    limitations: A leaderboard row does not reproduce the pipeline or attribute the score to any component.
+unsuccessful_attempts: []
+transfer_limits:
+  - "The headline 0.675 comes from a single 5-fold ResNeXt50 selected without a reliable validation scheme; the authors describe the private result as a coinflip, so the rank is not evidence that their selection procedure transfers."
+  - "The two strongest models depend on external xeno-canto audio (ludovick/xenoexternalwav0-1) and the background-noise augmentation depends on theoviel/bird-backgrounds; reproduction is disclosure- and availability-dependent, and those dataset pages show no license metadata."
+  - "Public-to-private gaps are large (resnext50 +0.069) and the private split is approximately 73% of test data; single-split deltas are not stable across competitions."
+  - "Confidence-based cropping requires out-of-fold predictions from a trained model, adding a pipeline stage; its gain is reported only inside the combined system."
+  - "All four blend members were trained under a single-GPU 2080 Ti budget; the reported scores were produced with published weights (available on Kaggle datasets but not inspected here) rather than retrained."

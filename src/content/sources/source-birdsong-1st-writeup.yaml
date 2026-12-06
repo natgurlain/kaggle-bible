@@ -1,0 +1,46 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdsong-1st-writeup
+title: "1st Place Solution — Cornell Birdcall Identification (Ryan Wong)"
+url: "https://www.kaggle.com/competitions/birdsong-recognition/writeups/ryan-wong-1st-place-solution"
+kind: author-writeup
+authors:
+  - "Ryan Wong (taggatle)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle write-up page inspected on 2026-12-06 through the r.jina.ai
+  rendering proxy (HTTP 200), titled "1st Place Solution" and authored by
+  Ryan Wong (Kaggle: taggatle). Sections used: Data Augmentation (noise-only
+  augmentation via the audiomentations library — pink noise, Gaussian noise,
+  Gaussian SNR, gain — and the explicit statement "No external data");
+  Models (pretrained DenseNet121 CNN feature extractor replacing the SED
+  baseline's >80M-parameter CNN, attention block reduced to 1024, tanh
+  instead of clamp, motivated by the lack of data with less than or equal to
+  100 labelled samples per bird class); Training (13 models: 4-fold without
+  mixup, 4-fold with mixup, 5-fold without mixup; cosine annealing with
+  warmup, batch size 28, AdamW weight decay 0.01, SpecAugmentation enabled
+  during training, 30-second clips, 50 epochs without mixup / 100 with);
+  Loss Function (custom SedScaledPosNegFocalLoss, defaults approximately
+  BCELoss; a variant randomly removing primary-label predictions from the
+  loss was tried on 2 non-mixup models and abandoned); Thresholds (a
+  prediction is accepted only when both framewise_output and clipwise_output
+  exceed 0.3 for the same bird in the snippet); CV vs LB ("My CV didn't
+  match the public LB at all, so I mainly relied on the LB for feedback");
+  Ensemble (13 models with 4 votes of 13 scored public 0.616 vs the 3-vote
+  rule's 0.617, and the 4-vote rule scored 0.002 better on private; the
+  second selected submission was 9 non-mixup models with 3 votes, private
+  0.676 / public 0.613; individual models scored public 0.585-0.605). The
+  write-up also describes test-time augmentation as repeating the same audio
+  sample 10 times in the batch with SpecAugmentation enabled.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary first-hand account of the winning pipeline, including the LB-
+  dependent selection strategy and the non-standard SpecAugment batch-repeat
+  TTA. The write-up links the author's GitHub repository, the example
+  training notebook and the final inference notebook, all registered
+  separately. The SED baseline credited at the top of the write-up is
+  registered as source-birdsong-sed-baseline.

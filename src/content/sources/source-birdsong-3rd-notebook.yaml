@@ -1,0 +1,32 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdsong-3rd-notebook
+title: "theoviel/inference-theo inference notebook (pinned scriptVersionId 42527667)"
+url: "https://www.kaggle.com/code/theoviel/inference-theo?scriptVersionId=42527667"
+kind: code
+authors:
+  - "Theo Viel (theoviel)"
+published_at: "2020-09-15"
+accessed_at: "2026-12-06"
+revision: "scriptVersionId 42527667 as linked from the write-up; rendered page shows Private Score 0.660 and Best Score 0.664 (V47, scriptVersionId 42402052)"
+locator_notes: >-
+  Kaggle notebook page inspected on 2026-12-06 through the r.jina.ai
+  rendering proxy (HTTP 200); the pinned scriptVersionId URL resolved to the
+  notebook view. Rendered metadata: author Theo Viel; published
+  2020-09-15T13:06:33Z; 7,198 views; Runtime 2m57s on GPU P100; inputs are
+  the competition data, the "birdcall check" dataset and the Birds
+  Checkpoints 1/2/3 datasets; table of contents lists the inference
+  sections; Private Score 0.660; Best Score 0.664 (V47,
+  scriptVersionId 42402052); license Apache 2.0. Code cells were not read
+  line by line; the rendered page metadata was inspected.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  This is the notebook the 3rd-place write-up links as its inference script
+  (scriptVersionId 42527667); the authoring brief's attribution of that
+  script version to the 1st-place team was incorrect and is corrected in
+  the guide. The rendered private score 0.660 differs from the team's 0.675
+  final standing, which the write-up attributes to the 5-fold ResNeXt50
+  submission; the difference is recorded rather than reconciled. Not
+  executed; no data downloaded.

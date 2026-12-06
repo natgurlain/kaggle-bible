@@ -1,0 +1,58 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdsong-3rd-writeup
+title: "3rd place solution — Cornell Birdcall Identification (Is this a Pigeon?)"
+url: "https://www.kaggle.com/competitions/birdsong-recognition/writeups/is-this-a-pigeon-3rd-place-solution"
+kind: author-writeup
+authors:
+  - "Loulou (louise2001)"
+  - "Ulrich G. (ulrich07)"
+  - "kkiller (kneroma)"
+  - "Theo Viel (theoviel)"
+  - "Amed (amedprof)"
+published_at: "2020-09-18"
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle write-up page inspected on 2026-12-06 through the r.jina.ai
+  rendering proxy (HTTP 200), titled "3rd place solution", posted Sep 18,
+  2020 by the team "Is this a Pigeon?"; the Authors block lists exactly five
+  members: Loulou (louise2001), Ulrich G. (ulrich07), kkiller (kneroma),
+  Theo Viel (theoviel), Amed (amedprof). Sections used: Data Augmentation
+  (random 5-second crops; Gaussian noise up to SNR 0.5; background noise
+  randomly taken from the external dataset theoviel/bird-backgrounds,
+  described as samples without birdcalls from the competition example test
+  audios plus manually selected samples from the freesound bird detection
+  challenge; modified mixup whose target is the union of the two samples'
+  targets, applied with probability 0.5 and beta parameter 5; improved
+  confidence-based cropping that selects crops by out-of-fold confidence,
+  defined as the probability of the ground-truth class on the 5-second crop
+  starting at time t); Modeling (final blend of 4 models — resnext50 public
+  0.606 to private 0.675 trained with additional audio recordings, resnext101
+  0.606 to 0.661 with additional audio, resnest50 0.612 to 0.641, resnest50
+  0.617 to 0.620 with improved crops; "training with more data turned out to
+  be the key"; both ResNets overfit the public LB; 40 epochs, 30 with
+  external data, linear scheduler with 0.05 warmup ratio, lr 0.001, batch
+  64 halved for resnext101 "to fit in a single 2080Ti"; validation: "We had
+  no reliable validation strategy, and used stratified 5 folds where the
+  prediction is made on the 5 first second of the validation audios");
+  Post-processing (threshold T=0.5 zeroing; sites 1-2 sum each window's
+  prediction with its two neighbouring windows, site 3 aggregates with max;
+  keep the n most likely birds above T, n=3 for sites 1-2 and n chosen by
+  audio length for site 3); Code (links to the inference notebook, the
+  training kernel and the GitHub repository); Final words ("As we had no
+  proper validation scheme, private LB was really a coinflip for us... Our
+  best submission is actually the 5-fold ResNext50 alone, which was quite
+  unpredictable"). A topic-author comment reply confirms the mixup is
+  applied "Spectrogram space". A commenter ranking 39th (iafoss) states he
+  also used the team's test noise dataset and that modified mixup "didn't
+  work well at the beginning" for him.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary first-hand account of the third-place pipeline, including the
+  explicit "no reliable validation strategy" statement, the external-audio
+  dependence, and the single-model outcome. The write-up links the team's
+  GitHub repository, inference notebook and training kernel, and the two
+  external datasets it used; those artifacts are registered separately.
