@@ -300,8 +300,8 @@ claims:
       dropout 0.1, q/k/v/o_proj), three DeBERTa-v3 strategies, a 100-feature
       Ghostbuster SVM/Random-Forest ensemble, and an unsupervised-neighbour
       variant, blended by rank averaging. Per-model author-reported scores
-      range from 0.942 to 0.984 private, and the team attributes the result
-      primarily to datamix quality rather than modeling choices.
+      span public 0.942-0.966 and private 0.943-0.984, and the team attributes
+      the result primarily to datamix quality rather than modeling choices.
     kind: source-reported
     evidence:
       - source_id: source-llmdetect-1st-writeup
