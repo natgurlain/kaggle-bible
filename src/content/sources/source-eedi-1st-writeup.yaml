@@ -50,7 +50,7 @@ notes: >-
   full dataset family (eedi-five-folds, eedi-silver-v3,
   eedi-embed-pretrain-mix-final, eedi-embed-mix-silver-v3,
   eedi-ranker-silver-v3-teacher-blended-cot, eedi-tutor-mix-v8,
-  eedi-misconception-clusters, eedi-cot-gen-base, eedi-cot-train-silver-v3)
-  and rented compute (vast.ai, 2x H100). The write-up notes the 72B listwise
+  eedi-misconception-clusters, eedi-cot-gen-base, eedi-cot-sonnet-6k,
+  eedi-cot-train-silver-v3) and rented compute (vast.ai, 2x H100). The write-up notes the 72B listwise
   ranker's candidate-position-bias TTA could not be run due to time
   constraints.
