@@ -1,7 +1,7 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# DRAFT: status must move to in-review → published only after a named human
-# reviewer signs off (docs/editorial-workflow.md).
+# Published after exact-head independent review per docs/editorial-workflow.md;
+# reviewer identity and date recorded in the frontmatter below.
 schema_version: 1
 id: competition-ieee-fraud-detection
 slug: ieee-fraud-detection
