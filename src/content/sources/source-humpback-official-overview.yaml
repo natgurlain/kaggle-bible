@@ -1,0 +1,33 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-humpback-official-overview
+title: "Humpback Whale Identification — official competition overview"
+url: "https://www.kaggle.com/competitions/humpback-whale-identification"
+kind: official-competition
+authors:
+  - "Kaggle (data and problem provided by Happywhale)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Kaggle pages are JS-rendered; inspected on 2026-12-06 through the r.jina.ai
+  rendering proxy. Overview tab: Description (identify individual whales in
+  images from Happywhale's database of over 25,000 images; tail-shape and
+  unique-marking motivation; similarity to the whale-categorization-playground
+  competition), Evaluation (MAP@5 formula with the per-observation dedup rule
+  and the [A,B,C,D,E]/[A,A,A,A,A]/[A,B,A,C,A] example), Submission File (up
+  to 5 labels per test image; new_whale for whales not in the training data;
+  Image,Id format), Timeline (entry/merger/external-data disclosure 2019-02-21;
+  final submission 2019-02-28; 11:59 PM UTC), Prizes (1st $10,000; 2nd $7,500;
+  3rd-5th $2,500 each; $25,000 total), Citation (Addison Howard, inversion,
+  Ken Southerland, and Ted Cheeseman, 2018), host attribution (Kaggle;
+  Featured Prediction Competition), participation widgets (11,747 entrants;
+  2,451 participants; 2,120 teams; 37,466 submissions), and the metric tag
+  "MAP@{K}".
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official task framing and metric source. The metric tag renders as the
+  generic "MAP@{K}" while the Evaluation prose names and defines MAP@5
+  specifically; the Evaluation prose is treated as the metric definition.

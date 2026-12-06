@@ -1,0 +1,44 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-humpback-3rd-writeup
+title: "3rd place solution with code: ArcFace — Humpback Whale Identification (pudae)"
+url: "https://www.kaggle.com/competitions/humpback-whale-identification/writeups/pudae-3rd-place-solution-with-code-arcface"
+kind: author-writeup
+authors:
+  - "pudae"
+published_at: "2019-03-07"
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Solution Writeup labelled "3rd place · Mar 7, 2019"; inspected on
+  2026-12-06 through the r.jina.ai rendering proxy (fetched twice; the second
+  fetch captured the date header). Sections used: UPDATE (code at
+  https://github.com/pudae/kaggle-humpback), Dataset (validation set of 400
+  randomly sampled identities with 2 images plus 110 new whales = 400*0.276;
+  training set all images except new whales; identities doubled by horizontal
+  flip), Model/bounding box & landmark (annotations by Paul Johnson
+  discussion/78699 and Radek Osmulski discussion/76281; 5-fold CV; IOU 0.93),
+  Model/whale identifier (ArcFace; layers after last convolution replaced by
+  flattening -> BN -> dropout -> FC -> BN; densenet121; m 0.5; weight decay
+  0.0005; dropout 0.5), Augmentation (average/motion blur; add, multiply,
+  grayscale; scale, translate, shear, rotate; align or no-align), Training
+  (adam; lr 0.00025 -> 0.000125 -> 0.0000625), Inference (multiple feature
+  vectors per image from 5 bounding boxes and landmarks; per-identity center
+  as final embedding; cosine similarity; new-whale threshold chosen so the
+  proportion of new whale is about 0.276), and The process to the final method
+  (stage LB history 0.90/0.90 -> 0.942/0.939 -> 0.946/0.946 -> 0.963/0.961 ->
+  0.962/0.959 aligned -> 0.965/0.961 with non-aligned -> 0.968~0.971 /
+  0.965~0.968 with flip doubling; flipped identities zero-logit trick).
+  Authorship is page-self: a single-author write-up by the pudae account,
+  matching the leaderboard team and GitHub owner.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the 3rd-place team. The write-up reports stage
+  public/private LB pairs rather than CV, and its final stage range
+  (private 0.965~0.968) is not identical to the official final private
+  leaderboard row of 0.97113; both are recorded with their sources. The
+  bounding-box/landmark annotations are community-provided through two Kaggle
+  discussion posts that were not independently fetched for this guide; the
+  attribution is taken from the write-up.

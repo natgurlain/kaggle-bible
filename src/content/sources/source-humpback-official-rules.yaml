@@ -1,0 +1,32 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-humpback-official-rules
+title: "Humpback Whale Identification — official competition rules"
+url: "https://www.kaggle.com/competitions/humpback-whale-identification/rules"
+kind: official-competition
+authors:
+  - "Kaggle (sponsor: HappyWhale)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy. Sections
+  used: Team Limits (maximum team size 5); Submission Limits (5 entries per
+  day; up to 2 final submissions for judging); Competition Timeline (start
+  2018-11-30; merger and entry deadlines 2019-02-21; end 2019-02-28 11:59 PM
+  UTC); Competition-Specific Terms (sponsor HappyWhale, Portland, Oregon;
+  $25,000 prizes; Winner License Type: Open Source, requiring an
+  OSI-approved license that does not limit commercial use); EXTERNAL DATA
+  (publicly available external data permitted if the source is posted in the
+  official forum before the entry deadline; re-annotation of training images
+  allowed; hand-labeled predictions or test data not allowed); and the
+  General Rules provisions that winners are determined by private-leaderboard
+  ranking and that competition data is for non-commercial research and
+  education.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Rules source for team/submission limits, the external-data disclosure
+  requirement, the open-source winner license obligation, and private-
+  leaderboard winner determination.
