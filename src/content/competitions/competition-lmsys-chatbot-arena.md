@@ -17,10 +17,10 @@ learning_goals:
   - Treat the A/B response order as a symmetry to exploit in training, and test whether swapped-input averaging helps at inference.
   - Decide whether rows sharing a prompt must share a validation fold.
   - Separate teacher, training and inference compute when judging an LLM solution's cost.
-reviewed_by: Claude Sonnet high-effort
-reviewed_at: '2026-10-26'
-kaggle_bible_completeness_level: 2
-kaggle_bible_completeness_label: evidence-map
+reviewed_by: review-lmsys-practice subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
+kaggle_bible_completeness_level: 3
+kaggle_bible_completeness_label: full-guide
 editorial_status: published
 kaggle_slug: lmsys-chatbot-arena
 competition_url: https://www.kaggle.com/competitions/lmsys-chatbot-arena
@@ -41,7 +41,8 @@ metrics:
 solution_ids:
   - solution-lmsys-1st
   - solution-lmsys-2nd
-practice_ids: []
+practice_ids:
+  - practice-fold-scheme-comparability
 source_ids:
   - source-lmsys-official
   - source-lmsys-data
@@ -267,6 +268,8 @@ The first-place code stratifies five folds by label. It does not group rows that
 
 The second-place write-up labels its public scores "old LB". The first-place write-up does not say when its public score was measured, so pre-replacement timing is presumed. If the announced replacement happened, the final private scores come from different data. The jump from about 0.87 to about 0.97 therefore cannot be read as overfitting, and its cause is unknown. [claim:score-context-01]
 
+The dedicated [fold-scheme comparability practice](/practices/fold-scheme-comparability/) turns this audit into a transferable method: recover each solution's evaluation recipe and window before ranking its scores, and keep scores from different recipes as separately labelled rows.
+
 ## Top-solution comparison
 
 The structured records below give each team's rank (verified against the final leaderboard), private log loss, author-reported CV and public scores with their splits, hardware and code status. Both teams used open LLM backbones, external labelled data and response-swapped training copies. Only the first-place solution averages over swapped inputs at inference. The second-place team reports no TTA and only swapped the input order for its Llama3-8B model. [claim:symmetry-01] They differ in student-teacher distillation versus full fine-tuning plus pseudo-labelling, and in fold grouping. [claim:approach-01] [claim:validation-compare-01]
@@ -297,7 +300,7 @@ What transfers from these two systems is the procedure, not a score target. Resp
 
 What does not transfer as a validated recipe is either headline technique. Distillation and pseudo-labelling appear only inside combined final systems; neither source isolates their gain, so copying them carries no measured expectation. [claim:approach-01] [claim:gaps-01] The compute shape also does not transfer: both teams trained 8B-27B-class models on A100-class GPUs and only submitted on two T4s, so "runs on T4s" describes inference, not the pipeline. [claim:compute-01]
 
-Likely failure modes when reusing these ideas: a swap that does not preserve the label relationship (most tasks have no such symmetry), doubled training cost from paired augmentation for an unmeasured gain, and grouped folds shrinking the effective sample size when the grouping column is noisy. This guide links no practice page because no published practice's evidence registry cites this competition's records; the bounded lesson and suggested first experiment sections carry the conditional guidance directly.
+Likely failure modes when reusing these ideas: a swap that does not preserve the label relationship (most tasks have no such symmetry), doubled training cost from paired augmentation for an unmeasured gain, and grouped folds shrinking the effective sample size when the grouping column is noisy. This guide links the fold-scheme comparability practice, whose evidence registry cites this competition's records; the bounded lesson and suggested first experiment sections carry the conditional guidance directly.
 
 ## Source limitations
 
