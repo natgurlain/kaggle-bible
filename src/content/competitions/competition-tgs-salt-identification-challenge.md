@@ -296,7 +296,7 @@ claims:
       - split-anomaly-01
     reproduction_ids: []
     conditions: "Gaps in the inspected sources at the access date 2026-12-06."
-    limitations: "Details may exist in unread forum threads, the eleven other linked write-ups, or archived pages; the rank-1 team's write-up was not located in this review."
+    limitations: "Details may exist in unread forum threads, the ten other linked write-ups, or archived pages; the rank-1 team's write-up was not located in this review."
 ---
 
 # TGS Salt Identification Challenge: seismic salt segmentation and a public-LB post-processing trap
@@ -367,6 +367,6 @@ Registered sources (all inspected 2026-12-06): `source-tgs-salt-official-overvie
 - Was the public/private split actually non-random, and were few-pixel masks excluded from the private set?
 - What isolated, split-controlled gain does each headline component (pseudo-labeling; tile-neighbour rules; dilated convolutions; deep supervision) provide?
 - What hardware did either team use, and what was the total training cost?
-- How do the eleven unreviewed linked write-ups treat the same post-processing divergence?
+- How do the ten unreviewed linked write-ups treat the same post-processing divergence?
 
 Review state: draft awaiting exact-head review; `reviewed_by`/`reviewed_at` are null until the review completes, and the publication flip is the lead's mechanical post-APPROVE commit.

@@ -110,8 +110,8 @@ claims:
   - id: ensemble-01
     statement: >-
       Each pipeline produced 5 folds × 2 best-cycle predictions; the 10
-      predictions per fold were averaged and thresholded (@alexisrozhkov used
-      a conservative 0.5, @sawseen a best-metric threshold he acknowledged
+      predictions per fold were averaged and thresholded (@sawseen used
+      a conservative 0.5, @alexisrozhkov a best-metric threshold he acknowledged
       could overfit validation); the two pipelines' ranges were then aligned
       and predictions averaged again, thresholded for submission.
     kind: source-reported
