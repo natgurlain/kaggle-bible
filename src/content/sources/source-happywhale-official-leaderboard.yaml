@@ -1,0 +1,36 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-happywhale-official-leaderboard
+title: "Happywhale - Whale and Dolphin Identification — final leaderboard"
+url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin/leaderboard"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (fetched
+  twice; both renderings identical). Final private-standings rows used:
+  rank 1 Preferred Dolphin 0.87579 (105 entries) with a write-up link
+  (/writeups/preferred-dolphin-1st-place-solution); rank 2 Rist Whales
+  0.87262 (61 entries) with a write-up link
+  (/writeups/rist-whales-2nd-place-solution); rank 4 All Data Are Ext 0.86517
+  (107 entries) with a write-up link
+  (/writeups/all-data-are-ext-4th-place-solution). The rendering omitted the
+  rank-3 row entirely in both fetches (the list jumps from 2 to 4), the same
+  rendering-gap pattern recorded for the Humpback and SIIM-ISIC leaderboards.
+  The rendering also showed ranks 5-49 (bestfitting 0.86237, [Aillis.jp]
+  YujiAriyasu 0.86190, DOLG Army 0.86161, NTechLab 0.86104, and down to
+  Maksim Markeev 0.81519) with write-up links for several rows.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official final standings used for rank and private-score provenance of the
+  two structured solution records (ranks 1 and 4). The rank-3 team (lafe) is
+  confirmed 3rd by its own write-up badges and the host recap thread, but its
+  final private score is NOT verifiable from this rendering and is not cited
+  as a fact in this guide (recorded as a gap). The host recap thread notes
+  the leaderboard was cleaned and some teams disqualified after the
+  competition, which may bear on missing/shifted rows.

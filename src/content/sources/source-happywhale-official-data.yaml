@@ -1,0 +1,34 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-happywhale-official-data
+title: "Happywhale - Whale and Dolphin Identification — official data page"
+url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin/data"
+kind: official-competition
+authors:
+  - "Kaggle (data provided by Happywhale / research institutions)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy. Dataset
+  Description used: explicit link back to the previous HappyWhale
+  humpback-whale-identification competition ("This competition expands that
+  task significantly"); over 15,000 unique individual marine mammals from 30
+  different species collected from 28 different research organizations;
+  individual_id assigned by marine researchers; identification by shapes,
+  features and markings of dorsal fins, backs, heads and flanks; data-quality
+  note (issues acknowledged, no updates expected during the competition).
+  Files section: train_images/, train.csv (species and individual_id per
+  training image), test_images/ (no species information given for test;
+  individuals not observed in training should be predicted as
+  new_individual), sample_submission.csv (2.4 MB). Data Explorer reported
+  62.06 GB across 79.0k files; the file listing is gated behind acceptance of
+  the competition rules. The Metadata License section rendered without a
+  visible value.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official data description and the host's own statement of lineage from the
+  2019 humpback competition. No dataset was downloaded for this guide. The
+  License section rendered empty, matching the Humpback data page behavior.

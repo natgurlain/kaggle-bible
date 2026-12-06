@@ -1,0 +1,47 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-happywhale-3rd-writeup-total
+title: "3rd solution (total) — Happywhale lafe (body detectors, BNNeck ArcFace, staged pseudo-labeling)"
+url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin/discussion/319896"
+kind: author-writeup
+authors:
+  - "lafe (team; poster not rendered in the inspected view)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy as
+  discussion/319896; the host recap lists it as "3rd Place part 2" (the total
+  solution). The rendered view showed no byline or date. Content used:
+  Dataset (self-built salient-whale-body pipeline: ~5000 randomly labeled
+  bodies trained a YOLOv5 detector with mosaic=0/degrees=0/mixup=0, re-label
+  low-confidence or multi-box images, retrain; test-set inference adjusts the
+  score threshold and resolution per image; multi-box images resolved by
+  cosine-similarity distance 0.5 against the training set), Models
+  (tf_efficientnet_b7_ns/b6_ns @768 and eca_nfnet_l2 @1024; embedding size
+  512; 20-25 epochs Adam lr 5e-4/1e-3 cosine with warmup; feature-space
+  constraint backbone -> gempooling -> BNNeck -> arcface(s=30, m=0.3) or
+  adaface, BNNeck from the reid-strong-baseline repository cited, to
+  alleviate over-fitting), Augmentation (mixup 0.5/0.5; aug8p3 OneOf
+  Sharpen/ToGray/CLAHE; ShiftScaleRotate; HorizontalFlip; ColorJitter;
+  texture-based rationale), Tricks (small-model trick table with effects on
+  new_id / not_new_id / cv; final combination mixup + aug8p3 + neckbnn + gem
+  + freeze_backbone_bn; LB rows efb6 0.784 -> +tricks 0.817 fold0 / 0.834
+  3fold), Pseudo-label (gradual iteration with decreasing similarity
+  thresholds; drop categories whose top1 is new_id; validation-set
+  decontamination by removing high-similarity validation images; step1/step2
+  pipeline with LB progression 0.784 -> 0.817 -> 0.845 -> 0.858 -> 0.864 ->
+  0.875 -> 0.883 -> 0.886), Ensemble (ckpt merge concatenates same-fold
+  embeddings channelwise; submit merge across folds following simple-ensemble
+  with LB-determined weights), Note (pseudo labels give submit merge little
+  improvement 0.001-0.002; new_id is 11% of training, estimated 16% of test,
+  so threshold search uses 0.15*True + 0.85*False).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The most detailed of the three lafe threads. Fold-LB numbers in the tables
+  are local/leaderboard values reported by the team during the competition,
+  not final private scores; the team's final private score is not verifiable
+  from the missing rank-3 leaderboard row. The thread explicitly links the
+  companion "Part" thread (discussion/319789) for the backfin models.

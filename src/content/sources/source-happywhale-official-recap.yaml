@@ -1,0 +1,33 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-happywhale-official-recap
+title: "Happywhale - Whale and Dolphin Identification — 'Competition is Finalized' recap thread (official host)"
+url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin/discussion/320310"
+kind: official-competition
+authors:
+  - "Kaggle Competitions team (pinned host post; Addison Howard linked as host)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy. Pinned topic
+  in the competition discussion forum. Facts used: the competition ended with
+  10,708 individuals joining, 2,070 participants submitting on 1,588 teams,
+  39,284 submissions from 83 countries; 350 users' first competition; 2 new
+  Competition Grandmasters and 10 new Competition Masters; "The winning
+  submission was made with only 56 seconds to spare!"; the leaderboard was
+  cleaned and some teams disqualified for rule violations; the post is a
+  curated list of write-ups linking 1st Place (discussion/320192), 3rd Place
+  part 1 (discussion/319789), 3rd Place part 2 (discussion/319896), 3rd Place
+  supplement (discussion/320191), 4th Place (discussion/320040), and 6th-49th
+  place entries — notably WITHOUT a 2nd-place write-up link, although the
+  leaderboard row for Rist Whales carries one.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official host recap used for post-competition participation figures, the
+  leaderboard-cleaning context, and as the host's own curation confirming the
+  lafe (3rd place) write-up structure of two parts plus a supplement. Used
+  only as a secondary official source; rank/score provenance comes from the
+  leaderboard source.

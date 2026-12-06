@@ -1,0 +1,54 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-happywhale-2nd-writeup
+title: "2nd place solution — Happywhale Rist Whales (pseudo-labeling-centric efficientnet_l2 retrieval)"
+url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin/writeups/rist-whales-2nd-place-solution"
+kind: author-writeup
+authors:
+  - "takuoko (named in the write-up body; full team roster not rendered)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy (write-up URL
+  and discussion/320502 both fetched; identical content, discussion URL
+  redirects to the write-up URL). The rendered page showed no byline or date;
+  a search-result rendering of the page showed "Solution Writeup · 2nd place ·
+  Apr 21, 2022", but the page rendering itself carries no date. Team name
+  "Rist Whales" comes from the rank-2 leaderboard row. Body attribution:
+  "Many thanks to @jpbremer. We used the public fullbody dataset and
+  annotation as our main dataset. Without it we could not achieve a high score
+  in a short period of time"; the Acknowledge section states takuoko is a
+  member of the Z by HP Data Science Global Ambassadors sponsored by Z by HP
+  (Z8G4 workstation with dual A6000, ZBook with RTX5000). Sections used:
+  Single model/Dataset (fullbody yolov5 dataset from discussion/311184 plus
+  fullbody yolox fine-tuned on the same annotations as GT), Model
+  (tf_efficientnet_l2_ns best in validation; img_size 768; ArcFace with
+  adaptive margin; Horizontal flip + RandAugment; SGD; CosineDecay with
+  warmup; batch 16 per GPU; 20 epochs; "RandAugment improved the validation
+  score quite a bit"), Pseudo labeling ("This is the key to getting a high
+  score on the leaderboard"; FC-layer prediction (logits * scale).softmax(-1);
+  confidence threshold 0.8; every round retrained from imagenet-pretrained
+  weights; per-round LB table round1 0.846/0.812, round2 0.875/0.849, round3
+  0.885/0.860, round4 0.889/0.862, round5 0.887/0.863, round5 yolox
+  fine-tuning 0.891/0.870; flip testing starting round 3), Make submission
+  (cosine similarity with train dataset, top-5 ids; fixed cosine similarity
+  0.5 to insert new_individual; no species-specific post-processing), Last
+  ensemble (4 efficientnet_l2 models: round3 @1024, round4 @768, round5 yolox
+  fine-tuned @768, round5 @768x2 vertical concatenation; public 0.897 /
+  private 0.872), Performance tips (gradient checkpointing mandatory for
+  efficientnet_l2 on RTX3090 — batch 16 with checkpointing + mixed precision
+  vs OOM at batch 2 without; NVIDIA PyTorch build ~20% faster than official
+  pytorch/pytorch:1.11.0-cuda11.3 image, with throughput table). No code
+  repository is published; only the jpbremer dataset thread is linked.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the 2nd-place team; no code repository exists,
+  so this is a references-only write-up. Team membership beyond takuoko could
+  not be verified from rendered pages: tascj0's public Kaggle profile shows a
+  2/1588 gold result in this competition with teammate avatars tascj0,
+  takuok, and amanatsu, but the pre-authoring briefing's "ishikei" could not
+  be confirmed and is not cited. The write-up's final private 0.872 is the
+  rounded form of the leaderboard row 0.87262.
