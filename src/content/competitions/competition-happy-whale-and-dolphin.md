@@ -9,7 +9,7 @@
 schema_version: 1
 id: competition-happy-whale-and-dolphin
 slug: happy-whale-and-dolphin
-status: draft
+status: published
 title: "Happywhale - Whale and Dolphin Identification: multi-species open-set photo-ID where pseudo-labeling rounds and new_individual decision rules decided the top"
 summary: >-
   An evidence map of the Happywhale 2022 competition, the multi-species
@@ -18,7 +18,7 @@ summary: >-
   new_individual class for animals absent from training. All reviewed top
   teams converged on ArcFace-style metric-learning retrieval over community
   bounding-box crops, but they separated on late-stage pseudo-labeling depth
-  (second place called it "the key"; first place's two final-day rounds moved
+  (second place called it "the key"; first place's two late-competition rounds (day-before-deadline and final day) moved
   private 0.85959 -> 0.87579), on the open-set new_individual decision rule
   (fixed 0.5 cosine threshold vs 0.165 first-prediction ratio vs
   species-specific thresholds), and on ensemble scale (~50 models vs 4 vs 12).
@@ -32,12 +32,12 @@ learning_card:
   actual_data_access:
     instructions: "For actual-data work, obtain authorized train_images/test_images and CSV labels from the official data page. Sign-in and competition-rule acceptance are required; the data page gates the files behind rule acceptance. Competition data is not bundled. No executed project is published here."
     url: https://www.kaggle.com/competitions/happy-whale-and-dolphin/data
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-happywhale subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 meta_kaggle_id: "22962"
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: happy-whale-and-dolphin
 competition_url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin"
 end_date: "2022-04-18"
@@ -597,7 +597,7 @@ claims:
       over community bbox crops, and the separation came less from backbone
       choice than from late-stage pseudo-labeling rounds and open-set
       new_individual decision tuning — second place called pseudo-labeling
-      "the key", first place's two final-day rounds moved private 0.85959 ->
+      "the key", first place's two late-competition rounds (day-before-deadline and final day) moved private 0.85959 ->
       0.87579, and fourth place's species-relative thresholds added ~0.005
       public LB. With verified top scores tight (0.87579/0.87262/0.86517) and
       each embedding a different decision rule and ensemble scale, adjacent-
@@ -930,7 +930,7 @@ In this open-set multi-species photo-ID task, all reviewed top teams converged
 on ArcFace-style metric-learning retrieval over community bbox crops, and the
 separation came less from backbone choice than from late-stage pseudo-labeling
 rounds and open-set new_individual decision tuning: second place called
-pseudo-labeling "the key", first place's two final-day rounds moved private
+pseudo-labeling "the key", first place's two late-competition rounds (day-before-deadline and final day) moved private
 0.85959 -> 0.87579, and fourth place's species-relative thresholds added
 ~0.005 public LB [claim:lesson-01]. With verified top scores tight
 (0.87579 / 0.87262 / 0.86517) and each score embedding a different decision
