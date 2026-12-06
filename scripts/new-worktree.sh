@@ -13,10 +13,12 @@
 #                      branch that exists on origin (it is fetched first).
 #
 # What it does:
-#   1. Fetches the base branch from origin over HTTPS so the configured
-#      GitHub credential helper (gh auth git-credential) supplies auth; the
-#      SSH remote URL is rewritten to its HTTPS form for the fetch only and
-#      the remote configuration is not modified.
+#   1. Fetches the base branch from origin over HTTPS; the SSH remote URL
+#      is rewritten to its HTTPS form for the fetch only and the remote
+#      configuration is not modified. If the base repository requires
+#      GitHub credentials, configure a credential helper first (for
+#      example, run `gh auth setup-git` once); public repositories need
+#      no credentials.
 #   2. Creates .worktrees/<dir> with a new branch at the base ref.
 #   3. Symlinks ../../node_modules into the worktree so tooling resolves
 #      without a second install.
@@ -43,8 +45,8 @@ base_branch="${base#origin/}"
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
-# Rewrite the SSH origin remote to its HTTPS form so the credential helper
-# applies to the fetch; the remote configuration itself is not changed.
+# Rewrite the SSH origin remote to its HTTPS form for the fetch; the remote
+# configuration itself is not changed.
 origin_url="$(git remote get-url origin)"
 case "$origin_url" in
 	git@github.com:*) https_url="https://github.com/${origin_url#git@github.com:}" ;;

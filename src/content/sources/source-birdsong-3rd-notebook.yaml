@@ -36,4 +36,9 @@ notes: >-
   176.8s log run; Best 0.664 (V47, scriptVersionId 42402052) matches both
   views. The pinned-version view's 0.675 equals the team's 0.675 final
   standing, a plausible explanation of the previously unreconciled
-  0.660-vs-0.675 gap recorded above.
+  0.660-vs-0.675 gap recorded above. View reconciliation: the 0.660 /
+  2m57s values recorded in the locator_notes match the notebook's current
+  view, while the pinned scriptVersionId URL renders the pinned version
+  view (0.675 / 4m12s / 252.4s); the recorded values and the
+  reviewer-observed values above describe different views of the same
+  notebook.
