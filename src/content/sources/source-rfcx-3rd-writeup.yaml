@@ -6,6 +6,7 @@ url: "https://www.kaggle.com/competitions/rfcx-species-audio-detection/writeups/
 kind: author-writeup
 authors:
   - "Ee Kin Chin (dicksonchin93)"
+  - "meaninglesslives"
 published_at: null
 accessed_at: "2026-12-06"
 revision: null
@@ -64,7 +65,11 @@ notes: >-
   Primary first-hand account of the third-place pipeline: hand-labeling of
   the whole train_tp.csv, the licensed external frog dataset, iterative-
   stratification folds over recording ids, and an extensive failed-approaches
-  list. The write-up references meaninglesslives (resnest50 models) as a
-  contributing team member; both handles appear in the competition's
-  write-up/comment threads. The hand-labeling permission is author-reported
-  via this write-up's citation of discussion 197735.
+  list. The leaderboard API's teams array (source-rfcx-leaderboard-api)
+  confirms the rank-3 team as SidChin with members Ee Kin Chin (dicksonchin93)
+  and meaninglesslives; the write-up references meaninglesslives (resnest50
+  models) as a contributing team member. The exact-head reviewer reported the
+  write-up badge reading "3rd place · Feb 23, 2021" at review time; the
+  badge/date line did not render in the content-pass re-fetch, so that date is
+  recorded as reviewer-reported. The hand-labeling permission is author-
+  reported via this write-up's citation of discussion 197735.

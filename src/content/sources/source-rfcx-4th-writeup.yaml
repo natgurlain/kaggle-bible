@@ -4,7 +4,10 @@ id: source-rfcx-4th-writeup
 title: "4th place solution (5th public LB) — Rainforest Connection Species Audio Detection (Hot Pursuit)"
 url: "https://www.kaggle.com/competitions/rfcx-species-audio-detection/writeups/hot-pursuit-4th-place-solution-5th-public-lb"
 kind: author-writeup
-authors: []
+authors:
+  - "Yauhen Babakhin (ybabakhin)"
+  - "Kupchanski (kupchanski)"
+  - "Pavel Iakubovskii (qubvel) (pavel92)"
 published_at: null
 accessed_at: "2026-12-06"
 revision: null
@@ -52,7 +55,10 @@ content_reviewed: true
 license: null
 notes: >-
   Primary first-hand account of the fourth-place pipeline. Team members are
-  not named in the rendered write-up; member Kupchanski is corroborated by
-  the team's GitHub repository (source-rfcx-4th-code) and by a comment badge
-  on source-rfcx-2nd-writeup. The write-up's own title notes the team was 5th
-  on the public leaderboard while finishing 4th privately.
+  not named in the rendered write-up, but the leaderboard API's teams array
+  (source-rfcx-leaderboard-api) lists the rank-4 team as Hot Pursuit with
+  member display names Yauhen Babakhin (ybabakhin), Kupchanski (kupchanski)
+  and Pavel Iakubovskii (qubvel) (pavel92); Kupchanski is additionally
+  corroborated by the team's GitHub repository (source-rfcx-4th-code) and by a
+  comment badge on source-rfcx-2nd-writeup. The write-up's own title notes the
+  team was 5th on the public leaderboard while finishing 4th privately.

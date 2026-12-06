@@ -11,21 +11,32 @@ accessed_at: "2026-12-06"
 revision: null
 locator_notes: >-
   Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200,
-  three fetch attempts). The rendered content carries the host framing (RFCx
-  acoustic monitoring of remote ecosystems), the task statement ("automate the
-  detection of bird and frog species in tropical soundscape recordings", "limited,
-  acoustically complex training data"), and the note that soundscapes contain
-  more than bird and frog noises ("expect to hear an insect or two, which your
-  model will need to filter out"). The Evaluation subsection (WLRLAP
-  description) and the Prizes & Awards section did not render in any of the
-  three fetches; prize amounts and metric behavior were therefore taken from
-  the official rules page, the machine-imported inventory row, and the
-  reviewed solution write-ups instead.
+  three fetch attempts at authoring time plus seven re-fetch attempts during
+  the content pass, across /overview, /c/overview and main-page URL variants).
+  The rendered content carries the host framing (RFCx acoustic monitoring of
+  remote ecosystems), the task statement ("automate the detection of bird and
+  frog species in tropical soundscape recordings", "limited, acoustically
+  complex training data"), and the note that soundscapes contain more than
+  bird and frog noises ("expect to hear an insect or two, which your model
+  will need to filter out"). The Evaluation subsection (WLRLAP description)
+  and the Prizes & Awards section did not render in any fetch, at authoring
+  time or during the content pass. The exact-head reviewer separately reported
+  that at review time the Evaluation subsection rendered the fuller WLRLAP
+  definition ("label-weighted label-ranking average precision", "a
+  generalization of the mean reciprocal rank measure", "each test observation
+  is weighted by the number of ground truth labels"); that text could not be
+  re-rendered during the content pass and is recorded as reviewer-reported.
+  Prize amounts and metric behavior are therefore taken from the official
+  rules page, the machine-imported inventory row, the official competition API
+  metric catalog (source-rfcx-official-competition-api), and the reviewed
+  solution write-ups.
 access_status: accessible
 content_reviewed: true
 license: null
 notes: >-
-  Official task-framing source. The missing Evaluation subsection is recorded
-  as a gap in the guide's Source limitations section; it mirrors the fetch
-  behavior seen for the Cornell Birdsong overview in the published evidence
-  map.
+  Official task-framing source. The Evaluation subsection's absence across all
+  fetched renders is recorded as a gap in the guide's Source limitations
+  section; it mirrors the fetch behavior seen for the Cornell Birdsong
+  overview in the published evidence map. The WLRLAP definition is anchored by
+  the official competition API's metric-catalog description rather than this
+  page.

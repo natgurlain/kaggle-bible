@@ -10,22 +10,27 @@ accessed_at: "2026-12-06"
 revision: null
 locator_notes: >-
   Inspected on 2026-12-06 through the r.jina.ai rendering proxy (HTTP 200,
-  redirected to https://datadryad.org/dataset/doi:10.5061/dryad.c0g2t). The
-  rendered content contains the dataset title and abstract: the dataset
-  supports amphibian acoustic monitoring research testing whether
-  software-assisted analysis of digital recordings increases detection of
-  Eleutherodactylus frogs in anuran choruses. The license field and file
-  listing did not render in the two inspected fetches. The 3rd-place team
-  (source-rfcx-3rd-writeup) reports finding this dataset "with a proper
-  license", manually labeling it in train_tp.csv format, and re-uploading it
-  as dicksonchin93/eleutherodactylus-frogs; that licensing check is
-  author-reported and was not independently confirmed in the rendered page.
+  redirected to https://datadryad.org/dataset/doi:10.5061/dryad.c0g2t) and,
+  during the content pass, via a direct page fetch (HTTP 200). The rendered
+  content contains the dataset title and abstract: the dataset supports
+  amphibian acoustic monitoring research testing whether software-assisted
+  analysis of digital recordings increases detection of Eleutherodactylus
+  frogs in anuran choruses. The direct content-pass fetch captured the license
+  metadata: "Creative Commons Zero v1.0 Universal", SPDX
+  https://spdx.org/licenses/CC0-1.0.html, and the phrase "licensed for reuse"
+  — i.e. the dataset is CC0 / public domain. The file listing was not
+  captured. The 3rd-place team (source-rfcx-3rd-writeup) reports finding this
+  dataset "with a proper license", manually labeling it in train_tp.csv
+  format, and re-uploading it as dicksonchin93/eleutherodactylus-frogs; that
+  author-reported licensing check is now corroborated by the rendered CC0
+  license.
 access_status: accessible
 content_reviewed: true
-license: null
+license: "CC0 (Creative Commons Zero v1.0 Universal / public domain)"
 notes: >-
   External-data source cited by the 3rd-place solution. Registered for
   provenance of the external frog audio; the dataset itself was not
   downloaded. The kind is documentation because Dryad is a data repository
-  rather than a write-up, paper, or code collection; no license metadata was
-  visible in the inspected render.
+  rather than a write-up, paper, or code collection. The license metadata
+  (CC0) was captured during the 2026-12-06 content pass and corroborates the
+  3rd-place team's author-reported proper-license check.
