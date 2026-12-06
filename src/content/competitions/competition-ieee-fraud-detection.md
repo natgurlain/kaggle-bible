@@ -12,11 +12,11 @@ summary: >-
   anonymized e-commerce transactions: predicting unseen clients rather than
   unseen transactions, reconstructing identifiers from anonymized columns, and
   validating under temporal and entity shift.
-reviewed_by: review-ieee subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
-reviewed_at: '2026-12-05'
+reviewed_by: review-practice-ieee subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 meta_kaggle_id: "14242"
-kaggle_bible_completeness_level: 2
-kaggle_bible_completeness_label: evidence-map
+kaggle_bible_completeness_level: 3
+kaggle_bible_completeness_label: full-guide
 editorial_status: published
 kaggle_slug: ieee-fraud-detection
 competition_url: "https://www.kaggle.com/competitions/ieee-fraud-detection"
@@ -46,7 +46,8 @@ learning_goals:
 solution_ids:
   - solution-ieee-fraud-fraudsquad
   - solution-ieee-fraud-uncles-puppies
-practice_ids: []
+practice_ids:
+  - practice-identity-column-audit
 source_ids:
   - source-ieee-fraud-official-overview
   - source-ieee-fraud-official-data
@@ -430,6 +431,8 @@ The 2nd-place team ran four month-based rolling folds (0|23456, 01|3456, 012|456
 
 The two schemes are not directly comparable: different fold definitions, different holdout sizes, and different entity analyses. Only the final leaderboard scores are comparable across teams. Both teams' local-CV values track the public LB closely enough that their stage scores are plausible, but none of the intermediate values was independently verified here.
 
+The dedicated [identity column audit practice](/practices/identity-column-audit/) turns this audit into a transferable method: measure entity overlap and distribution shift before model use, convert entity keys into group aggregates, slice validation by entity familiarity, and treat entity-level post-processing as a separately validated hypothesis.
+
 ## Top-solution comparison
 
 | Rank | Team | Final private LB | Central moves |
@@ -489,7 +492,7 @@ When a tabular competition's private test set is dominated by entities unseen in
 
 ## Suggested first experiment
 
-On data the reader is authorized to use (sign-in and rule acceptance required; competition data is not bundled), reconstruct a client key from `card1`, `addr1` and `D1` as the winning teams did [View evidence](#evidence-solution-ieee-fraud-fraudsquad-uid-reconstruction-01), and measure the share of evaluation-period clients absent from training — FraudSquad computed 68.2% [View evidence](#evidence-shape-01). Under one frozen forward-in-time holdout (train the first 4 months, skip 1, predict the last; the leaderboard itself equals train 6 / skip 1 / predict 1 [View evidence](#evidence-solution-ieee-fraud-fraudsquad-validation-strategy-01)), compare the same baseline model with (a) direct uid/key features against (b) uid-group aggregate features with the key column deleted, recording AUC per fold and separately for clients seen versus absent from training [claim:lesson-01]. Stop when aggregate features no longer improve holdout AUC, and treat client-average post-processing as a separate hypothesis validated locally before any leaderboard probing [View evidence](#evidence-solution-ieee-fraud-fraudsquad-final-submission-01) [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-pp-overfit-01). This mirrors the winning teams' central move; it is a design sketch supported by [claim:first-experiment-01], not a reproduction, and no expected score can be inferred from the write-ups.
+On data the reader is authorized to use (sign-in and rule acceptance required; competition data is not bundled), reconstruct a client key from `card1`, `addr1` and `D1` as the winning teams did [View evidence](#evidence-solution-ieee-fraud-fraudsquad-uid-reconstruction-01), and measure the share of evaluation-period clients absent from training — FraudSquad computed 68.2% [View evidence](#evidence-solution-ieee-fraud-fraudsquad-group-aggregation-01). Under one frozen forward-in-time holdout (train the first 4 months, skip 1, predict the last; the leaderboard itself equals train 6 / skip 1 / predict 1 [View evidence](#evidence-solution-ieee-fraud-fraudsquad-validation-strategy-01)), compare the same baseline model with (a) direct uid/key features against (b) uid-group aggregate features with the key column deleted, recording AUC per fold and separately for clients seen versus absent from training [claim:lesson-01]. Stop when aggregate features no longer improve holdout AUC, and treat client-average post-processing as a separate hypothesis validated locally before any leaderboard probing [View evidence](#evidence-solution-ieee-fraud-fraudsquad-final-submission-01) [View evidence](#evidence-solution-ieee-fraud-uncles-puppies-pp-overfit-01). This mirrors the winning teams' central move; it is a design sketch supported by [claim:first-experiment-01], not a reproduction, and no expected score can be inferred from the write-ups.
 
 ## Unresolved questions
 

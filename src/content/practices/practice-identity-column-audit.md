@@ -2,15 +2,15 @@
 schema_version: 1
 id: practice-identity-column-audit
 slug: identity-column-audit
-status: in-review
+status: published
 title: "Audit identity columns before using them as model features"
 summary: >-
   A conditional method for identifier-like and reconstructed entity columns:
   measure train-versus-evaluation entity overlap, convert keys into group
   aggregates instead of feeding them raw, and slice validation by entity
   familiarity, grounded in the IEEE-CIS winners' handling of client cards.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-practice-ieee subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 topic: feature-engineering
 evidence_scope: single-case
 modalities:
@@ -129,7 +129,7 @@ Decide how an identifier-like column — a native category key or a reconstructe
 ## Procedure
 
 1. Define the prediction unit and list candidate identity columns. Record which columns the entity key is built from and whether the host documented their meaning; in IEEE-CIS the winning teams inferred the semantics of `card1`, `addr1` and `D1` themselves [client identification](/competitions/ieee-fraud-detection/#evidence-solution-ieee-fraud-fraudsquad-uid-reconstruction-01) [uid formulas](/competitions/ieee-fraud-detection/#evidence-solution-ieee-fraud-uncles-puppies-uid-reconstruction-01).
-2. Measure entity overlap: count evaluation entities absent from training and report the share. The first-place team computed that 68.2 percent of private-test clients were missing from the training data, which reframed the task as predicting unseen clients rather than unseen transactions [entity turnover](/competitions/ieee-fraud-detection/#evidence-shape-01).
+2. Measure entity overlap: count evaluation entities absent from training and report the share. The first-place team computed that 68.2 percent of private-test clients were missing from the training data, which reframed the task as predicting unseen clients rather than unseen transactions [entity turnover](/competitions/ieee-fraud-detection/#evidence-solution-ieee-fraud-fraudsquad-group-aggregation-01).
 3. Screen identifier distributions train-versus-evaluation, both raw and encoded. The second-place team found many `card1` values present only in test, discarded the raw column, and kept its frequency encoding [distribution screening](/competitions/ieee-fraud-detection/#evidence-solution-ieee-fraud-uncles-puppies-train-test-screening-01).
 4. Convert the key into group aggregates computed from rows available at prediction time — transaction counts, time gaps between an entity's transactions, amount means, standard deviations and medians — then delete the raw key column; both winning teams followed this route [aggregate conversion](/competitions/ieee-fraud-detection/#evidence-solution-ieee-fraud-fraudsquad-group-aggregation-01) [aggregate features](/competitions/ieee-fraud-detection/#evidence-solution-ieee-fraud-uncles-puppies-uid-aggregation-01).
 5. Consider target encoding of the key or of key-chain features only with fold-local fitting, per `practice-leakage-boundaries`; the second-place team's target-encoding step moved its model to 0.9606 public LB, though the two write-ups attribute that value to different models [target encoding](/competitions/ieee-fraud-detection/#evidence-solution-ieee-fraud-uncles-puppies-target-encoding-01).
