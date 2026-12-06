@@ -1,0 +1,37 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-tgs-salt-4th-code
+title: "SeuTao/Kaggle_TGS2018_4th_solution — 4th-place solution code (README)"
+url: "https://github.com/SeuTao/Kaggle_TGS2018_4th_solution"
+kind: code
+authors:
+  - "SeuTao (Tao Shen)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: "446a00a1b18ff14106b38f518ffedec0c8f43c1a"
+locator_notes: >-
+  README.md fetched from raw.githubusercontent.com on the master branch on
+  2026-12-06. Repository HEAD queried via the GitHub API on the same date:
+  latest commit 446a00a1b18ff14106b38f518ffedec0c8f43c1a (2023-09-20,
+  dependabot merge bumping torch 0.3.1 → 1.13.1); the repository now
+  resolves under the renamed name SeuTao/TGS-Salt-Identification while the
+  original URL keeps working. The README fetched at that exact commit was
+  confirmed identical in content to the master-branch README inspected.
+  Sections used: Recent Update timeline
+  (2018.10.20 fourth place; 2018.10.22 and 2018.11.06 code updates),
+  dependency pins (opencv-python 3.4.2, scikit-image 0.14.0, scikit-learn
+  0.19.1, scipy 1.1.0, torch 0.3.1, torchvision 0.2.1), single-model design
+  list, single-model score table (valid/public/private per model), ensemble
+  table, post-processing table (0.884 public / 0.893 private with rules),
+  data-distillation flow and final-submission table (0.887 public / 0.8953
+  private, placement 4), and the training/prediction/ensemble command lines.
+  Code files were not executed.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official code release of the 4th-place author's part of the solution; the
+  write-up (source-tgs-salt-4th-writeup) links it and the citation block
+  lists the same authors. The README reports per-model and ensemble scores
+  used in the solution record. No license file was verified; unknown license
+  is not permission to reuse the code.

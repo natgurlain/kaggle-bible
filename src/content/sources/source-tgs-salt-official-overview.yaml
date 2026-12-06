@@ -1,0 +1,34 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-tgs-salt-official-overview
+title: "TGS Salt Identification Challenge — official competition page (Evaluation, Submission File)"
+url: "https://www.kaggle.com/competitions/tgs-salt-identification-challenge"
+kind: official-competition
+authors:
+  - "Kaggle / Texas Geoscience Society (TGS)"
+published_at: null
+accessed_at: "2026-12-06"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-06 through the r.jina.ai rendering proxy, twice (the
+  bare competition URL and the /overview subroute). Both renderings returned
+  the Evaluation section (IoU formula; threshold sweep 0.5–0.95 in steps of
+  0.05; per-threshold precision TP/(TP+FP+FN); per-image mean over
+  thresholds; competition score is the mean over test images) and the
+  Submission File section (run-length-encoded masks: space-delimited start
+  position + run length pairs, one-indexed pixels numbered top-to-bottom then
+  left-to-right, pairs must be sorted and positive, decoded pixels not
+  duplicated, no overlapping masks for one image, header id,rle_mask). The
+  Overview/Description subsection did not appear in either rendered fetch;
+  the task description was confirmed instead on the competition data page
+  (source-tgs-salt-official-data). The page header (host, entry counts,
+  deadline banner) was not returned by the rendering proxy and is recorded
+  from the repository inventory row instead (source-tgs-salt-meta-inventory).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary official source for the metric definition and submission format.
+  The missing Description subsection is recorded as an access limitation, not
+  as evidence that the page lacks one; two independent renderings of the same
+  URL consistently returned only the Evaluation and Submission sections.
