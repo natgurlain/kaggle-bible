@@ -171,6 +171,23 @@ claims:
     reproduction_ids: []
     conditions: "The disagreement is recorded; the author's approach stands as reported, not as established."
     limitations: "One anecdotal counter-report is not an ablation; no controlled comparison is documented in the inspected sources."
+  - id: unsuccessful-hair-01
+    statement: >-
+      The author tested hair removal and it worked worse than hair
+      augmentation, so hair removal was not used in the final solution and
+      hair augmentation was kept.
+    kind: source-reported
+    evidence:
+      - source_id: source-siim-isic-3rd-writeup
+        locator: "Topic-author reply to Rob Mulla"
+        support_summary: >-
+          The topic-author replies, "I did not use hair removal in my final
+          solution. I tested it and it worked worse for me than hair
+          augmentation, so I decided to go this other way."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Stated in the topic-author's reply; no numeric comparison given."
+    limitations: "The reply reports the author's preference without a numeric hair-removal-vs-augmentation comparison; the result is author-reported."
   - id: resources-training-01
     statement: >-
       Model training and predictions ran on Kaggle TPU kernels; the
@@ -196,7 +213,7 @@ unsuccessful_attempts:
   - description: >-
       Hair removal was tested but worked worse than hair augmentation for the
       author, so hair augmentation was kept in the final solution.
-    claim_id: epochs-01
+    claim_id: unsuccessful-hair-01
     conditions: "Stated in the topic-author's reply; no numeric comparison given."
   - description: >-
       The 8-model pipeline alone (before adding the two public notebooks)
