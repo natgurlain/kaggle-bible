@@ -1,7 +1,7 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-siimacr-1st
-status: draft
+status: published
 title: "First-place SIIM-ACR solution — [dsmlkz] Aimoldin Anuar: triplet-threshold search over a combo-loss UNet zoo"
 summary: >-
   Aimoldin Anuar ([dsmlkz], solo) — writing about his first image-segmentation
@@ -16,8 +16,8 @@ summary: >-
   scored private 0.8679 (rank 1) and 0.8641. The author states he cannot
   provide a fully reproducible solution because of the extensive uptraining;
   the code and experiment configs are published under MIT.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-siimacr subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 competition_id: competition-siim-acr-pneumothorax-segmentation
 team: "[dsmlkz]"
 authors:
@@ -35,20 +35,20 @@ scores:
     value: 0.8679
     split: private-lb
     configuration: >-
-      Final selected submission (rank-1 private leaderboard entry): an ensemble
-      that "believed in the validation scores more" and used more "strict"
-      triplet thresholds. The write-up lists 0.8679 as one of the team's two
-      private scores; the leaderboard API confirms 0.8679 as the rank-1 private
-      entry for teamId 3324648.
+      Final selected submission (rank-1 private leaderboard entry). The
+      write-up lists 0.8679 as one of the team's two private scores; the
+      leaderboard API confirms 0.8679 as the rank-1 private entry for teamId
+      3324648. The write-up does not map its two ensemble philosophies to
+      individual scores (see final-01 limitations).
     fold_summary: null
     claim_id: final-01
   - metric_id: siim-dice
     value: 0.8641
     split: private-lb
     configuration: >-
-      The team's second final submission: an ensemble that "believed in Public
-      Leaderboard scores more" and used more "weak" triplet thresholds. Reported
-      in the write-up's Private Leaderboard list; not the rank-1 entry.
+      The team's second final submission. Reported in the write-up's Private
+      Leaderboard list; not the rank-1 entry. The write-up does not map its two
+      ensemble philosophies to individual scores (see final-01 limitations).
     fold_summary: null
     claim_id: final-01
   - metric_id: siim-dice

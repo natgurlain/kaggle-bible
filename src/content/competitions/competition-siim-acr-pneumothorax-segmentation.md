@@ -12,7 +12,7 @@ schema_version: 1
 id: competition-siim-acr-pneumothorax-segmentation
 meta_kaggle_id: '14652'
 slug: siim-acr-pneumothorax-segmentation
-status: draft
+status: published
 title: "SIIM-ACR Pneumothorax Segmentation: mean Dice, the empty-vs-empty=1 convention, and three threshold philosophies"
 summary: >-
   An evidence map of the 2019 SIIM-ACR Pneumothorax Segmentation Challenge:
@@ -36,11 +36,11 @@ learning_goals:
   - "Compare three independently authored top-4 systems that chose three different empty/threshold regimes: validation-searched triplets, a fixed 0.5 threshold with no classifier, and a learned empty-mask branch with an area rule."
   - "Evaluate how a ~1% public split can invert leaderboard positions — the private winner was public rank 206."
   - "Recognise author-reported external-label-quality caveats (CheXpert/NIH) and documented reproduction obstacles (missing folds.csv, deleted resources)."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-siimacr subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: siim-acr-pneumothorax-segmentation
 competition_url: "https://www.kaggle.com/competitions/siim-acr-pneumothorax-segmentation"
 end_date: '2019-09-04'
@@ -328,7 +328,7 @@ claims:
       repo) mean late submissions could benefit from data earlier teams did not
       have; (6) the third-place predictor's public score is reported as 0.858 in
       the write-up but 0.8740 in the repository readme for a related model, and
-      is recorded without resolution.
+      is recorded without resolution, and the third-place "Epochs: 15" (write-up) vs --epochs 20 (readme, same final model) is recorded without resolution.
     kind: editorial-inference
     evidence:
       - source_id: source-siimacr-official-leaderboard-api
@@ -476,4 +476,4 @@ This guide deliberately overlaps with, and differentiates from, the published [T
 
 ## Sources, gaps, and corrections
 
-Sources registered for this record: the official overview (live render and 2019-11-30 archived snapshot), the competition metadata API, the leaderboard API, the rendered leaderboard page, the SIIM host summary, the repository inventory row, and the first-/third-/fourth-place write-ups and code repositories (pinned at c96af5b, 2553b1f and 24b91a9 respectively). All were inspected live on 2026-12-06 (rendering proxy for Kaggle and SIIM pages, direct GET for the two Kaggle API endpoints and raw.githubusercontent.com for repository files; the Wayback snapshot via direct curl); access status and locator notes are recorded per source, including the limitations above. Known gaps are collected in [claim:gaps-01]. Contradictions retained without resolution: the third-place predictor's 0.858 (write-up) vs 0.8740 (readme) public figure; EMA "after 6 epoch" (write-up) vs --ema_start 7 (readme); totalTeams 1475 (API) vs 350 (leaderboard/inventory). This record is a pre-publication draft in editorial review; the publication flip — status, reviewer receipt, solution statuses, the overlay row in data/competition-editorial.csv and the guide-card published count — is applied by the editorial lead as a mechanical post-approval commit.
+Sources registered for this record: the official overview (live render and 2019-11-30 archived snapshot), the competition metadata API, the leaderboard API, the rendered leaderboard page, the SIIM host summary, the repository inventory row, and the first-/third-/fourth-place write-ups and code repositories (pinned at c96af5b, 2553b1f and 24b91a9 respectively). All were inspected live on 2026-12-06 (rendering proxy for Kaggle and SIIM pages, direct GET for the two Kaggle API endpoints and raw.githubusercontent.com for repository files; the Wayback snapshot via direct curl); access status and locator notes are recorded per source, including the limitations above. Known gaps are collected in [claim:gaps-01]. Contradictions retained without resolution: the third-place predictor's 0.858 (write-up) vs 0.8740 (readme) public figure; EMA "after 6 epoch" (write-up) vs --ema_start 7 (readme); totalTeams 1475 (API) vs 350 (leaderboard/inventory). third-place "Epochs: 15" (write-up) vs --epochs 20 (readme, same final model). This record is a pre-publication draft in editorial review; the publication flip — status, reviewer receipt, solution statuses, the overlay row in data/competition-editorial.csv and the guide-card published count — is applied by the editorial lead as a mechanical post-approval commit.

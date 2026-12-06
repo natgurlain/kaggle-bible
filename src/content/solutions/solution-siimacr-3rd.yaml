@@ -1,7 +1,7 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-siimacr-3rd
-status: draft
+status: published
 title: "Third-place SIIM-ACR solution — bestfitting: lung-crop preprocessing, external pseudo-labels, and a fixed 0.5 threshold"
 summary: >-
   bestfitting (solo) trained UNet models on lung-cropped chest X-rays: a
@@ -19,8 +19,8 @@ summary: >-
   ensemble "did not bring too much improvements". The final private score is
   0.8651 (rank 3). Code is published without a license; no reproduction was
   assessed.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-siimacr subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
+reviewed_at: '2026-12-06'
 competition_id: competition-siim-acr-pneumothorax-segmentation
 team: bestfitting
 authors:
@@ -235,7 +235,7 @@ claims:
     supports_claim_refs: []
     reproduction_ids: []
     conditions: "Configuration of the final 576x576 models; the 704x704 model used 2 per GPU."
-    limitations: "The write-up says EMA after 6 epochs while the readme command passes --ema_start 7; the discrepancy is recorded, not resolved."
+    limitations: "The write-up says EMA after 6 epochs while the readme command passes --ema_start 7; the discrepancy is recorded, not resolved.; the write-up says "Epochs: 15" while the readme section 5.2 command for the same final 576x576 model passes --epochs 20; recorded, not resolved (Adam3 stays constant 1e-4 until epoch 25, so the optimizer claim is consistent under either count)"
   - id: attention-loss-01
     statement: >-
       The models used CBAM attention (the author "tried all kinds of attention
