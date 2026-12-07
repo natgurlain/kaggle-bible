@@ -10,7 +10,7 @@ const guides=await Promise.all((await readdir('src/content/competitions')).filte
 const exercises=await Promise.all((await readdir('src/content/exercises')).filter(x=>x.endsWith('.json')).map(async name=>{
  const data=JSON.parse(await readFile('src/content/exercises/'+name));const {receipt}=await loadExerciseArtifacts(data);return {entry:{id:data.id,data},receipt};
 }));
-test('all authored guide cards (seven published plus any drafts) have distinct outcomes, preserve access instructions and mark only verified projects',()=>{
+test('all authored guide cards (twenty published plus any drafts) have distinct outcomes, preserve access instructions and mark only verified projects',()=>{
  const cards=guides.map(guide=>guideCardMetadata(guide,exercises));
  assert.equal(guides.filter(guide=>guide.data.status==='published').length,20);assert.ok(cards.length>=12);assert.equal(new Set(cards.map(card=>card.outcome)).size,cards.length);
  for(const card of cards){assert.ok(card.prerequisites.length);assert.match(card.actual_data_access.url,/^https:\/\/www.kaggle.com\/competitions\/[^/]+\/data$/);assert.match(card.actual_data_access.instructions,/authorized/);assert.equal(card.actual_data_verified,['titanic','house-prices-advanced-regression-techniques','m5-forecasting-accuracy'].includes(card.kaggle_slug));}
