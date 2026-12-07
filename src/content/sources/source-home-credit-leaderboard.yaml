@@ -10,6 +10,13 @@ accessed_at: '2026-10-26'
 revision: null
 locator_notes: Private tab header (private leaderboard uses approximately 80% of the test data); final standings rank 8, team 七上八下, score 0.80376, 476 entries, solution link to the 8th Solution Overview write-up; rank 12, team beginning 楼上神仙打架, score 0.80329, 189 entries, member avatars including Yifan Xie, cxlcc, Zhiqiang Zhong and YL, solution link to the #12 solution write-up.
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 33
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 10847 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: Official final standings page, re-inspected in rendered form on 2026-10-26. Team membership is read from displayed avatars and the per-row solution link; entry counts are submission counts, not compute measurements.

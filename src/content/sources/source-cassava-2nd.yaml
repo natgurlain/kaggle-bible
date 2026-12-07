@@ -10,6 +10,13 @@ accessed_at: '2026-12-04'
 revision: null
 locator_notes: "Header ('Solution Writeup · 2nd place · Feb 20, 2021'); approach paragraphs; comment thread with leakage questions. Inspected via the r.jina.ai rendering proxy on 2026-12-04; that render showed no author block. A re-render on 2026-12-05 shows an Author block (Devon Stanfield / devonstanfield); rendering variance recorded, attribution basis unchanged."
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 40
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 14346 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: "Primary solution write-up by the 2nd-place entrant. Authorship verification: the 2026-12-04 render showed no author block, so authorship was verified indirectly — the official final leaderboard links this write-up to the rank-2 team 'Devon Stanfield' (member devonstanfield), and the training, inference, saved-model, and cached-layer notebooks linked inside the write-up are all authored by the devonstanfield account. A 2026-12-05 re-render shows an Author block (Devon Stanfield / devonstanfield) consistent with that indirect verification; the attribution basis is unchanged. Reports fine-tuning Google's CropNet MobileNetV3 checkpoint (tfhub.dev/google/cropnet/classifier/cassava_disease_V1/2) on a TPU, extending the 5 disease labels to 6 to match the model's 'background' output class, minimal resize/rescale preprocessing, EarlyStopping plus ReduceLROnPlateau ending training around 30 epochs, and only 3 total submissions; author reports public LB 0.9025 (660th) and says he was surprised to place 2nd. The comment thread includes community questions about whether the CropNet pretraining included the private test set, which the write-up does not resolve."

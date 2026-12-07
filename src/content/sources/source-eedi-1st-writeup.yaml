@@ -37,6 +37,13 @@ locator_notes: >-
   with TTA unrun; 6.4 AutoAWQ quantization; 6.5 what didn't work: mergekit
   merging and QwQ-32B-Preview), 7 Links, 8 References.
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 36
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 27306 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: >-

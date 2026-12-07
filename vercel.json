@@ -1,6 +1,18 @@
 {
   "buildCommand": "pnpm build",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/docs",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/docs/(.*)",
+      "destination": "/$1",
+      "statusCode": 301
+    }
+  ],
   "headers": [
     {
       "source": "/data/(.*)",

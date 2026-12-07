@@ -10,6 +10,13 @@ accessed_at: '2026-10-26'
 revision: null
 locator_notes: "Pinned host post sections: What was the leak?; Why did this happen?; What are we doing to fix it?"
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 59
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 22298 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: The post is badged "Competition Host" and pinned in the competition forum. Only the host post is used as evidence; participant comments are not. The page shows the posting time only as "2 years ago", so the exact date is unknown. Re-accessed on 2026-12-05 by plain HTTP, returning HTTP 200 with the title "LMSYS - Chatbot Arena Human Preference Predictions | Kaggle"; Kaggle renders the discussion client-side, so the post text was not re-verified on that date and the content basis remains the 2026-10-26 inspection.

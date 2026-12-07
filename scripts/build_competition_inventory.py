@@ -34,7 +34,6 @@ OUTPUT_FIELDS = [
     "subtitle",
     "competition_url",
     "category",
-    "host_name",
     "enabled_at",
     "deadline_at",
     "record_state",
@@ -152,8 +151,10 @@ def build_row(row: dict[str, str], snapshot_date: dt.date) -> dict[str, str]:
         "title": value_or_empty(row, "Title") or slug,
         "subtitle": value_or_empty(row, "Subtitle"),
         "competition_url": f"https://www.kaggle.com/competitions/{slug}",
+        # The source export carries a HostName column, but Kaggle leaves it
+        # empty for every competition, so the inventory does not track it.
+        # See docs/competition-inventory.md for the decision record.
         "category": value_or_empty(row, "HostSegmentTitle"),
-        "host_name": value_or_empty(row, "HostName"),
         "enabled_at": enabled_at,
         "deadline_at": deadline_at,
         "record_state": record_state(enabled_at, deadline_at, snapshot_date),
