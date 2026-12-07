@@ -86,7 +86,7 @@ const catalogAsset = '/data/competition-discovery.json';
 						</select>
 					</label>
 				</div>
-				<p>Archive snapshot: <time datetime={manifest.inventory.snapshot_date}>{manifest.inventory.snapshot_date}</time>. States, deadlines and metric names describe that snapshot and may differ from official definitions. Published guides state their sourced official metric; check Kaggle for current availability.</p>
+				<p id="catalog-freshness" class="freshness-note">Catalog data as of <time datetime={manifest.inventory.snapshot_date}>{manifest.inventory.snapshot_date}</time> — the checked-in Meta Kaggle snapshot, not live data. States, deadlines and metric names describe that snapshot and may differ from official definitions. Published guides state their sourced official metric; check Kaggle for current availability.</p>
 				<p id="summary" class="summary" role="status">Browse the available reviewed guides below.</p>
 				<button id="retry" type="button" hidden>Retry loading archive</button>
 			</section>
@@ -383,6 +383,7 @@ const catalogAsset = '/data/competition-discovery.json';
 	input, select { width: 100%; min-height: 2.65rem; padding: .6rem .7rem; border: 1px solid #cfc9d8; border-radius: .55rem; background: white; color: inherit; font: inherit; }
 	input:focus, select:focus { outline: 3px solid #c4b5fd; outline-offset: 1px; }
 	.summary { margin: 1rem 0 0; color: #625e6b; font-size: .9rem; }
+	.freshness-note { margin: 1rem 0 0; color: #55525f; font-size: .9rem; }
 	.results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
 	.card { display: flex; min-height: 295px; flex-direction: column; padding: 1.15rem; border: 1px solid #e4e0ea; border-radius: 1rem; background: white; }
 	.card-topline, .card-links { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }

@@ -1057,6 +1057,41 @@ export async function validateBuildOutput(root, entries, collections, allEntries
 	}
 }
 
+// Issue #187: catalog snapshot freshness. Freshness is a data-PR event, not a
+// defect: an aged snapshot prints a warning with its current age and never
+// fails the gate. The threshold is configurable via CATALOG_SNAPSHOT_MAX_AGE_DAYS
+// (days, non-negative integer); anything invalid falls back to the default.
+export const DEFAULT_SNAPSHOT_MAX_AGE_DAYS = 120;
+
+export function resolveSnapshotMaxAgeDays(env = process.env) {
+	const raw = env?.CATALOG_SNAPSHOT_MAX_AGE_DAYS;
+	if (raw === undefined || raw === '') return DEFAULT_SNAPSHOT_MAX_AGE_DAYS;
+	const parsed = Number(raw);
+	if (!Number.isInteger(parsed) || parsed < 0) return DEFAULT_SNAPSHOT_MAX_AGE_DAYS;
+	return parsed;
+}
+
+// Whole days between a YYYY-MM-DD snapshot date and the given instant's UTC
+// calendar day. Returns null for a missing or malformed date (callers skip the
+// freshness check rather than inventing an age); negative values mean the
+// snapshot date lies in the future.
+export function snapshotAgeInDays(snapshotDate, now = new Date()) {
+	if (typeof snapshotDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(snapshotDate)) return null;
+	const snapshot = new Date(`${snapshotDate}T00:00:00Z`);
+	if (Number.isNaN(snapshot.valueOf()) || snapshot.toISOString().slice(0, 10) !== snapshotDate) return null;
+	const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+	return Math.floor((todayUtc - snapshot.valueOf()) / 86_400_000);
+}
+
+// Warning text when the snapshot is older than the threshold, else null.
+// Strictly older than the threshold triggers: an age equal to the threshold
+// is still fresh enough.
+export function snapshotFreshnessWarning(snapshotDate, { maxAgeDays = DEFAULT_SNAPSHOT_MAX_AGE_DAYS, now = new Date() } = {}) {
+	const age = snapshotAgeInDays(snapshotDate, now);
+	if (age === null || age <= maxAgeDays) return null;
+	return `warning: the catalog snapshot date ${snapshotDate} is ${age} days old, exceeding the ${maxAgeDays}-day freshness threshold; refresh the Meta Kaggle snapshot in a data PR (freshness warnings never fail the content gate).`;
+}
+
 export async function checkContent(root = defaultRoot, { report = true } = {}) {
 	const errors = [];
 	const entries = Object.fromEntries(definitions.map(([name]) => [name, []]));
@@ -1119,6 +1154,17 @@ export async function checkContent(root = defaultRoot, { report = true } = {}) {
 	await validateDocDeepLinks(errors, root);
 	if (process.env.CHECK_BUILT_CONTENT === '1') {
 		await validateBuildOutput(root, entries, collections, allById.values(), errors);
+	}
+
+	// Issue #187: snapshot freshness is a data-PR signal, so an aged snapshot
+	// prints a warning (never an error) with its current age. A missing manifest
+	// skips the check; other read failures propagate.
+	try {
+		const manifest = JSON.parse(await readFile(path.join(root, 'data', 'competition-inventory.manifest.json'), 'utf8'));
+		const warning = snapshotFreshnessWarning(manifest?.inventory?.snapshot_date, { maxAgeDays: resolveSnapshotMaxAgeDays() });
+		if (warning && report) process.stdout.write(`${warning}\n`);
+	} catch (error) {
+		if (error.code !== 'ENOENT') throw error;
 	}
 
 	if (errors.length) {
