@@ -5,7 +5,7 @@ meta_kaggle_id: '7082'
 slug: porto-seguro-safe-driver-prediction
 status: published
 title: "Porto Seguro's Safe Driver Prediction"
-summary: "Evidence map of the three inspected top-three solution reports for this anonymized, imbalanced claim-prediction competition: calc-feature removal, representation learning versus categorical embeddings, and simple averaging over nonlinear stacking, with every score labeled by split and source."
+summary: "A full guide to the three inspected top-three solution reports for this anonymized, imbalanced claim-prediction competition: calc-feature removal, representation learning versus categorical embeddings, and simple averaging over nonlinear stacking, with every score labeled by split and source."
 learning_goals:
   - Practice fixed-split validation on an anonymized, imbalanced tabular problem.
   - Compare how three top teams handle calc features, categorical encoding, and ensembling.
@@ -222,9 +222,9 @@ claims:
 
 Porto Seguro's Safe Driver Prediction (Kaggle id 7082) asks participants to estimate the probability that an auto insurance policy holder will file a claim in the next year, evaluated with the Normalized Gini Coefficient [claim:task-01] [claim:metric-01]. It is a classic anonymized, imbalanced tabular problem: 119 columns of policy, regional, vehicle, and calculator features with `-1` missing markers [claim:data-01]. Studying it shows how three top teams handled the same frozen dataset with very different toolboxes — unsupervised representation learning, embedding-based neural networks, and heavy regularization — while reporting scores on incompatible validation protocols.
 
-Supported lessons visible in this map: all three reviewed reports drop or exclude the `calc` feature group [claim:calc-features-01]; the first- and second-place teams both report that nonlinear stacking failed and simple averaging worked [claim:lesson-averaging-01]; and no reviewed source documents a reproducible full pipeline.
+Supported lessons visible in this full guide: all three reviewed reports drop or exclude the `calc` feature group [claim:calc-features-01]; the first- and second-place teams both report that nonlinear stacking failed and simple averaging worked [claim:lesson-averaging-01]; and no reviewed source documents a reproducible full pipeline.
 
-**Coverage:** Level 2 (evidence map) published; source coverage reviewed on 2026-12-04. Inspected: the official overview, data tab, rules, and leaderboard, plus three independently authored top-three solution reports (first, second, third place) and the second-place team's released NN kernel. Not covered: the rank-1 leaderboard row (not captured in the rendered fetch), the second-place team's full final system, and any source beyond the top three.
+**Coverage:** Level 3 / Full guide, published; source coverage reviewed on 2026-12-04. Inspected: the official overview, data tab, rules, and leaderboard, plus three independently authored top-three solution reports (first, second, third place) and the second-place team's released NN kernel. Not covered: the rank-1 leaderboard row (not captured in the rendered fetch), the second-place team's full final system, and any source beyond the top three.
 
 **Suggested first experiment — editorial inference:** a plain LightGBM baseline versus the same model with `calc` features removed and `cat` features one-hot encoded, on one frozen stratified 5-fold split, per-fold Normalized Gini, stopping if fold variance swamps the difference [claim:experiment-01]. This is a teaching design, not a reproduction of any winning system.
 

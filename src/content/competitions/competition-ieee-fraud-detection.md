@@ -8,7 +8,7 @@ slug: ieee-fraud-detection
 status: published
 title: "IEEE-CIS Fraud Detection: unseen clients and reconstructed identifiers"
 summary: >-
-  An evidence map of the 1st- and 2nd-place solutions for fraud detection on
+  A full guide to the 1st- and 2nd-place solutions for fraud detection on
   anonymized e-commerce transactions: predicting unseen clients rather than
   unseen transactions, reconstructing identifiers from anonymized columns, and
   validating under temporal and entity shift.
