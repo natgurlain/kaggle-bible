@@ -8,7 +8,7 @@ slug: siim-isic-melanoma-classification
 status: published
 title: "SIIM-ISIC Melanoma Classification: imbalance, external data, and rank averaging"
 summary: >-
-  An evidence map of the four documented top solutions for identifying
+  A full guide to the four documented top solutions for identifying
   melanoma in lesion images: a rare-positive imbalanced image task where the
   winning moves were pooling prior-year ISIC data, stabilizing validation
   across years, enriching the binary target, pseudo-labeling the test set,

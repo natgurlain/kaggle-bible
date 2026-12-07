@@ -4,7 +4,7 @@ id: competition-m5-forecasting-accuracy
 meta_kaggle_id: '18599'
 status: published
 title: M5 Forecasting – Accuracy
-summary: A comparative evidence map of two author-reported top-four M5 solutions — a hierarchical LightGBM/N-BEATS ensemble and a partitioned single LightGBM model with a linked reproduction repository — compared on validation, techniques, compute, and code, without inventing comparable scores.
+summary: A comparative full guide to two author-reported top-four M5 solutions — a hierarchical LightGBM/N-BEATS ensemble and a partitioned single LightGBM model with a linked reproduction repository — compared on validation, techniques, compute, and code, without inventing comparable scores.
 learning_card:
   outcome: "Compare simple forecasts across frozen rolling origins and explain why a small mean-absolute-error exercise does not reproduce hierarchical WRMSSE."
   prerequisites:
@@ -106,7 +106,7 @@ claims:
     supports_claim_refs: []
     reproduction_ids: []
     conditions: This describes the files and task framing on the historical Kaggle Data tab.
-    limitations: The files were not downloaded or independently analyzed for this evidence map.
+    limitations: The files were not downloaded or independently analyzed for this full guide.
   - id: rules-data-01
     statement: The M5 rules limited Competition Data to non-commercial use and allowed external data only if it was free to all participants and posted to the official competition forum before the entry deadline.
     kind: source-reported
@@ -152,7 +152,7 @@ claims:
     conditions: This is the participant's report of the M5 Accuracy solution.
     limitations: The write-up does not provide a complete validation recipe, resource profile, or isolated estimate for each stream.
   - id: rank-2nd-01
-    statement: The Kaggle write-up displays a second-place label; this evidence map preserves it as author-reported.
+    statement: The Kaggle write-up displays a second-place label; this full guide preserves it as author-reported.
     kind: source-reported
     evidence:
       - source_id: source-m5-2nd
@@ -185,7 +185,7 @@ claims:
     conditions: These are statements in the author's retrospective account.
     limitations: These windows do not establish stable validation or comparable performance. “Not too much” compute is qualitative; it is not a runtime, hardware, or cost measurement.
   - id: rank-4th-01
-    statement: The Kaggle write-up displays a fourth-place label; this evidence map preserves it as author-reported.
+    statement: The Kaggle write-up displays a fourth-place label; this full guide preserves it as author-reported.
     kind: source-reported
     evidence:
       - source_id: source-m5-4th
@@ -248,7 +248,7 @@ claims:
       - solution-m5-4th#validation-01
       - solution-m5-2nd#failed-reconciliation-01
     reproduction_ids: []
-    conditions: These describe the source material and records reviewed for this evidence map.
+    conditions: These describe the source material and records reviewed for this full guide.
     limitations: Missing details here do not imply the authors never published them elsewhere or that their systems were ineffective.
   - id: data-files-02
     statement: The re-inspected Data tab lists five files totaling 450.47 MB — calendar.csv (dates on which products are sold), sales_train_validation.csv (historical daily unit sales per product and store, d_1–d_1913), sales_train_evaluation.csv (sales d_1–d_1941, whose d_1914–d_1941 labels are used for the Public leaderboard), sell_prices.csv (price per product, store, and date), and sample_submission.csv (submission format) — and lists no weights file.
@@ -357,7 +357,7 @@ claims:
 
 # M5 Forecasting – Accuracy
 
-This Level 2 evidence map is for readers comparing documented approaches to hierarchical retail forecasting. Kaggle's Accuracy task asked for daily Walmart product sales forecasts over a 28-day horizon and used WRMSSE; the competition closed in 2020. [claim:task-01] [claim:closed-01]
+This Level 3 full guide is for readers comparing documented approaches to hierarchical retail forecasting. Kaggle's Accuracy task asked for daily Walmart product sales forecasts over a 28-day horizon and used WRMSSE; the competition closed in 2020. [claim:task-01] [claim:closed-01]
 
 ## At a glance
 
@@ -365,7 +365,7 @@ The two linked reports describe different design choices: one aligns bottom-leve
 
 **Decision summary.** Both reports point to the same first-experiment conclusion — measure a simple baseline on frozen expanding-window folds before adding complexity — but they disagree on how to handle the hierarchy. The second-place system aligned bottom-up LightGBM forecasts with a top-level N-BEATS stream; the fourth-place system sidestepped hierarchy modeling with store/week partitioning, and reconciliation attempts (documented in the second-place report) failed. Neither report publishes a WRMSSE score for its own solution, so no score comparison is possible; the fourth-place report additionally supplies a confirmed validation protocol, per-holdout compute figures, and a linked reproduction repository, while the second-place report supplies none of these. [claim:comparison-basis-01] [claim:validation-asymmetry-01]
 
-**Coverage:** Level 2 / Evidence map. The official overview, data description, rules page, and two independently authored solution write-ups are registered. Rank labels on both write-ups remain author-reported; neither system has been reproduced. This compares reported methods and validation limitations, not results from a shared benchmark. Both write-ups and the official Data tab were re-inspected on 2026-12-05 through a rendering proxy, and the fourth-place author's reproduction repository was registered as a source (inspected as documentation, not executed); the re-inspection added the confirmed fold protocol, per-holdout compute, the abandoned day-by-day design, and the exact Data-tab file ranges, and it did not change the level, status, or review fields.
+**Coverage:** Level 3 / Full guide. The official overview, data description, rules page, and two independently authored solution write-ups are registered. Rank labels on both write-ups remain author-reported; neither system has been reproduced. This compares reported methods and validation limitations, not results from a shared benchmark. Both write-ups and the official Data tab were re-inspected on 2026-12-05 through a rendering proxy, and the fourth-place author's reproduction repository was registered as a source (inspected as documentation, not executed); the re-inspection added the confirmed fold protocol, per-holdout compute, the abandoned day-by-day design, and the exact Data-tab file ranges, and it did not change the level, status, or review fields.
 
 ## Problem, data, and evaluation
 
