@@ -5,7 +5,7 @@ meta_kaggle_id: '66631'
 slug: lmsys-chatbot-arena
 status: published
 title: LMSYS Chatbot Arena Human Preference Predictions
-summary: An evidence map of how the top two teams fine-tuned open LLMs as three-way preference classifiers under a 9-hour T4 inference limit, with response-order symmetry, validation grouping and an announced mid-competition test-set replacement kept explicit.
+summary: A full guide to how the top two teams fine-tuned open LLMs as three-way preference classifiers under a 9-hour T4 inference limit, with response-order symmetry, validation grouping and an announced mid-competition test-set replacement kept explicit.
 learning_card:
   outcome: "Explain how two top LLM preference classifiers handled response order, external data and inference limits, and compare their log-loss claims only within the same split."
   prerequisites:
