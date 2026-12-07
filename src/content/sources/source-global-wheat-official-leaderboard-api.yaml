@@ -1,0 +1,41 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-official-leaderboard-api
+title: "Kaggle leaderboard API — Global Wheat Detection final standings (competitionId 19989)"
+url: "https://www.kaggle.com/api/i/competitions.LeaderboardService/GetLeaderboard?competitionId=19989"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 via a direct GET request (HTTP 200, JSON, 1,253,623
+  bytes; 1,742 public and 1,742 private entries plus a teams array with names,
+  members and solutionWriteUpUrl). Private standings used: rank 1 DungNB
+  0.6897 (GOLD; public rank 15, 0.7656; write-up
+  /competitions/global-wheat-detection/writeups/dungnb-1st-place-solution-mit-compliant),
+  rank 2 OverFeat (Peiyuan Liao) 0.6879 (public rank 3, 0.7727; write-up
+  /competitions/global-wheat-detection/writeups/overfeat-2nd-place-solution-with-code-mit-complian),
+  rank 3 Javu 0.6839 (public rank 181, 0.7426), rank 4 Gultekin Gunduz 0.6800
+  (public rank 18, 0.7651), rank 5 tereka 0.6770 (public rank 1, 0.7746;
+  write-up /competitions/global-wheat-detection/writeups/tereka-5th-place-solution-efficientdet),
+  rank 6 EFF Charge! 0.6768 (public rank 13, 0.7674), rank 7 Triticum aestivum
+  0.6756 (public rank 17, 0.7651), rank 8 AVIK DAS 0.6746 (public rank 343,
+  0.7332), rank 9 katz-kashani-amir (Miras Amir, OrKatz, QuantScientist)
+  0.6741 (public rank 4, 0.7725; write-up
+  /competitions/global-wheat-detection/writeups/katz-kashani-amir-update-the-9th-place-solution-wi),
+  rank 10 Dami 0.6735 (public rank 387, 0.7313). Validation: every rank present
+  in the rendered leaderboard page (3-49 minus 13 and 34) matches this API's
+  private scores and team names exactly. Team names and write-up URLs come from
+  the same response's teams array, so rank-to-name attribution is official, not
+  triangulated.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Kaggle's own leaderboard endpoint; the registered anchor for final standings
+  because the rendered leaderboard page omitted ranks 1, 2, 5, 13 and 34. The
+  API does not state the private-split percentage; the competition metadata API
+  records leaderboardPercentage 62 (public side), with the private complement
+  not stated anywhere in the inspected sources.

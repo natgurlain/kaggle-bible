@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-official-api
+title: "Kaggle competition metadata API — Global Wheat Detection (competitionId 19989)"
+url: "https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionId=19989"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 via a direct GET request (HTTP 200, JSON, 2,462
+  bytes). Fields used: id 19989; competitionName global-wheat-detection;
+  evaluationAlgorithm {id 322, name RSNAObjectDetectionAP, isMax true, state
+  LEGACY} with the category note "This competition's metric is defined under
+  the 'Evaluation' tab" (custom metric); leaderboardPercentage 62 with
+  showPrivateLeaderboard true; dateEnabled 2020-05-04T18:21:07.697Z; deadline
+  2020-08-19T01:59:00Z; finalLeaderboardHasBeenVerified true; locked true;
+  maxDailySubmissions 5; numScoredSubmissions 2; maxTeamSize 5; numPrizes 3;
+  reward USD 15,000; totalTeams 2,245 (isTeamCountOverridden true);
+  totalCompetitors 2,269; totalSubmissions 8,187; totalJoinedUsers 15,345;
+  organization University of Saskatchewan; hostName "University of
+  Saskatchewan"; license "Subject to Competition Rules" (id 42,
+  agreementRequired false); requiredSubmissionFilename "submission.csv";
+  onlyAllowKernelSubmissions true; teamMergerExplicitDeadline and
+  prohibitNewEntrantsExplicitDeadline both 2020-07-28T23:59:00Z;
+  teamFileDeadline 2020-09-30T00:00:00Z; scoreTruncationNumDecimals 4.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Kaggle's own competition metadata endpoint. Registered for lifecycle, metric
+  registration, split-percentage and rules facts that the rendered pages did
+  not fully return. The deadline field (2020-08-19T01:59:00Z) postdates the
+  rules page's August 4, 2020 final submission deadline and the overview header
+  shows "Close Aug 18, 2020" with a Late Submission chip; the three dates are
+  recorded together without resolution.

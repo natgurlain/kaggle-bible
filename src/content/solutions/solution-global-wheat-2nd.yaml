@@ -1,0 +1,332 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# DRAFT solution under a draft competition (project convention per
+# docs/editorial-workflow.md; publication flip is the lead's post-APPROVE commit).
+schema_version: 1
+id: solution-global-wheat-2nd
+status: published
+title: "Second-place Global Wheat Detection solution — OverFeat (Peiyuan Liao): detection-loss validation, EfficientDet-D6 with jigsaw reconstruction and dual-BatchNorm semi-supervised learning"
+summary: >-
+  Peiyuan Liao (team OverFeat, solo) framed the competition as a noisy-label,
+  severe-domain-shift problem and validated with "relative detection loss" on a
+  20% stratified split with manually inspected bad-box removal, distrusting mAP
+  as a "heavy processed result" and taking the public leaderboard "with a grain
+  of salt". After DetectorRS passed only ~0.72 LB, the system settled on a
+  default-configured EfficientDet-D6 (COCO-pretrained) with an empirically
+  deduced augmentation recipe, cutmix/mixup mixing, WBF over 8x TTA (baseline
+  ~0.753 public), jigsaw reconstruction of the original full-size images with an
+  automatic edge-box merge procedure, and semi-supervised training that treated
+  jigsaw images as a separate distribution with copied/duplicated BatchNorm
+  statistics (the "Adversarial Examples Improve Image Recognition" trick). The
+  write-up reports no final score; the leaderboard API records private 0.6879
+  (rank 2) and public rank 3 (0.7727). The write-up's code link
+  (liaopeiyuan/TransferDet) is currently 404; the same-named pgsrv/TransferDet
+  repository self-describes as the OverFeat submission (MIT) and links the same
+  solution journal.
+reviewed_by: review-wheat-205 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
+competition_id: competition-global-wheat-detection
+team: "OverFeat"
+authors:
+  - "Peiyuan Liao"
+source_ids:
+  - source-global-wheat-2nd-writeup
+  - source-global-wheat-2nd-code
+  - source-global-wheat-official-leaderboard-api
+rank:
+  value: 2
+  basis: official-final-private
+  source_id: source-global-wheat-official-leaderboard-api
+scores:
+  - metric_id: rsna-object-detection-ap
+    value: 0.6879
+    split: private-lb
+    configuration: >-
+      Final selected submission (rank-2 private leaderboard entry) per the
+      leaderboard API; the repository README independently reports the same
+      0.6879 private mAP [0.5:0.75:0.05]. The write-up itself reports no final
+      score.
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: rsna-object-detection-ap
+    value: 0.7727
+    split: public-lb
+    configuration: >-
+      The team's final public entry (public rank 3) per the leaderboard API. The
+      repository README separately reports 0.7700 public; the two figures are
+      recorded without resolution. Never to be read as final private
+      performance.
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: rsna-object-detection-ap
+    value: 0.753
+    split: public-lb
+    configuration: >-
+      The author's stated baseline after WBF-over-8x-TTA tuning and box
+      exclusion ("The overall baseline gave public LB of around 0.753"), before
+      the jigsaw/semi-supervised stages. Approximate figure ("around").
+    fold_summary: null
+    claim_id: baseline-01
+validation:
+  strategy: custom
+  details: >-
+    A 20% stratified split of the training data with bad boxes removed by manual
+    inspection (the author hints at discussion 166564#927359). Model comparison
+    used "relative detection loss" rather than mAP, restricted to procedures the
+    author considered "comparable under loss" (selected empirically); the public
+    leaderboard was consulted "with a grain of salt" and no large ensemble was
+    attempted because of time. The split's exact construction (stratification
+    key, seed) is not documented.
+  source_ids:
+    - source-global-wheat-2nd-writeup
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - pseudo-labeling
+  - blending
+resources:
+  - id: training
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: hardware-01
+reproducibility:
+  code_url: "https://github.com/pgsrv/TransferDet"
+  code_revision: "caefcb41c98d6986efc6a6cc4654db4b698904b4"
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The write-up's code link https://github.com/liaopeiyuan/TransferDet returned
+    HTTP 404 at access time (2026-12-07; the owner's account now lists only
+    "artbench"). The registered repository is the same-named pgsrv/TransferDet
+    (MIT, master @ caefcb41, pushed 2020-08-28), which self-describes as "team
+    OverFeat's submission to CVPPP 2020's Wheat Detection Challenge" and whose
+    README links the same discussion/175961 solution journal and the submission
+    notebook alexanderliao/effdet-d6-pl-s-bn-r-bb-a3-usa-eval-94-13-db. The
+    identity between the two repositories is an inference from the matching name,
+    the team self-description and the shared journal link. The README reports
+    "Final Ranking: 3/2245 (Solo Gold)" and "Private/Public mAP [0.5:0.75:0.05] :
+    0.6879/0.7700" — the private figure matches the API's rank-2 entry exactly,
+    while the ranking (3/2245 vs API rank 2 of 1,742 ranked entries; 2,245 is
+    totalTeams) and the public figure (0.7700 vs API 0.7727) are recorded as
+    unresolved discrepancies. No reproduction was executed.
+claims:
+  - id: validation-01
+    statement: >-
+      Validation used "relative detection loss" on a 20% stratified split with
+      bad boxes removed by manual inspection; the author distrusted mAP as "a
+      heavy processed result (with hyperparameters in between of nms, and which
+      mAP to look at, etc.)", compared only procedures "comparable under loss",
+      took the public leaderboard with a grain of salt, and skipped large
+      ensembling for lack of time.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-2nd-writeup
+        locator: "Validation paragraph ('relative detection loss' on a 20% stratified split; mAP reasoning; grain-of-salt remark)"
+        support_summary: "The post states the validation choice, its reasoning about mAP's processed nature, the comparability rule and the time-constrained ensemble decision."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author's stated methodology; the split's stratification key and seed are undocumented."
+    limitations: "No numeric CV/LB correlation analysis is given; 'relative detection loss' is not defined further in the post."
+  - id: data-insight-01
+    statement: >-
+      The author diagnosed two noise forms: noisy boxes from annotator
+      disagreement (including an automatic Yolov3 annotator) — degrading box
+      x,y coordinates by 10% and 5% both dropped performance, so "the data is
+      more informative than a 5% shift" — and noisy anchors from the 1024-crop
+      structure, where edge wheat heads are annotated only when at least 1/3 of
+      the head is visible; a simple CNN classifier identified the image source
+      with 99.99% validation accuracy, and metric learning on 4 sources reached
+      80%+ embedding homogeneity on 3 unseen sources.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-2nd-writeup
+        locator: "Data insights section (noisy boxes/noisy anchors; degradation experiments; 1/3 visibility rule; source-classifier and metric-learning figures)"
+        support_summary: "The post reports the degradation experiments, the annotation-visibility rule and the two source-discrimination figures."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-run experiments during the competition; the degradation experiments used the author's then-best pipeline, and the author notes the models were 'extremely costly to run' so no further bbox-noise tests were designed."
+    limitations: "The 99.99% and 80%+ figures are author-reported without protocols; they establish source separability, not detection quality."
+  - id: model-choice-01
+    statement: >-
+      DetectorRS was tried first and "only managed to get pass 0.72 LB"; the
+      pipeline then moved to EfficientDet, where D6 with COCO-pretrained weights
+      was concluded best after D4-D7 tests: D0-D5 were "not large enough", D7's
+      precision needed ~1536 input that did not fit the GPU, and D6 with
+      noisy-student/AdvProp pretrained classification backbones and
+      random-initialized FPN/box/cls "could not converge". Over 10 techniques
+      dissected from the timm-efficientdet repo yielded no better option than
+      the default D6 setting (anchors unchanged; KNN anchor clustering gave
+      worse results) with default huber and focal loss.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-2nd-writeup
+        locator: "DetectorRS/D4-D7 paragraphs; 'over 10 different techniques' paragraph"
+        support_summary: "The post narrates the DetectorRS attempt, the D-scale reasoning, the non-converging backbone variants and the KNN-anchor failure."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author's competition-time experiments; the 0.72 LB figure is a public-LB observation, not a controlled comparison."
+    limitations: "No per-technique ablation numbers are reported; 'simplicity and elegance prevailed' is the author's summary judgment."
+  - id: augmentation-01
+    statement: >-
+      The augmentation recipe was empirically deduced: albumentations pipeline
+      (RandomSizedCrop 800-1024→1024 p=0.5; OneOf HueSaturationValue/
+      RandomBrightnessContrast p=0.9; ToGray p=0.01; HorizontalFlip,
+      VerticalFlip, RandomRotate90, Transpose p=0.5 each; JpegCompression 85-95
+      p=0.2; OneOf Blur/MedianBlur p=0.1; Resize 1024; Cutout 8 holes 64px
+      p=0.5) with pascal_voc BboxParams, and per-sample mixing in __getitem__:
+      normal image with probability ~0.33, otherwise cutmix or 1:1 mixup; the
+      beta-distribution mixup failed (box reweighting during loss calculation
+      gave worse results).
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-2nd-writeup
+        locator: "Augmentation code block; __getitem__ code block; mixup remark"
+        support_summary: "The post includes the exact pipeline code, the mixing probabilities and the beta-mixup failure account."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Recipe as published; probabilities are the author's tuned values, not ablated."
+    limitations: "No isolated measurement per augmentation branch is reported."
+  - id: jigsaw-01
+    statement: >-
+      The author restored the original full-sized images from the 1024 crops
+      (jigsaw reconstruction, cf. the TGS competition and popular public
+      kernels) and addressed two consequences: fractured edge boxes (one head
+      split across crops) were merged by an automatic procedure — selecting
+      boxes with a coordinate divisible by 1024, pruning over-picture edges,
+      matching edge segments, pairwise-IoU and greedy pairing — after manual
+      correction was abandoned ("got bored after 30 minutes"); and the
+      crop-vs-full-image distribution difference was addressed by feeding
+      images into the network uncropped with 0.5 probability (e.g. resizing
+      2048x2048 to 1024x1024), which the author says ablation experiments
+      showed improves performance, without giving numbers.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-2nd-writeup
+        locator: "Jigsaw paragraphs (problems 1-2; automatic merge procedure; 0.5-chance uncropped feeding; ablation remark)"
+        support_summary: "The post describes both jigsaw problems, the merge procedure step by step, the uncropped-feeding probability and the no-numbers ablation claim."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported; reconstruction correctness depends on the organizers' cropping pattern, which the post does not formalize."
+    limitations: "The claimed improvement is not quantified; the merge procedure's error rate is not measured."
+  - id: semisup-01
+    statement: >-
+      Semi-supervised learning treated jigsaw images as a different distribution:
+      first with a weighted sum of losses from "A Simple Semi-Supervised Learning
+      Framework for Object Detection" on original and jigsaw images, then with
+      the "Adversarial Examples Improve Image Recognition" BatchNorm trick —
+      baseline BN statistics copied and replicated twice so stage-2 original and
+      jigsaw data pass through different norms with separately computed stats,
+      inference using the original distribution. Extended variants (7-split
+      per-source norms, averaging norms across splits) improved locally but not
+      on the public leaderboard. A detection variant of FixMatch was designed
+      but did not fit the GPU at 1024; STAC, SplitBatchNorm, Pi-Model and Mean
+      Teacher "did not fit under the kernel eval time frame"; the final stage
+      froze the backbone to train within 16GB VRAM, with most choices "more
+      empirical than insightful".
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-2nd-writeup
+        locator: "Semi-supervised paragraphs (two paper-based approaches; BN trick; 7-split variant; FixMatch; STAC et al.; 16GB freeze)"
+        support_summary: "The post names both papers, describes the dual-BN mechanism and its local-only extended variants, and lists the techniques that did not fit the kernel budget."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported; the local-only result for extended BN variants is the author's observation without numbers."
+    limitations: "No isolated score gain is attributed to the semi-supervised stages; the kernel time-frame constraint shaped the choices."
+  - id: baseline-01
+    statement: >-
+      After tuning WBF over an 8x TTA pipeline (16x had duplicates) with basic
+      sanity checks and exclusion of low-score or too-big/too-small boxes, the
+      overall baseline reached "around 0.753" public LB.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-2nd-writeup
+        locator: "Baseline paragraph (WBF/TTA tuning; ~0.753 public LB)"
+        support_summary: "The post states the baseline figure and the post-processing choices preceding it."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Mid-competition public-LB observation; approximate figure."
+    limitations: "The baseline's exact model configuration at that point is not itemized; public scores do not predict private performance here."
+  - id: final-01
+    statement: >-
+      The leaderboard API records OverFeat's final entries as private 0.6879
+      (rank 2, GOLD) and public rank 3 (0.7727); the repository README reports
+      "Final Ranking: 3/2245 (Solo Gold)" and "Private/Public mAP [0.5:0.75:0.05]
+      : 0.6879/0.7700". The private figure matches exactly; the ranking claim
+      and the public figure diverge from the API and are recorded without
+      resolution.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-official-leaderboard-api
+        locator: "privateLeaderboard rank 2 (OverFeat, displayScore 0.6879, GOLD); publicLeaderboard rank 3 (0.7727)"
+        support_summary: "The leaderboard API gives the verified final private rank-2 entry and the public rank-3 entry."
+      - source_id: source-global-wheat-2nd-code
+        locator: "README.md (Final Ranking line; Private/Public mAP line)"
+        support_summary: "The README reports 3/2245 and 0.6879/0.7700; the private value matches the API, the other two do not."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Final private standings at competition close (leaderboard verified)."
+    limitations: "The README's '3/2245' may reflect an earlier ranking state or the totalTeams denominator (2,245) rather than the 1,742 ranked entries; the 0.7700 public figure may reflect an earlier submission than the API's final 0.7727 — neither explanation is established, and both are retained."
+  - id: hardware-01
+    statement: >-
+      Training hardware was never itemized: the author reports a 16GB VRAM
+      constraint (backbone frozen to fit), could not fit 1536-resized images on
+      "my GPU" (EfficientDet D7 reasoning), and describes the models as
+      "extremely costly to run" — but names no GPU model or count.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-2nd-writeup
+        locator: "D7 paragraph ('couldn't fit 1536-resized images on my GPU'); semi-supervised paragraph (16GB vram freeze); data-insight paragraph ('extremely costly to run')"
+        support_summary: "The post gives the VRAM-related constraints and the cost remark without hardware identification."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported constraints only."
+    limitations: "GPU model, count, wall-clock and accelerator hours are unknown."
+unsuccessful_attempts:
+  - description: >-
+      DetectorRS was tried first but "only managed to get pass 0.72 LB", so the
+      pipeline moved to EfficientDet.
+    claim_id: model-choice-01
+    conditions: "Public-LB observation during the competition; no controlled comparison against the EfficientDet baseline is given."
+  - description: >-
+      EfficientDet D6 with noisy-student/AdvProp pretrained classification
+      backbones and random-initialized FPN/box/cls networks could not converge.
+    claim_id: model-choice-01
+    conditions: "Author-run experiments; convergence failure described qualitatively."
+  - description: >-
+      KNN clustering of anchors on the train set gave worse results than
+      unchanged anchors.
+    claim_id: model-choice-01
+    conditions: "Author-run experiment; no numeric delta reported."
+  - description: >-
+      The beta-distribution mixup failed: reweighting boxes during loss
+      calculation produced worse results, so 1:1 mixup was used.
+    claim_id: augmentation-01
+    conditions: "Author-run experiment; no numeric delta reported."
+  - description: >-
+      Extended BatchNorm variants (7-split norms by source; averaging norms
+      across splits during inference) improved locally but not on the public
+      leaderboard, so they were not pursued further.
+    claim_id: semisup-01
+    conditions: "Author observation; local-vs-public divergence stated without numbers."
+  - description: >-
+      A detection variant of FixMatch was designed but could not be fitted to
+      the GPU at image size 1024; STAC, SplitBatchNorm, Pi-Model and Mean
+      Teacher did not fit under the kernel evaluation time frame.
+    claim_id: semisup-01
+    conditions: "Resource/time constraints named by the author; these techniques were not evaluated on scores."
+  - description: >-
+      Manual correction of every fractured edge label was started but abandoned
+      after 30 minutes in favour of the automatic merge procedure.
+    claim_id: jigsaw-01
+    conditions: "Author account; no measurement of manual-vs-automatic quality."
+transfer_limits:
+  - "The detection-loss validation philosophy is a judgment about noisy labels and processed metrics; it presumes a comparability class the author built empirically, not a transferable protocol."
+  - "Jigsaw reconstruction depends on this competition's specific 1024-crop structure and the organizers' cropping pattern; the merge procedure is tailored to boxes with coordinates divisible by 1024."
+  - "The dual-BatchNorm trick presumes two distinguishable input distributions with a stable baseline statistics source; its local-only extended variants show the sensitivity."
+  - "The write-up reports no final score and the repository README's ranking/public figures diverge from the API; score-level conclusions here rest on the leaderboard API, not the author's account."

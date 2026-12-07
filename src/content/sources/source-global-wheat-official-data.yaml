@@ -1,0 +1,39 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-official-data
+title: "Global Wheat Detection — official data page"
+url: "https://www.kaggle.com/competitions/global-wheat-detection/data"
+kind: official-competition
+authors:
+  - "University of Saskatchewan (competition host); rendered via Kaggle"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  2,310 bytes, first attempt). Sections used: Dataset Description (link to the
+  GWHD paper https://arxiv.org/abs/2005.02162 for data acquisition and
+  processing details); "What should I expect the data format to be?" (images of
+  wheat fields with bounding boxes for each identified wheat head; not all
+  images include wheat heads/bounding boxes; images recorded in many locations
+  around the world; CSV: image_id matches the filename, width, height, and a
+  bbox; train.csv has one row per bounding box; most test images hidden with a
+  small subset included); "What am I predicting?" (predict bounding boxes around
+  each wheat head; predict no bounding boxes when there are none); Files
+  (train.csv, sample_submission.csv, train.zip, test.zip); Columns (image_id,
+  width, height, bbox as a Python-style list [xmin, ymin, width, height]);
+  Data Explorer (643.57 MB, 3,434 files, 7 columns); sample_submission.csv
+  preview (266 B) gated behind rule acceptance. RENDER GAP: the render ends at
+  the "### License" heading without a license value — the license statement is
+  not visible on this render; the rules page separately records "DATA ACCESS
+  AND USE: Open Source (MIT)" and the metadata API records license "Subject to
+  Competition Rules" (id 42, agreementRequired false). The dataset was not
+  downloaded.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official data-format source: per-bounding-box CSV rows, bbox coordinate
+  convention [xmin, ymin, width, height], the hidden-test-set note, and the
+  file inventory. The license-section truncation is recorded as a render gap,
+  not resolved here.
