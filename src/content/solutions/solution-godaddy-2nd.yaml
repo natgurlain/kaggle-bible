@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-godaddy-2nd
-status: draft
+status: published
 title: Author-reported second-place GoDaddy solution — data cleaning, outlier reversion, and smoothed XGBoost with public-LB probing
 summary: Daniel Phalen framed the competition as a data-quality problem under the relative SMAPE metric and combined public-LB probing of about 100 CFIPS, reversion of outlier counties, continuous-contract smoothing of active-count jumps, and an XGBoost model trained recursively on 1-month-ahead change with prior-year census features.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-godaddy-213 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-godaddy-microbusiness-density-forecasting
 team: Daniel Phalen
 authors:

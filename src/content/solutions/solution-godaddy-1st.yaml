@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-godaddy-1st
-status: draft
+status: published
 title: Author-reported first-place GoDaddy solution — linear-regression projection from an overfit public-LB baseline
 summary: kaggleqrdl combined public-leaderboard probing with three sklearn LinearRegression models projecting 2–4 month-ahead county microbusiness density, selecting features by cross-validation on the last possible window and stopping greedy selection early; the author reports linear regression beat the many alternatives tried, and the dec22/jan23 data snafu impaired leaderboard overfitting.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-godaddy-213 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-godaddy-microbusiness-density-forecasting
 team: kaggleqrdl
 authors:

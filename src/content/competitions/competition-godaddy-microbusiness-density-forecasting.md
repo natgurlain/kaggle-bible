@@ -6,7 +6,7 @@
 schema_version: 1
 id: competition-godaddy-microbusiness-density-forecasting
 slug: godaddy-microbusiness-density-forecasting
-status: draft
+status: published
 title: GoDaddy - Microbusiness Density Forecasting
 summary: >-
   A Level 2 evidence map of the four documented top solutions for forecasting US county
@@ -14,12 +14,12 @@ summary: >-
   data-cleaned XGBoost with outlier reversion, a GRU month-ratio multiplier model with
   leaderboard-probing post-processing, and handcrafted trend constants — converging on simple
   models plus probing and data-quality handling, with official final SMAPE scores available.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-godaddy-213 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 meta_kaggle_id: '41881'
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: godaddy-microbusiness-density-forecasting
 competition_url: https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting
 end_date: '2023-06-16'
@@ -594,7 +594,7 @@ Code availability is limited by a render gap: all three linked Kaggle notebooks 
 
 **A disconfirming experiment.** Run the trend-constant baseline and one learned alternative (for example the GRU multiplier design) on one frozen rolling-origin fold set with identical features and budget; if neither beats the baseline by a consistent margin across months, the "simple models win" pattern does not transfer to that problem. This experiment is proposed, not measured.
 
-**Differentiation from M5 and ASHRAE.** This project's published [M5 Forecasting – Accuracy guide](/competitions/m5-forecasting-accuracy/) documents a hierarchical retail-sales task scored by the hierarchy-weighted WRMSSE with 28-day rolling horizons and 30,000+ bottom-level series; GoDaddy is the opposite pole — a single-level county panel (3,135 counties × 41 months) with a static three-month-ahead horizon, no hierarchy, and the relative SMAPE metric whose per-county sensitivity makes small counties and data-quality events decisive. The inventory's [ASHRAE - Great Energy Predictor III](https://www.kaggle.com/competitions/ashrae-energy-prediction) (row 9994) is a building-energy regression scored by RMSLE; it has no reviewed guide in this project yet, so the comparison is inventory-metadata level only. The M5 connection that is source-backed here is the third-place author's credited multiplier insight, drawn from M5 practice — a documented cross-competition transfer, not an equivalence. [claim:differentiation-01]
+**Differentiation from M5 and ASHRAE.** This project's published [M5 Forecasting – Accuracy guide](/competitions/m5-forecasting-accuracy/) documents a hierarchical retail-sales task scored by the hierarchy-weighted WRMSSE with 28-day rolling horizons and 30,000+ bottom-level series; GoDaddy is the opposite pole — a single-level county panel (3,135 counties × 41 months) with a static three-month-ahead horizon, no hierarchy, and the relative SMAPE metric whose per-county sensitivity makes small counties and data-quality events decisive. This project's published [ASHRAE – Great Energy Predictor III guide](/competitions/ashrae-energy-prediction/) documents building-energy regression scored by RMSLE with the leak-handling and post-processing divergence lesson; GoDaddy shares the RMSLE regression family but differs in panel structure, horizon, and metric sensitivity. The M5 connection that is source-backed here is the third-place author's credited multiplier insight, drawn from M5 practice — a documented cross-competition transfer, not an equivalence. [claim:differentiation-01]
 
 **Canonical practices.** No practice page is linked for this competition yet (practice_ids: []); the validation and probing lessons above are single-competition observations and do not inherit from any published practice.
 

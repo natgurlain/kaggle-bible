@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-godaddy-4th
-status: draft
+status: published
 title: Author-reported fourth-place GoDaddy strategy — hierarchical trend constants with positive/negative submissions
 summary: Vitaly Kudelya's strategy estimated next-month trend as weighted combinations of clipped multiplication constants (1–1.006, and 1.012 two months forward) at 21 active-quantile groups, state, and county levels applied to the last density value, using the best public submission as a starting point, a positive/negative submission pair, a May seasonality adjustment, and size-based handling of small counties; his CV found complicated gradient boosting not significantly better than simple approaches.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-godaddy-213 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-godaddy-microbusiness-density-forecasting
 team: Vitaly Kudelya
 authors:

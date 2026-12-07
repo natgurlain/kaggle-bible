@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-godaddy-3rd
-status: draft
+status: published
 title: Author-reported third-place GoDaddy solution — GRU month-ratio multipliers with GroupKFold and leaderboard-probing post-processing
 summary: Chris Deotte converted census-adjusted county density series into month-over-month ratios, trained a small TensorFlow GRU (3 × 8 units) on 56,000 county series with GroupKFold, inferred recursively from the December 2022 last value, and post-processed the first ratio with public-LB probing (1.0045), boosting the GRU solution to third place; his final two submissions were GRU with post-processing (3rd) and a linear model with post-processing (10th).
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-godaddy-213 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-godaddy-microbusiness-density-forecasting
 team: Chris Deotte
 authors:
