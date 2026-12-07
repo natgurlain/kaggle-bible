@@ -1,0 +1,50 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-official-overview
+title: "Global Wheat Detection — official competition overview page"
+url: "https://www.kaggle.com/competitions/global-wheat-detection/overview"
+kind: official-competition
+authors:
+  - "University of Saskatchewan (competition host); rendered via Kaggle"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  17,483 bytes, first attempt; full render). Sections used: Description (wheat
+  head detection motivation; Global Wheat Head Dataset led by nine research
+  institutes from seven countries; training >3,000 images from Europe (France,
+  UK, Switzerland) and North America (Canada); test ~1,000 images from
+  Australia, Japan, and China; "This is a Code Competition" note whose
+  Code-Requirements link points at the global-wheat-classification slug — an
+  observed official-page quirk, not resolved); Evaluation (mean average
+  precision over an IoU sweep: thresholds 0.5 to 0.75 with step 0.05;
+  per-threshold TP/(TP+FP+FN) precision; boxes evaluated in confidence order;
+  per-image AP = mean of the per-threshold precisions; final score = mean over
+  test images; "Important note": an image with no ground truth objects that
+  receives ANY predictions scores zero and is included in the mean);
+  Submission File (image_id,PredictionString; space-delimited
+  "confidence x y width height" tuples; empty PredictionString for images with
+  no boxes); Timeline (July 28, 2020 entry deadline; July 28, 2020 team merger
+  deadline; August 4, 2020 final submission deadline; all deadlines 11:59 PM
+  UTC); Prizes (1st $8,000, 2nd $4,000, 3rd $3,000); Code Requirements
+  (notebook-only submissions; CPU <= 9h, GPU <= 6h; TPUs not available for
+  submissions but welcome for training; no internet access; freely and publicly
+  available external data allowed including pre-trained models; no custom
+  packages; submission file must be named "submission.csv"); ECCV 2020 CVPPP
+  workshop association (paper deadline August 9, 2020; five best papers invited);
+  Citation (Etienne David, Ian Stavness, Maggie, and Phil Culliton); Participation
+  panel (15,345 entrants, 2,269 participants, 2,245 teams, 8,187 submissions).
+  Header shows Start May 4, 2020 / Close Aug 18, 2020 with a "Late Submission"
+  chip; the rules page's timeline instead names August 4, 2020 as the final
+  submission deadline and the metadata API carries deadline 2020-08-19T01:59:00Z
+  — recorded together in the lifecycle claim, not resolved.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary official page for task framing, the metric definition (including the
+  no-ground-truth scoring rule), the submission format, the code-competition
+  constraints, the timeline and the prizes. The rendered page exposes the full
+  Description/Evaluation/Timeline/Prizes/Code Requirements prose; no archived
+  snapshot was needed.

@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-dataset-paper
+title: "Global Wheat Head Detection (GWHD) dataset paper — arXiv 2005.02162"
+url: "https://arxiv.org/abs/2005.02162"
+kind: paper
+authors:
+  - "E. David, S. Madec, P. Sadeghi-Tehran, H. Aasen, B. Zheng, S. Liu, N. Kirchgessner, G. Ishikawa, K. Nagasawa, M.A. Badhon, C. Pozniak, B. de Solan, A. Hund, S.C. Chapman, F. Baret, I. Stavness"
+published_at: "2020-04-25"
+accessed_at: "2026-12-07"
+revision: "v2 (last revised 2020-06-30; v1 submitted 2020-04-25)"
+locator_notes: >-
+  Inspected on 2026-12-07 via a direct GET of the arXiv abstract page (HTTP 200,
+  45,513 bytes). Abstract facts used: the GWHD dataset "contains 4,700
+  high-resolution RGB images and 190,000 labelled wheat heads collected from
+  several countries around the world at different growth stages with a wide
+  range of genotypes"; wheat head detection supports estimating head population
+  density and head characteristics (sanitary state, size, maturity stage, awns
+  presence); variability in observational conditions, genotypic differences,
+  development stages and head orientation, motion/wind blur and overlap between
+  dense populations make the task challenging; the dataset is proposed with FAIR
+  guidelines. The official data page links this paper for "data acquisition and
+  processes". Note the population difference: the paper describes the full GWHD
+  dataset (4,700 images / 190,000 heads), while the competition subset per the
+  overview is >3,000 training images (Europe + North America) and ~1,000 test
+  images (Australia, Japan, China); the two figures describe different
+  populations and are recorded separately. Only the abstract page was inspected;
+  the paper body was not.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary dataset-provenance reference linked from the official data page.
+  Registered for dataset-scale and motivation facts; the competition-specific
+  image counts come from the overview, not from this paper.

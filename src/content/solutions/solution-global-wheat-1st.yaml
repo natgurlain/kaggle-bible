@@ -1,0 +1,303 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# DRAFT solution under a draft competition (project convention per
+# docs/editorial-workflow.md; publication flip is the lead's post-APPROVE commit).
+schema_version: 1
+id: solution-global-wheat-1st
+status: draft
+title: "First-place Global Wheat Detection solution — DungNB: border-preserving mosaic, source-stratified folds, and two-round test-set pseudo-labeling with WBF"
+summary: >-
+  DungNB (Nguyen Ba Dung, @nguyenbadung, solo — his first solo gold medal)
+  trained EfficientDet and Faster RCNN FPN detectors on source-stratified 5-fold
+  splits with a custom border-preserving 4-image mosaic, MixUp, heavy
+  augmentation, data cleaning (tiny/too-big box fixes) and two external datasets
+  (SPIKE wheat spikes, Wheat 2017) with author-created annotations. A 9-model
+  Weighted-Boxes-Fusion ensemble scored 0.7629 public / 0.7096 private on the
+  old testset; two further rounds of pseudo-labeling on the hidden test set with
+  EfficientDet-d6 reached 0.7656 public / 0.6897 private on the new testset —
+  the verified rank-1 final entries. Code is published under MIT (the write-up's
+  link redirects to dungnb1333/Global-Wheat-Dection-1st-Place); no reproduction
+  was executed.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-global-wheat-detection
+team: "DungNB"
+authors:
+  - "DungNB (Kaggle @nguyenbadung)"
+source_ids:
+  - source-global-wheat-1st-writeup
+  - source-global-wheat-1st-code
+  - source-global-wheat-official-leaderboard-api
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-global-wheat-official-leaderboard-api
+scores:
+  - metric_id: rsna-object-detection-ap
+    value: 0.6897
+    split: private-lb
+    configuration: >-
+      Final selected submission (rank-1 private leaderboard entry). The
+      write-up's pseudo-labeling Round 2 on the "new testset" reports exactly
+      0.6897 private; the leaderboard API confirms 0.6897 as the rank-1 private
+      entry for team DungNB.
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: rsna-object-detection-ap
+    value: 0.7656
+    split: public-lb
+    configuration: >-
+      The team's final public entry (public rank 15) per the leaderboard API;
+      the write-up's Round 2 "new testset" public figure is the same 0.7656.
+      Never to be read as final private performance.
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: rsna-object-detection-ap
+    value: 0.7629
+    split: public-lb
+    configuration: >-
+      The 9-model WBF ensemble (EfficientDet-d7 768 folds 0-4, d7 1024 folds
+      1/3, d5 512 fold 4, Faster RCNN FPN resnet152 1024 fold 1) on the OLD
+      testset, reported in the write-up's Performance section as context for the
+      pseudo-labeling rounds.
+    fold_summary: null
+    claim_id: ensemble-01
+  - metric_id: rsna-object-detection-ap
+    value: 0.7096
+    split: private-lb
+    configuration: >-
+      The same 9-model WBF ensemble's private figure on the OLD testset
+      (write-up context score, not the final submission).
+    fold_summary: null
+    claim_id: ensemble-01
+  - metric_id: rsna-object-detection-ap
+    value: 0.6787
+    split: private-lb
+    configuration: >-
+      Pseudo-labeling Round 1 (EfficientDet-d6 640, 10 epochs from the base
+      checkpoint) on the NEW testset — context score showing the Round 2 gain
+      (0.6787 → 0.6897 private, 0.7633 → 0.7656 public).
+    fold_summary: null
+    claim_id: pseudo-01
+validation:
+  strategy: stratified-kfold
+  details: >-
+    5 folds, stratified-kfold split by source (image-source prefixes such as
+    usask_1, arvalis_1, arvalis_2...), per the write-up's Model section and the
+    repository's train commands (--folds 0 1 2 3 4 etc.). Per-fold Valid AP and
+    public-LB AP drove model selection for the ensemble (the Performance section
+    lists each fold model's two scores). The write-up does not document how the
+    stratification was computed beyond "by source"; the old/new testset split is
+    author-reported context without official prose documenting the change.
+  source_ids:
+    - source-global-wheat-1st-writeup
+    - source-global-wheat-1st-code
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - test-time-augmentation
+  - pseudo-labeling
+  - blending
+resources:
+  - id: training
+    scope: training
+    hardware_class: multi-gpu
+    accelerator_model: "NVIDIA Tesla V100 32GB + 2080 Ti 11GB"
+    accelerator_count: 2
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: hardware-01
+reproducibility:
+  code_url: "https://github.com/dungnb1333/Global-Wheat-Dection-1st-Place"
+  code_revision: "7ae64ec763735579f6d77691d508ec6c31b9450c"
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The write-up's link dungnb1333/global-wheat-dection-2020 resolves to
+    dungnb1333/Global-Wheat-Dection-1st-Place (MIT, main @ 7ae64ec, pushed
+    2026-04-19), which publishes train/evaluate commands for every ensemble
+    member, the external-dataset warm-up schedule (20 epochs trainset+wheat2017+
+    spike-wheat without mixup, then 80 epochs trainset+wheat2017 with mixup),
+    the environment pins (Ubuntu 18.04, CUDA 10.1, cuDNN 7.5.1, Python 3.7.6,
+    nvidia-apex) and a per-fold Valid AP table. The table lists EfficientDet-d7
+    768 Fold0 Valid AP 0.710 while the write-up reports 0.709 for the same
+    model/fold — recorded without resolution. The repository's 2026 push state
+    postdates the competition; no reproduction was executed and competition data
+    was not downloaded.
+claims:
+  - id: approach-01
+    statement: >-
+      Training combined a custom border-preserving mosaic augmentation (four
+      training images combined into one, keeping border information instead of
+      random centre cropping), MixUp, a heavy augmentation stack (RandomCrop,
+      HorizontalFlip, VerticalFlip, ToGray, IAAAdditiveGaussianNoise,
+      GaussNoise, MotionBlur, MedianBlur, Blur, CLAHE, Sharpen, Emboss,
+      RandomBrightnessContrast, HueSaturationValue), data cleaning (deleted
+      bounding boxes with width or height below 10px; fixed too-big boxes) and
+      two external datasets — the SPIKE wheat-spikes dataset (discussion 164346)
+      and Wheat 2017 (plantimages.nottingham.ac.uk) — for which the author
+      created bounding-box annotations himself, cropped to 1024x1024, after
+      contacting the authors about licensing.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-1st-writeup
+        locator: "Summary; Data Processing (Custom mosaic, MixUp, Heavy augmentation, External data, Data Cleaning)"
+        support_summary: "The write-up lists each component, the mosaic's border-preserving design, the augmentation stack, the box-cleaning rules and the two external datasets with the author's annotation/licensing account."
+      - source_id: source-global-wheat-1st-code
+        locator: "README Summary; Augmentations; DATASET sections"
+        support_summary: "The pinned README repeats the technique list, the augmentation stack and the external dataset setup (Wheat 2017, Spike Wheat from sourceforge) with the dataset folder layout."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported recipe; the external datasets were not inspected in this review and the SPIKE labels are described by the author as 'very noisy'."
+    limitations: "No isolated ablation is given for mosaic, MixUp or the cleaning rules individually; the external-dataset contribution is quantified only as the no-external-data comparison in external-data-01."
+  - id: folds-01
+    statement: >-
+      The five folds were a stratified-kfold split by image source (usask_1,
+      arvalis_1, arvalis_2... prefixes), and the ensemble drew per-fold models
+      selected on their Valid AP and public-LB AP (EfficientDet-d7 768 for all
+      five folds, d7 1024 for folds 1 and 3, d5 512 for fold 4, Faster RCNN FPN
+      resnet152 1024 for fold 1).
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-1st-writeup
+        locator: "Model section (5 folds, stratified-kfold, split by source); Performance section (per-fold model list)"
+        support_summary: "The write-up states the fold construction and lists which model/image-size served each fold in the ensemble."
+      - source_id: source-global-wheat-1st-code
+        locator: "README Model section; Train commands (--folds flags per backbone/image-size)"
+        support_summary: "The README repeats the 5-fold setup and the train commands encode the same per-fold backbone/size assignments."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Fold construction as reported by the author; stratification mechanics beyond 'by source' are not documented."
+    limitations: "No stratified-vs-random fold comparison is reported; source-prefix extraction from image_id is implied but not shown."
+  - id: training-01
+    statement: >-
+      Training used Adam with initial LR 5e-4 for EfficientDet and SGD with
+      initial LR 5e-3 for Faster RCNN FPN, a cosine-annealing scheduler and
+      mixed-precision training with nvidia-apex; the external-data warm-up ran
+      20 epochs on trainset+wheat2017+spike without mixup before 80 epochs on
+      trainset+wheat2017 with mixup (author comment and README agree); batch
+      sizes were 8 for EfficientDet-d7 768 and 20 for Faster RCNN FPN
+      resnet152 1024; gradient accumulation "didn't work" for the author.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-1st-writeup
+        locator: "Model section; comment thread (warm-up schedule; batch sizes; gradient accumulation)"
+        support_summary: "The write-up gives the optimizers, scheduler and apex AMP; the comments record the 20/80-epoch warm-up schedule, the batch sizes and the gradient-accumulation failure."
+      - source_id: source-global-wheat-1st-code
+        locator: "README Model section ('Warm-up 20 epochs ... -> train 80 epochs'); Train commands (--batch-size 8 / 20)"
+        support_summary: "The pinned README repeats the warm-up schedule verbatim and the train commands carry the same batch sizes."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Per-run configuration; total experiment count and cumulative GPU hours are not reported."
+    limitations: "The warm-up schedule is documented at the recipe level, not as an ablation; the exact epoch/LR interplay with pseudo-labeling rounds is not detailed."
+  - id: ensemble-01
+    statement: >-
+      Ensembling the nine listed fold models with Weighted-Boxes-Fusion achieved
+      0.7629 public LB and 0.7096 private LB on the old testset, before the
+      pseudo-labeling rounds.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-1st-writeup
+        locator: "Performance section (ensemble line)"
+        support_summary: "The write-up states the 9-model WBF ensemble's old-testset public/private figures."
+      - source_id: source-global-wheat-1st-code
+        locator: "README Results table (the nine per-fold models)"
+        support_summary: "The README's per-fold Valid AP table enumerates the same nine ensemble members."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Old-testset figures as reported by the author; WBF weighting details are not documented in the inspected sources."
+    limitations: "The ensemble is a combined system; no component was ablated against it, and the old/new testset distinction is author-reported."
+  - id: pseudo-01
+    statement: >-
+      Two pseudo-labeling rounds used EfficientDet-d6 at 640 (fold 1, 0.716
+      Valid AP as base): Round 1 trained 10 epochs on the trainset plus the
+      hidden-testset ensemble output from the base checkpoint (old testset
+      0.7719/0.7175; new testset 0.7633/0.6787), and Round 2 continued 6 epochs
+      from the Round 1 checkpoint on Round 1's pseudo output (old testset
+      0.7754/0.7205; new testset 0.7656/0.6897).
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-1st-writeup
+        locator: "Pseudo labeling section"
+        support_summary: "The write-up gives the base model, both rounds' data, initialization and the four old/new testset score pairs."
+      - source_id: source-global-wheat-1st-code
+        locator: "README Pseudo labeling section"
+        support_summary: "The README repeats the same base model, round structure and score pairs."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Pseudo labels came from the author's own ensemble predictions on the hidden test set; the rounds were sequential, not isolated."
+    limitations: "No baseline pseudo-free run on the new testset is reported for the same d6 model, so the pseudo-labeling gain is not isolated here."
+  - id: final-01
+    statement: >-
+      The team's final submission was the Round-2 pseudo-labeled EfficientDet-d6
+      evaluated on the new testset: 0.7656 public and 0.6897 private. The
+      leaderboard API confirms 0.6897 as the rank-1 private entry for team
+      DungNB and 0.7656 as the team's public entry at public rank 15.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-1st-writeup
+        locator: "Pseudo labeling section, Round 2 new-testset line"
+        support_summary: "The write-up reports the Round-2 new-testset figures 0.7656 public / 0.6897 private."
+      - source_id: source-global-wheat-official-leaderboard-api
+        locator: "privateLeaderboard rank 1 (DungNB, displayScore 0.6897, GOLD); publicLeaderboard entry for the same team (rank 15, 0.7656)"
+        support_summary: "The leaderboard API confirms both figures as the team's verified final entries."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Final private standings at competition close (leaderboard verified); the write-up itself does not label Round 2 as 'the final submission' — the identification rests on the exact score match with the API entries."
+    limitations: "The write-up does not state which testset the public leaderboard scored against during the competition; the public/private pairing is taken from the API."
+  - id: external-data-01
+    statement: >-
+      The author did not experiment much without the external datasets: a
+      single no-external-data run (EfficientDet-d7 768, Fold0) reached 0.7403
+      public LB versus 0.746 for the same configuration with external data
+      (write-up Performance section), and the SPIKE dataset's labels were treated
+      as noisy by warm-starting without mixup before the mixup phase.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-1st-writeup
+        locator: "Comment thread (Ed7 768 Fold0 Public LB 0.7403 without external; SPIKE-noise warm-up reply); Performance section (Fold0 0.709/0.746 with external data)"
+        support_summary: "The comments give the no-external-data public score and the SPIKE handling; the Performance section gives the with-external-data fold figures for comparison."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Single-fold public-LB comparison on the old split during the competition; not a controlled ablation of dataset contributions."
+    limitations: "The 0.7403-vs-0.746 difference mixes fold, data and possibly timing conditions; the author states he 'didn't experiment much' without external data."
+  - id: hardware-01
+    statement: >-
+      Training ran on an NVIDIA Tesla V100 32GB plus a 2080 Ti 11GB (author
+      comment, in answer to a question about multi-GPU training).
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-1st-writeup
+        locator: "Comment thread (hardware reply)"
+        support_summary: "The author names the two GPU models in a comment."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Per-author hardware account; how the two GPUs were shared across experiments is not documented."
+    limitations: "Wall-clock time, total accelerator hours and VRAM-per-experiment allocation are not reported."
+  - id: tta-01
+    statement: >-
+      Test-time augmentation used eight combinations: (horizontal flip, original
+      image) × (vertical flip, original image) × (rot90, original image).
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-1st-writeup
+        locator: "Summary (TTA line); comment thread (8-TTA reply)"
+        support_summary: "The summary lists the three transforms and the author's comment spells out the 8-combination product including the originals."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Inference-time augmentation for the final submission; no TTA ablation is reported."
+    limitations: "How TTA boxes were merged (within WBF or before) is not documented."
+unsuccessful_attempts:
+  - description: >-
+      Gradient accumulation "didn't work" for the author (comment reply about
+      batch size), so training ran with the physical batch sizes (8 for
+      EfficientDet-d7 768, 20 for Faster RCNN FPN resnet152 1024).
+    claim_id: training-01
+    conditions: "Author comment; no numeric comparison of accumulated vs physical batches is given."
+transfer_limits:
+  - "The border-preserving mosaic, MixUp and heavy-augmentation stack were tuned for this metric, this data size and the kernel time limits; none of them is ablated in isolation here."
+  - "The two-round pseudo-labeling schedule depends on the competition's hidden-test-set structure and kernel evaluation budget; the rounds were sequential and score-matched to the final entries, not independently validated."
+  - "Source-stratified folds rely on source prefixes inside the image_id scheme; the technique does not transfer to datasets without recoverable source grouping."
+  - "WBF ensemble weighting is detection-specific (box-level fusion); it has no direct segmentation analogue."

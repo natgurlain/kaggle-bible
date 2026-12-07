@@ -1,0 +1,46 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-2nd-code
+title: "Second-place Global Wheat Detection code — pgsrv/TransferDet (MIT; the write-up's liaopeiyuan/TransferDet link is currently 404)"
+url: "https://github.com/pgsrv/TransferDet"
+kind: code
+authors:
+  - "Peiyuan Liao (team OverFeat)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: "master @ caefcb41c98d6986efc6a6cc4654db4b698904b4 (pushed 2020-08-28)"
+locator_notes: >-
+  Inspected on 2026-12-07 via the GitHub API and raw.githubusercontent.com
+  (direct requests). LINK STATE: the second-place write-up's code link
+  https://github.com/liaopeiyuan/TransferDet returned HTTP 404 (repo not found
+  under that owner; the author's account now lists only "artbench"), so the
+  registered code source is the same-named repository pgsrv/TransferDet, whose
+  description self-identifies as "This is the repository containing team
+  OverFeat's submission to CVPPP 2020's Wheat Detection Challenge (3/2245)" and
+  whose README links the same discussion/175961 Solution Journal rendered in
+  source-global-wheat-2nd-writeup plus the submission notebook
+  https://www.kaggle.com/alexanderliao/effdet-d6-pl-s-bn-r-bb-a3-usa-eval-94-13-db
+  (scriptVersionId=40133294). The identity between pgsrv/TransferDet and the
+  write-up's link is an inference from the matching repository name, the team
+  self-description and the shared journal link; it is recorded as such.
+  Repository metadata: MIT license, default branch master, created 2020-08-29,
+  last pushed 2020-08-28. README.md (495 bytes) used in full: "Final Ranking:
+  3/2245 (Solo Gold)"; leaderboard link; "Private/Public mAP [0.5:0.75:0.05] :
+  0.6879/0.7700". DISCREPANCIES recorded without resolution: the README's
+  "3/2245" ranking versus the leaderboard API's private rank 2 for OverFeat
+  (0.6879 of 1,742 ranked entries; 2,245 is the API totalTeams), and the README's
+  public 0.7700 versus the API's final public entry 0.7727 (public rank 3). The
+  README private 0.6879 matches the API rank-2 private score exactly. Tree
+  listing: LICENSE, THIRD_PARTY_SOFTWARES, efficientdet-kaggle.zip and the
+  efficientdet-kaggle/ directory (avg_checkpoints.py, data/dataset.py,
+  data/loader.py, data/transforms.py, distributed_train.sh, effdet/ ...).
+  Repository contents beyond the README/tree metadata were not exhaustively
+  reviewed; no reproduction was executed.
+access_status: accessible
+content_reviewed: true
+license: "MIT"
+notes: >-
+  Code companion to the second-place write-up, registered under the repository
+  that is actually reachable in 2026-12; the write-up's original link is kept
+  as a recorded 404 access state. The README's ranking and public-score figures
+  diverge from the leaderboard API and are retained as reported.
