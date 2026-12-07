@@ -3,7 +3,7 @@
 # docs/editorial-workflow.md; publication flip is the lead's post-APPROVE commit).
 schema_version: 1
 id: solution-global-wheat-2nd
-status: draft
+status: published
 title: "Second-place Global Wheat Detection solution — OverFeat (Peiyuan Liao): detection-loss validation, EfficientDet-D6 with jigsaw reconstruction and dual-BatchNorm semi-supervised learning"
 summary: >-
   Peiyuan Liao (team OverFeat, solo) framed the competition as a noisy-label,
@@ -22,8 +22,8 @@ summary: >-
   (liaopeiyuan/TransferDet) is currently 404; the same-named pgsrv/TransferDet
   repository self-describes as the OverFeat submission (MIT) and links the same
   solution journal.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-wheat-205 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-global-wheat-detection
 team: "OverFeat"
 authors:

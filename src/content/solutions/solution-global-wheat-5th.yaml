@@ -3,7 +3,7 @@
 # docs/editorial-workflow.md; publication flip is the lead's post-APPROVE commit).
 schema_version: 1
 id: solution-global-wheat-5th
-status: draft
+status: published
 title: "Fifth-place Global Wheat Detection solution — tereka: EfficientDet B3/B4/B5 phases, test-source pseudo-labeling, and a failed detection-threshold turn (public rank 1 → private rank 5)"
 summary: >-
   tereka (solo) built a three-phase EfficientDet pipeline: phase 1 pseudo-labeled
@@ -20,8 +20,8 @@ summary: >-
   0.695 but the selection could not be made) and chose heavy augmentation for
   robustness instead. No code repository is linked; the author planned to
   publish the kernel/notebook.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-wheat-205 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-global-wheat-detection
 team: "tereka"
 authors:

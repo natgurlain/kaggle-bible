@@ -3,7 +3,7 @@
 # docs/editorial-workflow.md; publication flip is the lead's post-APPROVE commit).
 schema_version: 1
 id: solution-global-wheat-1st
-status: draft
+status: published
 title: "First-place Global Wheat Detection solution — DungNB: border-preserving mosaic, source-stratified folds, and two-round test-set pseudo-labeling with WBF"
 summary: >-
   DungNB (Nguyen Ba Dung, @nguyenbadung, solo — his first solo gold medal)
@@ -17,8 +17,8 @@ summary: >-
   the verified rank-1 final entries. Code is published under MIT (the write-up's
   link redirects to dungnb1333/Global-Wheat-Dection-1st-Place); no reproduction
   was executed.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-wheat-205 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-global-wheat-detection
 team: "DungNB"
 authors:

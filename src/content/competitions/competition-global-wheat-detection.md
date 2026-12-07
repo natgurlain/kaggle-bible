@@ -12,7 +12,7 @@ schema_version: 1
 id: competition-global-wheat-detection
 meta_kaggle_id: '19989'
 slug: global-wheat-detection
-status: draft
+status: published
 title: "Global Wheat Detection: IoU-sweep mAP under cross-region shift — jigsaw reconstruction, test-set pseudo-labeling, and a public leader who finished fifth"
 summary: >-
   An evidence map of the 2020 Global Wheat Detection Research competition:
@@ -42,11 +42,11 @@ learning_goals:
   - "Evaluate why neither the public leaderboard nor local validation reliably ranked final systems here (public leader fifth privately; two teams reported validation-LB mismatch)."
   - "Recognize WBF, NMS and confidence-ordered box evaluation as detection-specific post-processing layers with no direct segmentation analogue."
   - "Separate author-reported ablations from combined-system results, and recorded score discrepancies (write-up vs API vs repository README) from verified standings."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-wheat-205 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: global-wheat-detection
 competition_url: "https://www.kaggle.com/competitions/global-wheat-detection"
 end_date: '2020-08-19'
