@@ -159,7 +159,7 @@ claims:
     supports_claim_refs: []
     reproduction_ids: []
     conditions: "Official pages and metadata at access time 2026-12-06."
-    limitations: "The API's totalTeams (1475) differs from the 350 ranked leaderboard entries and the inventory row's 350 teams; the discrepancy is recorded, not resolved. The SIIM host page reports 1,475 participated and 352 submitted during the evaluation phase."
+    limitations: "Resolved (2026-12-07, contradiction triage #155) with the host figure: the SIIM host summary reports '1,475 teams participated in the challenge, and 352 teams submitted results during the evaluation phase' (source-siimacr-host-summary, inspected 2026-12-06), so the API totalTeams (1475) counts participated teams while the leaderboard's 350 ranked entries and the inventory row's 350 teams count the ranked population — the figures measure different populations, not a data error. The 352-submitted vs 350-ranked difference stays visible as a recorded detail; nothing is averaged or hidden."
   - id: rules-01
     statement: >-
       The rules allowed up to 5 submissions per day with up to 2 final
@@ -459,7 +459,7 @@ This guide deliberately overlaps with, and differentiates from, the published [T
 
 - The live overview render returned only the embedded Cloud Healthcare API data-access tutorial; the Description, Evaluation, Rules and Timeline prose were read from the 2019-11-30 Wayback snapshot of the same page (registered as a separate official source).
 - The rendered leaderboard consistently omitted ranks 2, 5 and 6; the top-5 standings come from the Kaggle leaderboard API, whose rows match the rendered page exactly for all 46 present ranks.
-- The competition metadata API reports totalTeams 1475 while the leaderboard carries 350 ranked entries and the inventory row records 350 teams; the SIIM host page reconciles this as "1,475 teams participated ... 352 teams submitted results during the evaluation phase". The discrepancy is recorded, not resolved.
+- The competition metadata API reports totalTeams 1475 while the leaderboard carries 350 ranked entries and the inventory row records 350 teams; the SIIM host page reconciles this as "1,475 teams participated ... 352 teams submitted results during the evaluation phase". Disposition (2026-12-07, contradiction triage #155): resolved — the API totalTeams (1475) matches the host's participation count, and the leaderboard's 350 ranked entries are a distinct ranked population; the host's 352-submitted figure differs slightly from the 350 ranked entries and stays visible as a recorded detail.
 - The dataset is no longer served by the Cloud Healthcare API; the community mirror referenced on the official page was not inspected, and no dataset files were downloaded.
 - Only the ranks 1, 3 and 4 write-ups were reviewed in full; the second-place (X5) and other top-10 write-ups/repositories listed by the host page are leads.
 - Author-reported items are labelled as such: the CheXpert/NIH label-quality judgment (third place), the frozen-BN validation delta (fourth place), the EMA rationale (third place), and the Stage 2 training-label availability (third-place repo readme).

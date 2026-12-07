@@ -9,6 +9,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import claimReferenceLinks from '../../markdown/claim-reference-links.js';
 import { removeMatchingLeadingTitle } from '../../markdown/guide-body.js';
 import { filterPublicGuides, isPubliclyPublishable } from '../../content/publication-policy.js';
+import { deriveSiblingGuides } from '../../content/sibling-guides.js';
 
 const idOf = (value: unknown): string | null => {
 	if (typeof value === 'string') return value;
@@ -66,6 +67,14 @@ if (!isPubliclyPublishable(competition, publicationContext)) {
 const linkedSolutions = resolveReferences(competition.data.solution_ids ?? [], solutionsById);
 const linkedPractices = resolveReferences(competition.data.practice_ids ?? [], practicesById)
 	.filter((entry) => isPubliclyPublishable(entry, publicationContext));
+
+// Issue #153: sibling guides for the "More guides in this area" block.
+// Candidates are the same publicly publishable guide set that getStaticPaths
+// routes, so every sibling link resolves to a generated /competitions/<slug>/
+// page. Guides with no derivable frontmatter overlap (unique task+metric,
+// e.g. house-prices, m5) get an empty list and the block is omitted.
+const publishedGuides = filterPublicGuides(competitions, publicationContext);
+const siblingGuides = deriveSiblingGuides(publishedGuides, competition, 3);
 const claims = [
 	...(competition.data.claims ?? []).map((claim) => ({ claim, ownerId: competition.data.id, owner: 'Guide' })),
 	...linkedSolutions.flatMap((solution) => (solution.data.claims ?? []).map((claim) => ({
@@ -104,6 +113,19 @@ const levelLabel = {
 const statusLabel = (value: string | number | null | undefined) => value === 'unknown' || value == null
 	? 'Not reported'
 	: String(value).replaceAll('-', ' ');
+// Issue #153: display data for the sibling block — route, title, and the
+// shared task/metric labels that qualified the sibling (empty when only a
+// category overlap qualified, which no published guide has today). The cast
+// types the JS module's result so the metric lookup stays checked.
+type SiblingEntry = { entry: CollectionEntry<'competitions'>; sharedTasks: string[]; sharedMetrics: string[] };
+const siblingLinks = (siblingGuides as SiblingEntry[]).map((sibling) => ({
+	href: `/competitions/${encodeURIComponent(sibling.entry.data.slug)}/`,
+	title: sibling.entry.data.title,
+	shared: [
+		...sibling.sharedTasks.map(statusLabel),
+		...sibling.sharedMetrics.map((metricId) => sibling.entry.data.metrics.find((metric) => metric.id === metricId)?.name).filter((name) => name),
+	].join(' · '),
+}));
 const splitLabel = (value: string) => ({
 	'local-cv': 'Local cross-validation',
 	'public-lb': 'Public leaderboard',
@@ -177,7 +199,7 @@ const citationSource = (reference: unknown) => {
       <nav class="section-nav" aria-label="On this page"><details><summary>On this page</summary><ul>
         {firstExperimentId && <li><a href={`#${firstExperimentId}`}>First experiment</a></li>}<li><a href="#approach-table">Compare approaches</a></li>
         {guideSections.map(section => <li><a href={`#${section.id}`}>{section.title}</a></li>)}
-        <li><a href="#solutions-heading">Detailed solution records</a></li>{linkedPractices.length > 0 && <li><a href="#practices-heading">Related practices</a></li>}<li><a href="#evidence-heading">Evidence and sources</a></li>
+        <li><a href="#solutions-heading">Detailed solution records</a></li>{linkedPractices.length > 0 && <li><a href="#practices-heading">Related practices</a></li>}<li><a href="#evidence-heading">Evidence and sources</a></li>{siblingLinks.length > 0 && <li><a href="#sibling-guides-heading">More guides in this area</a></li>}
       </ul></details></nav>
       <section class="content-section" aria-labelledby="approach-table">
         <h2 id="approach-table">Compare approaches</h2>
@@ -367,6 +389,20 @@ const citationSource = (reference: unknown) => {
 				</div>
 			</section>
 
+			{/* Issue #153: guide-to-guide related navigation. Rendered only when at
+				least one sibling is derivable from frontmatter overlap (category/task/
+				metric), so the block is never empty and every link resolves to a
+				generated guide route; the section-nav entry above shares the same
+				condition so it never advertises a dead anchor. */}
+			{siblingLinks.length > 0 && (
+				<section class="content-section sibling-guides" aria-labelledby="sibling-guides-heading">
+					<h2 id="sibling-guides-heading">More guides in this area</h2>
+					<ul class="sibling-list">
+						{siblingLinks.map((sibling) => <li><a href={sibling.href}>{sibling.title}</a>{sibling.shared && <span>Shares {sibling.shared}</span>}</li>)}
+					</ul>
+				</section>
+			)}
+
 			<footer class="guide-footer">
 				<a href="/competitions/">← Back to the competition catalog</a>
 				<p>This is a Level {competition.data.kaggle_bible_completeness_level} · {levelLabel} guide; it does not imply that any approach has been reproduced.</p>
@@ -452,6 +488,9 @@ const citationSource = (reference: unknown) => {
 	.practice-list { display: grid; gap: .7rem; }
 	.practice-list li { padding-left: .3rem; line-height: 1.5; }
 	.practice-list span { display: block; color: #62596d; }
+	.sibling-list { display: grid; gap: .7rem; padding-left: 1.2rem; }
+	.sibling-list li { padding-left: .3rem; line-height: 1.5; }
+	.sibling-list span { display: block; color: #62596d; }
 	.evidence-section { padding: clamp(1rem, 4vw, 2rem); border-radius: 1.2rem; background: #f2eff6; }
 	.evidence-list { display: grid; gap: .85rem; }
 	.evidence-card { padding: 1.15rem; scroll-margin-top: 1rem; }

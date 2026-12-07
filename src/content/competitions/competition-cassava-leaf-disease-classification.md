@@ -331,7 +331,7 @@ claims:
     supports_claim_refs: []
     reproduction_ids: []
     conditions: "Community speculation recorded on the write-up page."
-    limitations: "Whether the CropNet pretraining data overlapped the private test set was not established by any source inspected for this guide."
+    limitations: "Whether the CropNet pretraining data overlapped the private test set was not established by any source inspected for this guide. Retained-with-note (2026-12-07, contradiction triage #155): treated as permanently open on the currently available evidence — the 2nd-place write-up and its comment thread, the inspected official sources, and the other reviewed reports do not document the CropNet / Makerere AI Lab pretraining corpus or any test-set overlap, and no author or host answer exists. The concern stays visible as an open question; it is not averaged away or dismissed."
   - id: failure-1st-01
     statement: "The 1st-place team documented that a gradient-boosted-tree stack on top of their model predictions, including additional features such as prediction entropy, did not generalize well enough and was abandoned."
     kind: source-reported
@@ -545,7 +545,7 @@ Canonical practice cross-links (OOF-based ensembling, validation checks, leakage
 
 ## Unresolved questions
 
-1. Did the CropNet / Makerere AI Lab pretraining include the private test set? Community question raised on the 2nd-place write-up; unresolved in all inspected sources [claim:cropnet-concern-01].
+1. Did the CropNet / Makerere AI Lab pretraining include the private test set? Community question raised on the 2nd-place write-up; unresolved in all inspected sources. Retained-with-note (2026-12-07, contradiction triage #155): permanently open on current evidence — no inspected source documents the pretraining corpus or a test-set overlap; kept visible, not averaged or dismissed [claim:cropnet-concern-01].
 2. Which 2019 images did the 3rd-place team use, and how much overlap existed between the 2019 and 2020 image sets? Community notebooks document duplicates but no inspected official source quantifies the overlap [claim:external-data-01].
 3. Did the 1st-place team's "MobileNet" standalone test use the CropNet checkpoint? The write-up does not say [claim:result-1st-01].
 4. Why did CV diverge from leaderboard results for the 11th- and 14th-place teams? Neither source establishes a mechanism [claim:cv-lb-01].

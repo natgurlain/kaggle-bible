@@ -1,4 +1,3 @@
-/Users/bigcube/.zlogin:9: nice(5) failed: operation not permitted
 # Website architecture and hosting decision
 
 ## Decision
@@ -31,6 +30,8 @@ Use stable routes:
 /practices/
 /practices/<slug>/
 /path/
+/exercises/
+/milestones/
 /about/
 /contribute/
 ```

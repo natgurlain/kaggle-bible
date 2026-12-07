@@ -134,7 +134,7 @@
       "supports_claim_refs": [],
       "reproduction_ids": [],
       "conditions": "Author-reported at the pinned revision.",
-      "limitations": "The difference between README (99.66%) and notebook title (99.67%) is unresolved; no rank or screenshot verifies either number."
+      "limitations": "The difference between README (99.66%) and notebook title (99.67%) is unresolved; no rank or screenshot verifies either number. Retained-with-note (2026-12-07, contradiction triage #155): the two figures are author-reported values from one author's artifacts; no leaderboard screenshot, rank, or independent re-measurement exists in the pinned sources to adjudicate between them, so both remain visible and are not averaged."
     },
     {
       "id": "resource-timing-01",

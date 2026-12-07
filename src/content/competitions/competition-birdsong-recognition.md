@@ -44,7 +44,8 @@ metrics:
 solution_ids:
   - solution-birdsong-1st
   - solution-birdsong-3rd
-practice_ids: []
+practice_ids:
+  - practice-sparse-label-metric-alignment
 source_ids:
   - source-birdsong-official-overview
   - source-birdsong-official-data

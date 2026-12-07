@@ -27,3 +27,8 @@ __pycache__/
 # local authoring worktrees
 .worktrees/
 node_modules
+
+# agent scratch dirs (stray review/inspection artifacts; never commit)
+.review-scratch/
+.inspect-*/
+.sweep*

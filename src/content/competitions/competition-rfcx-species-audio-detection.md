@@ -73,7 +73,8 @@ metrics:
 solution_ids:
   - solution-rfcx-1st
   - solution-rfcx-9th-deotte
-practice_ids: []
+practice_ids:
+  - practice-sparse-label-metric-alignment
 source_ids:
   - source-rfcx-official-overview
   - source-rfcx-official-competition-api
