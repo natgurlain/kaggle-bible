@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { satteri } from '@astrojs/markdown-satteri';
-import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, findDeadInternalLinks, findInternalLinkHrefs, validateBuildOutput, validateClaimMarkers, validateOverlayRecordConsistency } from './check-content.mjs';
+import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, findDeadInternalLinks, findInternalLinkHrefs, resolveSnapshotMaxAgeDays, snapshotAgeInDays, snapshotFreshnessWarning, validateBuildOutput, validateClaimMarkers, validateOverlayRecordConsistency, DEFAULT_SNAPSHOT_MAX_AGE_DAYS } from './check-content.mjs';
 import {
 	filterPublicContent,
 	filterPublicGuides,
@@ -1736,4 +1736,51 @@ test('a solution evidence reference spans its own competition for recurring scop
 	} finally {
 		await rm(root, { recursive: true, force: true });
 	}
+});
+
+// Issue #187: catalog snapshot freshness. The age computation is pure; the
+// freshness signal is a printed warning that never fails the gate (freshness
+// is a data-PR event, not a defect).
+test('snapshotAgeInDays counts whole days between the snapshot date and now', () => {
+	assert.equal(snapshotAgeInDays('2026-09-22', new Date('2026-12-07T13:26:07Z')), 76);
+	assert.equal(snapshotAgeInDays('2026-09-23', new Date('2026-12-07T13:26:07Z')), 75);
+	assert.equal(snapshotAgeInDays('2026-12-07', new Date('2026-12-07T00:00:00Z')), 0);
+	// A future snapshot date yields a negative age, which never exceeds a
+	// non-negative threshold, so it cannot warn.
+	assert.equal(snapshotAgeInDays('2026-12-08', new Date('2026-12-07T23:59:59Z')), -1);
+});
+
+test('snapshotAgeInDays returns null for missing or malformed dates', () => {
+	assert.equal(snapshotAgeInDays(undefined), null);
+	assert.equal(snapshotAgeInDays(null), null);
+	assert.equal(snapshotAgeInDays(''), null);
+	assert.equal(snapshotAgeInDays('22-09-2026'), null);
+	assert.equal(snapshotAgeInDays('2026-9-22'), null);
+	// 2026-02-30 does not exist: the round-trip check rejects it.
+	assert.equal(snapshotAgeInDays('2026-02-30', new Date('2026-12-07T00:00:00Z')), null);
+});
+
+test('snapshotFreshnessWarning warns only past the threshold and names the age', () => {
+	const now = new Date('2026-12-07T13:26:07Z');
+	// 76 days old at the default 120-day threshold: fresh, no warning.
+	assert.equal(snapshotFreshnessWarning('2026-09-22', { now }), null);
+	// An age equal to the threshold is still fresh (strictly older warns).
+	assert.equal(snapshotFreshnessWarning('2026-09-22', { maxAgeDays: 76, now }), null);
+	const warning = snapshotFreshnessWarning('2026-09-22', { maxAgeDays: 75, now });
+	assert.ok(warning, 'an aged snapshot must warn');
+	assert.ok(warning.includes('76 days old'), warning);
+	assert.ok(warning.includes('2026-09-22'), warning);
+	assert.ok(warning.includes('75-day'), warning);
+	// Malformed dates skip the check instead of inventing an age.
+	assert.equal(snapshotFreshnessWarning('not-a-date', { now }), null);
+});
+
+test('resolveSnapshotMaxAgeDays honours the env override and falls back when invalid', () => {
+	assert.equal(resolveSnapshotMaxAgeDays({}), DEFAULT_SNAPSHOT_MAX_AGE_DAYS);
+	assert.equal(resolveSnapshotMaxAgeDays({ CATALOG_SNAPSHOT_MAX_AGE_DAYS: '' }), DEFAULT_SNAPSHOT_MAX_AGE_DAYS);
+	assert.equal(resolveSnapshotMaxAgeDays({ CATALOG_SNAPSHOT_MAX_AGE_DAYS: '30' }), 30);
+	assert.equal(resolveSnapshotMaxAgeDays({ CATALOG_SNAPSHOT_MAX_AGE_DAYS: '0' }), 0);
+	assert.equal(resolveSnapshotMaxAgeDays({ CATALOG_SNAPSHOT_MAX_AGE_DAYS: 'nope' }), DEFAULT_SNAPSHOT_MAX_AGE_DAYS);
+	assert.equal(resolveSnapshotMaxAgeDays({ CATALOG_SNAPSHOT_MAX_AGE_DAYS: '-5' }), DEFAULT_SNAPSHOT_MAX_AGE_DAYS);
+	assert.equal(resolveSnapshotMaxAgeDays({ CATALOG_SNAPSHOT_MAX_AGE_DAYS: '12.5' }), DEFAULT_SNAPSHOT_MAX_AGE_DAYS);
 });
