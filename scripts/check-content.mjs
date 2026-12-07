@@ -789,16 +789,19 @@ export async function findDeadInternalLinks(root, pageFile, html) {
 // "not reviewed yet" and stays a publication-policy concern, not a grammar
 // failure.
 const CURRENT_RECEIPT_GRAMMAR = /^review-[a-z0-9]+(?:-[a-z0-9]+)* subagent [A-Za-z0-9][A-Za-z0-9._-]* \(policy-named [A-Za-z][A-Za-z0-9 ._/-]* unavailable\)$/;
+// Post-#164 receipts: the policy itself names qwen4-35b-a3b, so a review on
+// that route carries NO deviation parenthetical; that bare form is well-formed.
+const POST_POLICY_RECEIPT_GRAMMAR = /^review-[a-z0-9]+(?:-[a-z0-9]+)* subagent qwen4-35b-a3b$/;
 const HISTORICAL_RECEIPT_ROUTES = new Set(['Claude Sonnet high-effort', 'GPT-6 Luna Max']);
 
 export function reviewReceiptIsWellFormed(value) {
 	const receipt = typeof value === 'string' ? value.trim() : '';
 	if (!receipt) return true;
-	return CURRENT_RECEIPT_GRAMMAR.test(receipt) || HISTORICAL_RECEIPT_ROUTES.has(receipt);
+	return CURRENT_RECEIPT_GRAMMAR.test(receipt) || POST_POLICY_RECEIPT_GRAMMAR.test(receipt) || HISTORICAL_RECEIPT_ROUTES.has(receipt);
 }
 
 function reviewedByReceiptError(label, value) {
-	return `${label}: reviewed_by "${value}" is not a valid review receipt; expected the current grammar "review-<name> subagent <route> (policy-named <model> unavailable)" or an allow-listed historical route (${[...HISTORICAL_RECEIPT_ROUTES].join(', ')})`;
+	return `${label}: reviewed_by "${value}" is not a valid review receipt; expected the current grammar "review-<name> subagent <route> (policy-named <model> unavailable)", the post-policy bare form "review-<name> subagent qwen4-35b-a3b", or an allow-listed historical route (${[...HISTORICAL_RECEIPT_ROUTES].join(', ')})`;
 }
 
 // Issue #179(a): every content record carrying a non-empty reviewed_by must

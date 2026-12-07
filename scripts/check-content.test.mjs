@@ -6,11 +6,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { satteri } from '@astrojs/markdown-satteri';
-<<<<<<< HEAD
-import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, findDeadFragmentLinks, findDeadInternalLinks, findInternalLinkHrefs, reviewReceiptIsWellFormed, validateBuildOutput, validateClaimMarkers, validateOverlayRecordConsistency, validateReviewReceipts } from './check-content.mjs';
-=======
-import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, findDeadInternalLinks, findInternalLinkHrefs, validateBuildOutput, validateClaimMarkers, validateOverlayRecordConsistency, validatePracticeEvidenceScope, resolveSnapshotMaxAgeDays, snapshotAgeInDays, snapshotFreshnessWarning, DEFAULT_SNAPSHOT_MAX_AGE_DAYS } from './check-content.mjs';
->>>>>>> c2aec8b91f42d288505adda74d7b17083b56509a
+import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, findDeadInternalLinks, findInternalLinkHrefs, validateBuildOutput, validateClaimMarkers, validateOverlayRecordConsistency, validatePracticeEvidenceScope, resolveSnapshotMaxAgeDays, snapshotAgeInDays, snapshotFreshnessWarning, DEFAULT_SNAPSHOT_MAX_AGE_DAYS, findDeadFragmentLinks, reviewReceiptIsWellFormed, validateReviewReceipts } from './check-content.mjs';
 import {
 	filterPublicContent,
 	filterPublicGuides,
