@@ -1463,7 +1463,9 @@ test('review receipts must match the current grammar or the allow-listed histori
 	assert.equal(reviewReceiptIsWellFormed('GPT-6 Luna Max high-effort'), false);
 	assert.equal(reviewReceiptIsWellFormed('qwen4-35b-a3b high-effort'), false);
 	assert.equal(reviewReceiptIsWellFormed('review-titanic'), false);
-	assert.equal(reviewReceiptIsWellFormed('review-titanic subagent qwen4-35b-a3b'), false);
+	// Post-#164: a bare receipt on the policy-named route is well-formed.
+	assert.equal(reviewReceiptIsWellFormed('review-titanic subagent qwen4-35b-a3b'), true);
+	assert.equal(reviewReceiptIsWellFormed('review-titanic subagent some-other-route'), false);
 	assert.equal(reviewReceiptIsWellFormed('review-titanic subagent qwen4-35b-a3b (policy-named Claude Sonnet)'), false);
 });
 
