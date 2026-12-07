@@ -4,7 +4,7 @@
 # docs/editorial-workflow.md) pending the lead's mechanical post-APPROVE flip.
 schema_version: 1
 id: solution-cmi-2nd
-status: draft
+status: published
 title: "Second-place CMI Detect Sleep States solution — 1D U-NET with LGBM rescoring for the two-events-per-day constraint"
 summary: >-
   K_mat (solo) won the public leaderboard (0.799, rank 1) and finished private
@@ -18,8 +18,8 @@ summary: >-
   (+stage 2) → 0.842 (+stage 3) → 0.844 (ensemble, final). The author documents
   one failed adaptation: Chris Deotte's submission-ordering post-processing
   "couldn't" be made to work for his model.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-cmi-208 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-child-mind-institute-detect-sleep-states
 team: "K_mat"
 authors:

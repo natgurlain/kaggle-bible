@@ -10,7 +10,7 @@
 schema_version: 1
 id: competition-child-mind-institute-detect-sleep-states
 slug: child-mind-institute-detect-sleep-states
-status: draft
+status: published
 title: "Child Mind Institute Detect Sleep States: tolerance-scored event detection on wearable accelerometer signals"
 summary: >-
   An evidence map of the first event-detection guide in this project: how the
@@ -36,12 +36,12 @@ learning_goals:
   - "Distinguish event detection (timestamped events scored with tolerance-averaged average precision) from per-element segmentation and per-recording classification."
   - "Compare how the reviewed top teams encoded domain constraints — device-removal periods, the one-window-per-night limit, minute-level timestamp bias — into models and post-processing."
   - "Assess why local CV tracked the private split better than the public leaderboard did on this competition."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-cmi-208 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 meta_kaggle_id: "53666"
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: child-mind-institute-detect-sleep-states
 competition_url: "https://www.kaggle.com/competitions/child-mind-institute-detect-sleep-states"
 end_date: "2023-12-05"

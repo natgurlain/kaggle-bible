@@ -4,7 +4,7 @@
 # docs/editorial-workflow.md) pending the lead's mechanical post-APPROVE flip.
 schema_version: 1
 id: solution-cmi-1st
-status: draft
+status: published
 title: "First-place CMI Detect Sleep States solution — single GRU-net with minute connection and tolerance-aware greedy post-processing"
 summary: >-
   The shimacos/sakami/kami team reached private 0.852 (rank 1) with a single
@@ -16,8 +16,8 @@ summary: >-
   already-chosen points. The post-processing moved public 0.768 → 0.790 and
   private 0.829 → 0.852. The write-up documents no failed attempts; the
   repository pins five stratified folds and is unlicensed.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-cmi-208 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-child-mind-institute-detect-sleep-states
 team: "shimacos vs. sakami vs. kami"
 authors:
