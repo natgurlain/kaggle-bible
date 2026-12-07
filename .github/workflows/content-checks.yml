@@ -13,6 +13,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Guard against tracked node_modules/.worktrees paths
+        run: |
+          tracked="$(git ls-files -- node_modules .worktrees)"
+          if [ -n "$tracked" ]; then
+            {
+              echo "::error::Repository index tracks paths under node_modules or .worktrees:"
+              echo "$tracked"
+              echo "Worktrees share the root node_modules through the symlink created by scripts/new-worktree.sh."
+              echo "If the index tracks node_modules or .worktrees, 'git add -A' inside a worktree can stage the symlink as a plain file."
+              echo "Create worktrees with scripts/new-worktree.sh and keep .gitignore covering the node_modules file form (the entry must have no trailing slash)."
+            } >&2
+            exit 1
+          fi
+          echo "node_modules/.worktrees index guard passed: nothing tracked under those paths."
       - uses: pnpm/action-setup@v4
         with:
           version: 9.14.2
@@ -20,10 +34,42 @@ jobs:
         with:
           node-version: 22.12.0
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.14'
+      - name: Catalog freshness gate
+        run: |
+          set -euo pipefail
+          regenerate_command='python3 scripts/build_competition_inventory.py --existing-inventory data/competition-inventory.csv --snapshot-date 2026-09-22 --editorial-overlay data/competition-editorial.csv --source-version 2322 --source-updated-at 2026-09-22T07:59:00.503Z --manifest data/competition-inventory.manifest.json --output data/competition-inventory.csv --catalog-json-output public/data/competition-catalog.json'
+          tmpdir="$(mktemp -d)"
+          trap 'rm -rf "$tmpdir"' EXIT
+          cp data/competition-inventory.csv "$tmpdir/source-inventory.csv"
+          python3 scripts/build_competition_inventory.py \
+            --existing-inventory "$tmpdir/source-inventory.csv" \
+            --snapshot-date 2026-09-22 \
+            --editorial-overlay data/competition-editorial.csv \
+            --source-version 2322 \
+            --source-updated-at 2026-09-22T07:59:00.503Z \
+            --manifest "$tmpdir/competition-inventory.manifest.json" \
+            --output "$tmpdir/competition-inventory.csv" \
+            --catalog-json-output "$tmpdir/competition-catalog.json"
+          stale=0
+          if ! cmp -s "$tmpdir/competition-inventory.csv" data/competition-inventory.csv; then
+            echo "::error::Regenerated inventory CSV differs from committed data/competition-inventory.csv." >&2
+            stale=1
+          fi
+          if ! cmp -s "$tmpdir/competition-catalog.json" public/data/competition-catalog.json; then
+            echo "::error::Regenerated catalog JSON differs from committed public/data/competition-catalog.json." >&2
+            stale=1
+          fi
+          if [ "$stale" -ne 0 ]; then
+            echo "The committed outputs are stale. Regenerate them and commit the result:" >&2
+            echo "$regenerate_command" >&2
+            echo "(The documented command lives in docs/competition-inventory.md under 'Regeneration'.)" >&2
+            exit 1
+          fi
+          echo "Catalog freshness gate passed: committed outputs match regeneration."
+      - run: pnpm install --frozen-lockfile
       - run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - run: pnpm test:content
       - run: pnpm check-content

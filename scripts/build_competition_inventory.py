@@ -197,10 +197,17 @@ def read_editorial_overlay(path: pathlib.Path | None) -> dict[str, dict[str, str
         if missing:
             raise ValueError(f"Editorial overlay is missing columns: {sorted(missing)}")
         overlay: dict[str, dict[str, str]] = {}
+        column_count = len(reader.fieldnames or [])
         for row in reader:
             competition_id = (row.get("id") or "").strip()
             if not competition_id:
                 raise ValueError("Every editorial overlay row needs an id")
+            extra = row.get(None)
+            if extra:
+                raise ValueError(
+                    f"Editorial overlay row for {competition_id} has {len(extra)} extra field(s) "
+                    f"beyond the {column_count} header columns"
+                )
             if competition_id in overlay:
                 raise ValueError(f"Duplicate editorial overlay Id: {competition_id}")
             level = (row.get("completeness_level") or "").strip()
