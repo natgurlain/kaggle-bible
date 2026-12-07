@@ -8,11 +8,11 @@
 schema_version: 1
 id: practice-sparse-label-metric-alignment
 slug: sparse-label-metric-alignment
-status: in-review
+status: published
 title: "Select by a statable metric when weak or sparse labels break local validation"
 summary: "A recurring decision procedure for audio soundscape tasks where weak or sparse labels plus distribution shift leave local validation uninformative: diagnose validation informativeness, state the official metric's behavior, then pair leaderboard-driven selection with criteria written before the private split — worked through the Cornell Birdsong and RFCx Species Audio Detection evidence maps."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-pair-189 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 topic: validation
 evidence_scope: recurring
 modalities:
