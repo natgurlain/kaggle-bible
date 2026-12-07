@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdclef-2026-2nd-writeup
+title: "2nd Place: Diverse Ensemble with Pseudo-Labeling and a Taxon Specialist — BirdCLEF+ 2026 write-up (lead only, excluded from evidence)"
+url: "https://www.kaggle.com/competitions/birdclef-2026/writeups/2nd-place-diverse-ensemble-with-pseudo-labeling-a"
+kind: author-writeup
+authors:
+  - "tennogh (handle inferred from the linked inference notebook /code/tennogh/2nd-place-0-960-submission; byline not rendered)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Render-state record from the 2026-12-07 audit. The audit brief reported the
+  farid-listed 2nd-place URL as a truncated stub (581 bytes) and directed that
+  it not be used as evidence. During this pass, the canonical
+  /competitions/ route was fetched once through the r.jina.ai rendering proxy
+  (HTTP 200, 16,608 bytes) and rendered a full write-up body (178 rendered
+  lines) including TLDR, acknowledgements, general strategy, datasets, data
+  split and validation, mel specs, window length, backbones, loss functions,
+  augmentations, Perch distillation and self-labeling rounds. The two
+  observations conflict (stub vs full render); the discrepancy is recorded, not
+  resolved. Per the audit brief this source is registered as a discovery lead
+  only: no claim in this guide relies on its content, and no solution record
+  was drafted from it.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Lead only. The leaderboard API confirms team tennogh at rank 2 (0.96013) with
+  this write-up URL, so the page exists and is linked officially; the rendered
+  content was inspected for this render-state record but was deliberately not
+  turned into evidence in this draft, per the audit brief's stub finding. A
+  future pass may re-inspect it with an explicit editorial decision; if
+  included, its rendered statements (e.g., about validation reliability and
+  Perch distillation choices) would need fresh inspection and their own claims.

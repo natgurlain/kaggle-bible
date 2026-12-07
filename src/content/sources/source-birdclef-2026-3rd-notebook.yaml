@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdclef-2026-3rd-notebook
+title: "birdclef2026-3rd-place-submission — kapenon's BirdCLEF+ 2026 submission notebook"
+url: "https://www.kaggle.com/code/kapenon/birdclef2026-3rd-place-submission"
+kind: code
+authors:
+  - "kapenon"
+published_at: "2026-06-07"
+accessed_at: "2026-12-07"
+revision: "scriptVersionId 325079187 (best version V1)"
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  2,584 bytes, rendered page metadata). Runtime 1m 16s; log line "75.6 second
+  run - successful"; competition notebook for BirdCLEF+ 2026; Private Score
+  0.95992 displayed on best version V1 (scriptVersionId 325079187); license
+  Apache 2.0; language Python; inputs: the BirdCLEF+ 2026 competition, datasets
+  birdclef2026-ft2025-2nd-no-pl, birdclef2026-ft2025-2nd-pl and
+  birdclef2026-perch-kd, plus notebook birdclef2026-openVINO; 0 comments. No
+  accelerator/hardware line was rendered. Code cells were not read; the
+  notebook was not executed for this record.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  Registered reproducibility anchor for the rank-3 solution: the displayed
+  private score 0.95992 matches both the leaderboard API rank-3 row and the
+  rendered leaderboard page. The listed inputs document the three published
+  weight sets matching the write-up's ensemble families and the OpenVINO
+  inference step the write-up describes.

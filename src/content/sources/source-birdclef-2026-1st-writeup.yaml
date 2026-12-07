@@ -1,0 +1,41 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdclef-2026-1st-writeup
+title: "1st Place Solution: Noisy Student Meets Distillation — BirdCLEF+ 2026 write-up"
+url: "https://www.kaggle.com/competitions/birdclef-2026/writeups/1st-place-solution-noisy-student-meets-distillati"
+kind: author-writeup
+authors:
+  - "Nikita Babych"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  18,942 bytes, full render; matches the audit brief's expected ~18.9 KB).
+  Sections inspected: Congrats and Thanks (references the author's BirdCLEF
+  2025 1st-place write-up and "4k teams"); Introduction (coding-agent workflow
+  with Claude Code); Solution Overview with TLDR; Abbreviations (LSS/USS/PL/
+  MLP/SED/TTA/LB); Data (additional-data decision, focal 5-second slicing with
+  abs-max normalization, LSS-injector preparation and parameters); Validation
+  (Site-22 split and greedy split over labeled soundscapes); Training
+  (two-phase Perch-v2 cosine-embedding distillation then fine-tuning, with
+  parameter tables); Self-training (PL label-sum cap, non-overlapping LSS/PL
+  injectors, Site-22 masking, iteration results table 0.935/0.946/0.950/0.949);
+  Models (10-member final ensemble table with backbones, heads, label spaces,
+  teachers, pseudo-iterations and mel specs); Postprocessing (fine-tuned chain
+  and Perch-native chain); Inference & Ensembling (0.8/0.2 rank-transformed
+  blend); References (Perch 2.0, AudioProtoPNet, the author's 2025 write-up);
+  Resources (Perch v2 weights, AudioProtoPNet model, inference notebook,
+  models dataset, inference-source dataset). The rendered page carries no
+  publication date; published_at stays null. Authorship is established by the
+  leaderboard API's rank-1 teamName/member and the write-up's first-person
+  reference to the author's 2025 solution and nikitababich resources.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary author report for the rank-1 solution. The author explicitly frames
+  the solution as built on his own BirdCLEF 2025 1st-place recipe ("Noisy
+  Student Is All You Need") adapted to 2026; that 2025 write-up was not
+  inspected for this record and remains a lead. All scores in the write-up are
+  author-reported leaderboard results during the competition.

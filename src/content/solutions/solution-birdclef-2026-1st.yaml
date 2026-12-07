@@ -1,0 +1,271 @@
+schema_version: 1
+id: solution-birdclef-2026-1st
+status: published
+title: "First-place BirdCLEF+ 2026 solution — Perch v2 distillation, multi-iterative noisy-student self-training, and a rank-blended diverse ensemble"
+summary: "Nikita Babych distilled CNN backbones from Perch v2 embeddings with a cosine loss, fine-tuned them, then ran multi-iterative noisy-student self-training guarded by capped pseudo-label sums and a separate labeled-soundscape injector; the final rank-blended ensemble of nine fine-tuned models plus Perch v2's native linear head scored private 0.96574 for rank 1 of 4,094 teams."
+reviewed_by: review-birdclef-210 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
+competition_id: competition-birdclef-2026
+team: Nikita Babych
+authors:
+  - "Nikita Babych"
+source_ids:
+  - source-birdclef-2026-1st-writeup
+  - source-birdclef-2026-1st-notebook
+  - source-birdclef-2026-1st-models
+  - source-birdclef-2026-1st-src-inference
+  - source-birdclef-2026-official-leaderboard-api
+  - source-birdclef-2026-official-data
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-birdclef-2026-official-leaderboard-api
+scores:
+  - metric_id: birdclef-roc-auc
+    value: 0.96574
+    split: private-lb
+    configuration: "Final rank-blended submission — 0.8-weight fine-tuned ensemble (SED + MLP heads, Amphibia/Insecta and genus specialists) plus 0.2-weight Perch v2 native linear-head predictions, rank-transformed per class column before blending; matches the leaderboard API rank-1 private row and the private score displayed by the inference notebook (V3, scriptVersionId 325233223)."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: birdclef-roc-auc
+    value: 0.96720
+    split: public-lb
+    configuration: "The same final ensemble on the public leaderboard (API public rank-1 row); the author reports reaching 1st on the public LB and holding it on the private."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: birdclef-roc-auc
+    value: 0.935
+    split: public-lb
+    configuration: "Author-tracked submission of the two-seed eca_nfnet_l0.ra2_in1k SED pair with smoothing under supervised learning only (no pseudo-labels), during the competition."
+    fold_summary: null
+    claim_id: selftraining-01
+  - metric_id: birdclef-roc-auc
+    value: 0.946
+    split: public-lb
+    configuration: "The same tracked pair after one pseudo-label iteration."
+    fold_summary: null
+    claim_id: selftraining-01
+  - metric_id: birdclef-roc-auc
+    value: 0.95
+    split: public-lb
+    configuration: "The same tracked pair after two pseudo-label iterations — the configuration the author kept ('only for 2 iterations')."
+    fold_summary: null
+    claim_id: selftraining-01
+  - metric_id: birdclef-roc-auc
+    value: 0.949
+    split: public-lb
+    configuration: "The same tracked pair after three pseudo-label iterations; a third iteration did not improve the second."
+    fold_summary: null
+    claim_id: selftraining-01
+  - metric_id: birdclef-roc-auc
+    value: 0.931
+    split: public-lb
+    configuration: "Two-iteration self-training ensemble trained WITHOUT Perch distillation — the abandoned pre-distillation route the author reports as worse than agent-written shared notebooks that used only Perch."
+    fold_summary: null
+    claim_id: distillation-01
+validation:
+  strategy: custom
+  details: >-
+    Validation ran on the labeled soundscapes (LSS) with two complementary
+    splits whose scores were averaged: a Site-22 split that moves all Site 22
+    samples into train and validates on the remaining sites (checking unseen-site
+    generalization), and a greedy split that pushes as many species as possible
+    into validation while leaving at least one sample of each species in train
+    (maximizing per-species coverage). The author reports the signal was not
+    perfectly correlated with the leaderboard but stable enough to tune training
+    and post-processing, and that parameters chosen on the validation splits
+    turned out better than parameters readjusted specifically for the leaderboard.
+    Fold assignment details beyond these two splits are not documented.
+  source_ids:
+    - source-birdclef-2026-1st-writeup
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - knowledge-distillation
+  - pseudo-labeling
+  - blending
+  - rank-averaging
+  - test-time-augmentation
+resources:
+  - id: training
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+  - id: inference
+    scope: inference
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: inference-resource-01
+reproducibility:
+  code_url: https://www.kaggle.com/datasets/nikitababich/birdclef-2026-1st-place-src-inference
+  code_revision: null
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    Inference source code (19 files, 172.02 kB, incl. kaggle_inference.py) and
+    the best-ensemble weights (9 files, 786.27 MB) are published as Kaggle
+    datasets; the Apache 2.0 inference notebook displays private 0.96574 and
+    ran in 5m30s (329.8-second successful log line), with the competition, the
+    perchv2_onnx dataset and the two author datasets as inputs. Training code
+    is not published; training hardware and total compute are undocumented.
+    Nothing was downloaded or executed for this record; individual source files
+    were not read beyond the rendered dataset listings.
+claims:
+  - id: final-result-01
+    statement: "Kaggle's final leaderboard API lists Nikita Babych at rank 1 with private score 0.96574 across 4,094 teams (GOLD, in the money), and his inference notebook displays the same private 0.96574 on its best version; the author reports reaching 1st on the public leaderboard (0.96720 per the API public row) and holding it on the private."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-official-leaderboard-api
+        locator: "privateLeaderboard rank 1 row; teams[teamId 15384438]; publicLeaderboard rank 1 row"
+        support_summary: "The API returns rank 1, Nikita Babych, 0.96574, GOLD, inTheMoney, with the write-up URL; the public row is 0.96720 for the same team."
+      - source_id: source-birdclef-2026-1st-notebook
+        locator: "Rendered notebook metadata (Private Score, Best Score V3)"
+        support_summary: "The inference notebook displays private score 0.96574 on best version V3 (scriptVersionId 325233223)."
+      - source_id: source-birdclef-2026-1st-writeup
+        locator: "Models"
+        support_summary: "The author states the design-diversity boost was enough to reach 1st on the public LB and hold it on the private."
+    supports_claim_refs:
+      - competition-birdclef-2026#standings-01
+    reproduction_ids: []
+    conditions: "Final private leaderboard entry; the rendered leaderboard page omits the rank-1 row, so the API row is the registered anchor and the notebook display corroborates it."
+    limitations: "A leaderboard row does not reproduce the pipeline or attribute the score to any component; the public-to-private gap (0.96720 to 0.96574) is reported on a 34%-public split."
+  - id: distillation-01
+    statement: "Every model was trained in two phases — first distilling the backbone from the teacher's embeddings through a linear projection head with a cosine loss (Perch v2 as teacher for nine members; AudioProtoPNet-5-BirdSet-XCL for one model for diversity), then disabling distillation and fine-tuning end-to-end at low LR — and the author re-distilled the backbone for each head/label design because re-distillation with different seeds added slight diversity; without any Perch distillation, a two-iteration self-training ensemble reached only LB=0.931, worse than agent-written shared notebooks that used only Perch, while distillation reached LB=0.935+ without self-training."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-1st-writeup
+        locator: "Training — Distillation"
+        support_summary: "The write-up describes the two-phase recipe, the cosine loss choice (converged faster than unnormalized MSE), the re-distillation-per-design detail and the seed-diversity boost, plus the 0.931 no-Perch result and the 0.935+ distillation result."
+    supports_claim_refs:
+      - competition-birdclef-2026#lesson-01
+    reproduction_ids: []
+    conditions: "Distillation targets teacher embeddings without processing; distillation phase used 11 epochs, LR 5e-4, batch 64, AdamW, one-cycle cosine schedule, mixup p=0.5; fine-tuning phase lowered LR to 2e-4 with 8-15 epochs (40 for the Amphibia/Insecta specialist)."
+    limitations: "The 0.931 and 0.935+ figures are author-tracked leaderboard results for intermediate configurations, not isolated ablations of the distillation phase alone."
+  - id: selftraining-01
+    statement: "The author adapted his 2025 multi-iterative noisy-student self-training recipe with three enablers — capping the injected pseudo-label sum (0.75) below the focal label sum, injecting labeled soundscapes and pseudo-labeled unlabeled soundscapes on separate focal samples in the same batch (ratios 0.1875 and 0.75, never both on one sample), and masking Site-22 species absent from the labeled soundscapes (~0.002 gain) — after finding that adding even slightly noisy pseudo-labels to distilled models without caps was much worse than using none; tracked on a two-seed eca_nfnet_l0.ra2_in1k SED pair with smoothing, leaderboard scores moved 0.935 (supervised only) to 0.946 (one iteration) to 0.950 (two iterations), and 0.949 at three iterations."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-1st-writeup
+        locator: "Self-training: adapting last year's recipe"
+        support_summary: "The write-up states the PL-on-distilled failure mode, the two enablers with their parameter table, the Site-22 masking gain, and the four-row iteration results table."
+    supports_claim_refs:
+      - competition-birdclef-2026#lesson-01
+    reproduction_ids: []
+    conditions: "Label-sum cap 0.75 for the PL injector versus 0.5 for the LSS injector; power transform and max-label-sum sampling carried over from the 2025 recipe; iteration scores are author-tracked public-leaderboard submissions of one model pair, not the final ensemble."
+    limitations: "The iteration table covers a two-seed model pair with smoothing, not the full 10-member ensemble; no per-enabler ablation isolates each mechanism."
+  - id: diversity-01
+    statement: "The final ensemble holds ten members — nine fine-tuned models across backbones (regnety_032, eca_nfnet_l0, tf_efficientnetv2_s, tf_efficientnet_b3), heads (SED and MLP) and label spaces (target, extended Amphibia+Insecta, genus-level), plus Perch v2's native linear head over 203 overlapping targets — because distillation plus self-training produce highly correlated models, and design diversity was the only way to push further."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-1st-writeup
+        locator: "Models — final ensemble table"
+        support_summary: "The write-up's table lists each member's backbone, head, label space, teacher, pseudo-iteration count and mel input (128x384 or 160x512), and states the correlation-driven rationale for diversity."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Mel inputs share 32 kHz audio, 5-second clips, n_fft 2048, f_min 0, f_max 16000; restricted-head members are scattered back to the full 234-class width with a mask before blending."
+    limitations: "No isolated ablation quantifies how much each diversity axis contributes."
+  - id: genus-01
+    statement: "A genus-level model predicts genus by taking the maximum of all labels of the same genus during data preparation and is blended by spreading its prediction to all species of that genus; the author reports a ~0.001-0.002 boost when stuck at LB=0.96+, motivated by rare amphibians being indistinguishable in overpopulated soundscapes."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-1st-writeup
+        locator: "Models"
+        support_summary: "The write-up explains the genus-label construction, the spread-back blending and the reported boost magnitude at the 0.96+ plateau."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Reported as an approximate leaderboard gain at the 0.96+ level; the comparison baseline is the author's ensemble without the genus member."
+    limitations: "The ~0.001-0.002 figure is author-reported and not an isolated controlled ablation."
+  - id: validation-01
+    statement: "The author validated on two complementary labeled-soundscape splits — a Site-22 split for unseen-site generalization and a greedy species-coverage split — averaged their scores, reported the signal as stable enough for tuning, tuned post-processing on these splits rather than by probing the leaderboard, and states the validation-chosen training parameters outperformed parameters readjusted specifically for the leaderboard."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-1st-writeup
+        locator: "Validation; Postprocessing"
+        support_summary: "The write-up describes both splits, the averaging, the stable-signal claim, and the validation-versus-LB tuning comparison."
+    supports_claim_refs:
+      - competition-birdclef-2026#lesson-01
+    reproduction_ids: []
+    conditions: "LSS sample counts are small per the author ('not so many LSS samples'); the author also concedes he cannot say the correlation with the leaderboard was strong all the time."
+    limitations: "No numeric CV-LB correlation is reported; the advantage of validation-tuned parameters is a single author comparison."
+  - id: rank-blend-01
+    statement: "Final predictions blend the fine-tuned ensemble (weight 0.8) with Perch v2's native linear-head predictions (weight 0.2) after rank-transforming each class column, because the two pipelines have different score distributions; the author reports Perch's native predictions score around 0.9 on species overlapping the labeled soundscapes yet contribute most of the blend's boost on non-LSS species, for which no test-domain ground truth existed."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-1st-writeup
+        locator: "Inference & Ensembling"
+        support_summary: "The write-up gives the 0.8/0.2 weights, the rank-transform step, the ~0.9 Perch figure on LSS-overlap species and the non-LSS contribution observation."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Rank transform applied per class column before blending; restricted-head outputs masked back to 234 classes first."
+    limitations: "The ~0.9 Perch figure is scoped to LSS-overlap species only; no ablation isolates the 0.2 weight choice."
+  - id: external-data-01
+    statement: "Extra Xeno-Canto or iNaturalist data for the target species made the author's results consistently worse, so training used only competition data (train focal, labeled soundscapes, unlabeled soundscapes); the single exception was the Amphibia/Insecta specialist, trained on the author's BirdCLEF 2025 extra-Xeno-Canto dataset (41,127 samples, 1,903 species) enriched with iNaturalist samples and new species."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-1st-writeup
+        locator: "Data — Additional data"
+        support_summary: "The write-up states the consistent-worsening result for extra target-species data and describes the specialist dataset with its sample and species counts."
+      - source_id: source-birdclef-2026-official-data
+        locator: "Files; train_audio"
+        support_summary: "The data page describes the competition-provided train_audio as XC/iNaturalist recordings and asks participants to limit additional scraping of those portals."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "The specialist dataset is the author's own 2025 publication (nikitababich/birdclef2025-1st-place-extra-data); it was not separately inspected here."
+    limitations: "The 'consistently worse' result is author-reported without a controlled table; the specialist dataset's composition was not re-verified."
+  - id: focal-length-01
+    statement: "Audio was sliced into 5-second chunks with abs-max normalization; the author reports models longer than 5 seconds did not work well this year, which he attributes to the LSS-injection adaptation mechanism (stripping context tells the model where to focus) and to year-specific call/labeling patterns."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-1st-writeup
+        locator: "Data — Focal data preparation"
+        support_summary: "The write-up states the 5-second slicing, the abs-max normalization and the two explanations for longer inputs underperforming."
+      - source_id: source-birdclef-2026-official-data
+        locator: "Files; train_soundscapes; sample_submission.csv"
+        support_summary: "The data page defines 5-second labeled segments in train_soundscapes_labels.csv and row_id end-time segmentation in the sample submission."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported duration finding specific to this edition's domain and labeling."
+    limitations: "No duration sweep is reported; the explanation is the author's interpretation."
+  - id: inference-resource-01
+    statement: "The published inference notebook ran in 5m30s (log shows a 329.8-second successful run) and displays private score 0.96574; the rendered notebook metadata states no accelerator or hardware, so the inference hardware class is unknown."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-1st-notebook
+        locator: "Rendered notebook metadata (Runtime, Logs, Private Score)"
+        support_summary: "The notebook page shows runtime 5m30s, the log line '329.8 second run - successful', private score 0.96574, and no hardware line."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Kaggle notebook inference under the competition's limits (the competition API records maxCpuRuntimeMinutes 90 and maxGpuRuntimeMinutes 0)."
+    limitations: "Runtime is for the rendered notebook version; training compute is not documented anywhere in the inspected sources."
+unsuccessful_attempts:
+  - description: "Training on extra Xeno-Canto/iNaturalist data for the target species made results consistently worse and was abandoned except for the Amphibia/Insecta specialist."
+    claim_id: external-data-01
+    conditions: "Author-reported across training runs; no controlled ablation table is given."
+  - description: "Models using inputs longer than 5 seconds did not work well in this edition."
+    claim_id: focal-length-01
+    conditions: "Author-reported duration finding; no sweep reported."
+  - description: "Adding pseudo-labels to distilled, fine-tuned models without the label-sum cap made results much worse than using no pseudo-labels at all; the capped-injector design was found only after this search."
+    claim_id: selftraining-01
+    conditions: "Observed after switching from the 2025 no-Perch recipe to fine-tuning of pre-distilled models."
+  - description: "The no-Perch two-iteration self-training route reached only LB=0.931 and was abandoned in favor of Perch distillation."
+    claim_id: distillation-01
+    conditions: "Author-tracked leaderboard score for the abandoned ensemble configuration."
+transfer_limits:
+  - "The 0.96574 result is a 10-member ensemble with a 0.8/0.2 rank-blend against Perch v2's native head; the author's tracked individual-model-pair scores ran 0.935-0.950, so the ensemble and blend carried the rank."
+  - "The self-training gains depend on the label-sum caps and non-overlapping injectors; the author reports uncapped pseudo-labels on distilled models are fatal, so the recipe does not transfer as plain pseudo-labeling."
+  - "The two validation splits target this competition's labeled-soundscapes structure; sites, species coverage and sonotype classes are competition-specific."
+  - "Training hardware, GPU hours and fold-assignment details are undocumented, so the training pipeline's cost is not reproducible from the inspected sources."
+  - "Perch v2 weights (google/bird-vocalization-classifier) and AudioProtoPNet-5-BirdSet-XCL are external pretrained dependencies; their licenses and availability conditions were not re-verified here."

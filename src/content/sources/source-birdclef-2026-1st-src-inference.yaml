@@ -1,0 +1,26 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdclef-2026-1st-src-inference
+title: "birdclef-2026-1st-place-src-inference — Nikita Babych's inference source dataset"
+url: "https://www.kaggle.com/datasets/nikitababich/birdclef-2026-1st-place-src-inference"
+kind: code
+authors:
+  - "Nikita Babych"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  1,313 bytes, rendered page metadata). Data Explorer size 172.02 kB; summary
+  folder count 19 files. Visible entries in the render: a src/ directory,
+  amph_insecta_label2ind.json (54.53 kB), kaggle_inference.py and
+  label2ind_2026.json. The rendered page shows no license metadata. No files
+  were downloaded for this record.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Registered as the published inference source code for the rank-1 solution
+  (listed as an input to the 1st-place inference notebook). Only the rendered
+  file listing was inspected; individual source files were not read. License
+  is not visible on the rendered page.

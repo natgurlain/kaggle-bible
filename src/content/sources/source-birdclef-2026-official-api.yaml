@@ -1,0 +1,41 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdclef-2026-official-api
+title: "Kaggle competition API — BirdCLEF+ 2026 metadata (competitionId 129329)"
+url: "https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionId=129329"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 via a direct GET request (HTTP 200, JSON, 3,314
+  bytes). Official competition metadata used here: evaluationAlgorithm {id
+  1593, name "Birdclef ROC AUC", isMax true, kernelId 52665836, state
+  AVAILABLE}; a "custom metric" category stating "This competition's metric is
+  defined under the 'Evaluation' tab"; leaderboardPercentage 34 (the public
+  leaderboard uses 34% of the test data, implying a private split of about
+  66%); maxDailySubmissions 5; numScoredSubmissions 2; numPrizes 5; reward USD
+  50,000; maxTeamSize 5; totalTeams 4,094; totalCompetitors 5,026;
+  totalSubmissions 152,756; deadline 2026-06-03T23:59:00Z; dateEnabled
+  2026-03-11T17:05:18Z; locked true; finalLeaderboardHasBeenVerified true;
+  showPrivateLeaderboard true; host "Cornell Lab of Ornithology"; license
+  CC BY-NC-SA 4.0 with agreementRequired false; clonedFromCompetitionId 91844
+  (BirdCLEF+ 2025); categories include multilabel-classification and
+  audio-event-classification; rowIdColumnName row_id;
+  requiredSubmissionFilename submission.csv. Registered during the 2026-12-07
+  content pass because the official overview's Description and Evaluation
+  sections did not render in the fetched pages; this API supplies the metric
+  name, direction, evaluation-kernel identity and the leaderboard-split
+  percentage as official live evidence.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Kaggle's own competition-metadata endpoint for this competition. Corroborates
+  the machine-imported inventory row (prizes, team counts, lifecycle, metric)
+  and supplies the metric catalog identity plus the public/private leaderboard
+  split. The exact aggregation formula of the custom metric is not reproduced
+  in the API response; the 3rd-place write-up's "macro ROC-AUC" wording is the
+  only author-side description in the reviewed sources.
