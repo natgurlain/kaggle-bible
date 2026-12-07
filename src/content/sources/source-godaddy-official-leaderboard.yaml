@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-godaddy-official-leaderboard
+title: GoDaddy - Microbusiness Density Forecasting — official leaderboard (final standings)
+url: https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/leaderboard
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-07'
+revision: null
+locator_notes: "Leaderboard table rows 1–49 of 3,386. Rendered 2026-12-07 via r.jina.ai (14,087 bytes): 'This competition has completed. This leaderboard reflects the final standings.'; 'The private leaderboard is calculated with approximately 88% of the test data.'; rank 1 kaggleqrdl 3.7877, rank 2 Daniel Phalen 3.8307, rank 3 Chris Deotte 3.8405, rank 4 Vitaly Kudelya 3.8662, each with a write-up link; rows 10 and 48 carry write-ups whose titles state private ranks ('public-531st-private-10th', 'public-1125-private-48')."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "The rendered page presents the completed-competition final standings with a Public/Private toggle; the rendered score column carries no explicit split label. The final-standings reading is corroborated by the stated ~88% private split (matching the API's leaderboardPercentage 12), the rules' private-leaderboard winner determination, and write-up titles elsewhere on the page whose stated private ranks match the rendered rows. Scores are recorded as final-standings (private) values with that caveat."

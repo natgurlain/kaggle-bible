@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-godaddy-1st-prize-submit
+title: Formal model submit file for prize distribution (kaggleqrdl, discussion 425000)
+url: https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/discussion/425000
+kind: author-writeup
+authors:
+  - kaggleqrdl
+published_at: null
+accessed_at: '2026-12-07'
+revision: null
+locator_notes: "Posted by @kaggleqrdl with a '1st in this Competition' badge. Rendered 2026-12-07 via r.jina.ai (7,254 bytes): the author attached a formal model submit file required for prize payout (dataset kaggleqrdl/gd2022-model-submit-final) and highlighted 'Competitive Advantages': falsification across many cross-validation windows during greedy feature selection, volatility predictable at the extremes, and SMAPE root solving for leaderboard probing; eight high-volatility counties listed (39127, 27009, 19001, 48205, 17151, 41031, 48063, 29099); references voly_analysis.py and smape_root_solving.py inside the model submission."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "The attached dataset/model file was not downloaded or inspected; the post text was rendered. Exact posted date not rendered (relative '3 years ago'); an embedded screenshot filename indicates 2023-07-16, matching the 1st-place write-up date."

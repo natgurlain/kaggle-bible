@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-godaddy-snafu
+title: '"December numbers in revealed test might be wrong" (discussion 413974)'
+url: https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/discussion/413974
+kind: author-writeup
+authors:
+  - kaggleqrdl
+published_at: null
+accessed_at: '2026-12-07'
+revision: null
+locator_notes: "Posted by @kaggleqrdl ('1st in this Competition' badge). Rendered 2026-12-07 via r.jina.ai (27,073 bytes): the author compares revealed_test.csv December 2022 values against the public GoDaddy Venture Forward county file, excluding cfips 2195, 2275, 15005; reports dec/dec SMAPE 0.639 versus 0.00 agreement for every other month; comments report 631 cfips with differing December active counts, including 2–3x discrepancies (e.g. cfips 19065: 762 vs 354 revealed vs Venture Forward). No official resolution appears in the rendered thread."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Community analysis of a competition-data anomaly; the underlying Venture Forward dataset referenced in the code (md-march-23-go-daddy) was not fetched. The 1st-place write-up references this thread when describing the dec22/jan23 impairment of leaderboard overfitting."

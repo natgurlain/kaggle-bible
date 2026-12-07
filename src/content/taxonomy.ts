@@ -56,6 +56,7 @@ export const taxonomy = {
 	techniques: [
 		{ id: 'convolutional-network', label: 'Convolutional network', aliases: [], definition: 'Use learned spatial filters on images or other grid-like inputs.' },
 		{ id: 'dense-neural-network', label: 'Dense neural network', aliases: [], definition: 'Use fully connected learned layers to map input features to outputs.' },
+		{ id: 'recurrent-network', label: 'Recurrent network', aliases: ['GRU', 'LSTM', 'RNN'], definition: 'Use gated recurrent units (GRU/LSTM family) to process sequential inputs step by step; sequence construction and fold grouping determine what is validated.' },
 		{ id: 'training-augmentation', label: 'Training augmentation', aliases: [], definition: 'Transform training examples while preserving the intended target; keep validation scope distinct.' },
 		{ id: 'tf-idf', label: 'TF-IDF', aliases: [], definition: 'Weight text terms by document-level frequency fitted on training data.' },
 		{ id: 'linear-classifier', label: 'Linear classifier', aliases: [], definition: 'Classify a vector using learned linear scores.' },

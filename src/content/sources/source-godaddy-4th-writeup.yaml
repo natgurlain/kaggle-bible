@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-godaddy-4th-writeup
+title: '"My Forecasting Strategy" (Vitaly Kudelya, 4th place)'
+url: https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/discussion/394821
+kind: author-writeup
+authors:
+  - Vitaly Kudelya
+published_at: '2023-03-14'
+accessed_at: '2026-12-07'
+revision: null
+locator_notes: "Solution Writeup · 4th place · Mar 14, 2023 (the final-submission deadline date); Author block Vitaly Kudelya. Rendered 2026-12-07 via r.jina.ai (6,504 bytes; discussion URL redirects to writeups/vitaly-kudelya-my-forecasting-strategy). Sections: trend estimation as clipped multiplication constants (1–1.006 for the next month, 1.012 for two months forward) at three entity levels — 21 active-quantile groups, state, and individual cfips — combined by a weighted formula; CV showing complicated gradient boosting not significantly better than simple approaches and sometimes worse than the Last Value baseline; using the best public submission as the starting point; a positive/negative submission pair; May seasonality adjustment (April forecast × (1 − 0.0025) for the positive submission); small-county handling (active < 75 last-value baseline best for the 3-month forecast; 75–150 trend constants better); the last-value baseline good only for one month forward. Three comments."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Author-reported fourth place; the leaderboard's rank-4 row names the same account. This is a strategy write-up posted at the final-submission deadline rather than a retrospective; it documents no code link and no numeric scores. The 3rd-place write-up references the author's separate '21 lines of code' baseline notebook (last value × 1.0045 multiplier), which is not registered as a source."

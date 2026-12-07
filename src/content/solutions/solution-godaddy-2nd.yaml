@@ -1,0 +1,154 @@
+schema_version: 1
+id: solution-godaddy-2nd
+status: published
+title: Author-reported second-place GoDaddy solution — data cleaning, outlier reversion, and smoothed XGBoost with public-LB probing
+summary: Daniel Phalen framed the competition as a data-quality problem under the relative SMAPE metric and combined public-LB probing of about 100 CFIPS, reversion of outlier counties, continuous-contract smoothing of active-count jumps, and an XGBoost model trained recursively on 1-month-ahead change with prior-year census features.
+reviewed_by: review-godaddy-213 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
+competition_id: competition-godaddy-microbusiness-density-forecasting
+team: Daniel Phalen
+authors:
+  - Daniel Phalen
+source_ids:
+  - source-godaddy-2nd-writeup
+  - source-godaddy-official-leaderboard
+rank:
+  value: 2
+  basis: official-final-private
+  source_id: source-godaddy-official-leaderboard
+scores:
+  - metric_id: smape
+    value: 3.8307
+    split: private-lb
+    configuration: Final official private-leaderboard score for team Daniel Phalen; the author's described system is the data-cleaning plus smoothed-XGBoost pipeline.
+    fold_summary: null
+    claim_id: score-01
+validation:
+  strategy: rolling-origin
+  details: The author describes a CV environment with lagged features and explicit prevention of future peeking, reports the continuous-contract smoothing method gave the best CV among the methods tried, and in the comment thread recommends walk-forward cross-validation with all data cleaning inside the model for this time-series task. Exact windows, fold counts, and numeric CV values are not documented.
+  source_ids:
+    - source-godaddy-2nd-writeup
+techniques:
+  - gradient-boosting
+resources:
+  - id: final-pipeline
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: https://www.kaggle.com/code/danielphalen/godaddy-microbusiness-final
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: The write-up links the Godaddy Microbusiness Final notebook (scriptVersionId 133942554 in the URL); the rendered notebook page exposed title, author, and published time (2023-06-17) but the render proxy returned only the page shell without source cells, so the code was not inspected. No reproduction was attempted.
+claims:
+  - id: approach-01
+    statement: The author's solution mixes public-leaderboard probing for individual CFIPS changes, reversion for outlier CFIPS, and a forecast of smooth changes; the continuous forecast uses a continuous-contract-style smoothing that zeroes large active-count jumps, which gave the best CV score among the methods tried, and an XGBoost model provides the continuous component.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-2nd-writeup
+        locator: '"The biggest issue - Data quality" closing paragraph; "Public leaderboard - still very useful information"; "Continuous Model" sections'
+        support_summary: The author states the solution is a mix of probing, reversion, and smooth-change forecasting; describes probing about 100 CFIPS using the 4-decimal leaderboard sensitivity; credits GiBa's (titericz) notebook for the continuous-contract smoothing idea; and reports the smoothing gave the best CV among those tried with XGBoost as the model.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported pipeline; the probing count (~100 CFIPS) is the author's estimate from the ~20 days between revealed test and the final deadline.
+    limitations: No numeric CV or public-LB values are published; the reversion method's details are not fully specified.
+  - id: data-quality-01
+    statement: 'The author frames the competition as a data-quality problem — SMAPE is a relative metric whose per-county contribution can be about 0.0638 per month for a zero-to-nonzero change while most models predict about 0.5% monthly change; hosts acknowledged a January 2021 methodology change causing jumps; the author suspects an anomalous county (CFIPS 56033, Sheridan Co, WY at 2.36 microbusinesses per working-age person) and notes large jumps often revert.'
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-2nd-writeup
+        locator: '"The biggest issue - Data quality" section, including the per-county SMAPE contribution formula'
+        support_summary: The author derives the per-county SMAPE contribution, describes the 0.5%-monthly-change scale, cites the acknowledged January 2021 methodology change, and discusses the CFIPS 56033 anomaly and reversion behavior.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's analysis of the supplied data; the 0.0638 figure is the author's computed per-county contribution for a zero-to-nonzero change.
+    limitations: The anomaly diagnosis (possible misclassification or fraud) is the author's speculation; no host statement about CFIPS 56033 is cited.
+  - id: features-01
+    statement: The XGBoost features include lagged density changes and lagged active values, prior-year census percentages (pct_bb, pct_college, pct_it, pct_foreign_born, median_hh_inc) chosen to avoid the implicit forward bias of 2021 census data when training on 2019 data, county labor force and labor-force participation, a 10-year average population change, latitude and longitude, GoDaddy website engagement/participation/MAI_composite, and the density difference versus a population-weighted average of neighboring counties; a population cut of about 5,000 was helpful, rounding to an integer number of active helped a bit, and the external indicators proved more helpful for the longer-term forecasts.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-2nd-writeup
+        locator: '"Continuous Model" section feature list and following notes'
+        support_summary: The author lists the feature set with the forward-bias rationale and the notes on the population cut, integer rounding, and horizon-dependent usefulness of external indicators.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported feature design; individual feature contributions are not measured.
+    limitations: No per-feature ablation or importance numbers are published in the text (a feature-importance image is referenced but not analyzed here).
+  - id: recursive-01
+    statement: The author found training on the 1-month-forward change, feeding the prediction back into the model and recalculating all indicators, gave the best CV versus directly forecasting the 3-month-ahead target, because it turned out to be less biased; the author then used tuned public models to patch in a January forecast as a ground-truth estimate and rolled the XGBoost model forward from it.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-2nd-writeup
+        locator: '"Continuous Model" section, other notes bullets'
+        support_summary: The author states the recursive 1-month-ahead design was less biased and gave the best CV, and describes the January patch-and-roll-forward procedure.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported comparison within the CV environment; numeric values are not published.
+    limitations: The comparison is not quantified; the public-model patch relies on the author's tuned public submissions.
+  - id: scale-variable-01
+    statement: The author reports the `scale` variable seemed to work in forecasting the public leaderboard but did terribly in the author's CV environment.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-2nd-writeup
+        locator: '"Continuous Model" section, other notes bullets'
+        support_summary: The author notes the scale variable's public-LB success and CV failure.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's observation within this competition's splits.
+    limitations: No numeric values are given; 'terribly' is qualitative.
+  - id: cv-comment-01
+    statement: In the comment thread the author recommends that all data cleaning be part of the model and cross-validation be done in walk-forward mode for this time-series task, notes some public notebooks violated proper CV technique (smoothing before cross-validation), and a commenter reports GRU notebooks with look-ahead bias whose reported CV SMAPE of about 1 was not representative of leaderboard scores.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-2nd-writeup
+        locator: Comment thread; author reply to ryan and commenter exchanges
+        support_summary: The author states the walk-forward/data-cleaning-in-model recommendation and the CV-violation observation; a commenter describes the GRU look-ahead bias and the ~1 CV SMAPE artifact.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Statements in the write-up comment thread, re-inspected 2026-12-07.
+    limitations: The commenter's GRU observation concerns other participants' notebooks, not the author's system; no corrected numeric values are published.
+  - id: rank-01
+    statement: The Kaggle write-up displays a second-place label, an author comment carries a '2nd in this Competition' badge, and the final leaderboard's rank-2 row names the same account; this record treats the placement as verified against the official final leaderboard.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-2nd-writeup
+        locator: Write-up header 'Solution Writeup · 2nd place · Jun 18, 2023'; author comment badge
+        support_summary: The write-up is labeled second place and the author's comment carries a second-place badge.
+      - source_id: source-godaddy-official-leaderboard
+        locator: Final standings row 2 (Daniel Phalen, 3.8307, gold medal, write-up link)
+        support_summary: The completed-competition leaderboard lists Daniel Phalen at rank 2 with a link to this write-up.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The leaderboard render presents final standings; the private-split attribution rests on the stated ~88% private share, the rules' private-leaderboard winner determination, and matching private-rank write-up titles elsewhere on the page.
+    limitations: The rendered score column carries no explicit split label; the match is account-level rather than team-roster verified.
+  - id: score-01
+    statement: The final leaderboard lists a 3.8307 SMAPE score for rank 2 (Daniel Phalen).
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-official-leaderboard
+        locator: Final standings row 2 score column
+        support_summary: The completed leaderboard shows 3.8307 for the rank-2 team.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final-standings score on the completed competition's leaderboard (private split, approximately 88% of test data).
+    limitations: The author does not restate this value in the write-up; the score is not decomposed by forecast month.
+unsuccessful_attempts:
+  - description: The author reports the `scale` variable worked on the public leaderboard but failed badly in the author's CV environment, and was not carried into the final continuous model.
+    claim_id: scale-variable-01
+    conditions: The author's observation contrasting public-LB and CV behavior; no numeric values published.
+  - description: Direct 3-month-ahead forecasting was superseded by recursive 1-month-ahead training with feedback and indicator recomputation, which the author found less biased and best in CV.
+    claim_id: recursive-01
+    conditions: An author-reported comparison within one CV environment; the direct approach's numbers are not published.
+transfer_limits:
+  - The probing strategy depends on this competition's 4-decimal public-LB feedback and revealed-test timing; it does not transfer to competitions without a probing-able public split.
+  - The smoothing/reversion choices target the documented active-count jumps and anomalous counties of this dataset; their benefit on other panels is not measured.
+  - The walk-forward CV recommendation is the author's judgment; no shared numeric validation exists to compare it with other designs.
+  - The code was not inspected (render gap), so no implementation detail or reproduction claim follows from the linked notebook.

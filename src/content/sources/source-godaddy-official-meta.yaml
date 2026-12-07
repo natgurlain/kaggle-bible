@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-godaddy-official-meta
+title: GoDaddy - Microbusiness Density Forecasting — official competition metadata (Kaggle API)
+url: https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionName=godaddy-microbusiness-density-forecasting
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-07'
+revision: null
+locator_notes: "JSON fields: id (41881), title, deadline (2023-06-16T23:59:00Z), dateEnabled (2022-12-16T19:01:09.787Z), launched (true), numPrizes (6), reward (USD 60000), evaluationAlgorithm (name 'SMAPE', isPublic true, state LEGACY), categories (tabular; business; smape), leaderboardPercentage (12), finalLeaderboardHasBeenVerified (true), hasSolution (true), hasLeaderboard (true), maxDailySubmissions (5), numScoredSubmissions (2), maxTeamSize (5), totalTeams (3547), totalCompetitors (3834), totalJoinedUsers (14495), totalSubmissions (6088), totalSolutionRows (25080), scoreTruncationNumDecimals (4), license ('Subject to Competition Rules'), organization (GoDaddy). Fetched directly with curl on 2026-12-07 (not via a rendering proxy); this endpoint backs the official competition page."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Kaggle's official competition service endpoint returning the metadata behind the competition page for id 41881. Declared uses: lifecycle dates and closed state, prize total and count, metric identity, the verified-final-leaderboard flag, participation totals, the 12% public / 88% private leaderboard split, 4-decimal score truncation, and file-based submission mode. totalSolutionRows (25080) is recorded as returned; the inspected sources do not enumerate the final scored months."

@@ -1,0 +1,16 @@
+schema_version: 1
+id: source-godaddy-1st-code
+title: '"first place code" — kaggleqrdl first-place Kaggle notebook'
+url: https://www.kaggle.com/code/kaggleqrdl/first-place-code
+kind: code
+authors:
+  - kaggleqrdl
+published_at: '2023-06-22'
+accessed_at: '2026-12-07'
+revision: null
+locator_notes: "Rendered 2026-12-07 via r.jina.ai (4,214 bytes): page title 'first place code', author @kaggleqrdl, published time 2023-06-22T20:09:30Z, 3,675 views, 69 up-votes. The render returned only the page shell — the notebook source cells were not rendered."
+access_status: accessible
+access_note: '2026-12-07 render state: the r.jina.ai rendering proxy returned only the page shell (title, author, published time 2023-06-22, view and vote counts); the notebook source cells were not rendered. No mirror or alternate code path is registered; the gap is recorded in the first-place solution record''s reproducibility notes.'
+content_reviewed: false
+license: null
+notes: "Render gap: the notebook exists and is publicly listed (page metadata inspected) but its code content was not rendered, so no code inspection or reproduction assessment is possible from this source. The 1st-place write-up links this notebook for SMAPE root-solving and probing code; the prize-submission post names voly_analysis.py and smape_root_solving.py inside the submitted model file."

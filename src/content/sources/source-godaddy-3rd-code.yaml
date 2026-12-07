@@ -1,0 +1,16 @@
+schema_version: 1
+id: source-godaddy-3rd-code
+title: '"GRU Model - 3rd Place Gold" — Chris Deotte Kaggle notebook'
+url: https://www.kaggle.com/code/cdeotte/gru-model-3rd-place-gold
+kind: code
+authors:
+  - Chris Deotte
+published_at: '2023-06-17'
+accessed_at: '2026-12-07'
+revision: null
+locator_notes: "Rendered 2026-12-07 via r.jina.ai (6,252 bytes): page title 'GRU Model - 3rd Place Gold', published time 2023-06-17T23:22:35Z. The render returned only the page shell — the notebook source cells were not rendered."
+access_status: accessible
+access_note: '2026-12-07 render state: the r.jina.ai rendering proxy returned only the page shell (title, published time 2023-06-17); the notebook source cells were not rendered. No mirror or alternate code path is registered; the gap is recorded in the third-place solution record''s reproducibility notes.'
+content_reviewed: false
+license: null
+notes: "Render gap: the notebook is listed and publicly accessible (page metadata inspected) but the code content was not rendered; no code inspection or reproduction assessment. The 3rd-place write-up states the full preprocess/train/infer code is published here."

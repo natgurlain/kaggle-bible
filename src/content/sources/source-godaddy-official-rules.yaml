@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-godaddy-official-rules
+title: GoDaddy - Microbusiness Density Forecasting — official rules
+url: https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/rules
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-07'
+revision: null
+locator_notes: "Competition Rules summary; Competition-Specific Terms; A.1 Winner License; A.2 AMLT; B.7 Competition Data (Data Access and Use; External Data); B.9 Determining Winners. Rendered 2026-12-07 via r.jina.ai on retry (38,379 bytes after a first 2,622-byte shell render): team size 5; five submissions per day; up to two final submissions for judging; $60,000 total prizes with the six-tier breakdown; non-exclusive winner license; data use limited to non-commercial competition use and academic research; external data must be publicly available, equally accessible, and free; winners determined solely by private-leaderboard ranking; AMLT permitted with license obligations."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "The first rendering-proxy fetch returned only the page shell (2,622 bytes); a retry on 2026-12-07 rendered the full rules text. The rendered page carries the 'Late Submission' state marker."

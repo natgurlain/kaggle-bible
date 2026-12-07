@@ -1,0 +1,16 @@
+schema_version: 1
+id: source-godaddy-2nd-code
+title: '"Godaddy Microbusiness Final" — Daniel Phalen final Kaggle notebook'
+url: https://www.kaggle.com/code/danielphalen/godaddy-microbusiness-final
+kind: code
+authors:
+  - Daniel Phalen
+published_at: '2023-06-17'
+accessed_at: '2026-12-07'
+revision: null
+locator_notes: "Rendered 2026-12-07 via r.jina.ai (7,432 bytes): page title 'Godaddy Microbusiness Final', author danielphalen, published time 2023-06-17T20:14:39Z. The render returned only the page shell — the notebook source cells were not rendered."
+access_status: accessible
+access_note: '2026-12-07 render state: the r.jina.ai rendering proxy returned only the page shell (title, author, published time 2023-06-17); the notebook source cells were not rendered. No mirror or alternate code path is registered; the gap is recorded in the second-place solution record''s reproducibility notes.'
+content_reviewed: false
+license: null
+notes: "Render gap: the notebook is listed and publicly accessible (page metadata inspected) but the code content was not rendered; no code inspection or reproduction assessment. The 2nd-place write-up links this notebook."
