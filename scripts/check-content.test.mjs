@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { satteri } from '@astrojs/markdown-satteri';
-import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, findDeadInternalLinks, findInternalLinkHrefs, validateBuildOutput, validateClaimMarkers, validateOverlayRecordConsistency } from './check-content.mjs';
+import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, findDeadFragmentLinks, findDeadInternalLinks, findInternalLinkHrefs, reviewReceiptIsWellFormed, validateBuildOutput, validateClaimMarkers, validateOverlayRecordConsistency, validateReviewReceipts } from './check-content.mjs';
 import {
 	filterPublicContent,
 	filterPublicGuides,
@@ -604,7 +604,9 @@ test('built pages with live cross-route links, assets, fragments, and external l
 		await mkdir(path.join(dist, 'competitions/example-guide'), { recursive: true });
 		await writeFile(path.join(dist, 'competitions/index.html'), '<main>catalog</main>');
 		await mkdir(path.join(dist, 'practices/example-practice'), { recursive: true });
-		await writeFile(path.join(dist, 'practices/example-practice/index.html'), '<main>practice</main>');
+		// The guide page below links /practices/example-practice/#section, so the
+		// target page must carry the id (issue #179 anchor-aware gate).
+		await writeFile(path.join(dist, 'practices/example-practice/index.html'), '<main>practice</main><h2 id="section">Section</h2>');
 		await writeFile(path.join(dist, '404.html'), '<main>404</main>');
 
 		const entries = { competitions: [], solutions: [], sources: [], practices: [], reproductions: [] };
@@ -660,6 +662,55 @@ test('same-page fragments stay owned by the dead-anchor gate and are not double-
 		// candidate; fragments and bare "#" stay out of the link scan entirely.
 		assert.deepEqual(await findDeadInternalLinks(root, path.join(dist, 'competitions/example-guide/index.html'),
 			'<a href="?view=all">query</a><a href="#top">fragment</a><a href="#">top</a>'), []);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+// Issue #179(d): anchor-aware cross-route link gate fixtures. An internal
+// href carrying a fragment (/path/#lesson-titanic shape) must resolve to an
+// id actually present on the target built page, not only to an existing
+// route; the start.md lesson deep-links fail when a path section is renamed
+// or removed.
+test('built pages fail the anchor-aware cross-route gate when a fragment target id is missing', async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-fragment-link-'));
+	try {
+		const dist = path.join(root, 'dist');
+		await mkdir(path.join(dist, 'data'), { recursive: true });
+		await writeFile(path.join(dist, 'index.html'), '<main>built</main>');
+		await writeCatalog(dist);
+		await mkdir(path.join(dist, 'competitions/example-guide'), { recursive: true });
+		await mkdir(path.join(dist, 'practices/example-practice'), { recursive: true });
+		const guidePage = path.join(dist, 'competitions/example-guide/index.html');
+		const practicePage = path.join(dist, 'practices/example-practice/index.html');
+
+		const entries = { competitions: [], solutions: [], sources: [], practices: [], reproductions: [] };
+		const collections = Object.fromEntries(Object.keys(entries).map((name) => [name, new Map()]));
+
+		// The target route exists but does not carry the linked ids: the
+		// root-absolute and relative fragment links must fail, naming the
+		// source page, the href, the fragment, and the target route.
+		await writeFile(practicePage, '<main>practice</main><h2 id="section">Section</h2>');
+		await writeFile(guidePage, '<a href="/practices/example-practice/#missing-section">Missing</a><a href="../../practices/example-practice/#also-missing">Relative missing</a>');
+		const deadFragments = await findDeadFragmentLinks(root, guidePage, await readFile(guidePage, 'utf8'));
+		assert.deepEqual(deadFragments, [
+			{ href: '/practices/example-practice/#missing-section', fragment: 'missing-section', target: 'dist/practices/example-practice/index.html' },
+			{ href: '../../practices/example-practice/#also-missing', fragment: 'also-missing', target: 'dist/practices/example-practice/index.html' },
+		]);
+		const fragmentErrors = [];
+		await validateBuildOutput(root, entries, collections, [], fragmentErrors);
+		assert.ok(fragmentErrors.some((error) => error.includes('dist/competitions/example-guide/index.html')
+			&& error.includes('"/practices/example-practice/#missing-section"')
+			&& error.includes('#missing-section')
+			&& error.includes('dist/practices/example-practice/index.html')), JSON.stringify(fragmentErrors));
+
+		// With the ids present — including one reached through a percent-encoded
+		// fragment — every fragment link passes and no error is reported.
+		await writeFile(practicePage, '<main>practice</main><h2 id="section">Section</h2><h2 id="also-missing">Also present</h2>');
+		await writeFile(guidePage, '<a href="/practices/example-practice/#section">Section</a><a href="../../practices/example-practice/#also-missing">Relative</a><a href="/practices/example-practice/#sec%74ion">Encoded</a>');
+		const cleanErrors = [];
+		await validateBuildOutput(root, entries, collections, [], cleanErrors);
+		assert.deepEqual(cleanErrors, []);
 	} finally {
 		await rm(root, { recursive: true, force: true });
 	}
@@ -1331,7 +1382,7 @@ test('overlay/record consistency gate fails the published-vs-pending-review cont
 		].join('\n'));
 		await writeFile(path.join(data, 'competition-editorial.csv'), [
 			'id,completeness_level,editorial_status,priority,work_order,learning_path_stage,guide_slug,reviewed_by,reviewed_at,notes',
-			'424242,2,published,,1,,overlay-mismatch,Reviewer A,2026-12-06,published while the record awaits review',
+			'424242,2,published,,1,,overlay-mismatch,Claude Sonnet high-effort,2026-12-06,published while the record awaits review',
 			'424243,1,queued,,,beginner,,,2026-12-06,queued without a guide record',
 		].join('\n'));
 
@@ -1339,7 +1390,7 @@ test('overlay/record consistency gate fails the published-vs-pending-review cont
 		assert.equal(result.ok, false);
 		assert.ok(result.errors.some((error) => error.includes('data/competition-editorial.csv: row 2 (competition "424242") editorial_status "published" disagrees with guide record "competition-overlay-mismatch" editorial_status "in-review"')), JSON.stringify(result.errors));
 		assert.ok(result.errors.some((error) => error.includes('data/competition-editorial.csv: row 2 (competition "424242") editorial_status "published" disagrees with guide record "competition-overlay-mismatch" status "draft"')), JSON.stringify(result.errors));
-		assert.ok(result.errors.some((error) => error.includes('reviewed_by "Reviewer A" disagrees with guide record "competition-overlay-mismatch" reviewed_by "unset"')), JSON.stringify(result.errors));
+		assert.ok(result.errors.some((error) => error.includes('reviewed_by "Claude Sonnet high-effort" disagrees with guide record "competition-overlay-mismatch" reviewed_by "unset"')), JSON.stringify(result.errors));
 		// A queued work-queue row without a guide record is legitimate and must not fail.
 		assert.equal(result.errors.some((error) => error.includes('424243')), false, JSON.stringify(result.errors));
 	} finally {
@@ -1358,11 +1409,11 @@ test('overlay/record consistency gate compares overlay rows with the guide recor
 			kaggle_bible_completeness_level: 3,
 			meta_kaggle_id: '3136',
 			slug: 'titanic',
-			reviewed_by: 'Reviewer A',
+			reviewed_by: 'Claude Sonnet high-effort',
 		},
 	};
 
-	const agreeing = [header, '3136,3,published,path,1,beginner,titanic,Reviewer A,2026-12-05,matching row'].join('\n');
+	const agreeing = [header, '3136,3,published,path,1,beginner,titanic,Claude Sonnet high-effort,2026-12-05,matching row'].join('\n');
 	const agreeingErrors = [];
 	validateOverlayRecordConsistency(agreeingErrors, agreeing, [entry]);
 	assert.deepEqual(agreeingErrors, []);
@@ -1377,11 +1428,11 @@ test('overlay/record consistency gate compares overlay rows with the guide recor
 
 	// Field-level disagreements are named with the overlay row and the guide record.
 	const reviewerMismatch = [];
-	validateOverlayRecordConsistency(reviewerMismatch, [header, '3136,3,published,path,1,beginner,titanic,Reviewer B,2026-12-05,x'].join('\n'), [entry]);
-	assert.ok(reviewerMismatch.some((error) => error.includes('reviewed_by "Reviewer B" disagrees with guide record "competition-titanic" reviewed_by "Reviewer A"')), JSON.stringify(reviewerMismatch));
+	validateOverlayRecordConsistency(reviewerMismatch, [header, '3136,3,published,path,1,beginner,titanic,GPT-6 Luna Max,2026-12-05,x'].join('\n'), [entry]);
+	assert.ok(reviewerMismatch.some((error) => error.includes('reviewed_by "GPT-6 Luna Max" disagrees with guide record "competition-titanic" reviewed_by "Claude Sonnet high-effort"')), JSON.stringify(reviewerMismatch));
 
 	const levelMismatch = [];
-	validateOverlayRecordConsistency(levelMismatch, [header, '3136,2,published,path,1,beginner,titanic,Reviewer A,2026-12-05,x'].join('\n'), [entry]);
+	validateOverlayRecordConsistency(levelMismatch, [header, '3136,2,published,path,1,beginner,titanic,Claude Sonnet high-effort,2026-12-05,x'].join('\n'), [entry]);
 	assert.ok(levelMismatch.some((error) => error.includes('completeness_level "2" disagrees with guide record "competition-titanic" kaggle_bible_completeness_level "3"')), JSON.stringify(levelMismatch));
 
 	// A review-state overlay row accepts a draft or in-review record, but a
@@ -1391,8 +1442,127 @@ test('overlay/record consistency gate compares overlay rows with the guide recor
 	validateOverlayRecordConsistency(draftReviewErrors, [header, '3136,3,in-review,,,beginner,titanic,,'].join('\n'), [draftRecord]);
 	assert.deepEqual(draftReviewErrors, []);
 	const publishedUnderQueued = [];
-	validateOverlayRecordConsistency(publishedUnderQueued, [header, '3136,3,queued,,,beginner,titanic,Reviewer A,'].join('\n'), [entry]);
+	validateOverlayRecordConsistency(publishedUnderQueued, [header, '3136,3,queued,,,beginner,titanic,Claude Sonnet high-effort,'].join('\n'), [entry]);
 	assert.ok(publishedUnderQueued.some((error) => error.includes('editorial_status "queued" disagrees with guide record "competition-titanic" status "published"')), JSON.stringify(publishedUnderQueued));
+});
+
+// Issue #179(a): receipt grammar gate fixtures. A non-empty reviewed_by must
+// be the current grammar — review-<name> subagent <route> (policy-named
+// <model> unavailable) — or an allow-listed historical route preserved from
+// earlier receipts (docs keep historical deviation strings as history).
+test('review receipts must match the current grammar or the allow-listed historical routes', () => {
+	assert.equal(reviewReceiptIsWellFormed('review-titanic subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)'), true);
+	assert.equal(reviewReceiptIsWellFormed('review-practice-porto subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)'), true);
+	assert.equal(reviewReceiptIsWellFormed('Claude Sonnet high-effort'), true);
+	assert.equal(reviewReceiptIsWellFormed('GPT-6 Luna Max'), true);
+	// An empty receipt means "not reviewed yet"; publication checks own it.
+	assert.equal(reviewReceiptIsWellFormed(''), true);
+	assert.equal(reviewReceiptIsWellFormed('Reviewer A'), false);
+	assert.equal(reviewReceiptIsWellFormed('GPT-6 Luna Max high-effort'), false);
+	assert.equal(reviewReceiptIsWellFormed('qwen4-35b-a3b high-effort'), false);
+	assert.equal(reviewReceiptIsWellFormed('review-titanic'), false);
+	assert.equal(reviewReceiptIsWellFormed('review-titanic subagent qwen4-35b-a3b'), false);
+	assert.equal(reviewReceiptIsWellFormed('review-titanic subagent qwen4-35b-a3b (policy-named Claude Sonnet)'), false);
+});
+
+test('malformed review receipts fail records, overlay rows, and catalog rows by name', async () => {
+	// Records: the record file and ID name the failure; well-formed receipts
+	// (current grammar and allow-listed historical routes) pass.
+	const entries = {
+		competitions: [{
+			file: 'src/content/competitions/competition-bad.md',
+			data: { id: 'competition-bad', reviewed_by: 'Reviewer A' },
+		}],
+		solutions: [{
+			file: 'src/content/solutions/solution-good.yaml',
+			data: { id: 'solution-good', reviewed_by: 'review-good subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)' },
+		}],
+		practices: [{
+			file: 'src/content/practices/practice-historical.md',
+			data: { id: 'practice-historical', reviewed_by: 'GPT-6 Luna Max' },
+		}],
+	};
+	const receiptErrors = [];
+	validateReviewReceipts(receiptErrors, entries);
+	assert.equal(receiptErrors.length, 1, JSON.stringify(receiptErrors));
+	assert.ok(receiptErrors[0].includes('src/content/competitions/competition-bad.md (competition-bad)'), receiptErrors[0]);
+	assert.ok(receiptErrors[0].includes('reviewed_by "Reviewer A"'), receiptErrors[0]);
+
+	// End-to-end wiring: a record frontmatter with a malformed receipt fails
+	// checkContent itself, naming the record.
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-receipt-grammar-'));
+	try {
+		const competitions = path.join(root, 'src/content/competitions');
+		await mkdir(competitions, { recursive: true });
+		await writeFile(path.join(competitions, 'competition-bad.md'), [
+			'---',
+			'id: competition-bad',
+			'status: draft',
+			'reviewed_by: Reviewer A',
+			'---',
+			'',
+			'# competition-bad',
+		].join('\n'));
+		const result = await checkContent(root, { report: false });
+		assert.equal(result.ok, false);
+		assert.ok(result.errors.some((error) => error.includes('competition-bad.md (competition-bad)') && error.includes('reviewed_by "Reviewer A"')), JSON.stringify(result.errors));
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+
+	// Overlay rows: the row label names the failure.
+	const header = 'id,completeness_level,editorial_status,priority,work_order,learning_path_stage,guide_slug,reviewed_by,reviewed_at,notes';
+	const overlayErrors = [];
+	validateOverlayRecordConsistency(overlayErrors, [header, '3136,2,queued,,,beginner,,Reviewer A,2026-12-05,x'].join('\n'), []);
+	assert.ok(overlayErrors.some((error) => error.includes('data/competition-editorial.csv: row 2 (competition "3136")') && error.includes('reviewed_by "Reviewer A"')), JSON.stringify(overlayErrors));
+
+	// Catalog rows: the dist row label names the failure.
+	const catalogRoot = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-catalog-receipt-grammar-'));
+	try {
+		const dist = path.join(catalogRoot, 'dist');
+		await mkdir(path.join(dist, 'data'), { recursive: true });
+		await writeFile(path.join(dist, 'index.html'), '<main>built</main>');
+		await writeCatalog(dist, [{ ...validCatalogRow(), reviewed_by: 'Reviewer A' }]);
+		const emptyEntries = { competitions: [], solutions: [], sources: [], practices: [], reproductions: [] };
+		const emptyCollections = Object.fromEntries(Object.keys(emptyEntries).map((name) => [name, new Map()]));
+		const catalogErrors = [];
+		await validateBuildOutput(catalogRoot, emptyEntries, emptyCollections, [], catalogErrors);
+		assert.ok(catalogErrors.some((error) => error.includes('dist/data/competition-catalog.json: row 1') && error.includes('reviewed_by "Reviewer A"')), JSON.stringify(catalogErrors));
+	} finally {
+		await rm(catalogRoot, { recursive: true, force: true });
+	}
+});
+
+// Issue #179(b): overlay notes gate fixtures. Notes carry plain prose; stray
+// double-quote characters and unbalanced row quoting fail, and notes beyond
+// the surveyed cap (1200 characters; the longest of the 20 rows was 960) fail.
+test('overlay rows fail on malformed quoting or oversized notes, named by row', () => {
+	const header = 'id,completeness_level,editorial_status,priority,work_order,learning_path_stage,guide_slug,reviewed_by,reviewed_at,notes';
+
+	// A stray double-quote character inside the notes text (the 20270
+	// stray-quote class) fails even when the CSV quoting itself is balanced.
+	const stray = [];
+	validateOverlayRecordConsistency(stray, [header, '3136,2,queued,,,beginner,,,2026-12-05,"notes with a ""stray"" quote"'].join('\n'), []);
+	assert.ok(stray.some((error) => error.includes('data/competition-editorial.csv: row 2 (competition "3136")') && error.includes('malformed quoting')), JSON.stringify(stray));
+
+	// Unclosed quoting on the row (odd quote count) fails as unbalanced.
+	const unbalanced = [];
+	validateOverlayRecordConsistency(unbalanced, [header, '3136,2,queued,,,beginner,,,2026-12-05,"unclosed notes'].join('\n'), []);
+	assert.ok(unbalanced.some((error) => error.includes('unbalanced CSV quoting')), JSON.stringify(unbalanced));
+
+	// Notes beyond the cap fail, naming the row and the cap; notes exactly at
+	// the cap pass.
+	const oversized = [];
+	validateOverlayRecordConsistency(oversized, [header, '3136,2,queued,,,beginner,,,2026-12-05,' + 'x'.repeat(1201)].join('\n'), []);
+	assert.ok(oversized.some((error) => error.includes('exceeding the 1200-character overlay notes cap')), JSON.stringify(oversized));
+	const atCap = [];
+	validateOverlayRecordConsistency(atCap, [header, '3136,2,queued,,,beginner,,,2026-12-05,' + 'x'.repeat(1200)].join('\n'), []);
+	assert.deepEqual(atCap, []);
+
+	// Well-formed plain notes pass the notes gate.
+	const clean = [];
+	validateOverlayRecordConsistency(clean, [header, '3136,2,queued,,,beginner,,,2026-12-05,plain prose notes'].join('\n'), []);
+	assert.deepEqual(clean, []);
 });
 
 test('content checks pass on current main with the overlay and reverse catalog gates', async () => {
@@ -1432,7 +1602,7 @@ async function evidenceScopeFixture() {
 		`id: ${id}`,
 		`status: ${status}`,
 		`slug: ${slug}`,
-		'reviewed_by: fixture-reviewer',
+		'reviewed_by: Claude Sonnet high-effort',
 		"reviewed_at: '2026-12-07'",
 		'source_ids:',
 		'  - source-fixture',
@@ -1473,7 +1643,7 @@ async function evidenceScopeFixture() {
 			'id: practice-scope-test',
 			'slug: scope-test',
 			`status: ${status}`,
-			'reviewed_by: fixture-reviewer',
+			'reviewed_by: Claude Sonnet high-effort',
 			"reviewed_at: '2026-12-07'",
 			...frontmatterLines,
 			'---',
@@ -1622,7 +1792,7 @@ test('a solution evidence reference spans its own competition for recurring scop
 			'id: competition-example',
 			'status: published',
 			'slug: example-competition',
-			'reviewed_by: fixture-reviewer',
+			'reviewed_by: Claude Sonnet high-effort',
 			"reviewed_at: '2026-12-07'",
 			'coverage: reviewed',
 			'editorial_status: published',
@@ -1663,7 +1833,7 @@ test('a solution evidence reference spans its own competition for recurring scop
 			'id: competition-beta',
 			'status: published',
 			'slug: beta-competition',
-			'reviewed_by: fixture-reviewer',
+			'reviewed_by: Claude Sonnet high-effort',
 			"reviewed_at: '2026-12-07'",
 			'editorial_status: published',
 			'kaggle_bible_completeness_level: 1',
@@ -1685,7 +1855,7 @@ test('a solution evidence reference spans its own competition for recurring scop
 		await writeFile(path.join(solutions, 'solution-example.yaml'), [
 			'id: solution-example',
 			'status: published',
-			'reviewed_by: fixture-reviewer',
+			'reviewed_by: Claude Sonnet high-effort',
 			"reviewed_at: '2026-12-07'",
 			'competition_id: competition-example',
 			'source_ids:',
@@ -1714,7 +1884,7 @@ test('a solution evidence reference spans its own competition for recurring scop
 				'id: practice-scope-test',
 				'slug: scope-test',
 				'status: published',
-				'reviewed_by: fixture-reviewer',
+				'reviewed_by: Claude Sonnet high-effort',
 				"reviewed_at: '2026-12-07'",
 				'evidence_scope: recurring',
 				'evidence_claim_refs:',
