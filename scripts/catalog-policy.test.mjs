@@ -260,6 +260,9 @@ test('page handlers group typing and restore guide query/filter/results through 
  assert.equal(h.entries.length,3);
  assert.equal(e['#summary'].textContent,'No available guides match these filters.');
  assert.match(e['#results'].innerHTML,/view=all/);
+ // Empty guide state with a query also offers the full-text search cross-link.
+ assert.match(e['#results'].innerHTML,/href="\/search\/\?q=Titanic"/);
+ assert.match(e['#results'].innerHTML,/Search guide text for/);
  h.history.go(-1);await h.flush();
  assert.equal(e['#query'].value,'Titanic');assert.equal(e['#category'].value,'');
  assert.equal(e['#summary'].textContent,'Showing 1–1 of 1 available guides.');
@@ -277,6 +280,22 @@ test('page handlers group typing and restore guide query/filter/results through 
  h.history.go(1);await h.flush();
  assert.equal(e['#query'].value,'');
  assert.deepEqual(h.cards.map(card=>card.hidden),[false,false]);
+});
+
+test('empty states offer full-text guide search only when a query exists',async()=>{
+ // Guide view: a filter-only empty state (no query) keeps the archive link and
+ // must not advertise a full-text search for an empty query.
+ const h=await catalogPageHarness(), e=h.elements;
+ e['#state'].value='closed';e['#state'].emit('change');
+ assert.equal(e['#summary'].textContent,'No available guides match these filters.');
+ assert.match(e['#results'].innerHTML,/view=all/);
+ assert.doesNotMatch(e['#results'].innerHTML,/\/search\/\?q=/);
+ // Archive view: a query that matches nothing offers the /search/?q= cross-link.
+ h.history.pushState({},'',e['#archive-view'].href);h.history.go(0);await h.flush();
+ e['#query'].value='no-such-competition';e['#query'].emit('input');await h.flush();
+ assert.equal(e['#summary'].textContent,'No archive competitions match these filters.');
+ assert.match(e['#results'].innerHTML,/href="\/search\/\?q=no-such-competition"/);
+ assert.match(e['#results'].innerHTML,/Search guide text for &ldquo;no-such-competition&rdquo;/);
 });
 
 test('page handlers retain explicit archive scope and restore archive counts/pages in both directions',async()=>{
