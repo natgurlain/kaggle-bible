@@ -1,0 +1,53 @@
+---
+// Issue #186: JSON-LD structured data for published guide pages.
+//
+// One server-rendered block per guide: a @graph holding an Article (the guide
+// record itself) and a BreadcrumbList (Home > Competition catalog > guide
+// title, mirroring the visible breadcrumb nav on the page). Every value comes
+// from the guide's frontmatter record or the configured site URL; nothing is
+// invented and fields the record lacks are omitted:
+//   - headline/description <- record frontmatter (title/summary)
+//   - datePublished <- record reviewed_at when present (the only publication
+//     date the record carries); the record carries no modification date, so
+//     dateModified is omitted rather than guessed
+//   - author/image are omitted: the record carries no author or image fields
+//   - url/mainEntityOfPage/@id <- the canonical guide route built from Astro.site
+// Validator posture (Google Search Central): Article has no required
+// properties (recommended: headline, image, datePublished, dateModified,
+// author); BreadcrumbList requires itemListElement, with position + name on
+// every ListItem and item on all but the last. See
+// developers.google.com/search/docs/appearance/structured-data/article and
+// .../breadcrumb. The block is static HTML — no client-side JavaScript.
+interface Props {
+	title: string;
+	description: string;
+	slug: string;
+	reviewedAt?: string | null;
+}
+
+const { title, description, slug, reviewedAt } = Astro.props;
+const site = Astro.site ?? new URL('https://kaggle-bible.vercel.app');
+const canonicalUrl = new URL(`/competitions/${encodeURIComponent(slug)}/`, site).href;
+
+const article: Record<string, unknown> = {
+	'@type': 'Article',
+	'@id': canonicalUrl,
+	headline: title,
+	description,
+	url: canonicalUrl,
+	mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+};
+if (reviewedAt) article.datePublished = reviewedAt;
+
+const breadcrumbList = {
+	'@type': 'BreadcrumbList',
+	itemListElement: [
+		{ '@type': 'ListItem', position: 1, name: 'Kaggle Bible', item: new URL('/', site).href },
+		{ '@type': 'ListItem', position: 2, name: 'Competition catalog', item: new URL('/competitions/', site).href },
+		{ '@type': 'ListItem', position: 3, name: title },
+	],
+};
+
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': [article, breadcrumbList] });
+---
+<script type="application/ld+json" set:html={jsonLd.replaceAll('<', '\\u003c')} />
