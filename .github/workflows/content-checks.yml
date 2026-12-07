@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
 
 jobs:
   validate:
@@ -78,3 +80,7 @@ jobs:
       - run: pnpm check-content
         env:
           CHECK_BUILT_CONTENT: '1'
+      - name: Ticket-link enforcement (Closes/Refs)
+        run: node scripts/check-ticket-links.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
