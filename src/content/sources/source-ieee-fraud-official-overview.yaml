@@ -15,6 +15,14 @@ locator_notes: >-
   provenance. The rendered page contains no evaluation/metric section, so the
   metric is sourced from the meta-Kaggle inventory record instead.
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha,
+  33 chars visible) for non-browser clients. The r.jina.ai rendering-proxy
+  fallback returned a thin render during the sweep, but the post-sweep retry
+  the same day returned the full content (HTTP 200, 2,331 chars of rendered
+  content). Dual path per the #168 convention: access_status remains
+  accessible; the direct-fetch block is an access limitation, not
+  unavailability of the recorded content. Kaggle renders are intermittent.
 content_reviewed: true
 license: null
 notes: >-

@@ -10,6 +10,13 @@ accessed_at: '2026-12-05'
 revision: null
 locator_notes: Solution bullets (single LightGBM with tweedie objective; five dated holdouts d1578–d1605, d1830–d1857, d1858–d1885, d1886–d1913, d1914–d1941; no early stopping; per-store per-week model split w1–w4; time-series/price/calendar features; no recursive features); strategy commentary (a practical solution — no post-processing/multipliers/leaks; trust CV but not WRMSSE; no recursive features; no excessive compute); comment thread re-inspected 2026-12-05 — author-confirmed five-fold expanding-window protocol and final d1–d1941 training predicting d1942–d1969; about 15 hours per holdout set on an 8-core/32GB machine with 10% random sampling; 40 weekly models versus the abandoned day-by-day design; lag and rolling-mean/std feature detail; WRMSSE (and RMSE) used for evaluation without active optimization; author-linked reproduction repository; author comments carry a "4th in this Competition" badge.
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 27
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 23156 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: Participant report re-inspected on 2026-12-05 including the comment thread, through a rendering proxy (r.jina.ai) of the canonical write-up URL. The author links a reproduction repository (registered as source-m5-4th-code); a commenter references a community copy under Mcompetitions/M5-methods. The displayed fourth-place label was not independently matched to an official final-leaderboard row in the source audit; the author's own comment-thread profile carries a "4th in this Competition" badge.

@@ -11,6 +11,13 @@ accessed_at: '2026-12-04'
 revision: null
 locator_notes: "Header ('Solution Writeup · 14th place · Feb 21, 2021'); solution summary bullets; Validation; Data; Training; Architectures; Ensembling sections; comment thread (hard-label stacking features); 'Authors' section listing Nikita Kozodoi (kozodoi) and lizzzi1. Inspected via the r.jina.ai rendering proxy on 2026-12-04."
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 39
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 20484 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: "Primary solution write-up by the 14th-place team 'Mean Predictors'; authorship confirmed from the page's 'Authors' section (Nikita Kozodoi, kozodoi; lizzzi1) and the kozodoi GitHub repo linked inside. Reports a LightGBM-stacked ensemble of 33 CNN/ViT base models plus 2 'special' EfficientNets, trained on OOF hard-label features (top-4 predicted classes per base model); best single model 0.8995 CV, majority vote 0.9040 CV, stacking 0.9067 CV; single-fold base weights to fit the 9-hour limit; public 0.9036 (outside medal zone) but trusted CV for private 0.9016 and 14th place. Data pipeline: stratified 5-fold on 2020 data, 2019 labeled data plus up to 20% pseudo-labeled 2019 unlabeled data, hash+DBSCAN deduplication, and label-noise handling (flip or remove up to 10% of OOF-flagged wrong images). Some base models pretrained on PlantVillage, others on ImageNet weights."

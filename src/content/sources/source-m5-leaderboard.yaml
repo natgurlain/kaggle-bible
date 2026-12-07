@@ -10,6 +10,13 @@ accessed_at: '2026-09-22'
 revision: null
 locator_notes: Competition completion state; final standings; private-leaderboard split description.
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 34
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 8369 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: Official leaderboard inspected in the dated source-qualification audit. Named M5 write-up authors were not reliably matched to extracted final standings.

@@ -16,6 +16,13 @@ accessed_at: '2026-10-26'
 revision: null
 locator_notes: Summary; My solo approach; After teaming up; Stacking/blending; topic-author (Xuan Cao) replies in the comment thread on the CV method, fold seed reuse, rank-percentage normalization, and the two submitted predictions.
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 30
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 20875 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: Participant-authored Kaggle write-up, re-inspected in rendered form on 2026-10-26 including the topic author's comment replies. Its validation, score, and model descriptions are reports, not reproductions; no code, hardware, or runtime is given.

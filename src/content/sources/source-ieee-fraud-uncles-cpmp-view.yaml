@@ -19,6 +19,13 @@ locator_notes: >-
   the teammate team story (discussion 111554) confirms CPMP (cpmpml) joined
   with Giba (titericz). Confidence high, basis documented here.
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 32
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 7937 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: >-

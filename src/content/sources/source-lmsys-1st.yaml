@@ -10,6 +10,13 @@ accessed_at: '2026-10-26'
 revision: null
 locator_notes: Solution (Dataset; Base models; Base model architecture; Post-pretrain; Get the logits distribution; Distill to the 9b model with logits; Model ensemble; Get 8bit Model); CV/LB; replies marked Topic Author in the comment thread on hardware, distillation loss and inference settings.
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 95
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 22011 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: Participant-authored Kaggle write-up labelled "Solution Writeup · 1st place · Aug 20, 2024". Topic-author replies are used only for details the author states; other commenters are not used as evidence. Re-accessed on 2026-12-05 by plain HTTP, returning HTTP 200 with the displayed title "1st Place Solution ➡️ Distill is all you need | Kaggle"; the body is client-rendered and was not re-verified on that date, so the content basis remains the 2026-10-26 inspection.

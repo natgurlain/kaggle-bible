@@ -6,7 +6,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { satteri } from '@astrojs/markdown-satteri';
-import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, findDeadInternalLinks, findInternalLinkHrefs, validateBuildOutput, validateClaimMarkers, validateOverlayRecordConsistency, validatePracticeEvidenceScope, resolveSnapshotMaxAgeDays, snapshotAgeInDays, snapshotFreshnessWarning, DEFAULT_SNAPSHOT_MAX_AGE_DAYS, findDeadFragmentLinks, reviewReceiptIsWellFormed, validateReviewReceipts } from './check-content.mjs';
+import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, findDeadInternalLinks, findInternalLinkHrefs, validateBuildOutput, validateClaimMarkers, validateOverlayRecordConsistency, validatePracticeEvidenceScope, findSourceAccessWarnings, resolveSnapshotMaxAgeDays, snapshotAgeInDays, snapshotFreshnessWarning, DEFAULT_SNAPSHOT_MAX_AGE_DAYS, findDeadFragmentLinks, reviewReceiptIsWellFormed, validateReviewReceipts } from './check-content.mjs';
 import {
 	filterPublicContent,
 	filterPublicGuides,
@@ -1992,4 +1992,59 @@ test('resolveSnapshotMaxAgeDays honours the env override and falls back when inv
 	assert.equal(resolveSnapshotMaxAgeDays({ CATALOG_SNAPSHOT_MAX_AGE_DAYS: 'nope' }), DEFAULT_SNAPSHOT_MAX_AGE_DAYS);
 	assert.equal(resolveSnapshotMaxAgeDays({ CATALOG_SNAPSHOT_MAX_AGE_DAYS: '-5' }), DEFAULT_SNAPSHOT_MAX_AGE_DAYS);
 	assert.equal(resolveSnapshotMaxAgeDays({ CATALOG_SNAPSHOT_MAX_AGE_DAYS: '12.5' }), DEFAULT_SNAPSHOT_MAX_AGE_DAYS);
+});
+
+// Issue #185: a source whose notes record an access gate without a fallback or
+// mirror is a printed warning, never an error. The fixture covers the warning
+// firing on a dead source with no mirror, the negated-fallback case ("no
+// Wayback Machine snapshot was found" is not a fallback), and the two shapes
+// that must stay quiet: a dual-path source with a working rendering proxy
+// (#168 convention) and a clean reachable source.
+test('source access notes record gates without fallbacks as warnings, not errors', async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-source-access-warning-'));
+	try {
+		const sources = path.join(root, 'src/content/sources');
+		await mkdir(sources, { recursive: true });
+		await writeFile(path.join(sources, 'source-gated-no-mirror.yaml'), [
+			'id: source-gated-no-mirror',
+			'access_status: unavailable',
+			'access_note: "2026-12-07 sweep: the page returns HTTP 404 and no Wayback Machine snapshot was found."',
+		].join('\n'));
+		await writeFile(path.join(sources, 'source-gated-dual-path.yaml'), [
+			'id: source-gated-dual-path',
+			'access_status: accessible',
+			'access_note: "2026-12-07 sweep: direct fetch returns HTTP 403; the r.jina.ai rendering proxy returns the full content."',
+		].join('\n'));
+		await writeFile(path.join(sources, 'source-replaced.yaml'), [
+			'id: source-replaced',
+			'access_status: accessible',
+			'notes: "The brief named a path that returns 404 on GitHub; the canonical repository is the author-provided replacement."',
+		].join('\n'));
+		await writeFile(path.join(sources, 'source-clean.yaml'), [
+			'id: source-clean',
+			'access_status: accessible',
+			'notes: "Inspected directly; HTTP 200 with full content."',
+		].join('\n'));
+
+		const result = await checkContent(root, { report: false });
+		assert.deepEqual(result.errors, [], 'gate warnings must never become errors');
+		assert.ok(result.warnings.some((warning) => warning.includes('source-gated-no-mirror')), JSON.stringify(result.warnings));
+		assert.ok(!result.warnings.some((warning) => warning.includes('source-gated-dual-path')));
+		assert.ok(!result.warnings.some((warning) => warning.includes('source-replaced')));
+		assert.ok(!result.warnings.some((warning) => warning.includes('source-clean')));
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test('findSourceAccessWarnings distinguishes negated fallbacks from recorded ones', () => {
+	const warnings = findSourceAccessWarnings([
+		{ file: 'dead-no-mirror.yaml', data: { id: 'dead-no-mirror', access_note: 'HTTP 404; no Wayback Machine snapshot was found.' } },
+		{ file: 'dead-with-mirror.yaml', data: { id: 'dead-with-mirror', access_note: 'HTTP 404; a Wayback snapshot at web.archive.org/web/2020 is registered.' } },
+		{ file: 'gated-proxy.yaml', data: { id: 'gated-proxy', access_note: 'HTTP 403 Cloudflare challenge; the r.jina.ai rendering proxy returns full content.' } },
+		{ file: 'gated-replacement.yaml', data: { id: 'gated-replacement', notes: 'The named path returns 404; the canonical repository is the replacement.' } },
+		{ file: 'clean.yaml', data: { id: 'clean', notes: 'Direct fetch returned HTTP 200 with the full page.' } },
+	]);
+	assert.equal(warnings.length, 1, JSON.stringify(warnings));
+	assert.ok(warnings[0].includes('dead-no-mirror'));
 });

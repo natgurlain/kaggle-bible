@@ -12,6 +12,13 @@ accessed_at: '2026-12-04'
 revision: null
 locator_notes: "Model section; Ensembling section; EfficientNet-B4 TTA description; failed GBM stacking paragraph; notebook links (jannish/final-version-inference, hiarsl/cassava-leaf-disease-resnext50, sebastiangnther/cassava-leaf-disease-vit-tpu-training, jannish/cassava-leaf-disease-efficientnetb4-tpu). Inspected via the r.jina.ai rendering proxy on 2026-12-04; the rendered page did not include a date or author block."
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 27
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 7830 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: "Primary solution write-up by the 1st-place team. Authorship verification: the rendered write-up shows no author block, so authorship was verified indirectly — the official final leaderboard links this write-up to the rank-1 team 'golddiggaz' whose members are hiarsl, jannish, and sebastiangnther, and the training/inference notebooks linked inside the write-up are authored by those same three accounts. hengck23 is thanked separately in the text and is not listed as an author. Reports a four-model ensemble (ResNeXt50_32x4d, ViT-B/16, EfficientNet-B4 NoisyStudent, CropNet MobileNetV3), 5-fold CV per model, stacked probability blending, and final public 91.36% / private 91.32%; states CropNet (cassava-specific TF Hub weights) brought diversity and a significant boost."

@@ -10,6 +10,13 @@ accessed_at: '2026-12-04'
 revision: null
 locator_notes: "Sections: opening blend description, feature engineering, local validation, normalization, unsupervised learning (DAE variants), hardware used, total time spend, what did not work"
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 47
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 8993 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: "Original thread is discussion/44629; the r.jina.ai proxy fetch (2026-12-04) redirected to the canonical writeups URL above, whose slug identifies the author as Michael Jahrer ('michael-jahrer-1st-place-with-representation-learn'); the second-place writeup independently cross-references '@Michael Jahrer' as the first-place author. The post is labeled '1st place solution' in the discovery index and writes in first person about implementing the models in C/C++/CUDA. No publication date was rendered in the capture. The author states the attached file is a model console log, not code."
