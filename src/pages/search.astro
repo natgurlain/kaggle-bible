@@ -2,11 +2,25 @@
 import SiteNav from '../components/SiteNav.astro';
 import PublishedLibrary from '../components/PublishedLibrary.astro';
 import { learningLibrary } from '../content/learning-library';
+import catalog from '../../public/data/competition-catalog.json';
+import { getCatalogCardPresentation } from '../content/catalog-policy.js';
 const {guideCards}=await learningLibrary();
 const cardsByPath=Object.fromEntries(guideCards.map(card=>[card.guide_href,card]));
+// Guide-route completeness metadata is derived from the checked-in catalog with
+// the same presentation policy the catalog page uses, so search results show
+// exactly the level/label the catalog shows. The Pagefind index carries only the
+// title meta today (guides set data-pagefind-meta="title" and nothing else), so
+// the catalog-derived map is the honest source instead of invented values.
+const completenessByGuideRoute: Record<string, string> = {};
+for (const row of catalog) {
+	const presentation = getCatalogCardPresentation(row);
+	if (presentation.guideHref !== null) {
+		completenessByGuideRoute[presentation.guideHref] = `Level ${presentation.completenessLevel} · ${presentation.completenessLabel}`;
+	}
+}
 ---
 <!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width"/><title>Search · Kaggle Bible</title><meta name="robots" content="noindex"/></head>
-<body><SiteNav/><main data-guide-cards={JSON.stringify(cardsByPath)} id="main-content" tabindex="-1"><h1>Search the learning library</h1><label for="library-query">Find a guide, practice, or lesson</label><input id="library-query" type="search" autocomplete="off"/><p id="search-status" role="status">Enter a topic to search.</p><button id="search-retry" type="button" hidden>Retry search</button><ul id="search-results" aria-busy="false"></ul><noscript><h2>Published guide projects</h2><PublishedLibrary /></noscript></main></body></html>
+<body><SiteNav/><main data-guide-cards={JSON.stringify(cardsByPath)} data-guide-completeness={JSON.stringify(completenessByGuideRoute)} id="main-content" tabindex="-1"><h1>Search the learning library</h1><label for="library-query">Find a guide, practice, or lesson</label><input id="library-query" type="search" autocomplete="off"/><p id="search-status" role="status">Enter a topic to search.</p><button id="search-retry" type="button" hidden>Retry search</button><ul id="search-results" aria-busy="false"></ul><noscript><h2>Published guide projects</h2><PublishedLibrary /></noscript></main></body></html>
 <script>
   import { renderGuideCardDetails } from '../content/guide-card-policy.js';
   import { createLatestTask } from '../content/loading-policy.js';
@@ -17,6 +31,7 @@ const cardsByPath=Object.fromEntries(guideCards.map(card=>[card.guide_href,card]
   type SearchPage = { url: string; meta: { title: string }; excerpt: string };
   type SearchResult = { data: () => Promise<SearchPage> };
   const guideCards = JSON.parse(document.querySelector<HTMLElement>('[data-guide-cards]')!.dataset.guideCards!);
+  const completenessByGuideRoute: Record<string, string> = JSON.parse(document.querySelector<HTMLElement>('[data-guide-completeness]')!.dataset.guideCompleteness!);
   const updates = createLatestTask();
   async function search() {
     const query = input.value.trim();
@@ -41,6 +56,16 @@ const cardsByPath=Object.fromEntries(guideCards.map(card=>[card.guide_href,card]
           const excerpt = document.createElement('p'); excerpt.textContent = page.excerpt.replace(/<[^>]*>/g, '');
           item.append(link, excerpt);
           const path = new URL(page.url, location.origin).pathname.replace(/\/?$/, '/');
+          // Guide routes carry catalog-derived completeness (level/label); the
+          // Pagefind index only carries the title meta, so this comes from the
+          // build-time catalog map rather than the excerpt.
+          const completeness = completenessByGuideRoute[path];
+          if(completeness) {
+            const meta = document.createElement('p');
+            meta.className = 'result-completeness';
+            meta.textContent = `Catalog completeness: ${completeness}`;
+            item.append(meta);
+          }
           if(guideCards[path]) {
             const details=document.createElement('div'); details.innerHTML=renderGuideCardDetails(guideCards[path]); item.append(details);
           }
@@ -53,6 +78,9 @@ const cardsByPath=Object.fromEntries(guideCards.map(card=>[card.guide_href,card]
       settled: () => results.setAttribute('aria-busy', 'false'),
     });
   }
+  // Pre-fill wiring for the catalog cross-links: /competitions/ empty states
+  // link to /search/?q=<query>; reading the q param here pre-fills the box and
+  // the search() call below runs the query on load, announcing via role="status".
   input.value = new URLSearchParams(location.search).get('q') || '';
   let timer: ReturnType<typeof setTimeout>;
   input.addEventListener('input', () => { updates.invalidate(); clearTimeout(timer); timer = setTimeout(search, 150); });
@@ -64,7 +92,7 @@ const cardsByPath=Object.fromEntries(guideCards.map(card=>[card.guide_href,card]
   });
   search();
 </script>
-<style>main{max-width:850px;margin:2rem auto;padding:0 1.2rem;font-family:system-ui;line-height:1.6}input{display:block;width:100%;padding:.8rem;margin:.6rem 0;font:inherit}li{padding:1rem 0;overflow-wrap:anywhere} :global(.guide-learning-details){line-height:1.55} :global(.guide-projects){padding-left:1.2rem} :global(.guide-evidence){margin:.5rem 0;font-size:.9rem} :global(.guide-evidence summary){cursor:pointer;font-weight:600} :global(.guide-evidence[open] summary){margin-bottom:.4rem}a{color:#56309d}</style>
+<style>main{max-width:850px;margin:2rem auto;padding:0 1.2rem;font-family:system-ui;line-height:1.6}input{display:block;width:100%;padding:.8rem;margin:.6rem 0;font:inherit}li{padding:1rem 0;overflow-wrap:anywhere} :global(.result-completeness){margin:.2rem 0;color:#6d6478;font-size:.85rem} :global(.guide-learning-details){line-height:1.55} :global(.guide-projects){padding-left:1.2rem} :global(.guide-evidence){margin:.5rem 0;font-size:.9rem} :global(.guide-evidence summary){cursor:pointer;font-weight:600} :global(.guide-evidence[open] summary){margin-bottom:.4rem}a{color:#56309d}</style>
 
 <style>
   #search-status { min-height:3em; }

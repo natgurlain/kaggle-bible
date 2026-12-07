@@ -227,9 +227,18 @@ const catalogAsset = '/data/competition-discovery.json';
 				document.querySelector('#page-label')!.textContent = `Page ${page} of ${pages}`;
 
 				if (!visible.length) {
+					// Structured filtering found nothing: when a query exists, also
+					// offer full-text search of the guide prose. The cross-link is a
+					// plain anchor to /search/?q=<query>; /search/ reads the q param,
+					// pre-fills its box and runs the query on load, so it works
+					// without any additional JavaScript here.
+					const searchQuery = currentFilters().query.trim();
+					const fullTextSearch = searchQuery
+						? ` <a href="/search/?q=${encodeURIComponent(searchQuery)}">Search guide text for &ldquo;${escapeHtml(searchQuery)}&rdquo;</a>.`
+						: '';
 					results.innerHTML = archiveView
-						? '<p class="empty">No archive competitions match these filters. Try a broader search.</p>'
-						: `<p class="empty">No available guides match these filters. <a href="?${escapeHtml(serializeCatalogState(currentFilters(), true))}">Search all competitions in the archive</a>.</p>`;
+						? `<p class="empty">No archive competitions match these filters. Try a broader search.${fullTextSearch}</p>`
+						: `<p class="empty">No available guides match these filters. <a href="?${escapeHtml(serializeCatalogState(currentFilters(), true))}">Search all competitions in the archive</a>.${fullTextSearch}</p>`;
 					updateUrl(historyMode);
 					return;
 				}
