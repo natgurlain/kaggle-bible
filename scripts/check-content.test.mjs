@@ -1275,3 +1275,334 @@ test('content checks pass on current main with the overlay and reverse catalog g
 		else process.env.CHECK_BUILT_CONTENT = previous;
 	}
 });
+
+// Issue #147: evidence_scope reconciliation fixtures. Claim references count
+// toward a competition when their owner is that competition (or one of its
+// solutions); only published competitions span. A multi-competition
+// single-case practice must therefore declare recurring or carry a
+// single_case_rationale naming every spanning competition.
+async function evidenceScopeFixture() {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-evidence-scope-'));
+	const sources = path.join(root, 'src/content/sources');
+	const competitions = path.join(root, 'src/content/competitions');
+	const practices = path.join(root, 'src/content/practices');
+	await mkdir(sources, { recursive: true });
+	await mkdir(competitions, { recursive: true });
+	await mkdir(practices, { recursive: true });
+	await writeFile(path.join(sources, 'source-fixture.yaml'), [
+		'id: source-fixture',
+		'title: Fixture source',
+		'kind: author-writeup',
+		'content_reviewed: true',
+		'access_status: accessible',
+	].join('\n'));
+	const competition = (id, slug, status) => [
+		'---',
+		`id: ${id}`,
+		`status: ${status}`,
+		`slug: ${slug}`,
+		'reviewed_by: fixture-reviewer',
+		"reviewed_at: '2026-12-07'",
+		'source_ids:',
+		'  - source-fixture',
+		'claims:',
+		'  - id: claim-01',
+		`    statement: ${slug} boundary fact.`,
+		'    kind: source-reported',
+		'    evidence:',
+		'      - source_id: source-fixture',
+		'        locator: Fixture locator',
+		'        support_summary: Fixture support summary.',
+		'---',
+		'',
+		`# ${slug}`,
+	].join('\n');
+	await writeFile(path.join(competitions, 'competition-alpha.md'), competition('competition-alpha', 'alpha-competition', 'published'));
+	await writeFile(path.join(competitions, 'competition-beta.md'), competition('competition-beta', 'beta-competition', 'published'));
+	await writeFile(path.join(competitions, 'competition-gamma.md'), [
+		'---',
+		'id: competition-gamma',
+		'status: draft',
+		'slug: gamma-competition',
+		'kaggle_bible_completeness_level: 1',
+		'claims:',
+		'  - id: claim-01',
+		'    statement: Gamma draft fact.',
+		'    kind: editorial-inference',
+		'    evidence: []',
+		'    supports_claim_refs:',
+		'      - "competition-alpha#claim-01"',
+		'---',
+		'',
+		'# gamma-competition',
+	].join('\n'));
+	const writePractice = async (frontmatterLines, status = 'published') => {
+		await writeFile(path.join(practices, 'practice-scope-test.md'), [
+			'---',
+			'id: practice-scope-test',
+			'slug: scope-test',
+			`status: ${status}`,
+			'reviewed_by: fixture-reviewer',
+			"reviewed_at: '2026-12-07'",
+			...frontmatterLines,
+			'---',
+			'',
+			'# Scope test',
+		].join('\n'));
+	};
+	return { root, writePractice };
+}
+
+test('multi-competition single-case evidence fails without a named rationale', async () => {
+	const fixture = await evidenceScopeFixture();
+	try {
+		await fixture.writePractice([
+			'evidence_scope: single-case',
+			'evidence_claim_refs:',
+			'  - "competition-alpha#claim-01"',
+			'  - "competition-beta#claim-01"',
+		]);
+		const missing = await checkContent(fixture.root, { report: false });
+		assert.equal(missing.ok, false);
+		assert.ok(missing.errors.some((error) => error.includes('evidence_claim_refs span 2 published competitions (competition-alpha, competition-beta) but evidence_scope is single-case without a single_case_rationale of at least 40 characters')), JSON.stringify(missing.errors));
+
+		await fixture.writePractice([
+			'evidence_scope: single-case',
+			'single_case_rationale: >-',
+			'  Neither recommendation draws load-bearing evidence from both',
+			'  competitions: the competition-beta reference is a repeated',
+			'  observation and only competition-alpha grounds the checklist.',
+			'evidence_claim_refs:',
+			'  - "competition-alpha#claim-01"',
+			'  - "competition-beta#claim-01"',
+		]);
+		const named = await checkContent(fixture.root, { report: false });
+		assert.equal(named.ok, true, named.errors.join('\n'));
+
+		await fixture.writePractice([
+			'evidence_scope: single-case',
+			'single_case_rationale: Only competition-alpha grounds the recommendation; the beta reference is repeated context and carries no load-bearing evidence.',
+			'evidence_claim_refs:',
+			'  - "competition-alpha#claim-01"',
+			'  - "competition-beta#claim-01"',
+		]);
+		const unnamed = await checkContent(fixture.root, { report: false });
+		assert.equal(unnamed.ok, false);
+		assert.ok(unnamed.errors.some((error) => error.includes('single_case_rationale must name every spanning competition; "competition-beta" (slug "beta-competition") is not named')), JSON.stringify(unnamed.errors));
+	} finally {
+		await rm(fixture.root, { recursive: true, force: true });
+	}
+});
+
+test('recurring evidence_scope fails with fewer than two published competitions', async () => {
+	const fixture = await evidenceScopeFixture();
+	try {
+		await fixture.writePractice([
+			'evidence_scope: recurring',
+			'evidence_claim_refs:',
+			'  - "competition-alpha#claim-01"',
+		]);
+		const oneCompetition = await checkContent(fixture.root, { report: false });
+		assert.equal(oneCompetition.ok, false);
+		assert.ok(oneCompetition.errors.some((error) => error.includes('evidence_scope: recurring requires evidence from at least two independent competitions') && error.includes('only one published competition ("competition-alpha")')), JSON.stringify(oneCompetition.errors));
+
+		await fixture.writePractice([
+			'evidence_scope: recurring',
+			'evidence_claim_refs:',
+			'  - "competition-alpha#claim-01"',
+			'  - "competition-beta#claim-01"',
+		]);
+		const twoCompetitions = await checkContent(fixture.root, { report: false });
+		assert.equal(twoCompetitions.ok, true, twoCompetitions.errors.join('\n'));
+
+		await fixture.writePractice([
+			'evidence_scope: recurring',
+			'single_case_rationale: The competition-beta reference is only a repeated observation.',
+			'evidence_claim_refs:',
+			'  - "competition-alpha#claim-01"',
+			'  - "competition-beta#claim-01"',
+		]);
+		const contradictory = await checkContent(fixture.root, { report: false });
+		assert.equal(contradictory.ok, false);
+		assert.ok(contradictory.errors.some((error) => error.includes('single_case_rationale is not meaningful for evidence_scope: recurring')), JSON.stringify(contradictory.errors));
+	} finally {
+		await rm(fixture.root, { recursive: true, force: true });
+	}
+});
+
+test('draft competitions do not inflate the span and foundational scope is exempt', async () => {
+	const fixture = await evidenceScopeFixture();
+	try {
+		await fixture.writePractice([
+			'evidence_scope: single-case',
+			'evidence_claim_refs:',
+			'  - "competition-alpha#claim-01"',
+			'  - "competition-gamma#claim-01"',
+		], 'draft');
+		const draftSpan = await checkContent(fixture.root, { report: false });
+		assert.equal(draftSpan.ok, true, draftSpan.errors.join('\n'));
+
+		await fixture.writePractice([
+			'evidence_scope: foundational',
+			'evidence_claim_refs:',
+			'  - "competition-alpha#claim-01"',
+			'  - "competition-beta#claim-01"',
+		]);
+		const foundational = await checkContent(fixture.root, { report: false });
+		assert.equal(foundational.ok, true, foundational.errors.join('\n'));
+	} finally {
+		await rm(fixture.root, { recursive: true, force: true });
+	}
+});
+
+test('a solution evidence reference spans its own competition for recurring scope', async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-evidence-scope-solution-'));
+	try {
+		const sources = path.join(root, 'src/content/sources');
+		const competitions = path.join(root, 'src/content/competitions');
+		const solutions = path.join(root, 'src/content/solutions');
+		const practices = path.join(root, 'src/content/practices');
+		for (const directory of [sources, competitions, solutions, practices]) await mkdir(directory, { recursive: true });
+		await writeFile(path.join(sources, 'source-official.yaml'), [
+			'id: source-official',
+			'title: Official source',
+			'kind: official-competition',
+			'content_reviewed: true',
+			'access_status: accessible',
+		].join('\n'));
+		await writeFile(path.join(sources, 'source-author-a.yaml'), [
+			'id: source-author-a',
+			'title: Author A write-up',
+			'kind: author-writeup',
+			'authors: ["Author A"]',
+			'content_reviewed: true',
+			'access_status: accessible',
+		].join('\n'));
+		await writeFile(path.join(sources, 'source-author-b.yaml'), [
+			'id: source-author-b',
+			'title: Author B write-up',
+			'kind: author-writeup',
+			'authors: ["Author B"]',
+			'content_reviewed: true',
+			'access_status: accessible',
+		].join('\n'));
+		await writeFile(path.join(competitions, 'competition-example.md'), [
+			'---',
+			'id: competition-example',
+			'status: published',
+			'slug: example-competition',
+			'reviewed_by: fixture-reviewer',
+			"reviewed_at: '2026-12-07'",
+			'coverage: reviewed',
+			'editorial_status: published',
+			'kaggle_bible_completeness_level: 2',
+			'kaggle_bible_completeness_label: evidence-map',
+			'source_ids:',
+			'  - source-official',
+			'  - source-author-a',
+			'  - source-author-b',
+			'solution_ids:',
+			'  - solution-example',
+			'claims:',
+			'  - id: task-01',
+			'    statement: Example competition task.',
+			'    kind: source-reported',
+			'    evidence:',
+			'      - source_id: source-official',
+			'        locator: Fixture locator',
+			'        support_summary: Fixture support summary.',
+			'---',
+			'',
+			'# example-competition',
+			'',
+			'## Approaches',
+			'Document the main approaches supported by reviewed primary sources.',
+			'',
+			'## Gaps',
+			'Explain what the sources do not establish and which details remain unknown.',
+			'',
+			'## Bounded lesson',
+			'State one lesson with the conditions and limits under which it may transfer.',
+			'',
+			'## Unresolved questions',
+			'Which validation details would change the comparison?',
+		].join('\n'));
+		await writeFile(path.join(competitions, 'competition-beta.md'), [
+			'---',
+			'id: competition-beta',
+			'status: published',
+			'slug: beta-competition',
+			'reviewed_by: fixture-reviewer',
+			"reviewed_at: '2026-12-07'",
+			'editorial_status: published',
+			'kaggle_bible_completeness_level: 1',
+			'kaggle_bible_completeness_label: catalog',
+			'source_ids:',
+			'  - source-official',
+			'claims:',
+			'  - id: claim-01',
+			'    statement: Beta competition fact.',
+			'    kind: source-reported',
+			'    evidence:',
+			'      - source_id: source-official',
+			'        locator: Fixture locator',
+			'        support_summary: Fixture support summary.',
+			'---',
+			'',
+			'# beta-competition',
+		].join('\n'));
+		await writeFile(path.join(solutions, 'solution-example.yaml'), [
+			'id: solution-example',
+			'status: published',
+			'reviewed_by: fixture-reviewer',
+			"reviewed_at: '2026-12-07'",
+			'competition_id: competition-example',
+			'source_ids:',
+			'  - source-author-a',
+			'validation:',
+			'  strategy: null',
+			'  details: Grouped cross-validation on applicant rows.',
+			'techniques:',
+			'  - groupby-aggregation',
+			'rank:',
+			'  value: 4',
+			'  basis: author-report',
+			'  source_id: source-author-a',
+			'claims:',
+			'  - id: example-01',
+			'    statement: Example solution fact.',
+			'    kind: source-reported',
+			'    evidence:',
+			'      - source_id: source-author-a',
+			'        locator: Fixture locator',
+			'        support_summary: Fixture support summary.',
+		].join('\n'));
+		const writePractice = async (refs) => {
+			await writeFile(path.join(practices, 'practice-scope-test.md'), [
+				'---',
+				'id: practice-scope-test',
+				'slug: scope-test',
+				'status: published',
+				'reviewed_by: fixture-reviewer',
+				"reviewed_at: '2026-12-07'",
+				'evidence_scope: recurring',
+				'evidence_claim_refs:',
+				...refs.map((ref) => `  - "${ref}"`),
+				'---',
+				'',
+				'# Scope test',
+			].join('\n'));
+		};
+
+		await writePractice(['solution-example#example-01']);
+		const oneCompetition = await checkContent(root, { report: false });
+		assert.equal(oneCompetition.ok, false);
+		assert.ok(oneCompetition.errors.some((error) => error.includes('only one published competition ("competition-example")')), JSON.stringify(oneCompetition.errors));
+
+		await writePractice(['solution-example#example-01', 'competition-beta#claim-01']);
+		const twoCompetitions = await checkContent(root, { report: false });
+		assert.equal(twoCompetitions.ok, true, twoCompetitions.errors.join('\n'));
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});

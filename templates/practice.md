@@ -8,7 +8,8 @@ summary: "REPLACE: what decision this helps and for whom"
 reviewed_by: null
 reviewed_at: null
 topic: validation # Replace with a controlled topic.
-evidence_scope: single-case
+evidence_scope: single-case # single-case | recurring | foundational; recurring requires evidence_claim_refs spanning >= 2 published competitions
+# single_case_rationale: "Only for single-case; required by check-content when evidence_claim_refs span >= 2 published competitions. At least 40 characters, naming every spanning competition by record ID or slug."
 modalities: []
 tasks: []
 dataset_characteristics: []

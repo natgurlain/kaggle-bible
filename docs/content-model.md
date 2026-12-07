@@ -68,6 +68,8 @@ Required fields: common content fields, `slug`, `topic`, `evidence_scope`, `moda
 
 `evidence_scope` is `single-case | recurring | foundational`. `recurring` requires evidence from at least two independent competitions; reviewers still assess the strength and applicability. `foundational` can cite primary technical references, with competition examples illustrating the application. Repeated write-ups by the same team about the same experiment are not independent evidence.
 
+`pnpm check-content` reconciles the declared scope with the evidence (issue #147): a claim reference counts toward a competition when its owner is that competition or a solution of it, and only published competitions count. A practice whose `evidence_claim_refs` span at least two distinct published competitions must therefore declare `evidence_scope: recurring`, or carry a `single_case_rationale` of at least 40 characters that names every spanning competition by record ID or slug, recording why the evidence is not recurring. Conversely, a practice labeled `recurring` whose references span fewer than two published competitions fails. `single_case_rationale` is meaningful only for `single-case` practices; `foundational` practices are exempt from the reconciliation because competition examples illustrate rather than ground the recommendation.
+
 Required body sections: decision, use when, avoid/adapt when, procedure, diagnostics, evidence and disagreements, cost, and next experiment. Link any measured performance claim to its underlying experiment; a general practice does not inherit all score gains of systems that used it.
 
 ## Source and reproduction records

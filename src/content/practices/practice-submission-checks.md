@@ -9,6 +9,19 @@ reviewed_by: Claude Sonnet high-effort
 reviewed_at: '2026-10-26'
 topic: submissions
 evidence_scope: single-case
+single_case_rationale: >-
+  The evidence_claim_refs span four published competitions, but the
+  multi-competition material is official-description premise rather than
+  practice evidence: the home-credit-default-risk, m5-forecasting-accuracy,
+  house-prices-advanced-regression-techniques and titanic claims establish
+  that formats, metrics, submission limits and evaluation horizons differ
+  across those competitions, while each recommendation's value-bearing
+  evidence rests on one competition's report — the target-transform inverse on
+  the house-prices thinkrunner notebook
+  (solution-house-thinkrunner#validation-01) and the local-versus-public
+  final-selection check on the home-credit 8th-place report
+  (solution-home-credit-8th#validation-01). The official descriptions illustrate
+  the checklist's conditions instead of establishing a recurring finding.
 modalities:
   - tabular
 tasks:
@@ -115,4 +128,4 @@ For the House Prices task, write a submission checker that compares a candidate 
 
 ## Sources and review notes
 
-Evidence is official competition descriptions and rules plus participant reports linked above. No primary Kaggle platform documentation on submission validation is cited. Evidence scope is single-case: the target-transform point rests on one House Prices notebook and the local-versus-public comparison on one Home Credit team report; the official format, horizon and limit descriptions illustrate rather than establish a recurring finding.
+Evidence is official competition descriptions and rules plus participant reports linked above. No primary Kaggle platform documentation on submission validation is cited. Evidence scope is single-case: the target-transform point rests on one House Prices notebook and the local-versus-public comparison on one Home Credit team report; the official format, horizon and limit descriptions illustrate rather than establish a recurring finding. The `single_case_rationale` frontmatter field records this decision machine-readably for `pnpm check-content`.

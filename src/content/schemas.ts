@@ -148,6 +148,11 @@ export const practiceSchema = contentSchema.extend({
 	slug: idString,
 	topic: topicSchema,
 	evidence_scope: z.enum(['single-case', 'recurring', 'foundational']),
+	// Issue #147: required by check-content when evidence_claim_refs span at
+	// least two distinct published competitions but evidence_scope stays
+	// single-case; must name every spanning competition. Meaningless for
+	// recurring and foundational scopes.
+	single_case_rationale: z.string().trim().min(1).optional(),
 	modalities: z.array(modalitySchema),
 	tasks: z.array(taskSchema),
 	dataset_characteristics: z.array(datasetCharacteristicSchema),
