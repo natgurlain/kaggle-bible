@@ -10,16 +10,19 @@ reviewed_at: '2026-10-26'
 topic: feature-engineering
 evidence_scope: single-case
 single_case_rationale: >-
-  The entity-aggregate guidance (recommendation-02) rests on
-  home-credit-default-risk alone (data-structure-01 and experiment-01). The
+  The entity-aggregate guidance (recommendation-02) is supported by
+  home-credit-default-risk refs (data-structure-01 and experiment-01) and by
+  one house-prices-advanced-regression-techniques ref (experiment-01) in its
+  supports_claim_refs; that ref is an editorial neighborhood-mean design, not
+  a measured result. The practice's remaining
   house-prices-advanced-regression-techniques references describe feature
   families used by two solutions (solution-house-massquantity#approach-01,
-  solution-house-thinkrunner#approach-01) and one editorial experiment design
-  (experiment-01); no cited claim establishes that competition's unisolated-gain
-  pattern. House Prices therefore repeats the general observation that feature
-  families are reported without isolated gains, and no recommendation draws
-  load-bearing evidence from both competitions, so the multi-competition
-  references do not constitute recurring evidence.
+  solution-house-thinkrunner#approach-01), with no cited claim isolating a
+  gain. None of recommendation-02's supporting references is measured
+  cross-competition evidence, so the single-case decision stands: House
+  Prices only repeats the general observation that feature families are
+  reported without isolated gains, and the multi-competition references do
+  not constitute recurring evidence.
 modalities:
   - tabular
 tasks:
@@ -119,4 +122,4 @@ On authorized Home Credit data, freeze an application-table baseline on stratifi
 
 ## Sources and review notes
 
-All evidence is participant reports, author notebooks, the official data description and editorial experiment designs linked above. No feature gain has been reproduced. Evidence scope is single-case: the entity-aggregate guidance rests on Home Credit alone, and House Prices only repeats the general observation that feature families are reported without isolated gains. The `single_case_rationale` frontmatter field records this decision machine-readably for `pnpm check-content`.
+All evidence is participant reports, author notebooks, the official data description and editorial experiment designs linked above. No feature gain has been reproduced. Evidence scope is single-case: the entity-aggregate guidance is grounded in Home Credit; recommendation-02's supports_claim_refs also include the House Prices editorial experiment-01 neighborhood-mean design, but it is unmeasured, and House Prices otherwise only repeats the general observation that feature families are reported without isolated gains. The `single_case_rationale` frontmatter field records this decision machine-readably for `pnpm check-content`.
