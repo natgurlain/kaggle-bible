@@ -4,9 +4,9 @@ The path turns the inventory into a sequence of decisions. A reader should finis
 
 ## Availability and expansion gate (2026-10-02)
 
-The stages below describe future-study skills; they do not establish runnable actual-data packages or learner comprehension. Finish the existing [Titanic #67](https://github.com/natgurlain/kaggle-bible/issues/67), [House Prices #70](https://github.com/natgurlain/kaggle-bible/issues/70), [Disaster Tweets #71](https://github.com/natgurlain/kaggle-bible/issues/71) and [scoped M5 #72](https://github.com/natgurlain/kaggle-bible/issues/72) work before adding new ports. [#73](https://github.com/natgurlain/kaggle-bible/issues/73) preserves the distinct vision/relational roles of Digit Recognizer and Home Credit.
+The stages below describe future-study skills; they do not establish runnable actual-data packages or learner comprehension. Against the [readiness contract](content-model.md#learning-project-readiness-incremental-version-1-extension), [Titanic #67](https://github.com/natgurlain/kaggle-bible/issues/67), [House Prices #70](https://github.com/natgurlain/kaggle-bible/issues/70) and [scoped M5 #72](https://github.com/natgurlain/kaggle-bible/issues/72) are actual-data verified for one recorded run each; only [Disaster Tweets #71](https://github.com/natgurlain/kaggle-bible/issues/71) remains blocked, with its recorded recovery path. Adding new ports still requires an assigned issue owner, authorized access and a dependency-ready scope before occupying a queue slot. [#73](https://github.com/natgurlain/kaggle-bible/issues/73) preserves the distinct vision/relational roles of Digit Recognizer and Home Credit.
 
-**IEEE-CIS is future study, guide pending, and source qualification blocked.** The [dated research audit](research.md#ieee-cis-source-access-receipt) records two readable primary reports but unreadable official task/evaluation/data/rules/leaderboard bodies. Participant-reported metric and rank do not close those gates. [#76](https://github.com/natgurlain/kaggle-bible/issues/76) records the next audit action and bounded experiment proposal; neither is authorization or evidence of completed implementation. Readiness remains independent of Level 1/2/3 editorial completeness and requires the [#64 project contract](https://github.com/natgurlain/kaggle-bible/issues/64).
+**IEEE-CIS Fraud Detection is a published Level 3 full guide with a linked practice** at [/competitions/ieee-fraud-detection/](/competitions/ieee-fraud-detection/). The earlier [dated research audit](research.md#ieee-cis-source-access-receipt) — two readable primary reports but unreadable official task/evaluation/data/rules/leaderboard bodies — is retained as history; the published guide records its reviewed sources and comparison, and the closed qualification work is recorded in [#76](https://github.com/natgurlain/kaggle-bible/issues/76). Participant-reported metric and rank still do not close source gates. Actual-data readiness for an IEEE-CIS port remains independent of Level 1/2/3 editorial completeness and requires the [#64 project contract](https://github.com/natgurlain/kaggle-bible/issues/64).
 
 The [ordered research queue](research.md#ordered-queue) caps active actual-data ports at three. An assigned issue owner, authorized access and dependency-ready scope are needed before occupying a slot. An advanced topic's presence here does not reserve one. Move forward using actual receipts and explainable learner artifacts; synthetic teaching runs and reviewed historical reports remain distinct evidence.
 
@@ -53,12 +53,28 @@ Goal: handle complex validation, composite metrics, external data, model diversi
 
 | Sequence | Suggested competition | What to practice | Completion gate |
 | --- | --- | --- | --- |
-| 8 | [IEEE-CIS Fraud Detection](https://www.kaggle.com/competitions/ieee-fraud-detection) — guide pending; qualification blocked | Entity reconstruction, temporal behavior, sparse identifiers, leakage and distribution shift | Document feature availability in time, compare a temporal-aware check, and keep external-data provenance |
+| 8 | [IEEE-CIS Fraud Detection](/competitions/ieee-fraud-detection/) — Level 3 full guide with linked practice | Entity reconstruction, temporal behavior, sparse identifiers, leakage and distribution shift | Document feature availability in time, compare a temporal-aware check, and keep external-data provenance |
 | 9 | [Jigsaw Unintended Bias in Toxicity Classification](https://www.kaggle.com/competitions/jigsaw-unintended-bias-in-toxicity-classification) | Composite metrics, subgroup diagnostics, auxiliary targets, model diversity | Report the overall and subgroup metrics separately and explain which objective the model optimizes |
 | 10 | [SIIM-ISIC Melanoma Classification](https://www.kaggle.com/competitions/siim-isic-melanoma-classification) | Small imbalanced vision data, leak-free folds, external data, rank averaging | Compare a single model with a diverse ensemble under a fixed fold design and account for compute |
 | 11 | [Cassava Leaf Disease Classification](https://www.kaggle.com/competitions/cassava-leaf-disease-classification) | Domain-specific pretraining, augmentation, model diversity, ensemble selection | Explain why a model is diverse in error space and what evidence supports the ensemble choice |
 
 Complete the advanced stage by producing one evidence-backed mini-guide or reproduction note. Winning scores are optional; a clear failed hypothesis is useful evidence when its conditions are recorded.
+
+### Published beyond the path
+
+Nine further competitions carry published guides beyond the numbered sequence. Each entry keeps its earned completeness level (see the reader-facing labels in [coverage-levels.md](coverage-levels.md#reader-facing-labels)); a guide's presence here does not reserve an actual-data port or imply a runnable learner project.
+
+| Guide | Earned level | What it covers |
+| --- | --- | --- |
+| [LMSYS Chatbot Arena](/competitions/lmsys-chatbot-arena/) | Level 3 — Full guide | Three-way preference classification of open LLM responses, response-order symmetry, prompt-grouped validation |
+| [Humpback Whale Identification](/competitions/humpback-whale-identification/) | Level 2 — Evidence map | Open-set whale identification: per-whale classification versus embedding retrieval |
+| [TGS Salt Identification](/competitions/tgs-salt-identification-challenge/) | Level 2 — Evidence map | Salt-body segmentation in seismic image tiles under mAP over IoU thresholds |
+| [Cornell Birdsong Recognition](/competitions/birdsong-recognition/) | Level 2 — Evidence map | Weakly labeled soundscapes under micro-F1, with validation that did not track the leaderboard |
+| [Eedi — Mining Misconceptions in Mathematics](/competitions/eedi-mining-misconceptions-in-mathematics/) | Level 2 — Evidence map | Retrieve-and-rerank pipelines, synthetic MCQ training data, runtime-weighted efficiency |
+| [LLM — Detect AI Generated Text](/competitions/llm-detect-ai-generated-text/) | Level 2 — Evidence map | Synthetic datamixes and a prompt-split leaderboard under an inference budget |
+| [Rainforest Connection Species Audio Detection](/competitions/rfcx-species-audio-detection/) | Level 2 — Evidence map | Sparse true/false-positive labels under a row-wise weighted-label-ranking metric |
+| [Happywhale — Whale and Dolphin Identification](/competitions/happy-whale-and-dolphin/) | Level 2 — Evidence map | Multi-species open-set photo ID under MAP@5 with new-individual decision rules |
+| [SIIM-ACR Pneumothorax Segmentation](/competitions/siim-acr-pneumothorax-segmentation/) | Level 2 — Evidence map | Pneumothorax segmentation in chest X-ray DICOMs under mean Dice with the empty-mask convention |
 
 ## Paths by constraint
 
@@ -69,7 +85,10 @@ Complete the advanced stage by producing one evidence-backed mini-guide or repro
 | Text | Disaster Tweets → Jigsaw | Learn metric design before scaling model size |
 | Vision | Digit Recognizer → Cassava → SIIM-ISIC | Start with lightweight backbones and explicit augmentation/compute logs |
 | Forecasting | House Prices for regression habits → M5 | Treat time and information availability as first-class constraints |
+| Audio | [Rainforest Connection Species Audio Detection](/competitions/rfcx-species-audio-detection/) → [Cornell Birdsong Recognition](/competitions/birdsong-recognition/) | Published Level 2 evidence maps; compare weak-label handling and soundscape shift before scaling model size |
+| Segmentation | [TGS Salt Identification](/competitions/tgs-salt-identification-challenge/) → [SIIM-ACR Pneumothorax Segmentation](/competitions/siim-acr-pneumothorax-segmentation/) | Published Level 2 evidence maps; compare mask metrics and fold design across a seismic slice and a medical slice |
+| Photo identification | [Happywhale](/competitions/happy-whale-and-dolphin/) → [Humpback Whale Identification](/competitions/humpback-whale-identification/) | Published Level 2 evidence maps; compare open-set identification and embedding retrieval before trusting per-ID accuracy |
 
 ## Path maintenance
 
-When a suggested competition is not yet Level 2, link to the official page and label it `guide pending`. Do not imply that a competition has a Kaggle Bible analysis just because it appears in the learning path. Replace candidates only after a source review shows that another competition teaches the same decision with clearer, more accessible evidence.
+When a suggested competition is not yet Level 2, link to the official page and label it `guide pending`. When a suggested competition has a published guide, link its `/competitions/<slug>/` route and state its earned completeness level instead of the official page. Do not imply that a competition has a Kaggle Bible analysis just because it appears in the learning path. Replace candidates only after a source review shows that another competition teaches the same decision with clearer, more accessible evidence.
