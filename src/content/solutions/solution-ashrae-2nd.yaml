@@ -2,7 +2,7 @@
 # Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
 schema_version: 1
 id: solution-ashrae-2nd
-status: draft
+status: published
 title: "Second-place ASHRAE solution - team cHa0s: manual noise removal, few-feature site+meter boosting bags, and mean-correcting post-processing"
 summary: >-
   Team cHa0s (Anton Isakin, Rohan Rao, Oleg Knaub, Yangguang Zang) manually
@@ -18,8 +18,8 @@ summary: >-
   (author-reported 12th on public; single model types scored 1.04-1.06 on the
   public LB without leak). Code was offered conditionally on ASHRAE/Kaggle
   confirmation and no repository was delivered in the reviewed sources.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-ashrae-207 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-ashrae-energy-prediction
 team: "cHa0s"
 authors:

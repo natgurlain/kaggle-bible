@@ -2,7 +2,7 @@
 # Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
 schema_version: 1
 id: solution-ashrae-3rd
-status: draft
+status: published
 title: "Third-place ASHRAE solution - eagle4: simultaneous-zero removal, diverse CNN/boosting experiments, and a leak-trained LightGBM stacker"
 summary: >-
   eagle4 (chabir, identified as Xavier Capdepon in the organizers' paper) ran
@@ -19,8 +19,8 @@ summary: >-
   GitHub directory with the level-1/level-2 notebooks and a reproduction README
   (AWS hardware and per-component timings) is registered; it was inspected as
   documentation only.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-ashrae-207 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-ashrae-energy-prediction
 team: "eagle4"
 authors:
