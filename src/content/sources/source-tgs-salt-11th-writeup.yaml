@@ -5,8 +5,8 @@ title: "11th place solution writeup — TGS Salt Identification Challenge ([ods.
 url: "https://www.kaggle.com/competitions/tgs-salt-identification-challenge/writeups/ods-ai-salts-and-spices-11th-place-solution-writeu"
 kind: author-writeup
 authors:
-  - "Aleksei Rozhkov (@alexisrozhkov; rendered author block, 2026-12-07)"
-  - "Ivan Sosin (@sawseen; rendered author block, 2026-12-07)"
+  - "Aleksei Rozhkov (@alexisrozhkov; author-observed rendered author block, 2026-12-07; not independently re-verified)"
+  - "Ivan Sosin (@sawseen; author-observed rendered author block, 2026-12-07; not independently re-verified)"
 published_at: null
 accessed_at: "2026-12-06"
 revision: null
@@ -38,11 +38,14 @@ locator_notes: >-
   lb score is higher than public" and hypothesise a non-random public/private
   split, possibly excluding few-pixel masks. Team name "[ods.ai] Salts and
   Spices" comes from the final leaderboard rank-11 row, which links this
-  write-up; the rendering proxy did not show a posting date. Re-fetch on
-  2026-12-07 (render-gap sweep): the write-up URL returned the full content on
-  the first attempt (no CAPTCHA), and the render now includes the author block,
-  naming Aleksei Rozhkov (alexisrozhkov) and Ivan Sosin (sawseen); the posting
-  date is still shown only relatively ("Posted 8 years ago"). The 2026-12-06
+  write-up; the rendering proxy did not show a posting date. Author-observed
+  re-fetch on 2026-12-07 (render-gap sweep): the write-up URL returned the
+  full content on the first attempt (no CAPTCHA), and the render included the
+  author block naming Aleksei Rozhkov (alexisrozhkov) and Ivan Sosin
+  (sawseen); the posting date was still shown only relatively ("Posted 8
+  years ago"). Independent same-day re-verification was not established (the
+  reviewer's same-day rechecks demonstrated Kaggle renders are intermittent),
+  so the author block is recorded as author-observed; the 2026-12-06
   CAPTCHA-on-first-fetch state is retained as history.
 access_status: accessible
 content_reviewed: true

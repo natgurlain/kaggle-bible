@@ -24,13 +24,16 @@ locator_notes: >-
   appear in either rendered fetch on 2026-12-06 (re-confirmed as instructed
   by the authoring brief); metric wording was therefore corroborated by the
   meta-Kaggle inventory row (source-birdsong-meta-inventory) and by the
-  1st- and 3rd-place solution READMEs instead. Re-fetch on 2026-12-07
-  (render-gap sweep): the Evaluation subsection now renders — "Submissions
-  will be evaluated based on their row-wise micro averaged F1 score" — plus
-  the submission format (per row_id/time window a space-separated list of
-  unique calling birds, code nocall for silent windows, and the three-site
-  labeling scheme). The exact beta weighting behind the page's "F-Score Beta
-  (Micro)" metric tag is still not stated on the page.
+  1st- and 3rd-place solution READMEs instead. Author-observed re-fetch on
+  2026-12-07 (render-gap sweep): the Evaluation subsection rendered —
+  "Submissions will be evaluated based on their row-wise micro averaged F1
+  score" — plus the submission format (per row_id/time window a
+  space-separated list of unique calling birds, code nocall for silent
+  windows, and the three-site labeling scheme). Independent same-day re-check
+  (r.jina.ai, ~12s pacing, retries) did NOT render the Evaluation subsection,
+  so it is intermittent; the observed wording is recorded as author-observed,
+  not verified render state. The exact beta weighting behind the page's
+  "F-Score Beta (Micro)" metric tag is still not stated in any render.
 access_status: accessible
 content_reviewed: true
 license: null
@@ -40,6 +43,8 @@ notes: >-
   recordings. The weak-label caveat and the training/test context mismatch
   are stated on the page itself and are the competition's defining data
   characteristics. The Evaluation subsection's 2026-12-06 absence is retained
-  as history; the 2026-12-07 re-fetch renders it natively (row-wise micro
-  averaged F1), closing the gap. The exact beta weighting behind the
-  "F-Score Beta (Micro)" tag remains undocumented.
+  as history; the author-observed 2026-12-07 re-fetch returned it (row-wise
+  micro averaged F1) but an independent same-day re-check did not render it —
+  the subsection is intermittent and the gap is not independently closed. The
+  exact beta weighting behind the "F-Score Beta (Micro)" tag remains
+  undocumented.

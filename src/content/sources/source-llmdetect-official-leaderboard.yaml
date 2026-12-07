@@ -26,14 +26,15 @@ locator_notes: >-
   data. This competition has completed. This leaderboard reflects the final
   standings." did not render in either proxy snapshot; it was confirmed via
   a search-engine rendering of this same URL on 2026-12-06 and is recorded
-  here as observed content of this page. Re-fetch on 2026-12-07 (render-gap
-  sweep): the render now shows all 49 rank rows — ranks 13 (RB 0.938988) and
-  29 (ACEs 0.921710), absent from the 2026-12-06 renders, are present — and
-  the banner sentence renders directly on the page ("The private leaderboard
-  is calculated with approximately 54% of the test data. This competition has
-  completed. This leaderboard reflects the final standings."). The rank-1
-  team's display name is still emoji-only ("🔍 📝 🕵️‍♂️ 🤖"); the rows quoted
-  above are unchanged.
+  here as observed content of this page. Author-observed re-fetch on
+  2026-12-07 (render-gap sweep): the render showed all 49 rank rows — ranks
+  13 (RB 0.938988) and 29 (ACEs 0.921710), absent from the 2026-12-06 renders,
+  present — and the banner sentence rendered directly on the page. Independent
+  same-day re-verification was not established (the reviewer's same-day
+  rechecks demonstrated Kaggle renders are intermittent), so these
+  observations are recorded as author-observed, not verified render state. The
+  rank-1 team's display name was still emoji-only ("🔍 📝 🕵️‍♂️ 🤖"); the rows
+  quoted above are unchanged.
 access_status: accessible
 content_reviewed: true
 license: null
@@ -47,5 +48,7 @@ notes: >-
   private rank shift and of efficiency-track placements adjacent to the
   registered efficiency record; efficiency-track standings themselves are
   not on this page (see source-llmdetect-efficiency-lb-notebook). The 54%
-  banner is page-self rendered as of the 2026-12-07 re-fetch; the
-  2026-12-06 search-engine confirmation is retained as history.
+  banner rendered page-self in the author-observed 2026-12-07 re-fetch
+  (independent same-day re-verification not established; Kaggle renders are
+  intermittent); the 2026-12-06 search-engine confirmation is retained as
+  history.

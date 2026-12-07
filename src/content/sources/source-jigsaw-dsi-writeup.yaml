@@ -5,7 +5,7 @@ title: "7th place solution — [DSI] kaggler-ja PPPAP write-up"
 url: "https://www.kaggle.com/competitions/jigsaw-unintended-bias-in-toxicity-classification/writeups/dsi-kaggler-ja-pppap-7th-place-solution"
 kind: author-writeup
 authors:
-  - "Abhishek Thakur (abhishek), pvd (pvduy23), atfujita (atsunorifujita), R0seNb1att (frankrosenblatt) — rendered author block and citation, 2026-12-07 re-fetch; team [DSI] kaggler-ja PPPAP"
+  - "[DSI] kaggler-ja PPPAP team (author handle not independently verified; an author-observed 2026-12-07 render showed Abhishek Thakur/abhishek, pvd/pvduy23, atfujita/atsunorifujita, R0seNb1att/frankrosenblatt, but independent same-day re-checks could not reproduce the author block); teammates thanked in the post: @pvduy23, @atsunorifujita, @frankrosenblatt"
 published_at: null
 accessed_at: "2026-12-04"
 revision: null
@@ -20,12 +20,14 @@ locator_notes: >-
   pretraining on external data), a hardware list, and an inference time of
   roughly 5000 seconds. The 2026-12-04 capture did not include an author
   block; the team name matches the 7th-place leaderboard row
-  (source-jigsaw-official-leaderboard). Re-fetch on 2026-12-07 (render-gap
-  sweep): the render now includes the author block — Abhishek Thakur
-  (abhishek), pvd (pvduy23), atfujita (atsunorifujita), R0seNb1att
-  (frankrosenblatt) — and the citation block ("Abhishek Thakur, pvd,
-  atfujita, R0seNb1att. 7th Place Solution. ... 2019. Kaggle"). The abhishek
-  handle matches the 7th-place leaderboard row's member link.
+  (source-jigsaw-official-leaderboard). A dated attempt: the author-observed
+  2026-12-07 render showed an author block — Abhishek Thakur (abhishek), pvd
+  (pvduy23), atfujita (atsunorifujita), R0seNb1att (frankrosenblatt) — and a
+  citation block ("Abhishek Thakur, pvd, atfujita, R0seNb1att. 7th Place
+  Solution. ... 2019. Kaggle"), with the abhishek handle matching the 7th-
+  place leaderboard row's member link; independent same-day re-checks could
+  not reproduce the author block, so it is recorded as author-observed and
+  authorship remains not independently verified.
 access_status: accessible
 content_reviewed: true
 license: null
@@ -33,5 +35,6 @@ notes: >-
   Seventh-place team write-up. Rank corroborated by the leaderboard capture
   row (7th, 0.94660) and the write-up slug. The 2026-12-04 capture showed no
   author handle, so authorship was recorded on team name, thanked teammates
-  and the leaderboard row; the 2026-12-07 re-fetch renders the author block
-  (Abhishek Thakur et al.), resolving authorship from the page itself.
+  and the leaderboard row; the author-observed 2026-12-07 render showed an
+  author block (Abhishek Thakur et al.), but independent same-day re-checks
+  could not reproduce it, so authorship remains not independently verified.

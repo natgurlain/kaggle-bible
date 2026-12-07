@@ -252,12 +252,12 @@ claims:
     kind: source-reported
     evidence:
       - source_id: source-llmdetect-official-leaderboard
-        locator: "Final leaderboard rows 1-3, 9, 40, 44, 47; 54%-of-test banner (page-self rendered on the 2026-12-07 re-fetch)"
-        support_summary: The 2026-12-06 snapshot carries these rows and write-up slugs; the 54% banner did not render in the proxy snapshot but was confirmed via a search-engine rendering of the same URL; the 2026-12-07 re-fetch renders the banner directly on the page and restores rows 13 and 29 (all 49 rows present).
+        locator: "Final leaderboard rows 1-3, 9, 40, 44, 47; 54%-of-test banner (author-observed page-self render on the 2026-12-07 re-fetch)"
+        support_summary: The 2026-12-06 snapshot carries these rows and write-up slugs; the 54% banner did not render in the proxy snapshot but was confirmed via a search-engine rendering of the same URL; the author-observed 2026-12-07 re-fetch rendered the banner directly on the page and restored rows 13 and 29 (all 49 rows present), but independent same-day re-verification was not established — Kaggle renders are intermittent.
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: "Rendered snapshot inspected 2026-12-06; re-fetched 2026-12-07."
-    limitations: "The 2026-12-06 rendered table dropped ranks 13 and 29 and shows no per-team public scores; the 2026-12-07 re-fetch renders all 49 rows (including 13 and 29) and the 54% banner page-self; the rank-1 team name still renders only as emoji."
+    conditions: "Rendered snapshot inspected 2026-12-06; author-observed re-fetch 2026-12-07."
+    limitations: "The 2026-12-06 rendered table dropped ranks 13 and 29 and shows no per-team public scores; the author-observed 2026-12-07 re-fetch rendered all 49 rows (including 13 and 29) and the 54% banner page-self (not independently re-verified); the rank-1 team name rendered only as emoji in that observation."
   - id: prompt-structure-01
     statement: >-
       The hosts never revealed the test generative models. Community
@@ -630,7 +630,7 @@ claims:
         support_summary: The efficiency standings were unreadable in the inspected render and in the 2026-12-07 re-fetch.
       - source_id: source-llmdetect-official-leaderboard
         locator: "Rendered leaderboard snapshot"
-        support_summary: Rank-1 team name rendered as emoji (confirmed still emoji-only on the 2026-12-07 re-fetch); rows 13 and 29 dropped in the 2026-12-06 snapshot and restored on re-fetch.
+        support_summary: Rank-1 team name rendered as emoji in the 2026-12-06 snapshot and in the author-observed 2026-12-07 re-fetch (not independently re-verified); rows 13 and 29 dropped in the 2026-12-06 snapshot and rendered in the author-observed re-fetch.
       - source_id: source-llmdetect-1st-notebook
         locator: "Notebook metadata (Private Score 0.987402; unavailable inputs)"
         support_summary: Score mismatch and non-restorable inputs for the 1st-place notebook.
@@ -743,7 +743,7 @@ Registered sources (all inspected 2026-12-06): the official [overview](https://w
 - An audit lead attributing 50-150 hours per person of 1st-place training could not be located in any inspected comment thread and is not cited; the verifiable compute facts are the GitHub README's external rented instances and per-run times, and the authors' ~6-hour notebook comment.
 - Rules/compliance ambiguity: no official ruling on whether self-generated training data (including proprietary-LLM outputs) had to be made public appears in the inspected comment threads; the code requirement's external-data clause does not explicitly address team-generated data [claim:rules-ambiguity-01].
 - The hosts never revealed the test generative models, and the data page leaves it open whether source texts were provided to the generating LLMs; the test prompt set is community-identified, not host-confirmed [claim:prompt-structure-01].
-- Ranks 4+ on the main leaderboard are unregistered (the 2026-12-06 snapshot also dropped ranks 13 and 29; the 2026-12-07 re-fetch restores them), and the 2nd- and 3rd-place teams have guide-level claims only, not solution records; discussion 453410 (test-prompt identification) was not separately fetched.
+- Ranks 4+ on the main leaderboard are unregistered (the 2026-12-06 snapshot also dropped ranks 13 and 29; the author-observed 2026-12-07 re-fetch rendered them), and the 2nd- and 3rd-place teams have guide-level claims only, not solution records; discussion 453410 (test-prompt identification) was not separately fetched.
 - All ablation deltas and per-model scores are author-reported; nothing in this guide reproduces them.
 
 This record is a draft pending the independent review required by docs/editorial-workflow.md; reviewer identity and date are recorded in the frontmatter at publication. No material corrections are known as of drafting.

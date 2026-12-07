@@ -30,7 +30,8 @@ notes: >-
   time, this inventory row is the registered source for the metric name and
   direction; the exact beta weighting is not documented here or in the
   reviewed solution sources, and is recorded as an unresolved question in
-  the guide. The 2026-12-07 re-fetch renders the official overview's
-  Evaluation subsection (row-wise micro-averaged F1); the inventory row
-  remains the registered source for the metric name and direction, and the
-  beta weighting remains undocumented.
+  the guide. The author-observed 2026-12-07 re-fetch returned the official
+  overview's Evaluation subsection (row-wise micro-averaged F1), but an
+  independent same-day re-check did not render it — the subsection is
+  intermittent, the inventory row remains the registered source for the
+  metric name and direction, and the beta weighting remains undocumented.

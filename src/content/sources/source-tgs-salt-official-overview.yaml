@@ -24,16 +24,22 @@ locator_notes: >-
   competition data page (source-tgs-salt-official-data). The page header
   (host, entry counts, deadline banner) was not returned by the rendering
   proxy and is recorded from the repository inventory row instead
-  (source-tgs-salt-meta-inventory). Re-fetch on 2026-12-07 (render-gap sweep):
-  the render now includes the Description subsection (salt deposits beneath
-  oil/gas areas; TGS asks the community to build an algorithm that identifies
-  subsurface salt automatically), alongside the Evaluation and Submission File
-  sections; the page header is still not returned by the rendering proxy.
+  (source-tgs-salt-meta-inventory). Author-observed re-fetch on 2026-12-07
+  (render-gap sweep): the render included the Description subsection (salt
+  deposits beneath oil/gas areas; TGS asks the community to build an
+  algorithm that identifies subsurface salt automatically), alongside the
+  Evaluation and Submission File sections; the page header was still not
+  returned by the rendering proxy. Independent same-day re-verification was
+  not established (the reviewer's same-day rechecks demonstrated Kaggle
+  renders are intermittent), so the Description render is recorded as
+  author-observed.
 access_status: accessible
 content_reviewed: true
 license: null
 notes: >-
   Primary official source for the metric definition and submission format.
   The Description subsection's authoring-time absence is retained as history;
-  the 2026-12-07 re-fetch renders it natively, closing the gap. The page
-  header remains an access limitation (recorded from the inventory row).
+  the author-observed 2026-12-07 re-fetch returned it, but independent
+  same-day re-verification was not established, so the gap is not
+  independently closed. The page header remains an access limitation
+  (recorded from the inventory row).

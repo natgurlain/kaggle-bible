@@ -5,8 +5,8 @@ title: "1st place solution — ods.ai team write-up (discussion 103280)"
 url: "https://www.kaggle.com/c/jigsaw-unintended-bias-in-toxicity-classification/discussion/103280"
 kind: author-writeup
 authors:
-  - "YuryBolkonsky (bolkonsky) — rendered author block, 2026-12-07 re-fetch (the team's slides name the same person as Yury Bolkonskiy); ods.ai team; teammates thanked in the post: @sh73ch, @nprokoptsev"
-published_at: "2019-08-10"
+  - "ods.ai team (author handle not independently verified; the team's slides name Yury Bolkonskiy; an author-observed 2026-12-07 render showed YuryBolkonsky/bolkonsky but independent same-day re-checks could not reproduce it); teammates thanked in the post: @sh73ch, @nprokoptsev"
+published_at: null
 accessed_at: "2026-12-04"
 revision: null
 locator_notes: >-
@@ -18,21 +18,24 @@ locator_notes: >-
   aggregation, power = 5.0), SWA plus checkpoint ensembling, and a
   rank-average ensemble of 2x XLNet + 2x BERT + GPT-2 medium. Post text
   references availability "on 10 August" (image upload timestamps in the
-  capture are 2019-08-10 epoch), so published_at was left null at authoring
-  time. Re-fetch on 2026-12-07 (render-gap sweep): the render now includes
-  the author block (YuryBolkonsky / bolkonsky) and the badge "Solution
-  Writeup · 1st place · Aug 10, 2019"; published_at is set to 2019-08-10 on
-  that rendered-page basis.
+  capture are 2019-08-10 epoch), so published_at is left null. A dated
+  attempt: the author-observed 2026-12-07 render showed an author block
+  (YuryBolkonsky / bolkonsky) and the badge "Solution Writeup · 1st place ·
+  Aug 10, 2019", which would have supported published_at 2019-08-10;
+  independent same-day re-checks could not reproduce the author block, so
+  published_at remains null and the date stays a recorded gap until an
+  independent render.
 access_status: accessible
 content_reviewed: true
 license: null
 notes: >-
   First-place team write-up. Rank ("1st place") is self-reported by the post
   title/slug; the 2026-12-04 leaderboard capture was missing rows 1-6, so at
-  authoring time the rank rested on the author's report. The 2026-12-07
-  leaderboard re-fetch renders the rank-1 row "[ods.ai] Toxiciology" 0.94734
-  with members sh73ch, bolkonsky and nprokoptsev, matching this team and its
-  rendered author. Team membership is corroborated by the team's conference
-  slides (source-jigsaw-odsai-slides), which name Nikolay Prokoptsev,
-  Gennady Shtekh, and Yury Bolkonskiy and state "1st place in Public and
-  Private Leaderboard".
+  authoring time the rank rested on the author's report. The author-observed
+  2026-12-07 leaderboard re-fetch rendered the rank-1 row "[ods.ai] Toxiciology"
+  0.94734 with members sh73ch, bolkonsky and nprokoptsev, but independent
+  same-day re-checks could not reproduce it (absent in 2 fetches), so the
+  rank remains on an author-report basis. Team membership is corroborated by
+  the team's conference slides (source-jigsaw-odsai-slides), which name
+  Nikolay Prokoptsev, Gennady Shtekh, and Yury Bolkonskiy and state "1st
+  place in Public and Private Leaderboard".

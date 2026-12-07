@@ -26,7 +26,8 @@ license: null
 notes: >-
   Used for the task/data description because the overview page's Description
   subsection was absent from both rendered fetches of the main competition
-  page at authoring time (source-tgs-salt-official-overview); the 2026-12-07
-  re-fetch renders that subsection natively, so the data page remains a
-  corroborating rather than the sole registered source for the task framing.
-  Competition data was not downloaded; this competition is closed.
+  page at authoring time (source-tgs-salt-official-overview); the
+  author-observed 2026-12-07 re-fetch returned that subsection, but
+  independent same-day re-verification was not established, so the data page
+  remains the sole registered source for the task framing. Competition data
+  was not downloaded; this competition is closed.

@@ -5,8 +5,8 @@ title: "2nd place solution — Happywhale Rist Whales (pseudo-labeling-centric e
 url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin/writeups/rist-whales-2nd-place-solution"
 kind: author-writeup
 authors:
-  - "takuoko (takuok; author block); rendered citation block names takuoko, ishikei, tascj (2026-12-07 re-fetch)"
-published_at: "2022-04-21"
+  - "takuoko (takuok; named in the write-up body); an author-observed 2026-12-07 render showed a citation block naming 'takuoko, ishikei, tascj', but independent same-day re-verification was not established, so the full roster is not independently verified"
+published_at: null
 accessed_at: "2026-12-06"
 revision: null
 locator_notes: >-
@@ -15,11 +15,14 @@ locator_notes: >-
   redirects to the write-up URL). The 2026-12-06 rendered page showed no
   byline or date; a search-result rendering of the page showed "Solution
   Writeup · 2nd place · Apr 21, 2022", but the page rendering itself carried
-  no date. Re-fetch on 2026-12-07 (render-gap sweep): the page rendering
-  itself now carries the badge "Solution Writeup · 2nd place · Apr 21, 2022"
-  and a citation block naming "takuoko, ishikei, tascj" as the write-up's
-  authors; the author block shows takuoko (takuok). published_at is set to
-  2022-04-21 on that rendered-page basis. Team name
+  no date. A dated attempt: the author-observed 2026-12-07 render showed the
+  page carrying the badge "Solution Writeup · 2nd place · Apr 21, 2022" and a
+  citation block naming "takuoko, ishikei, tascj", which would have supported
+  published_at 2022-04-21 and confirmation of the briefing's "ishikei" item;
+  independent same-day re-verification was not established (the reviewer's
+  same-day rechecks demonstrated Kaggle renders are intermittent), so
+  published_at remains null and both items stay recorded gaps until an
+  independent render. Team name
   "Rist Whales" comes from the rank-2 leaderboard row. Body attribution:
   "Many thanks to @jpbremer. We used the public fullbody dataset and
   annotation as our main dataset. Without it we could not achieve a high score
@@ -55,8 +58,9 @@ notes: >-
   not be verified from the 2026-12-06 rendered pages: tascj0's public Kaggle
   profile shows a 2/1588 gold result in this competition with teammate
   avatars tascj0, takuok, and amanatsu, and the pre-authoring briefing's
-  "ishikei" could not be confirmed at authoring time. The 2026-12-07
-  re-fetch renders a citation block naming "takuoko, ishikei, tascj",
-  confirming that membership item from the page itself (dated fresh rendered
-  observation). The write-up's final private 0.872 is the rounded form of
-  the leaderboard row 0.87262.
+  "ishikei" could not be confirmed at authoring time. The author-observed
+  2026-12-07 render showed a citation block naming "takuoko, ishikei, tascj",
+  which would confirm that membership item, but independent same-day
+  re-verification was not established, so the item is recorded as an
+  author-observed attempt rather than a confirmed roster. The write-up's
+  final private 0.872 is the rounded form of the leaderboard row 0.87262.

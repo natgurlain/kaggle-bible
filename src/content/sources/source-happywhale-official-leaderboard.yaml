@@ -22,12 +22,16 @@ locator_notes: >-
   rendering-gap pattern recorded for the Humpback and SIIM-ISIC leaderboards.
   The rendering also showed ranks 5-49 (bestfitting 0.86237, [Aillis.jp]
   YujiAriyasu 0.86190, DOLG Army 0.86161, NTechLab 0.86104, and down to
-  Maksim Markeev 0.81519) with write-up links for several rows. Re-fetch on
-  2026-12-07 (render-gap sweep): the render now includes the previously
-  absent rank-3 row — lafe (members tikboa, biglafe, qiuyanxinjupiter,
-  librauee, cuteffff) 0.86974 with 266 entries and a write-up link; ranks 1,
-  2 and 4 are unchanged (0.87579 / 0.87262 / 0.86517); the render shows 44
-  rows (ranks 11, 12, 26, 31 and 39 absent).
+  Maksim Markeev 0.81519) with write-up links for several rows. A dated
+  attempt: the author-observed 2026-12-07 render showed the previously absent
+  rank-3 row — lafe (members tikboa, biglafe, qiuyanxinjupiter, librauee,
+  cuteffff) 0.86974 with 266 entries and a write-up link; ranks 1, 2 and 4
+  unchanged (0.87579 / 0.87262 / 0.86517); 44 rows shown (ranks 11, 12, 26,
+  31 and 39 absent). Independent same-day re-check (r.jina.ai, ~12s pacing,
+  retries) could NOT reproduce the rank-3 row: lafe was absent in 3 reviewer
+  fetches. The rank-3 render is therefore intermittent; the 0.86974 value is
+  recorded as author-observed, not as verified render state, and the rank-3
+  final private score is not independently verified.
 access_status: accessible
 content_reviewed: true
 license: null
@@ -36,8 +40,9 @@ notes: >-
   two structured solution records (ranks 1 and 4). The rank-3 team (lafe) was
   confirmed 3rd by its own write-up badges and the host recap thread at
   authoring time, when its final private score was NOT verifiable from the
-  rendering (recorded as a gap); the 2026-12-07 re-fetch renders the rank-3
-  row natively (lafe 0.86974), closing the gap as a dated fresh rendered
-  observation. The host recap thread notes the leaderboard was cleaned and
-  some teams disqualified after the competition, which may bear on
-  missing/shifted rows.
+  rendering (recorded as a gap); the author-observed 2026-12-07 re-fetch
+  rendered the rank-3 row (lafe 0.86974), but independent same-day re-checks
+  could not reproduce it (absent in 3 reviewer fetches), so the value is
+  recorded as author-observed and the gap is not independently closed. The
+  host recap thread notes the leaderboard was cleaned and some teams
+  disqualified after the competition, which may bear on missing/shifted rows.

@@ -18,20 +18,25 @@ locator_notes: >-
   with a description link to the 11th-place write-up. Twelve rows in the
   rendered table (ranks 4, 5, 9, 11, 14, 15, 21, 24, 26, 27, 30, 32) carry
   write-up description links. Scores are final private-leaderboard values as
-  displayed (five decimal places). Re-fetch on 2026-12-07 (render-gap sweep):
-  the rank-1 row is still absent (the standings still begin at rank 2); the
-  render now shows 46 rank rows (ranks 1, 12 and 37 absent) with 15 write-up
-  description links, and the private-split header renders: "The private
-  leaderboard is calculated with approximately 67% of the test data." The
-  ranks quoted above are unchanged (0.89590 / 0.89545 / 0.89543 / 0.89151).
+  displayed (five decimal places). Author-observed re-fetch on 2026-12-07
+  (render-gap sweep): the rank-1 row was still absent (the standings still
+  began at rank 2) — this absence is recorded in both the authoring-time and
+  re-fetch observations; the render showed 46 rank rows (ranks 1, 12 and 37
+  absent) with 15 write-up description links, and the private-split header
+  "The private leaderboard is calculated with approximately 67% of the test
+  data." The row-count, link-count and header observations are author-observed
+  (independent same-day re-verification was not established; Kaggle renders
+  are intermittent); the ranks quoted above are unchanged (0.89590 /
+  0.89545 / 0.89543 / 0.89151).
 access_status: accessible
 content_reviewed: true
 license: null
 notes: >-
   Used to verify the ranks and final private scores of the two solution
   records in this guide (author-report basis would not have been promoted).
-  The absent rank-1 row is retained as a gap (confirmed still absent on
-  2026-12-07); the public/private split percentages were not available in the
-  2026-12-06 fetch and are recorded as gaps, not inferred — the 2026-12-07
-  re-fetch renders the ~67% private-split header natively, while the public
-  split percentage remains unrendered.
+  The absent rank-1 row is retained as a gap (still absent in the
+  author-observed 2026-12-07 re-fetch); the public/private split percentages
+  were not available in the 2026-12-06 fetch and are recorded as gaps, not
+  inferred — the author-observed 2026-12-07 re-fetch returned the ~67%
+  private-split header (not independently re-verified; Kaggle renders are
+  intermittent), while the public split percentage remains unrendered.

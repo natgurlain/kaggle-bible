@@ -272,21 +272,24 @@ claims:
       only direct evidence in the inspected sources of a large public-to-
       private rank shift. The 2026-12-06 rendered snapshot dropped some rows
       (including the rank-2 entry), so it was not a complete roster; the
-      2026-12-07 re-fetch renders the rank-2 row natively (CQYR 0.60480, 255
-      entries) and the ~72% private-split banner, but the roster is still
-      partial (rank 44 and rows beyond ~48 absent).
+      author-observed 2026-12-07 re-fetch rendered the rank-2 row (CQYR 0.60480,
+      255 entries) and the ~72% private-split banner, but independent same-day
+      re-verification was not established (Kaggle renders are intermittent),
+      so these are author-observed, and the roster is still partial (rank 44
+      and rows beyond ~48 absent in that observation).
     kind: source-reported
     evidence:
       - source_id: source-eedi-official-leaderboard
-        locator: "Final leaderboard rows (rank 1 MTH 101 0.63881; rank 7 slug; rank 33 Dipam Chakraborty 0.52670; rank 2 CQYR 0.60480 added by the 2026-12-07 re-fetch)"
+        locator: "Final leaderboard rows (rank 1 MTH 101 0.63881; rank 7 slug; rank 33 Dipam Chakraborty 0.52670; rank 2 CQYR 0.60480 author-observed on the 2026-12-07 re-fetch)"
         support_summary: >-
           The 2026-12-06 snapshot carries these rows and write-up links; the
-          2026-12-07 re-fetch adds the rank-2 row (CQYR 0.60480) and the ~72%
-          private-split banner.
+          author-observed 2026-12-07 re-fetch added the rank-2 row (CQYR
+          0.60480) and the ~72% private-split banner (not independently
+          re-verified).
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: "Rendered snapshot inspected 2026-12-06; re-fetched 2026-12-07."
-    limitations: "Some rows did not render in the 2026-12-06 snapshot; rank 44 and rows beyond ~48 remain absent on the 2026-12-07 re-fetch; per-team public scores are not shown on this page."
+    conditions: "Rendered snapshot inspected 2026-12-06; author-observed re-fetch 2026-12-07."
+    limitations: "Some rows did not render in the 2026-12-06 snapshot; rank 44 and rows beyond ~48 remained absent in the author-observed 2026-12-07 re-fetch; per-team public scores are not shown on this page."
   - id: approach-contrast-01
     statement: >-
       The two documented winners optimized in opposite directions because the
@@ -580,7 +583,7 @@ Registered sources (all inspected 2026-12-06): the official [overview](https://w
 ### Gaps and unresolved questions
 
 - The Efficiency Leaderboard notebook's standings table did not render in the 2026-12-06 snapshot (re-checked 2026-12-07: still client-rendered and absent), so the Efficiency Track 1st place rank is author-reported and the final efficiency-score values are unknown; the notebook's readable comments (2026-12-06) corroborate the track mechanics only [claim:gaps-01].
-- Only two of the leaderboard's teams have registered solution records; ranks 2-32 and 34+ are unregistered. The 2026-12-06 rendered leaderboard dropped some rows (including the rank-2 entry); the 2026-12-07 re-fetch renders the rank-2 row natively (CQYR 0.60480, 255 entries), but rank 44 and rows beyond ~48 remain absent.
+- Only two of the leaderboard's teams have registered solution records; ranks 2-32 and 34+ are unregistered. The 2026-12-06 rendered leaderboard dropped some rows (including the rank-2 entry); the author-observed 2026-12-07 re-fetch rendered the rank-2 row (CQYR 0.60480, 255 entries), but independent same-day re-verification was not established, and rank 44 and rows beyond ~48 remained absent in that observation.
 - The five members of the rank-1 team MTH 101 are not identified in the inspected sources; the write-up is single-authored in voice.
 - The efficiency notebook's 74.0-second measured run is not reconciled with the write-up's ~30-minute / ~14-minute runtime figures, and the model artifact name (merge_0p5_r50_b64_3xslerp) is not reconciled with the write-up's six-model / four-step merge description.
 - The efficiency winner's synthetic-data generation protocol ("good quality synthetic data on missing concepts") is referenced without detail, and its training hardware and fold structure are undocumented.
