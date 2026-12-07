@@ -85,7 +85,7 @@ The source set contains no comparable prices, final-pipeline runtimes, or peak-m
 
 ## Next experiment
 
-For the M5 task, use an authorized data copy and one simple 28-day baseline origin. Measure preparation, fit, and inference on the actual intended hardware; log the metric, data scope, wall time, peak memory, and missing values. If it fits the reader's stated budget, add another origin or one model component and measure again. This is a proposed experiment, not a forecast of score or compute cost. See the [M5 evidence map](/competitions/m5-forecasting-accuracy/) and the companion practice record `practice-validation-checks`.
+For the M5 task, use an authorized data copy and one simple 28-day baseline origin. Measure preparation, fit, and inference on the actual intended hardware; log the metric, data scope, wall time, peak memory, and missing values. If it fits the reader's stated budget, add another origin or one model component and measure again. This is a proposed experiment, not a forecast of score or compute cost. See the [M5 full guide](/competitions/m5-forecasting-accuracy/) and the companion practice record `practice-validation-checks`.
 
 ## Sources and review notes
 

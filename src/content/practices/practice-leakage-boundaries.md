@@ -104,7 +104,7 @@ Several inspected notebooks fit steps before the split. In House Prices, thinkru
 
 Elsewhere, preparation also precedes the split: a Digit Recognizer notebook fits a MinMaxScaler before its validation split, and in both Titanic tutorials data cleaning or munging comes before rows are held out. [Digits scaler](/competitions/digit-recognizer/#evidence-solution-digits-land-validation-01) [Titanic holdout](/competitions/titanic/#evidence-solution-titanic-wehrley-validation-01) [Titanic SVM split](/competitions/titanic/#evidence-solution-titanic-agconti-validation-01) A Disaster Tweets tutorial is the counterexample: it splits first and fits TF-IDF on training rows inside the search pipeline. [Tweets order](/competitions/nlp-getting-started/#evidence-solution-nlp-krause-validation-01)
 
-These are code-order observations, not measured leakage effects; none of the records reports how much a score changed. The Home Credit evidence map proposes out-of-fold generation for model-derived features as an editorial experiment, not as a reported team result. [Home Credit experiment](/competitions/home-credit-default-risk/#evidence-experiment-01) For external data, Home Credit and M5 imposed different permission conditions; neither rule set addresses availability timing, which this practice adds as an editorial leakage check. [Home Credit rules](/competitions/home-credit-default-risk/#evidence-rules-data-01) [M5 rules](/competitions/m5-forecasting-accuracy/#evidence-rules-data-01)
+These are code-order observations, not measured leakage effects; none of the records reports how much a score changed. The Home Credit full guide proposes out-of-fold generation for model-derived features as an editorial experiment, not as a reported team result. [Home Credit experiment](/competitions/home-credit-default-risk/#evidence-experiment-01) For external data, Home Credit and M5 imposed different permission conditions; neither rule set addresses availability timing, which this practice adds as an editorial leakage check. [Home Credit rules](/competitions/home-credit-default-risk/#evidence-rules-data-01) [M5 rules](/competitions/m5-forecasting-accuracy/#evidence-rules-data-01)
 
 ## Cost and alternatives
 
@@ -112,7 +112,7 @@ Refitting steps per fold multiplies their fitting cost by the fold count; the so
 
 ## Next experiment
 
-On data you are authorized to use, take the House Prices task and compare a neighborhood target encoding fitted on all training rows with the same encoding fitted inside each of five identical folds. Keep the model, smoothing and log-price RMSE fixed and report each fold. If the fold-isolated score is materially worse, treat earlier selections that used the global encoding as suspect. This is a proposed test, not a measured result. See the [House Prices evidence map](/competitions/house-prices-advanced-regression-techniques/).
+On data you are authorized to use, take the House Prices task and compare a neighborhood target encoding fitted on all training rows with the same encoding fitted inside each of five identical folds. Keep the model, smoothing and log-price RMSE fixed and report each fold. If the fold-isolated score is materially worse, treat earlier selections that used the global encoding as suspect. This is a proposed test, not a measured result. See the [House Prices full guide](/competitions/house-prices-advanced-regression-techniques/).
 
 ## Sources and review notes
 

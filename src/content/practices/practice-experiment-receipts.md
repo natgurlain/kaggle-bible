@@ -111,7 +111,7 @@ Writing a receipt is editorially expected to be cheap once automated, but the so
 
 ## Next experiment
 
-Use the Titanic evidence map's proposed experiment: a sex-group majority baseline against a sex-and-passenger-class group rule on the same five stratified folds, with group decisions fitted on training rows only. [Titanic experiment](/competitions/titanic/#evidence-experiment-01) Write a receipt for each run with the fold assignments, seed, rule, accuracy calculation and per-fold accuracy, then rerun both arms from the receipts alone. List every field that was missing or that produced a different split, and add it to the automated receipt before the next comparison. This is a process check, not a modeling result. See the [Titanic evidence map](/competitions/titanic/) and the companion practice records `practice-validation-checks` and `practice-compute-planning`.
+Use the Titanic full guide's proposed experiment: a sex-group majority baseline against a sex-and-passenger-class group rule on the same five stratified folds, with group decisions fitted on training rows only. [Titanic experiment](/competitions/titanic/#evidence-experiment-01) Write a receipt for each run with the fold assignments, seed, rule, accuracy calculation and per-fold accuracy, then rerun both arms from the receipts alone. List every field that was missing or that produced a different split, and add it to the automated receipt before the next comparison. This is a process check, not a modeling result. See the [Titanic full guide](/competitions/titanic/) and the companion practice records `practice-validation-checks` and `practice-compute-planning`.
 
 ## Sources and review notes
 

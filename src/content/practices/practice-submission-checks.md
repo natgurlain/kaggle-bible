@@ -124,7 +124,7 @@ Automated file checks are editorially expected to be cheap relative to training,
 
 ## Next experiment
 
-For the House Prices task, write a submission checker that compares a candidate file with the sample submission's identifiers and row count, rejects non-positive or non-finite prices, and recomputes local log-price RMSE for the same model on its validation folds. Run it on a deliberately broken file, such as one with a `log1p` prediction left untransformed, to confirm it fails. This is a proposed tooling check, not a scored result. See the [House Prices evidence map](/competitions/house-prices-advanced-regression-techniques/).
+For the House Prices task, write a submission checker that compares a candidate file with the sample submission's identifiers and row count, rejects non-positive or non-finite prices, and recomputes local log-price RMSE for the same model on its validation folds. Run it on a deliberately broken file, such as one with a `log1p` prediction left untransformed, to confirm it fails. This is a proposed tooling check, not a scored result. See the [House Prices full guide](/competitions/house-prices-advanced-regression-techniques/).
 
 ## Sources and review notes
 
