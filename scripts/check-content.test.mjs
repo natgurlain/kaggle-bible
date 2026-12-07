@@ -3,8 +3,10 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
 import { satteri } from '@astrojs/markdown-satteri';
-import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, findDeadInternalLinks, findInternalLinkHrefs, validateBuildOutput, validateClaimMarkers, validateOverlayRecordConsistency } from './check-content.mjs';
+import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, findDeadInternalLinks, findInternalLinkHrefs, validateBuildOutput, validateClaimMarkers, validateOverlayRecordConsistency, validatePracticeEvidenceScope } from './check-content.mjs';
 import {
 	filterPublicContent,
 	filterPublicGuides,
@@ -1584,6 +1586,41 @@ test('draft competitions do not inflate the span and foundational scope is exemp
 	} finally {
 		await rm(fixture.root, { recursive: true, force: true });
 	}
+});
+
+// Issue #148 (wave 2, audio pair): gate case for the recurring branch of the
+// evidence-scope reconciliation. The shipped practice-sparse-label-metric-alignment
+// record declares evidence_scope: recurring and its evidence_claim_refs span the
+// two published audio guides (Cornell Birdsong Recognition and RFCx Species Audio
+// Detection); validatePracticeEvidenceScope must accept it against the real
+// records, and the refs must resolve to exactly those two competitions.
+test('wave-2 audio-pair practice passes recurring scope against the real audio guides', async () => {
+	const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+	const parseFrontmatter = async (file, collection) => {
+		const source = await readFile(path.join(repoRoot, file), 'utf8');
+		const match = source.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
+		assert.ok(match, `${file}: missing YAML frontmatter`);
+		return { collection, file, data: parse(match[1]), body: '' };
+	};
+	const practice = await parseFrontmatter('src/content/practices/practice-sparse-label-metric-alignment.md', 'practices');
+	const birdsong = await parseFrontmatter('src/content/competitions/competition-birdsong-recognition.md', 'competitions');
+	const rfcx = await parseFrontmatter('src/content/competitions/competition-rfcx-species-audio-detection.md', 'competitions');
+
+	assert.equal(practice.data.evidence_scope, 'recurring');
+	assert.equal(practice.data.single_case_rationale, undefined);
+	assert.equal(birdsong.data.status, 'published');
+	assert.equal(rfcx.data.status, 'published');
+
+	const owners = new Set(practice.data.evidence_claim_refs.map((reference) => reference.split('#')[0]));
+	assert.deepEqual([...owners].sort(), ['competition-birdsong-recognition', 'competition-rfcx-species-audio-detection']);
+
+	const collections = {
+		competitions: new Map([[birdsong.data.id, birdsong], [rfcx.data.id, rfcx]]),
+		solutions: new Map(),
+	};
+	const errors = [];
+	validatePracticeEvidenceScope(errors, { practices: [practice] }, collections);
+	assert.deepEqual(errors, [], `recurring-scope gate errors: ${errors.join('\n')}`);
 });
 
 test('a solution evidence reference spans its own competition for recurring scope', async () => {

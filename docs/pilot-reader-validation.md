@@ -13,9 +13,10 @@ pnpm check-content
 ASTRO_TELEMETRY_DISABLED=1 pnpm check
 ASTRO_TELEMETRY_DISABLED=1 pnpm build
 CHECK_BUILT_CONTENT=1 pnpm check-content
+node scripts/check-built-routes.mjs
 ```
 
-All commands must pass. The built-content check verifies that draft records are excluded from public routes and discovery cards, catalog guide links resolve to the matching competition identity, and references are valid. Candidate runner code, notebooks and environment files may still be public static assets at anonymous download paths while their records remain drafts. Private inputs and raw execution outputs must stay outside public assets and the built site. If a check finds an issue, fix it and rerun the complete sequence on the new head.
+All commands must pass. The built-content check verifies that draft records are excluded from public routes and discovery cards, catalog guide links resolve to the matching competition identity, and references are valid. Candidate runner code, notebooks and environment files may still be public static assets at anonymous download paths while their records remain drafts. Private inputs and raw execution outputs must stay outside public assets and the built site. The last command, `node scripts/check-built-routes.mjs`, is the browser-free dist audit from the "Browser-free substitute protocol" below: a manual acceptance step run after the build, not a CI gate. It prints a pass/fail table and exits non-zero on any failing row. If a check finds an issue, fix it and rerun the complete sequence on the new head.
 
 ## Local browser acceptance
 
@@ -31,6 +32,23 @@ Serve the built site locally with `pnpm preview`; do not use a hosted preview. C
 
 Record outcomes as pass/fail with page, viewport, and the exact local commit. Fix release-blocking failures and repeat the affected checks. The qwen4-35b-a3b high-effort subagent reviews the exact final PR head; any later commit requires a fresh review.
 
+## Browser-free substitute protocol
+
+Issue #150 adds `scripts/check-built-routes.mjs`, a manual acceptance step that runs after `pnpm build` and is deliberately not wired into CI gates. It audits the built `dist/` statically, prints a pass/fail table mirroring the statically verifiable part of the checklist bullets above, and exits non-zero on any failing row. What it verifies, bullet by bullet:
+
+- Bullet 24 (static part): filter-state persistence wiring. The built catalog page's inline and bundled scripts read `location.search` and construct `URLSearchParams`, i.e., filter state is read from and written to the URL.
+- Bullet 25 (static part): catalog↔guide identity. Every built catalog row carrying a `guide_slug` satisfies `catalogGuideMatchesRecord` against its guide record and has a built route at `dist/competitions/<slug>/index.html`; every publicly publishable guide has a catalog row matching its Meta Kaggle identity.
+- Bullets 26–27 (static part): claim-reference and source-link resolution. Every same-page fragment link, including `claim-reference` links, resolves to an id present on its page (reusing `check-content`'s dead-anchor scan); every internal link, including cross-page fragments, resolves to a built file (reusing `check-content`'s cross-route link-gate helpers, issue #166); every external cited-source link is a well-formed absolute http(s) URL.
+- Bullet 28 (static part): focusable controls. No positive `tabindex` in built HTML or scripts, no interactive ARIA role on a non-native element, and the catalog page keeps native filter controls, noscript fallbacks, and server-rendered guide cards.
+- Bullet 30 (static part): draft exclusion. No route exists in `dist/` for a competition or practice record that is not publicly publishable, and every public record's route exists.
+
+Residual items that still require a real browser session; no equivalence is claimed, and acceptance receipt columns 3–4 stay Pending until a browser session is recorded:
+
+- Visual overflow, clipping, and overlap at 1280×900 and 390×844 CSS pixels (bullet 29) — nothing static substitutes for rendered layout.
+- Keyboard-only focus order through live controls, visible focus, and absence of keyboard traps (the behavioral part of bullet 28).
+- Live search/filter behavior across an actual reload, including the archive fetch, pagination, and popstate restoration (the behavioral part of bullet 24).
+- Opening cited external sources and judging whether the recorded locator is precise enough to find the cited passage (the behavioral part of bullet 26); inaccessible sources are reported as limitations, not as a successful trace.
+
 ## Acceptance receipt
 
 | Commit SHA | Automated checks | Local routes and viewports | Keyboard and evidence trace | qwen4-35b-a3b high-effort exact-head verdict |
@@ -41,4 +59,4 @@ Acceptance column 5 is satisfied only by an exact-head verdict from the named qw
 
 ## Optional learner pilot, separate from release acceptance
 
-[#69's learner-pilot protocol](learner-pilot-protocol.md) prepares 5–10 voluntary sessions with manual artifact checks, setup-failure logging, consent, minimal coded notes outside Git, and a frozen comprehension rubric. It does not replace this local acceptance checklist or add recruitment/human sign-off as a release gate. Its fixture facilitator rehearsal is software/protocol evidence only; no participant findings or learning gains are claimed. Real sessions require separate authorization and the applicable actual-data package. Reconcile the protocol after #64 lands and obtain qwen4-35b-a3b high-effort exact-head review before integration.
+[#69's learner-pilot protocol](learner-pilot-protocol.md) prepares 5–10 voluntary sessions with manual artifact checks, setup-failure logging, consent, minimal coded notes outside Git, and a frozen comprehension rubric. It does not replace this local acceptance checklist or add recruitment/human sign-off as a release gate. Its fixture facilitator rehearsal is software/protocol evidence only; no participant findings or learning gains are claimed. Real sessions require separate authorization and the applicable actual-data package. Reconcile the protocol with the landed #64 contract and obtain qwen4-35b-a3b high-effort exact-head review before integration.

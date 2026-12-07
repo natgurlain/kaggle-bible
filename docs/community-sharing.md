@@ -12,7 +12,7 @@ Task: https://kaggle-bible.vercel.app/contribute/#titanic-report-a-fixture-setup
 
 Live project: https://kaggle-bible.vercel.app/
 
-GitHub project task: https://github.com/natgurlain/kaggle-bible/issues/67 — authorized-data execution remains pending; a fixture report does not complete it.
+GitHub project task: https://github.com/natgurlain/kaggle-bible/issues/67 — closed; its actual-data package is published and verified for one recorded run ([titanic-actual-data](https://kaggle-bible.vercel.app/exercises/#exercise-titanic-actual-data)). The fixture task above keeps its report history; a fixture report does not replace the actual-data receipt.
 
 ## Disaster Tweets: explain the error, not just the score
 
