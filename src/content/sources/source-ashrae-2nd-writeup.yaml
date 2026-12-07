@@ -1,0 +1,63 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ashrae-2nd-writeup
+title: "2nd Place Solution (team cHa0s) — ASHRAE - Great Energy Predictor III"
+url: "https://www.kaggle.com/competitions/ashrae-energy-prediction/writeups/cha0s-2nd-place-solution"
+kind: author-writeup
+authors:
+  - "Anton Isakin (isanton, display name AntonIs)"
+  - "Rohan Rao (rohanrao, display name Vopani)"
+  - "Oleg Knaub (oleg90777)"
+  - "Yangguang Zang (berserker408, display name LIGHT; name per the organizers' paper Table 2)"
+published_at: "2020-01-07"
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy: the
+  discussion URL /discussion/123481 (the rank-2 link in the curated index
+  source-ashrae-discovery-index) redirects to this canonical write-up URL; the
+  render is 19,556 bytes and carries the header "Solution Writeup · 2nd place ·
+  Jan 7, 2020". Opening line: "Our team finished 2nd on private LB (12th on
+  public)." Sections used: Solution Architecture (XGB/LGBM/CB/FFNN diagram);
+  Short version (remove noise "Very important"; very few and basic features for
+  stability; optimize models for each site+meter; ensemble of XGBoost,
+  LightGBM, CatBoost, NeuralNetwork to reduce variance; postprocessing "Very
+  critical"; leak insertion "Sucks, but probably doesn't matter"; approximate
+  final ensemble 30% XGB-bagging + 50% LGBM-bagging + 15% CB-bagging + 5% FFNN
+  for meter 0 and 30/50/20 for meters 1-3); Long version — Pre-Processing (low
+  target values are noise, especially site-0; rows removed after visualizing and
+  writing code for each of the 1449 buildings manually rather than heuristics);
+  Feature Engineering (deliberately few features — "less than 30 features in our
+  best single model", barely any lags — because a robust validation framework
+  was hard to set up; ensemble instead of features for stability across years);
+  Modelling (bagging at site+meter, building+meter, building-type+meter and
+  whole-train levels; per-site models capture site-specific patterns and
+  sidestep timestamp alignment and measurement-scale differences; bagging with
+  different seeds alone did not help much; FFNN only for meter 0, poor for other
+  meters and for site-14); tuning (combination of 4-fold and 5-fold CV on month
+  from training data plus validation on leaked data); Post-Processing (removing
+  low-value training rows inflates the prediction mean; a reducing factor of
+  0.8-0.85 applied to most models; experiments shared in discussion/123528);
+  Ensembling (best single model type XGB, LGBM very close, CB acceptable; all
+  scored 1.04-1.06 on the public LB without leak; per site+meter weighted
+  averages with weights from CV score, LB score, Leak score and intuition);
+  Leak (used primarily for local validation and for inserting into the test
+  data; leaks only from sites 0, 1, 2, 4, 15; leaked data not used as extra
+  training data because core models were at site+meter level); Team (teammates
+  oleg90777, berserker408, isanton); Code ("We will be happy to share our entire
+  code if ASHRAE / Kaggle can confirm if we can. No timeline / commitment on
+  this"); Credits (competitors who scraped data and made it public; Kaggle
+  admins "for making the best out of the leak situation"). Comment thread
+  includes an H2O.ai GrandMaster panel quote attributed to rohanrao about
+  removing one outlier landing 1st place.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the second-place team; authored by the team and
+  signed by all four members. Reports the 2nd-private/12th-public placement
+  (matching the official leaderboard API), a 1.04-1.06 no-leak public-LB range
+  for single model types, the 0.8-0.85 post-processing factor, and a conditional
+  (not delivered) code share. The rendered size differs from the earlier batch-5
+  audit note (7.0 KB) because of proxy rendering settings; this record reflects
+  the 2026-12-07 render.
