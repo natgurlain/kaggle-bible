@@ -32,6 +32,16 @@ Work lands on `main` through short-lived feature branches. Ticket-scoped work ke
 
 The qwen4-35b-a3b review is an independent subagent review step, not a third-party account assignment. The agent may merge only after the exact-head approval and required local/CI checks pass. Content publication follows the same evidence and exact-head review gate in [editorial-workflow.md](editorial-workflow.md); no separate human approval or participant study is required.
 
+## Ticket references: Closes vs Refs
+
+Every PR that delivers ticket work must reference its ticket, and the reference must target an **issue**. Issues and pull requests share numbering, so a mis-targeted reference silently points at unrelated work.
+
+- **Full delivery → `Closes #<issue>`.** The merge closes the issue, and the default-branch state reflects delivery.
+- **Partial delivery → `Refs #<issue>` plus a disposition comment.** The PR stays linked without closing, and a **ticket-state disposition comment** records why the issue stays open: what was delivered, the residual scope, and the follow-up (open PR, sweep, or deferred item). Post it on the issue or on the PR, starting with the marker `Disposition (ticket-state)`.
+- **Refs must target an issue, never a pull request.** If a reference was mis-targeted, record the correction: post a `Disposition (ticket-state)` comment on the PR noting the mis-link and the intended target.
+
+Enforcement: `scripts/check-ticket-links.mjs` (wired into `.github/workflows/content-checks.yml`) fails when a Closes/Refs/Fixes/Resolves reference targets a pull request, or when a merged PR references an issue that is still open without a ticket-state disposition comment on the issue or the PR. Merged PRs with no ticket reference warn only (content PRs from before the convention predate it). The check needs `gh` authentication; without it, it warns and passes. Regression coverage lives in `scripts/ticket-links.test.mjs`.
+
 ## Multi-ticket waves
 
 A larger goal may group several tickets into a wave, but each ticket still lands separately: its own branch, its own pull request against `main`, and its own exact-head review before merge. Run the full content checks and production build on each merge head, and review integration effects across related tickets in the affected PRs. Do not stack unrelated tickets on one branch or hold a wave on an integration branch waiting for a final merge. If scope changes, update the affected tickets and their acceptance criteria before implementing the extra work.
@@ -66,3 +76,17 @@ Each reviewed PR should make these items easy to find:
 - Any known limitation, unknown evidence, or follow-up issue.
 
 Receipts recorded before this amendment keep their historical deviation strings (`policy-named Claude Sonnet unavailable`) as history and are not rewritten.
+
+## Review-disposition audit
+
+`scripts/audit-review-dispositions.mjs` is a **manual audit step, not a CI gate**. On demand it lists every merged PR (`gh pr list --state merged --limit 200`), fetches each PR's comments and head SHA via the gh API, parses the review-disposition comments, and classifies each PR:
+
+- **(a) exact-head** — a recorded `APPROVE at exact head <sha>` (or `APPROVE at <sha>`) matches the merged `headRefOid`.
+- **(b) post-approve** — a comment records a disposition for a mechanical commit made after the APPROVE head (mechanical rebase, publish flip, record commit, hotfix).
+- **(c) FLAGGED** — no parseable review disposition.
+
+```bash
+node scripts/audit-review-dispositions.mjs
+```
+
+The script prints a table (PR number, title, head sha, verdict class, reviewed sha) and exits non-zero when any PR is FLAGGED. That exit code is a signal for the manual audit, never a merge blocker: PRs merged before the disposition convention carry no current-format record and are expected to be FLAGGED. Bot comments are ignored, and an exact-head match always wins over a post-APPROVE signal. The parser is covered by the fixture test in `scripts/audit-review-dispositions.test.mjs` (canned gh-API-shaped comments), which runs under `pnpm test:content`.
