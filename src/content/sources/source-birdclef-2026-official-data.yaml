@@ -1,0 +1,41 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdclef-2026-official-data
+title: "BirdCLEF+ 2026 — official data page"
+url: "https://www.kaggle.com/competitions/birdclef-2026/data"
+kind: official-competition
+authors:
+  - "Cornell Lab of Ornithology (via Kaggle)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  5,599 bytes, full render). Task statement: identify which species (birds,
+  amphibians, mammals, reptiles, insects) are calling in recordings made in the
+  Brazilian Pantanal. Files section: train_audio (short individual-animal
+  recordings from xeno-canto.org and iNaturalist contributors, resampled to
+  32 kHz, ogg format); test_soundscapes (hidden test set populated at scoring
+  time with approximately 600 one-minute ogg recordings, 32 kHz, named
+  BC2026_Test_<fileID>_<site>_<date>_<time>.ogg); train_soundscapes (additional
+  audio from roughly the same recording locations, some labeled by expert
+  annotators via train_soundscapes_labels.csv with filename/start/end columns
+  and a semicolon-separated primary_label per 5-second segment); train.csv
+  metadata (primary_label eBird/iNaturalist codes, secondary_labels,
+  latitude/longitude, author, rating 1-5, collection XC/iNat);
+  sample_submission.csv (row_id = [soundscape_filename]_[end_time]; 234 species
+  ID columns); taxonomy.csv (234 rows = the 234 submission class columns across
+  Aves, Amphibia, Mammalia, Insecta, Reptilia; most insect species occur as
+  sonotypes); recording_location.txt (Pantanal, Brazil). The page also states
+  that some species with hidden-test occurrences might only have training
+  samples in the labeled portion of train_soundscapes, that not all
+  train_soundscapes species occur in the test data, and that recording dates
+  and times do not overlap between train_soundscapes and the hidden test.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The data page rendered fully on 2026-12-07 and is the registered source for
+  the task framing, the data inventory, the labeled-soundscape structure and
+  the 234-class submission format. Competition data license is CC BY-NC-SA 4.0
+  per the competition API; no data files were downloaded for this record.

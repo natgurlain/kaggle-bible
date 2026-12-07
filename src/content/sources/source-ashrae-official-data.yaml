@@ -1,0 +1,44 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ashrae-official-data
+title: "ASHRAE - Great Energy Predictor III — official Data tab"
+url: "https://www.kaggle.com/competitions/ashrae-energy-prediction/data"
+kind: official-competition
+authors:
+  - "Kaggle / ASHRAE (competition host: ASHRAE, slug ashraecertified)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  6,564-byte markdown render). Sections used: Dataset Description (counterfactual
+  models across four energy types from historic usage rates and observed
+  weather; three years of hourly meter readings from over one thousand
+  buildings at several different sites around the world), file descriptions
+  (train.csv with building_id, meter codes {0: electricity, 1: chilledwater,
+  2: steam, 3: hotwater} and the note that not every building has all meter
+  types, meter_reading as real data with measurement error, and the UPDATE that
+  site 0 electric meter readings are in kBTU per discussion/119261;
+  building_meta.csv with site_id, building_id, primary_use, square_feet,
+  year_built, floor_count; weather_train/weather_test.csv columns site_id,
+  air_temperature, cloud_coverage, dew_temperature, precip_depth_1_hr,
+  sea_level_pressure, wind_direction, wind_speed; test.csv as row-order-only
+  with row_id, building_id, meter, timestamp; sample_submission.csv with the
+  four-decimal truncation recommendation and the note that gaps in meter
+  readings exist in both train and test and that test gaps are not revealed or
+  scored), Files summary (6 files, 2.61 GB, csv), License ("Subject to
+  Competition Rules"), and the Data Explorer file list (building_metadata.csv,
+  sample_submission.csv, test.csv, train.csv, weather_test.csv,
+  weather_train.csv). The file viewer is gated behind rule acceptance
+  ("To see this data you need to agree to the competition rules"); no dataset
+  files were downloaded or analyzed for this evidence map. The description
+  section names the building metadata file "building_meta.csv" while the file
+  list renders it as "building_metadata.csv"; both spellings are recorded as
+  they appear.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official data-description source. The Data tab wording does not define the
+  public/private split percentages; the leaderboard page and API carry those
+  (source-ashrae-official-leaderboard). Dataset files were not downloaded.

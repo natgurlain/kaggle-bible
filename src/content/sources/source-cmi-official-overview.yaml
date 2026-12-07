@@ -1,0 +1,40 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-official-overview
+title: "Child Mind Institute - Detect Sleep States — official overview"
+url: "https://www.kaggle.com/competitions/child-mind-institute-detect-sleep-states/overview"
+kind: official-competition
+authors:
+  - "Child Mind Institute (host); citation lists Nathalia Esper, Maggie Demkin, Ryan Hoolbrok, Yuki Kotani, Larissa Hunt, Andrew Leroux, Vincent van Hees, Vadim Zipunnikov, Kathleen Merikangas, Michael Milham, Alexandre Franco, Gregory Kiar"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Rendered via the r.jina.ai proxy on 2026-12-07 (HTTP 200, 14,459 bytes,
+  single attempt; FULL render). Sections used: Goal of the Competition (detect
+  sleep onset and wake from wrist-worn accelerometer data); Context (sleep logs
+  as gold standard, heuristic software limits); Evaluation (submissions
+  evaluated on the average precision of detected events, averaged over
+  timestamp error tolerance thresholds 1, 3, 5, 7.5, 10, 12.5, 15, 20, 25, 30
+  minutes — equivalently 12, 36, 60, 90, 120, 150, 180, 240, 300, 360 steps —
+  then averaged over event classes; assignment matches each ground-truth to the
+  highest-confidence unmatched prediction within tolerance; three-step
+  Assignment/Scoring/Reduction); Submission File (row_id, series_id, step,
+  event, score with events onset/wakeup; no submission-side restrictions
+  beyond the format); Timeline (Sep 5, 2023 start; Nov 28, 2023 entry and team
+  merger deadline; Dec 5, 2023 final submission deadline); Prizes ($15,000 /
+  $10,000 / $8,000 / $7,000 / $5,000 / $5,000); Code Requirements (notebook-only
+  submissions, CPU/GPU runtime <= 9 hours, internet disabled, freely and
+  publicly available external data allowed, submission.csv filename);
+  Acknowledgments (Healthy Brain Network data); Participation (12,912 entrants,
+  2,436 participants, 1,877 teams, 38,329 submissions); tags Health, Time
+  Series Analysis, Multiclass Classification, Custom Metric.
+access_status: accessible
+content_reviewed: true
+license: "Data license CC BY-NC-SA 4.0 (per rules page and competition API); page itself shows no license line"
+notes: >-
+  Primary official page for the task, metric, submission format, timeline, and
+  prizes. The Evaluation subsection rendered fully in this fetch (unlike the
+  intermittent render gaps recorded for other competitions); the metric name
+  "Event Detection AP" is corroborated by the competition API and the metric
+  notebook. The page displays a "Late Submission" badge and "3 years ago".

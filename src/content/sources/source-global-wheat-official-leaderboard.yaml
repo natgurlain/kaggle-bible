@@ -1,0 +1,34 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-official-leaderboard
+title: "Global Wheat Detection — rendered leaderboard page"
+url: "https://www.kaggle.com/competitions/global-wheat-detection/leaderboard"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  7,038 bytes, first attempt). RENDER GAP: the render shows ranks 3-49 only
+  (42 rows); ranks 1, 2, 5, 13 and 34 are absent — including the rank-1 (DungNB)
+  and rank-2 (OverFeat) entries and the rank-5 (tereka) entry whose write-ups
+  anchor this record. Verification (programmatic, 2026-12-07): every rendered
+  row's score and team name matches the leaderboard API's private entry exactly
+  (ranks 3 Javu 0.6839, 4 Gultekin Gunduz 0.6800, 6 EFF Charge! 0.6768,
+  7 Triticum aestivum 0.6756, 8 AVIK DAS 0.6746, 9 katz-kashani-amir 0.6741,
+  10 Dami 0.6735, ... 49 4wheaters 0.6595). The render also exposes write-up
+  links for rank 9 (katz-kashani-amir-update-the-9th-place-solution-wi),
+  rank 30 (alexander-soare-30th-place-solution-weird-tta-tric) and
+  rank 42 (bker-team-42nd-place-solution); the rank-30 and rank-42 write-ups
+  were not fetched and remain leads. The top-5 standings anchor on the
+  leaderboard API source, not this render.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Rendered standings corroborate the leaderboard API for every present rank but
+  omit ranks 1, 2, 5, 13 and 34; the missing rows are recorded as a render gap
+  and were not resolved by re-fetch at authoring time. Same intermittent
+  render-gap pattern as the SIIM-ACR leaderboard observed on 2026-12-06.

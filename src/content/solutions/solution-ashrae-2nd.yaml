@@ -1,0 +1,254 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
+schema_version: 1
+id: solution-ashrae-2nd
+status: published
+title: "Second-place ASHRAE solution - team cHa0s: manual noise removal, few-feature site+meter boosting bags, and mean-correcting post-processing"
+summary: >-
+  Team cHa0s (Anton Isakin, Rohan Rao, Oleg Knaub, Yangguang Zang) manually
+  inspected and cleaned noise rows for all 1,449 buildings, kept features minimal
+  (under 30 in the best single model, barely any lags), bagged XGBoost, LightGBM
+  and CatBoost models at site+meter, building+meter, building-type+meter and
+  whole-train levels, added a feed-forward neural network only for meter 0, tuned
+  with 4-fold and 5-fold month CV plus leaked-data validation, and applied a
+  mean-reducing post-processing factor (0.8-0.85 for most models) because the
+  noise removal inflated the prediction mean. Leaked public meter data was used
+  for validation and test insertion (sites 0, 1, 2, 4, 15 only) but not as extra
+  training data. Official final private leaderboard row: rank 2, RMSLE 1.232
+  (author-reported 12th on public; single model types scored 1.04-1.06 on the
+  public LB without leak). Code was offered conditionally on ASHRAE/Kaggle
+  confirmation and no repository was delivered in the reviewed sources.
+reviewed_by: review-ashrae-207 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
+competition_id: competition-ashrae-energy-prediction
+team: "cHa0s"
+authors:
+  - "Anton Isakin (isanton)"
+  - "Rohan Rao (rohanrao)"
+  - "Oleg Knaub (oleg90777)"
+  - "Yangguang Zang (berserker408)"
+source_ids:
+  - source-ashrae-2nd-writeup
+  - source-ashrae-2nd-postproc-thread
+  - source-ashrae-official-leaderboard
+  - source-ashrae-organizers-paper
+rank:
+  value: 2
+  basis: official-final-private
+  source_id: source-ashrae-official-leaderboard
+scores:
+  - metric_id: rmsle
+    value: 1.232
+    split: private-lb
+    configuration: "Official final private leaderboard row for cHa0s (rank 2, gold medal); the leaderboard is verified final. The write-up reports the placement ('2nd on private LB') without printing the value."
+    fold_summary: null
+    claim_id: rank-01
+validation:
+  strategy: custom
+  details: >-
+    The write-up states tuning used "a combination of 4-fold and 5-fold CV on
+    month from training data as well as validation on leaked data". The month
+    grouping and the leak-based validation channel are both documented, but no
+    fold boundaries, numeric CV scores, or a description of how CV related to the
+    leaderboard splits are reported. The post-processing factor was validated on
+    leaked data and the public LB (per the write-up and the companion thread's
+    controlled illustrations).
+  source_ids:
+    - source-ashrae-2nd-writeup
+techniques:
+  - gradient-boosting
+  - dense-neural-network
+  - blending
+resources:
+  - id: final-pipeline
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    The write-up offers to share the entire code "if ASHRAE / Kaggle can confirm
+    if we can. No timeline / commitment on this", and no repository link appears
+    in the reviewed sources. The base XGB/LGBM setup credited to oleg90777
+    ("which scores 1.04 on LB without leak") is referenced by description only;
+    no code URL was registered for it. Nothing was executed, so no reproduction
+    receipt exists.
+claims:
+  - id: approach-01
+    statement: >-
+      The team removed low-value noise rows from training data after manual
+      visual inspection and coding for each of the 1,449 buildings, deliberately
+      kept features minimal (under 30 in the best single model, barely any lags
+      or complex features), bagged XGBoost, LightGBM and CatBoost models at
+      site+meter, building+meter, building-type+meter and whole-train levels, and
+      applied post-processing as a critical final step.
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-2nd-writeup
+        locator: "Short version; Long version (Pre-Processing; Feature Engineering; Modelling; Post-Processing)"
+        support_summary: "The write-up describes the manual per-building noise removal, the few-feature stability decision, the multi-level bagging, and the post-processing emphasis."
+      - source_id: source-ashrae-organizers-paper
+        locator: "Table 2 row 2 (Preprocess: 'Visual analytics and manual inspection'); section 7.1.1"
+        support_summary: "The organizers' paper summarizes the second-place preprocessing as visual analytics and manual inspection and highlights it in the lessons discussion."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "The team's account of their own solution; the write-up notes the manual cleaning was the most time-consuming task."
+    limitations: "No isolated ablation of cleaning, feature minimalism, or bagging levels is reported."
+  - id: rank-01
+    statement: "The official final private leaderboard places cHa0s at rank 2 with RMSLE 1.232; the write-up's '2nd on private LB' matches, and the leaderboard is verified final."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-official-leaderboard
+        locator: "GetLeaderboard private row 2 (teamId 3818780, cHa0s [rohanrao, isanton, berserker408, oleg90777], displayScore 1.232, GOLD); page render Prize Winners row 2"
+        support_summary: "The Kaggle API private leaderboard and the rendered final-standings page both show cHa0s at rank 2 with 1.232."
+      - source_id: source-ashrae-2nd-writeup
+        locator: "Opening line"
+        support_summary: "The write-up opens 'Our team finished 2nd on private LB (12th on public).'"
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Official final private ranking of the closed competition, accessed 2026-12-07; author-reported placement agrees."
+    limitations: "The write-up does not print the 1.232 value; the score entry is sourced from the official leaderboard."
+  - id: public-placement-01
+    statement: "The write-up reports the team finished 12th on the public leaderboard; the Kaggle API public row for team cHa0s shows public rank 12 (displayScore 0.937). A companion thread by team member oleg90777 says '2nd place in private (14th. Public, without leak site-4)', a qualified variant recorded without reconciliation."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-2nd-writeup
+        locator: "Opening line"
+        support_summary: "The write-up states 12th on public."
+      - source_id: source-ashrae-official-leaderboard
+        locator: "GetLeaderboard public row for teamId 3818780 (rank 12, displayScore 0.937)"
+        support_summary: "The API public leaderboard shows the team at public rank 12 with 0.937."
+      - source_id: source-ashrae-2nd-postproc-thread
+        locator: "Post body parenthetical"
+        support_summary: "oleg90777's thread says the strategy enabled 2nd place in private and '14th. Public, without leak site-4'."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Public-split placements as reported by the team and the API; the public leaderboard is not the final ranking metric."
+    limitations: "The thread's 14th figure is qualified ('without leak site-4') and differs from both the write-up's 12th and the API's rank 12; the difference is retained, not resolved."
+  - id: noise-removal-01
+    statement: "Low target values were treated as noise (discussed repeatedly in the forums, specifically for site-0); removing these rows from training gave a good score boost, done by manually visualizing and writing removal code for each of the 1,449 buildings rather than using heuristics because of edge cases."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-2nd-writeup
+        locator: "Long version; Pre-Processing"
+        support_summary: "The write-up describes the noise-as-low-values view, the per-building manual removal across 1,449 buildings, and the rejection of heuristics due to edge cases."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported preprocessing; the organizers' paper's lessons section independently credits the manual approach ('second-place solution described how they ended up manually doing this process through visualization for all meters')."
+    limitations: "No count of removed rows, no before/after score, and no isolation statement is reported."
+  - id: minimal-features-01
+    statement: "The team deliberately avoided heavy feature engineering (under 30 features in the best single model, barely any lags) because the dataset size and the difficulty of a robust validation framework made complex features risky for extrapolation; they chose broad model ensembling for stability across years instead."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-2nd-writeup
+        locator: "Long version; Feature Engineering"
+        support_summary: "The write-up states the feature count, the lag avoidance, and the reasoning (tricky to build good features without reliable validation; ensemble for stability)."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported design decision; the organizers' paper Table 2 lists 35 features for this team, a figure recorded alongside the write-up's '<30 in the best single model' without reconciliation."
+    limitations: "No comparison of feature-rich versus feature-lean configurations is reported."
+  - id: site-meter-models-01
+    statement: "Separate models per site+meter (also building+meter and building-type+meter bags) let each site be fitted with its own parameter set, capturing site-specific patterns and automatically sidestepping timestamp-alignment and measurement-scale differences across sites; bagging with different seeds alone did not help much."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-2nd-writeup
+        locator: "Long version; Modelling"
+        support_summary: "The write-up describes the multi-level bagging, the per-site fitting rationale, and the limited value of seed-only bagging."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported modeling design."
+    limitations: "No per-level score comparison is reported; 'didn't help much' is qualitative."
+  - id: ffnn-01
+    statement: "A feed-forward neural network was used only for meter 0 (different architecture per site); it gave very poor results for the other meters and was very poor for site-14, so it did not add ensemble value there."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-2nd-writeup
+        locator: "Short version; Long version; Modelling"
+        support_summary: "The write-up restricts FFNN to meter 0 and reports poor results for other meters and site-14."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported model-scope decision."
+    limitations: "No NN scores or architecture details are reported."
+  - id: postproc-01
+    statement: "Because removing low-value training rows inflates the prediction mean, the team multiplied test predictions by a reducing factor, settling on 0.8-0.85 for most models; the companion thread illustrates the mechanism on building 1000/meter 0 (clean building: cv 0.15, lb 0.11, any post-processing factor worsens LB; synthetic outlier: cv 1.16, lb 1.255 improved to 1.23 at factor 0.94; outlier removed from train: cv 0.17, lb 1.19 improved to 1.14 at factor 0.92)."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-2nd-writeup
+        locator: "Long version; Post-Processing"
+        support_summary: "The write-up explains the mean-inflation mechanism and the 0.8-0.85 factor range."
+      - source_id: source-ashrae-2nd-postproc-thread
+        locator: "Post body controlled illustrations"
+        support_summary: "oleg90777's thread gives the three synthetic illustrations with cv/lb numbers and the factor values 0.94 and 0.92."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported post-processing design and small synthetic illustrations; the thread numbers are illustrations on one building/scenario, not the final pipeline's measured effect."
+    limitations: "The thread's 0.92/0.94 factors differ from the write-up's 0.8-0.85 final range; both are recorded. No isolated before/after score for the final factor choice is reported."
+  - id: leak-usage-01
+    statement: "The team used leaked public meter data primarily for local validation and for inserting into the test data, restricted to sites 0, 1, 2, 4 and 15, and did not use leaked data as additional training data because their core models were at site+meter level."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-2nd-writeup
+        locator: "Leak section"
+        support_summary: "The write-up lists the leak uses, the site restriction, and the reason for not adding leak rows to training."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported leak handling; the organizers' paper records the broader episode (public data discovered and shared openly; one previously non-public site removed from the private test)."
+    limitations: "No quantification of the leak's contribution to the final score; 'probably doesn't matter' (short version) is the author's own hedge about leak insertion."
+  - id: single-model-range-01
+    statement: "All single model types (XGBoost best, LightGBM very close, CatBoost acceptable) scored in the 1.04-1.06 range on the public leaderboard without leak; the team's solution was built heavily on oleg90777's base XGB/LGBM setup, which the write-up says scores 1.04 on LB without leak."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-2nd-writeup
+        locator: "Short version (base setup credit); Long version; Ensembling"
+        support_summary: "The write-up credits oleg90777's base setup scoring 1.04 without leak and reports the 1.04-1.06 single-model-type public range."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported public-split figures without leak; a range, not a single submission score."
+    limitations: "No-leak public figures are not directly comparable to the leak-influenced public leaderboard rows; the range's exact per-model assignment is not given."
+  - id: code-status-01
+    statement: "The team offered to share their entire code conditional on ASHRAE/Kaggle confirmation, with no timeline or commitment, and no repository appears in the reviewed sources."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-2nd-writeup
+        locator: "Code section"
+        support_summary: "The write-up states the conditional code offer and the absence of a commitment."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Status as of the 2026-12-07 inspection of the write-up; no later code release was located in this audit."
+    limitations: "Absence of a repository in the reviewed sources does not establish that no code exists elsewhere."
+  - id: unsuccessful-prophet-01
+    statement: "In the companion thread, team member rohanrao reports trying time-series models including a Prophet kernel and dropping the approach completely because performance 'was not even close to boosting methods and didn't add any value whatsoever', concluding the dataset is very suitable for boosting models."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-2nd-postproc-thread
+        locator: "Comment thread; rohanrao reply (badge '2nd in this Competition')"
+        support_summary: "rohanrao states the Prophet/time-series exploration was abandoned and boosting dominated."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Comment-thread remark by a team member, not part of the main write-up body; no numbers reported."
+    limitations: "The Prophet kernel itself ('ASHRAE Prophet's Prophecy') was not separately inspected; the comparison is qualitative."
+unsuccessful_attempts:
+  - description: "Time-series/Prophet modeling was explored and dropped completely as far from boosting performance as the team observed; the approach added no value."
+    claim_id: unsuccessful-prophet-01
+    conditions: "Team member's comment-thread remark; qualitative, no scores."
+  - description: "Bagging with different seeds alone did not help much; the team needed multi-level bagging across site/building/building-type groupings instead."
+    claim_id: site-meter-models-01
+    conditions: "Author-reported qualitative observation inside the modelling description."
+  - description: "The feed-forward neural network gave very poor results for meters other than 0 and for site-14, so it was restricted to meter 0."
+    claim_id: ffnn-01
+    conditions: "Author-reported model-scope decision; no NN scores reported."
+transfer_limits:
+  - "Manual per-building cleaning across 1,449 buildings was the team's stated time-consuming choice; it is not a scalable recipe and the organizers' lessons section frames it as domain understanding that resists automation."
+  - "The 0.8-0.85 post-processing factor is tied to the mean inflation caused by this team's noise removal; applying the factor without the same cleaning would be unjustified (the thread's clean-building case shows post-processing worsening LB)."
+  - "Leak-based validation and test insertion depend on external scraped data existing for specific sites; they do not transfer to competitions without such public data."
+  - "No hardware, runtime, or compute figures are reported, so the solution sets no cost bound for readers."

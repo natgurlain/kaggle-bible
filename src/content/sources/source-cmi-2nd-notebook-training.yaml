@@ -1,0 +1,29 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-2nd-notebook-training
+title: "kmat2019/cmisleep-training-sample-2ndplace-kmat — second-place training sample notebook"
+url: "https://www.kaggle.com/code/kmat2019/cmisleep-training-sample-2ndplace-kmat"
+kind: code
+authors:
+  - "K_mat (Kaggle: kmat2019)"
+published_at: "2023-12-13"
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Rendered via the r.jina.ai proxy on 2026-12-07 (HTTP 200, 3,108 bytes —
+  notebook metadata render; code cells not rendered). Metadata used: title
+  "CMISleep_training_sample_2ndplace_Kmat"; published 2023-12-13T15:10:54Z;
+  runtime 2h 11m 54s on GPU P100; log "7913.8 second run - successful"; license
+  Apache 2.0; inputs: the competition and dataset CMISleep_2ndplace_kmat; 466
+  output files; 2,116 views; silver-medal badge; table of contents:
+  "1. Prepare dataset for training", "2. Train 1DCNN", "3. Train lightGBM (2nd
+  stage and 3rd stage)". Linked from the second-place write-up as the training
+  step; the title and the write-up's framing mark it a training sample.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0 (per rendered notebook metadata)"
+notes: >-
+  Notebook metadata only; code cells and outputs were not inspected and the
+  notebook was not executed. The rendered runtime (2h 11m 54s, GPU P100) is
+  for this sample notebook and does not establish the cost of the full
+  2-model x 10-prediction pipeline described in the write-up.

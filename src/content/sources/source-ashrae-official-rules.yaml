@@ -1,0 +1,43 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ashrae-official-rules
+title: "ASHRAE - Great Energy Predictor III — official Rules page"
+url: "https://www.kaggle.com/competitions/ashrae-energy-prediction/rules"
+kind: official-competition
+authors:
+  - "Kaggle / ASHRAE (competition host: ASHRAE, slug ashraecertified)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  38,982-byte markdown render). Sections used: One account per participant;
+  Use of Automated Machine Learning Tools (AMLT permitted in the creation of
+  submissions, AMLT Teams not eligible to win prizes); No private sharing
+  outside teams; Team Mergers; Team Limits (maximum team size 5); Submission
+  Limits (maximum 2 entries per day; up to 2 final submissions for judging);
+  Competition Timeline (start Oct 15 2019; merger and entry deadlines Dec 12
+  2019 11:59 PM UTC; end/final-submission deadline Dec 19 2019 11:59 PM UTC);
+  Competition-Specific Terms (sponsor American Society of Heating,
+  Refrigerating and Air-Conditioning Engineers; TOTAL PRIZES AVAILABLE $25,000
+  split $10,000/$7,000/$5,000/$2,000/$1,000; WINNER LICENSE TYPE Open-Source;
+  DATA ACCESS AND USE "Competition Use, Non-Commercial Purposes & Academic
+  Research, Commercial Purposes"); Competition-Specific Rules sections 1
+  (Winner License — open-source licensing of winning submissions) and 2 (AMLT
+  declaration form, benchmark marking, prize ineligibility, no team merger for
+  AMLT Teams); General Rules excerpts (Competition Data contains private and
+  public test sets whose membership is not disclosed; External Data must be
+  available to all participants at no cost and posted to the official forum
+  before the entry deadline; potential winners determined solely by private
+  leaderboard ranking; submissions may not use hand labeling or human
+  prediction of validation/test records).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official rules source for participation limits, prize structure, winner
+  license, external-data conditions, and the private-leaderboard determination
+  rule. The External Data clause is the rules basis under which participants
+  could legitimately post scraped public meter data to the forum; the rules
+  page itself does not describe the leak episode. These are historical contest
+  terms, not current legal advice.

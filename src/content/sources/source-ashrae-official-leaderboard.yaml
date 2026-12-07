@@ -1,0 +1,42 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ashrae-official-leaderboard
+title: "ASHRAE - Great Energy Predictor III — official final leaderboard (page render + Kaggle API)"
+url: "https://www.kaggle.com/competitions/ashrae-energy-prediction/leaderboard"
+kind: official-competition
+authors:
+  - "Kaggle / ASHRAE (competition host: ASHRAE, slug ashraecertified)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 two ways. (1) Page render through the r.jina.ai
+  proxy (HTTP 200, 15,007-byte markdown): the Leaderboard tab states "The
+  private leaderboard is calculated with approximately 51% of the test data",
+  "This competition has completed. This leaderboard reflects the final
+  standings", and a Prize Winners table whose top rows are 1 Isamu & Matt
+  (mmotoki, yamsam) 1.231 with a description link to the 1st-place write-up,
+  2 cHa0s (rohanrao, isanton, berserker408, oleg90777) 1.232 with a description
+  link to the 2nd-place write-up, and 3 eagle4 (chabir) 1.234. (2) Kaggle API
+  on 2026-12-07: competitions.LeaderboardService/GetLeaderboard?competitionId=9994
+  returned 3,592 private rows and the public rows plus team metadata;
+  competitions.CompetitionService/GetCompetition?competitionId=9994 returned
+  leaderboardPercentage 49, finalLeaderboardHasBeenVerified true,
+  showPrivateLeaderboard true, and scoreTruncationNumDecimals 3. Private-top-5
+  from the API: 1 Isamu & Matt 1.231, 2 cHa0s 1.232, 3 eagle4 1.234, 4
+  不用leakage上分太难了 (firstbloody) 1.235, 5 mma (minoru, tassan, yuyuta)
+  1.237. Public-top rows from the API: 1 Hiroyuki Namba 0.931, 2 Btbpanda
+  0.932, 3 HGNBS 0.932, 4 oxiao 0.933, 5 Manuel Campos 0.934. The private-top-5
+  teams hold public ranks 14, 12, 48, 44 and 23 respectively.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official final-standings source; the private leaderboard is the verified
+  final ranking (GetCompetition finalLeaderboardHasBeenVerified true and the
+  page's completed-standings notice). Public and private scores are not
+  comparable across the two splits. The API team counts (3,614 teams, 4,342
+  competitors, 39,402 submissions at access time) differ slightly from the
+  organizers' paper figures (3,614 teams, 4,370 participants, 39,403
+  predictions) and from the checked-in inventory snapshot (3,591 teams); each
+  is recorded with its own access context and not reconciled here.

@@ -1,0 +1,40 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-3rd-discussion
+title: "Third-place solution discussion (discussion/179055) — Global Wheat Detection — topic deleted"
+url: "https://www.kaggle.com/c/global-wheat-detection/discussion/179055"
+kind: author-writeup
+authors:
+  - "Javu (rank-3 team; authorship of the deleted topic not verifiable at access time)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  2,493 bytes, first attempt). ACCESS STATE: the topic renders as "Deleted
+  Topic — This topic has been deleted."; the third-place solution content
+  itself is unavailable, so content_reviewed is false and no solution claim in
+  this record set rests on the deleted post. The surviving comment thread was
+  inspected and is recorded here as community context only: OrKatz (9th) reports
+  "I think it's another Kaggle bug (kaggle did not re-ran your submissions). BTW,
+  I re-ran your notebook and the score is lower (0.6266)"; See-- (317th) asks
+  how to run it because the weights are not public — "../input/
+  globalwheatdetectionprivate/global-wheat-yolo3-darknet53.params is missing
+  for me" (implying a YOLOv3-darknet53 weight dependency and a private
+  weights dataset); JT-karl (691st) observes that "the 3rd-ranked version is
+  actually the exact same code as the public kernel you've copied at first,
+  with a couple of additional pseudo-labeling epochs" and asks the author to
+  elaborate; HEEEEE (1014th) asks about pseudo-label training hyperparameters.
+  These comments are author-reported community observations, not organizer
+  statements, and were not independently verified. The farid discovery index
+  lists this discussion as the rank-3 solution lead; the leaderboard API carries
+  no write-up URL for the rank-3 team (Javu).
+access_status: unavailable
+content_reviewed: false
+license: null
+notes: >-
+  Registered as an access gap: the primary third-place source is deleted, so the
+  guide records the rank-3 standings from the leaderboard API only and lists the
+  deleted topic among the known gaps. The comment thread's reproduction-related
+  observations (non-public weights, a reported re-run score of 0.6266) are kept
+  as context, not as evidence of the third-place system.

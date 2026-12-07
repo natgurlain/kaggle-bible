@@ -1,0 +1,56 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-2nd-writeup
+title: "2nd Place Solution — Child Mind Institute Detect Sleep States (K_mat)"
+url: "https://www.kaggle.com/c/child-mind-institute-detect-sleep-states/discussion/459627"
+kind: author-writeup
+authors:
+  - "K_mat (Kaggle: kmat2019)"
+published_at: "2023-12-16"
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Rendered via the r.jina.ai proxy on 2026-12-07 (HTTP 200, 19,707 bytes, single
+  attempt; FULL render including all 25 comments). The rendered chrome shows
+  "Solution Writeup · 2nd place · Dec 16, 2023" and author K_mat (kmat2019);
+  the discussion URL resolves to the canonical write-up page
+  /competitions/child-mind-institute-detect-sleep-states/writeups/
+  k-mat-2nd-place-solution. Sections used: Overview (First Stage: preprocess
+  and feature engineering, event detection and sleep/awake classification by
+  1D CNN U-NET, peak-detection post-processing; Second Stage: ML rescoring with
+  LGBM considering the at-most-2-events-per-day limitation; Third Stage:
+  shifting base-prediction steps to add events, scored by LGBM; Ensemble:
+  averaging plus WBF-like combination of 2 models); 2nd Stage concept (the NN
+  cannot encode the at-most-two-events/day limitation — the 0.20 third candidate
+  vs 0.19 first candidate example — and NNs are weak on meta and long-term
+  cyclic features); Ablation Study (marked "not yet"; CV scores 1st stage
+  0.826, add 2nd stage 0.832, add third stage 0.842, add model ensemble 0.844
+  "baseline. final submit"); Ensemble mechanics (2 CNN models, averaging 10 =
+  5-fold x 2-seed predictions per model, WBF-like ensemble, then 3rd stage);
+  Inference notebook link kmat2019/cmi-sleep-2ndplace; Training notebook link
+  kmat2019/cmisleep-training-sample-2ndplace-kmat; comments (author answers:
+  binary mask input for device-removal/nan periods, cyclical time-of-day
+  representation, sleep/awake mask preferred as an easier-to-learn subtask
+  than sparse event labels, small per-event loss weights, peak detection over
+  all predictions then onset/wakeup separation, nights split approx. 2pm, L2
+  score-sum features, L2 TopN accuracy > 0.5 target with 0.3/0.7 variants
+  averaged in the final submission, L3 offsets -16/-8/-4/-2/+2/+4/+8/+16
+  minutes with score-improvement labelling, all training events kept because
+  removal "didn't affect the score so much", low-score 60-minute and 1-day
+  offset predictions added to cope with annotation errors, Chris Deotte's
+  post-processing tested but "couldn't make it work for my model" with +0.006
+  CV from the 2nd stage vs the author's former post-processing, and the
+  15-minute label pattern handled only via offset predictions; commenter
+  observations: Fnoa (3rd) "we tried to do it but we didnt make it work" for
+  the LGB second stage; Rob Mulla (7th) on the 15-minute pattern in the
+  labels with no success; Chris Deotte (11th) on 30 predictions per night).
+  A commenter's question about a 20-hour vs 24-hour window has no rendered
+  author answer.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary first-hand account of the second-place (public-leaderboard-winner)
+  pipeline, including a substantive comment thread with author clarifications.
+  The write-up does not state public or private leaderboard scores; those come
+  from source-cmi-leaderboard-api and source-cmi-2nd-notebook-inference.

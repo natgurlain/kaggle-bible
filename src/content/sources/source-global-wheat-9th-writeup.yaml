@@ -1,0 +1,85 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-9th-writeup
+title: "Update: the 9th place solution with code — Global Wheat Detection (katz-kashani-amir: Miras Amir, Or Katz, Shlomo Kashani)"
+url: "https://www.kaggle.com/competitions/global-wheat-detection/writeups/katz-kashani-amir-update-the-9th-place-solution-wi"
+kind: author-writeup
+authors:
+  - "Miras Amir, Or Katz, Shlomo Kashani (Kaggle team: katz-kashani-amir)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy via the
+  farid/leaderboard-API discussion link https://www.kaggle.com/c/global-wheat-
+  detection/discussion/172569 (HTTP 200, 11,224 bytes, first attempt); the proxy
+  reports the Final URL as this write-up URL, matching the leaderboard API's
+  solutionWriteUpUrl for the rank-9 private team. RENDER GAP: the render ends
+  after the original post — no author block, no citation block and no comment
+  thread rendered at authoring time, so published_at is recorded as null.
+  Authorship bases: the post states it was "jointly written by the winning team"
+  (context note: the authors congratulate the winners), names colleagues @orkatz2
+  (Or Katz) and @solomonk (Shlomo Kashani), and links training code
+  github.com/amirassov/kaggle-global-wheat-detection whose README names the same
+  three team members (source-global-wheat-9th-code); the leaderboard API names
+  the rank-9 team members Miras Amir, OrKatz and QuantScientist. Sections used:
+  MMDetection basis and the model zoo evaluated (GFocal, ATSS, UniverseNet,
+  DetectorRS, SOLO-v2) with the observation that COCO mAP does not directly
+  correlate with wheat-corpus mAP; final ensemble DetectoRS (ResNet50 backbone)
+  + UniverseNet+GFL (Res2Net101 backbone); one round of pseudo labelling per
+  model; heavy augmentations; Jigsaw puzzles — 1,330 assembled puzzle images
+  (algorithm based on lRomul/argus-tgs-salt create_mosaic.py), bounding-box
+  collection for puzzles unsuccessful due to border boxes, offline crop
+  generation plus pseudo-labelled boxes; validation — MultilabelStratifiedKFold
+  5 folds (iterative-stratification) stratified by number of boxes, median box
+  area and image source, puzzle-leak-free; usask_1/ethz_1 sources assumed
+  different from the test sources (UTokyo_1, UTokyo_2, UQ_1, NAU_1) and excluded
+  from validation; validation scores "did not correlate well with the Kaggle LB"
+  (only global improvements such as DetectoRS > UniverseNet visible; local
+  improvements in augmentation/WBF parameters did not correlate) so attention
+  shifted to the LB; models trained only on the first fold; augmentation
+  protocol (albumentations HorizontalFlip/ShiftScaleRotate/RandomRotate90/
+  RandomBrightnessContrast/HueSaturationValue/RGBShift/RandomGamma/CLAHE/Blur/
+  MotionBlur/GaussNoise/ImageCompression/CoarseDropout; RandomBBoxesSafeCrop;
+  pix2pix image colorization; stylize-datasets style transfer using a random
+  image from the small 10-image test set as style; 2x2 mosaic; mixup (a+b)/2;
+  multi-scale training with scales (768+32i) for i in range(25); all online
+  except colorization/style transfer); external data SPIKE dataset (discussion
+  164346); single-model public LB without pseudo labelling — DetectoRS 0.7592,
+  UniverseNet 0.7567; DetectoRS details (LabelSmoothCrossEntropyLoss 0.1,
+  empirical attention); inference TTA6 = multi-scale (1408, 1408) and (1536,
+  1536) × flips [original, horizontal, vertical] with MMDet NMS; pseudo
+  labelling — accept an image when mean(scores > 0.75) > 0.6, usask_1/ethz_1 and
+  mosaic/mixup/colorization/style transfer excluded, 1 epoch / 1 round / 1
+  stage, data = original + 3× pseudo test data; ensemble WBF (ZFTurbo) with
+  rankdata score scaling 0.5*(rankdata/len)+0.5, weights [0.65, 0.35] for
+  [DetectoRS, UniverseNet], iou_thr 0.55, score_thr 0.45; final submission
+  pipeline stated as "0.7262 on Private LB and 0.7734 on Public LB" — this
+  DISCREPANCIES the leaderboard API's rank-9 entries (private 0.6741, public
+  rank 4 at 0.7725) and is recorded without resolution (the post does not
+  mention old/new test sets and reports no computation date); observations
+  (public-LB deltas, author-reported): jigsaw pseudo crops (DetectoRS R50)
+  0.7513 → 0.7582; pseudo-sampling parameter tuning (ensemble) 0.7709 → 0.7729;
+  pseudo labelling (DetectoRS R50) 0.7582 → 0.7691; pseudo labelling
+  (UniverseNet Res2Net50) 0.7494 → 0.7627; SPIKE dataset (DetectoRS R50)
+  0.7582 → 0.7592; deleting [usask1, ethz1] from pseudo labelling (DetectoRS
+  R50) 0.7678 → 0.7691; "What we didn't do" — MMDetection+YOLOv5 ensemble
+  abandoned because "YOLOV5 was disqualified" (author-reported disqualification,
+  not organizer-verified in the inspected sources), MMDetection+EfficientDet
+  ensemble only attempted on the last day without a good result, YOLOv5
+  improvement stopped about a month before the end; "What didn't work" — Wheat
+  Ears Detection Dataset (CV improved but LB did not), more than 1 round of
+  pseudo labelling with the same model, scale-aware testing, Rotate90 TTA for
+  DetectoRS and UniverseNet; acknowledgements — HOSTKEY GPU grant; "The code
+  will be published soon."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Reviewed in full but shipped without a structured solution record in this
+  draft (the record count stays at three); its ablation-style numbers and
+  unsuccessful-attempt list enter the guide-level claims with the write-up as
+  the cited source. The final-pipeline figures contradict the leaderboard API
+  and are retained as an unresolved discrepancy. No solution record was created
+  for this team; the ranks 30 and 42 write-ups surfaced by the leaderboard
+  render remain unread leads.

@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdclef-2026-official-leaderboard-api
+title: "Kaggle leaderboard API — BirdCLEF+ 2026 final standings (competitionId 129329)"
+url: "https://www.kaggle.com/api/i/competitions.LeaderboardService/GetLeaderboard?competitionId=129329"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 via a direct GET request (HTTP 200, JSON, about
+  2.96 MB). The response contains publicLeaderboard, privateLeaderboard and a
+  teams array of 4,095 entries each. Private standings used here: rank 1 Nikita
+  Babych 0.96574 (GOLD, inTheMoney), rank 2 tennogh 0.96013, rank 3 kapenon
+  0.95992, rank 4 "BirdCLEF+ 2026 Team🤗🤗🤗" 0.95902 (members Yiheng Wang,
+  Starry, Tony Li), rank 5 Jiacheng Ma (Jak Ma) 0.95824; ranks 1-5 are marked
+  GOLD and inTheMoney. Public standings used here: rank 1 Nikita Babych
+  0.96720, rank 2 Yannan Chen 0.96703, rank 3 "BirdCLEF+ 2026 Team🤗🤗🤗"
+  0.96334. 41 teams carry a solutionWriteUpUrl — the authoritative write-up
+  count for this competition. The teams array names each ranked team via
+  teamName and member displayName, so rank attribution (Nikita Babych rank 1,
+  tennogh rank 2, kapenon rank 3) is API-confirmed. Validation against the
+  rendered leaderboard page: every rank present in the rendered page (2-49)
+  matches this API's private scores exactly, which anchors the API data against
+  the visible page; the rendered page omits the rank-1 row, so the API is the
+  registered anchor for rank 1. The response does not state the private-split
+  percentage; that is corroborated separately by the competition API's
+  leaderboardPercentage 34 (source-birdclef-2026-official-api).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Kaggle's own leaderboard endpoint for this competition; registered because
+  the rendered leaderboard page consistently omitted the rank-1 row. The teams
+  array directly names the top teams and their members, so the guide's rank
+  attribution is API-confirmed, not inferential.

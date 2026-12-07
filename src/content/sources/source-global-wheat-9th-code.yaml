@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-9th-code
+title: "Ninth-place Global Wheat Detection code — amirassov/kaggle-global-wheat-detection (Apache-2.0)"
+url: "https://github.com/amirassov/kaggle-global-wheat-detection"
+kind: code
+authors:
+  - "Miras Amir, Or Katz, Shlomo Kashani"
+published_at: null
+accessed_at: "2026-12-07"
+revision: "master (pushed 2021-07-28; head SHA not pinned in this record)"
+locator_notes: >-
+  Inspected on 2026-12-07 via the GitHub API and raw.githubusercontent.com
+  (direct requests). Metadata: description "9th Place Solution of Kaggle Global
+  Wheat Detection", license Apache-2.0, default branch master, last pushed
+  2021-07-28, 146 stars. README.md (11,171 bytes) used: team names with
+  LinkedIn profiles (Miras Amir, Or Katz, Shlomo Kashani); Kaggle post link
+  discussion/172569; submission kernel link "pseudo ensemble: detectors (3
+  st)+universenet r10" (kaggle.com/amiras/pseudo-ensemble-detectors-3-st-
+  universenet-r10); solution summary matching the write-up (MMDetection basis;
+  DetectoRS ResNet50 + UniverseNet+GFL Res2Net101 ensemble; one round of pseudo
+  labelling; heavy augmentations); jigsaw section (1,330 puzzle images,
+  argus-tgs-salt-based algorithm, unsuccessful border-box collection, offline
+  crops + pseudo boxes); validation section (MultilabelStratifiedKFold 5 folds,
+  stratification by box count/median area/source, usask_1/ethz_1 excluded,
+  validation-LB mismatch, first-fold-only training); augmentation protocol
+  (same list as the write-up plus the mosaic/mixup code snippets). Repository
+  contents beyond the README were not reviewed; no reproduction was executed.
+access_status: accessible
+content_reviewed: true
+license: "Apache-2.0"
+notes: >-
+  Code companion to the ninth-place write-up, corroborating team attribution and
+  the pipeline description. Registered because the write-up links it; no solution
+  record was created for this team in this draft.

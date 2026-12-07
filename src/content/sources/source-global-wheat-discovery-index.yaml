@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-discovery-index
+title: "farid.one curated Kaggle solutions index — Global Wheat Detection block (competitions.yml)"
+url: "https://kaggle.farid.one/"
+kind: discovery-index
+authors:
+  - "faridrashidi (kaggle-solutions repository)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: "main (fetched 2026-12-07)"
+locator_notes: >-
+  Inspected on 2026-12-07: the index page (HTTP 200, 451,239 bytes) and the raw
+  data file https://raw.githubusercontent.com/faridrashidi/kaggle-solutions/main/
+  data/competitions.yml (HTTP 200, 959,290 bytes) via direct curl. The
+  Global Wheat Detection block (entry number "398"; title "Global Wheat
+  Detection"; kind Research; prize $15,000; team 2,245; metric
+  RSNAObjectDetectionAP; year 2020; done true) lists exactly 8 curated solution
+  links: rank 1 discussion/172418 (description), rank 2 discussion/175961
+  (code), rank 3 discussion/179055 (description), rank 5 discussion/172458
+  (description), rank 9 discussion/172569 (code), rank 30 discussion/172827
+  (description), rank 34 discussion/175979 (description), rank 42
+  discussion/172409 (description). The rank-1, rank-2, rank-5 and rank-9 links
+  were verified as individual write-up/discussion pages this session (they
+  resolve to the write-up URLs registered in this record set); the rank-3 link
+  resolves to a deleted topic; the rank-30, rank-34 and rank-42 links were not
+  fetched and remain leads. The block's metadata (metric, prize, team count)
+  matches the Kaggle competition metadata API.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Discovery lead only. Per docs/editorial-workflow.md an aggregator list helps
+  discovery but does not establish ranks, gains, or reproducibility; this source
+  is registered to document which solution links were considered and verified,
+  and the 8-candidate inventory matches the audit lead's count. Kaggle's own
+  /writeups index pages render only a cookie-banner shell through the rendering
+  proxy, which is why the curated index was used for link discovery.

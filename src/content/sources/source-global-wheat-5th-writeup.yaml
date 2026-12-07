@@ -1,0 +1,52 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-5th-writeup
+title: "5th Place Solution (EfficientDet) — Global Wheat Detection (tereka)"
+url: "https://www.kaggle.com/competitions/global-wheat-detection/writeups/tereka-5th-place-solution-efficientdet"
+kind: author-writeup
+authors:
+  - "tereka"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  4,265 bytes, first attempt; full render — includes the citation block
+  ("tereka. 5th Place Solution (EfficientDet). ... 2020. Kaggle"), the author
+  block (@tereka, "Posted 6 years ago · 5th in this Competition") and the
+  comment thread with author replies, so published_at remains null. Sections
+  used: TL;DR (1. EfficientDetB3 5Fold → 10-image test with pseudo labeling;
+  2. EfficientDetB5 All Training (EMA) → Prediction MultiScale Training
+  (1280,768,1024 + 4Flip) 0.766; 3. EfficientDetB5 All + EfficientDetB4 All +
+  EfficientDetB5 All (With Pseudo) Public 0.7752); 1st Phase (EfficientDetB3 for
+  pseudo labeling on the 10 test images — "Test image is 'test source', I want
+  to get test source knowledge"); 2nd Phase (EMA as the ensemble technique;
+  AdamW 100 epochs 640 batch size 4 "for bn parameter turning"; AdamW 40 epochs
+  1024 batch size 1 "bn layer freeze"; cosine annealing; augmentations Mixup,
+  Mosaic, Scale, Hue, Random Brightness, Cutout, GridMask); 3rd Phase (kernel:
+  prediction EfficientDetB5 All + MultiScale (768, 1024, 1280 × 4Flip) →
+  pseudo labeling of all test; pseudo training EfficientDet B5 1024, 5 epochs,
+  EMA, mixed precision AMP; ensemble B5 All + B4 All + B5 All (With Pseudo) via
+  WBF); "Why Shakedown?" (1. "failed Threshold turning. (lower threshold is
+  better in private). When setting threshold 0.1, the score go to 0.695. but I
+  can not get selection." — clarified in comments as the detection threshold,
+  not the IoU threshold; 2. "Use more heavy augmentation for robustness").
+  Comment thread: a commenter notes the "dominant public LB" versus the private
+  result and similarity to the NVNN architecture; author replies — early plan
+  included pseudo labeling "because very long kernel time and get domain gap",
+  "0.7700 is my best public score w/o pseudo labeling", pseudo-only ensemble
+  "EfficientDetB5 All(With Pseudo) only Public 0.7747(+- 0.0001)" (ensembling
+  pseudo-only models was "a little" worse), plans to publish the kernel
+  ("I have plan that will publish"; "maybe the test will be public. I prepare
+  training notebook(many junk codes…)"). No code repository is linked in the
+  post. The post reports no final private score; the rank-5 private 0.6770 and
+  public rank 1 (0.7746) come from the leaderboard API.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary fifth-place account and the clearest documented case of the public/
+  private divergence in this competition: the team held public rank 1 (0.7746
+  per the leaderboard API) and finished private rank 5 (0.6770). The
+  threshold-turning failure ("lower threshold is better in private") is a
+  documented unsuccessful attempt with the author's own numbers.

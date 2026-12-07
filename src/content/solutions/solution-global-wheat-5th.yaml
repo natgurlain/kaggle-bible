@@ -1,0 +1,232 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# DRAFT solution under a draft competition (project convention per
+# docs/editorial-workflow.md; publication flip is the lead's post-APPROVE commit).
+schema_version: 1
+id: solution-global-wheat-5th
+status: published
+title: "Fifth-place Global Wheat Detection solution — tereka: EfficientDet B3/B4/B5 phases, test-source pseudo-labeling, and a failed detection-threshold turn (public rank 1 → private rank 5)"
+summary: >-
+  tereka (solo) built a three-phase EfficientDet pipeline: phase 1 pseudo-labeled
+  the ~10 visible test images with an EfficientDet-B3 5-fold model to capture
+  "test source" knowledge; phase 2 trained EfficientDet-B5 on all training data
+  with EMA (AdamW 100 epochs at 640 batch 4 for BN-parameter turning, then 40
+  epochs at 1024 batch 1 with BN frozen; cosine annealing; Mixup/Mosaic/Scale/
+  Hue/RandomBrightness/Cutout/GridMask) and predicted with multi-scale inputs
+  (1280/768/1024 × 4 flips); phase 3 ensembled B5 + B4 + a pseudo-labeled B5
+  with WBF in the submission kernel. The team held public rank 1 (0.7746) and
+  finished private rank 5 (0.6770) — the clearest documented public/private
+  divergence in this competition. The author documents a failed detection-
+  threshold turn ("lower threshold is better in private"; threshold 0.1 scored
+  0.695 but the selection could not be made) and chose heavy augmentation for
+  robustness instead. No code repository is linked; the author planned to
+  publish the kernel/notebook.
+reviewed_by: review-wheat-205 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
+competition_id: competition-global-wheat-detection
+team: "tereka"
+authors:
+  - "tereka"
+source_ids:
+  - source-global-wheat-5th-writeup
+  - source-global-wheat-official-leaderboard-api
+rank:
+  value: 5
+  basis: official-final-private
+  source_id: source-global-wheat-official-leaderboard-api
+scores:
+  - metric_id: rsna-object-detection-ap
+    value: 0.6770
+    split: private-lb
+    configuration: >-
+      Final selected submission (rank-5 private leaderboard entry) per the
+      leaderboard API. The write-up reports no final private score; the API is
+      the sole source for this value.
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: rsna-object-detection-ap
+    value: 0.7746
+    split: public-lb
+    configuration: >-
+      The team's final public entry — public rank 1 — per the leaderboard API.
+      The write-up's TL;DR reports the phase-3 ensemble at Public 0.7752; the
+      two figures are close but not identical and are recorded as reported.
+      Never to be read as final private performance.
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: rsna-object-detection-ap
+    value: 0.7752
+    split: public-lb
+    configuration: >-
+      The phase-3 WBF ensemble (EfficientDetB5 All + EfficientDetB4 All +
+      EfficientDetB5 All with pseudo) at Public 0.7752, per the write-up's
+      TL;DR item 3.
+    fold_summary: null
+    claim_id: approach-01
+  - metric_id: rsna-object-detection-ap
+    value: 0.766
+    split: public-lb
+    configuration: >-
+      EfficientDet-B5 all-training (EMA) with multi-scale prediction
+      (1280/768/1024 × 4 flips) at 0.766, per the write-up's TL;DR item 2 —
+      the pre-ensemble, pre-phase-3-pseudo public figure.
+    fold_summary: null
+    claim_id: approach-01
+  - metric_id: rsna-object-detection-ap
+    value: 0.77
+    split: public-lb
+    configuration: >-
+      The author's best public score without pseudo-labeling ("0.7700 is my best
+      public score w/o pseudo labeling", comment), context for the pseudo-
+      labeling comparison.
+    fold_summary: null
+    claim_id: pseudo-01
+  - metric_id: rsna-object-detection-ap
+    value: 0.7747
+    split: public-lb
+    configuration: >-
+      The pseudo-labeled EfficientDetB5 All ensemble alone at Public 0.7747
+      (+- 0.0001), per the author's comment; adding the non-pseudo B5/B4 models
+      to WBF was "a little" better (0.7752 in the TL;DR).
+    fold_summary: null
+    claim_id: pseudo-01
+validation:
+  strategy: null
+  details: >-
+    No validation protocol is documented. The write-up describes the phase
+    structure (EfficientDet-B3 5-fold for the phase-1 test-image pseudo-labeling;
+    "All Training" for the phase-2 B5 models, with EMA as the ensemble
+    technique), but the fold structure of the final B4/B5 models is not stated,
+    and no local-CV metric is reported. Model selection appears to have been
+    driven by public-LB scores and the author's robustness judgment; the author
+    notes the early pseudo-labeling plan existed "because very long kernel time
+    and get domain gap".
+  source_ids:
+    - source-global-wheat-5th-writeup
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - pseudo-labeling
+  - blending
+  - test-time-augmentation
+resources:
+  - id: run-01
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    No code repository or kernel is linked in the write-up. The author stated
+    plans to publish ("I have plan that will publish"; "maybe the test will be
+    public. I prepare training notebook(many junk codes…)") but no artifact is
+    registered here. The submission was a Kaggle kernel (phase 3), whose
+    evaluation time limit shaped the design. No reproduction was executed and
+    competition data was not downloaded.
+claims:
+  - id: approach-01
+    statement: >-
+      The solution ran in three phases: (1) an EfficientDet-B3 5-fold model
+      pseudo-labeled the ~10 visible test images to capture "test source"
+      knowledge; (2) EfficientDet-B5 trained on all training data with EMA as
+      the ensemble technique, predicting with multi-scale inputs (1280, 768,
+      1024 × 4 flips) at 0.766 public; (3) the submission kernel ensembled
+      EfficientDetB5 All + EfficientDetB4 All + EfficientDetB5 All (with
+      pseudo-labeling) via WBF at Public 0.7752.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-5th-writeup
+        locator: "TL;DR items 1-3; Solution sections 1st/2nd/3rd Phase"
+        support_summary: "The write-up lists the three phases with the model sizes, the multi-scale prediction set, the WBF ensemble and the 0.766/0.7752 public figures."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported pipeline; the fold structure of the final B4/B5 models is undocumented."
+    limitations: "The TL;DR figures are mid/submission-time public scores; the write-up does not map them onto specific submission versions."
+  - id: training-01
+    statement: >-
+      Phase-2 training used AdamW with cosine annealing in two stages — 100
+      epochs at image size 640 batch size 4 "for bn parameter turning", then 40
+      epochs at 1024 batch size 1 with the BN layer frozen — with EMA as the
+      ensemble technique, and augmentations Mixup, Mosaic, Scale, Hue, Random
+      Brightness, Cutout and GridMask; the pseudo-label training used
+      EfficientDet-B5 at 1024 for 5 epochs with EMA and mixed precision (AMP).
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-5th-writeup
+        locator: "2nd Phase section (optimizer/epoch/batch lines, augmentation list); 3rd Phase Pseudo Labeling section"
+        support_summary: "The write-up gives both AdamW stages, the augmentation list, EMA usage and the pseudo-training configuration."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported configuration; the BN-turning/BN-freeze rationale is the author's terse annotation."
+    limitations: "No ablation isolates the two-stage BN schedule or EMA; learning rates are not stated."
+  - id: pseudo-01
+    statement: >-
+      Pseudo-labeling served two purposes: phase 1 captured test-source knowledge
+      from the ~10 visible test images ("Test image is 'test source', I want to
+      get test source knowledge"), and the author's early plan included pseudo
+      labeling "because very long kernel time and get domain gap". The author's
+      best public score without pseudo-labeling was 0.7700; the pseudo-labeled
+      B5 ensemble alone reached Public 0.7747 (+- 0.0001), and the full WBF
+      ensemble with the pseudo model reached 0.7752 — a small combined gain,
+      with pseudo-only ensembling "a little" worse.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-5th-writeup
+        locator: "1st Phase section; comment thread (0.7700 w/o pseudo; 0.7747+-0.0001 pseudo-only; 'a little' comparison)"
+        support_summary: "The write-up and author comments give the test-source rationale and the three comparison figures."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Public-LB comparisons during the competition; the 0.7700 no-pseudo figure's exact configuration is not itemized."
+    limitations: "The pseudo-label gain is not isolated against an identical non-pseudo ensemble; public scores do not predict the private result here."
+  - id: threshold-01
+    statement: >-
+      The author documented a failed detection-threshold turn: "failed
+      Threshold turning. (lower threshold is better in private). When setting
+      threshold 0.1, the score go to 0.695. but I can not get selection." A
+      commenter asked whether this was the IoU threshold; the author clarified
+      "No. It is detection threshold." The second shakedown reason was to "use
+      more heavy augmentation for robustness".
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-5th-writeup
+        locator: "'Why Shakedown?' section; comment-thread clarification (detection vs IoU threshold)"
+        support_summary: "The write-up states the threshold failure with the 0.1/0.695 figures and the robustness rationale; the comment thread fixes the threshold's meaning."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported; the 0.695 figure's split (public or private) is not stated in the post."
+    limitations: "No controlled threshold sweep is documented; the author could not complete the selection, so the private-side advantage of lower thresholds remained unexploited."
+  - id: final-01
+    statement: >-
+      The leaderboard API records tereka's final entries as private 0.6770
+      (rank 5, GOLD) and public rank 1 (0.7746) — the competition's public
+      leader finished fifth privately.
+    kind: source-reported
+    evidence:
+      - source_id: source-global-wheat-official-leaderboard-api
+        locator: "privateLeaderboard rank 5 (tereka, displayScore 0.6770, GOLD); publicLeaderboard rank 1 (0.7746)"
+        support_summary: "The leaderboard API gives the verified final private rank-5 entry and the public rank-1 entry."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Final private standings at competition close (leaderboard verified)."
+    limitations: "The write-up reports no final private score; the public/private divergence is established only by the API pairing."
+unsuccessful_attempts:
+  - description: >-
+      Detection-threshold turning failed: lower thresholds were better on the
+      private side, and at threshold 0.1 the score reached 0.695, but the author
+      "can not get selection" — the turn was abandoned in favour of heavy
+      augmentation for robustness.
+    claim_id: threshold-01
+    conditions: "Author-reported; the 0.695 figure's split is unspecified; no sweep data is given."
+transfer_limits:
+  - "The phase design is shaped by Kaggle kernel evaluation time limits and the ~10 visible test images; the pseudo-labeling step presumes a visible test subset and a test-source distribution gap."
+  - "The threshold lesson is split-specific: 'lower threshold is better in private' is an observation about this competition's private set, not a general detection default."
+  - "No code or kernel is published in the inspected sources, so the pipeline cannot be re-run or audited beyond the write-up."

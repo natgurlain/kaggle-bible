@@ -1,0 +1,40 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-official-rules
+title: "Global Wheat Detection — official competition rules page"
+url: "https://www.kaggle.com/competitions/global-wheat-detection/rules"
+kind: official-competition
+authors:
+  - "University of Saskatchewan (competition sponsor); rendered via Kaggle"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  31,940 bytes, first attempt; full render). Sections used: One account per
+  participant; No private sharing outside teams; Team Mergers; Team Limits
+  (max team size 5); Submission Limits (max 5 entries per day; up to 2 final
+  submissions for judging); Competition Timeline (Start May 4, 2020; Team Merger
+  Deadline July 28, 2020; Entry Deadline July 28, 2020; End Date (Final
+  Submission Deadline) August 4, 2020 11:59 PM UTC); COMPETITION-SPECIFIC TERMS
+  (sponsor University of Saskatchewan, Saskatoon; TOTAL PRIZES AVAILABLE
+  $15,000: First $8,000, Second $4,000, Third $3,000; WINNER LICENSE TYPE: Open
+  Source MIT; DATA ACCESS AND USE: Open Source MIT); Section A.1 Winner License
+  (open-source licensing of winning submissions without commercial-use limits);
+  A.2 Eligibility (Competition Entities list: Arvalis, INRAE, UMR 1114 EMMAH,
+  US Agroclim, Rothamsted Research, Fieldscanalyzer team, ETHZ, Institute of
+  Agricultural Science, CSIRO, Agriculture and Food, Crop Adaptation and
+  modelling team, NARO, Institute of Crop Science, University of Saskatchewan,
+  University of Queensland, School of Agriculture and Food Science — employees
+  of these may enter but not win prizes); A.3 Automated Machine Learning Tools
+  (AMLT permitted).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official rules source for submission limits, final-submission count, team
+  size, prize split, winner and data licenses, and the AMLT permission. The
+  rules timeline names August 4, 2020 as the final submission deadline; the
+  overview header shows "Close Aug 18, 2020" with a Late Submission chip and
+  the metadata API carries deadline 2020-08-19T01:59:00Z — all three are
+  recorded in the lifecycle claim without resolution.

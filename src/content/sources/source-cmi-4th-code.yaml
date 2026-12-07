@@ -1,0 +1,31 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-4th-code
+title: "nikhilmishradevelop/kaggle-child-mind-institute-detect-sleep-states (GitHub repository)"
+url: "https://github.com/nikhilmishradevelop/kaggle-child-mind-institute-detect-sleep-states"
+kind: code
+authors:
+  - "NikhilMishra"
+published_at: null
+accessed_at: "2026-12-07"
+revision: "e9a4156c6de93966b94a64230452543a725c8e77 (main branch HEAD, committed 2023-12-16T06:31:51Z)"
+locator_notes: >-
+  Inspected via the GitHub API and raw.githubusercontent.com on 2026-12-07 at
+  the pinned revision. Repository metadata: default branch main, MIT license
+  (API license field), pushed 2023-12-16, description "4th Place Solution
+  (NikhilMishra's Part for Kaggle's competition Detection of Sleep States)".
+  README.md (3,347 bytes) read: links the write-up discussion/459637;
+  "How to Reproduce (for Competition Organizers)" section documents hardware
+  (jarvislabs cloud, 1x NVIDIA RTX 6000 Ada 48 GB, AMD EPYC 7713 64-core CPU,
+  128 GB RAM), OS Ubuntu 20.04.5 LTS, Python 3.8.10, CUDA 12.2, TensorFlow
+  2.12 framework, dataset placement in /kaggle/input/child-mind-institute-
+  detect-sleep-states per settings.json. The repository was not executed; only
+  metadata and the README were inspected.
+access_status: accessible
+content_reviewed: true
+license: "MIT (per GitHub API license field)"
+notes: >-
+  Code artifact linked from the fourth-place write-up. The README's hardware
+  documentation covers the organizer-reproduction setup described by the
+  author; no solution record is registered for this team, so these details are
+  cited only in the competition record's compute discussion.

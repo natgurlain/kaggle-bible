@@ -1,0 +1,31 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdclef-2026-discovery-index
+title: "Farid Rashidi Kaggle Solutions — curated competition index (lead source only)"
+url: "https://kaggle.farid.one/"
+kind: discovery-index
+authors:
+  - "Farid Rashidi"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 via the curated index's GitHub source
+  (https://raw.githubusercontent.com/faridrashidi/kaggle-solutions/main/data/competitions.yml,
+  959,290 bytes). The birdclef-2026 block (competition link kaggle.com/c/
+  birdclef-2026, logo 129329, year 2026, done true) lists 24 solution links:
+  ranks 1-14, 16, 17, 18, 19, 22, 24, 26, 27 and 33, each a
+  /competitions/birdclef-2026/writeups/... URL. Used only to discover
+  official write-up URLs for this competition; the 1st- and 3rd-place entries
+  in the index match the write-up URLs verified through the rendering proxy
+  and the leaderboard API. The index's 2nd-place entry is the URL the audit
+  brief flagged as a truncated stub (581 bytes); see
+  source-birdclef-2026-2nd-writeup for the render-state record.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Discovery lead only. Not treated as authoritative for ranks, scores or
+  solution content; official pages, the competition/leaderboard APIs and the
+  write-ups themselves are the registered evidence. The remaining 22 listed
+  write-ups were not inspected and stay leads, not evidence.
