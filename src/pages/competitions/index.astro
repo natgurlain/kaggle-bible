@@ -7,6 +7,15 @@ import catalog from '../../../public/data/competition-catalog.json';
 import { getCatalogCardPresentation } from '../../content/catalog-policy.js';
 const publishedRows = catalog.filter(row => getCatalogCardPresentation(row).guideHref !== null);
 const categories = [...new Set(catalog.map(row => row.category).filter(Boolean))].sort();
+// Only offer states the snapshot actually contains; zero-row options (e.g.
+// Upcoming/Undated in this snapshot) would be dead filters.
+const statesInSnapshot = new Set(catalog.map(row => row.record_state));
+const stateOptions = [
+	{ value: 'active', label: 'Active at snapshot' },
+	{ value: 'upcoming', label: 'Upcoming' },
+	{ value: 'closed', label: 'Closed' },
+	{ value: 'undated', label: 'Undated' },
+].filter(option => statesInSnapshot.has(option.value));
 const catalogAsset = '/data/competition-discovery.json';
 ---
 
@@ -20,7 +29,9 @@ const catalogAsset = '/data/competition-discovery.json';
 		<SocialMeta title="Competition catalog · Kaggle Bible" description="Browse the Kaggle Bible competition catalog by task, metric, status, and guide completeness." type="website" />
 		<script is:inline>
 			const loadingParams = new URLSearchParams(location.search);
-			if (loadingParams.get('view') === 'all') {
+			// Level 1 resolves to the archive view (it has no guide rows), so it
+			// loads the archive too and shows the loading skeleton like view=all.
+			if (loadingParams.get('view') === 'all' || loadingParams.get('level') === '1') {
 				document.documentElement.dataset.archivePending = '';
 			}
 		</script>
@@ -62,10 +73,7 @@ const catalogAsset = '/data/competition-discovery.json';
 						<span>State at snapshot</span>
 						<select id="state">
 							<option value="">All states</option>
-							<option value="active">Active at snapshot</option>
-							<option value="upcoming">Upcoming</option>
-							<option value="closed">Closed</option>
-							<option value="undated">Undated</option>
+							{stateOptions.map(option => <option value={option.value}>{option.label}</option>)}
 						</select>
 					</label>
 					<label>
@@ -104,6 +112,8 @@ const catalogAsset = '/data/competition-discovery.json';
 				serializeCatalogState,
 				filterCatalog,
 				usesArchiveView,
+				levelFilterRequiresArchiveView,
+				resolveCatalogView,
 			} from '../../content/catalog-policy.js';
 
 			type CatalogCompetition = {
@@ -175,9 +185,14 @@ const catalogAsset = '/data/competition-discovery.json';
 			};
 
 			const updateViewLinks = () => {
-				const archiveSearch = serializeCatalogState(currentFilters(), true);
+				const current = currentFilters();
+				const archiveSearch = serializeCatalogState(current, true);
 				document.querySelector<HTMLAnchorElement>('#archive-view')!.href = `?${archiveSearch}`;
-				document.querySelector<HTMLAnchorElement>('#guide-view')!.href = `?${serializeCatalogState(currentFilters(), false)}`;
+				// "Available guides" can never carry a Level 1 filter: Level 1
+				// records have no guide, so drop the level instead of linking to
+				// a view that cannot show anything.
+				const guideFilters = current.level === '1' ? { ...current, level: '' } : current;
+				document.querySelector<HTMLAnchorElement>('#guide-view')!.href = `?${serializeCatalogState(guideFilters, false)}`;
 				document.querySelector('#archive-view')!.setAttribute('aria-current', archiveView ? 'page' : 'false');
 				document.querySelector('#guide-view')!.setAttribute('aria-current', archiveView ? 'false' : 'page');
 			};
@@ -262,7 +277,9 @@ const catalogAsset = '/data/competition-discovery.json';
 
 			const currentFilters = () => ({ query: query.value, category: category.value, state: state.value, level: level.value });
 			const filters = readCatalogFilters(window.location.search);
-			let archiveView = usesArchiveView(window.location.search);
+			// A persisted Level 1 filter resolves to the archive view: the guide
+			// view can never match Level 1 rows, so it must not render empty.
+			let archiveView = resolveCatalogView(filters, usesArchiveView(window.location.search));
 			query.value = filters.query;
 			category.value = filters.category;
 			state.value = filters.state;
@@ -305,9 +322,17 @@ const catalogAsset = '/data/competition-discovery.json';
 				updateViewLinks();
 				timer = setTimeout(() => updateResults('push'), 180);
 			});
-			[category, state, level].forEach(control => control.addEventListener('change', () => {
+			[category, state].forEach(control => control.addEventListener('change', () => {
 				clearTimeout(timer); page = 1; updateResults('push');
 			}));
+			level.addEventListener('change', () => {
+				clearTimeout(timer); page = 1;
+				// Level 1 rows live only in the archive; selecting them in the
+				// guide view switches to the archive with the level applied
+				// instead of rendering a silently empty guide list.
+				if (levelFilterRequiresArchiveView(level.value, archiveView)) archiveView = true;
+				updateResults('push');
+			});
 			retry.addEventListener('click', () => { clearTimeout(timer); updateResults('push'); });
 			previous.addEventListener('click', () => { clearTimeout(timer); updates.invalidate(); page--; render('push'); });
 			next.addEventListener('click', () => { clearTimeout(timer); updates.invalidate(); page++; render('push'); });
@@ -317,7 +342,7 @@ const catalogAsset = '/data/competition-discovery.json';
 				const restored = readCatalogFilters(window.location.search);
 				query.value = restored.query; category.value = restored.category;
 				state.value = restored.state; level.value = restored.level;
-				archiveView = usesArchiveView(window.location.search);
+				archiveView = resolveCatalogView(restored, usesArchiveView(window.location.search));
 				page = Math.max(1, Math.floor(Number(new URLSearchParams(location.search).get('page')) || 1));
 				updateResults();
 			});

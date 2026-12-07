@@ -10,6 +10,8 @@ import {
     serializeCatalogState,
     usesArchiveView,
     filterCatalog,
+    levelFilterRequiresArchiveView,
+    resolveCatalogView,
 } from '../src/content/catalog-policy.js';
 
 test('unreviewed guide metadata never upgrades a catalog card or exposes a guide link', () => {
@@ -160,9 +162,44 @@ test('guide-empty results remain empty until archive is explicitly selected', ()
  assert.deepEqual(filterCatalog([archiveOnly], filters, true), [archiveOnly]);
 });
 
+test('Level 1 is structurally guide-less: the guide view can never match it', () => {
+ const filters = {query:'', category:'', state:'', level:'1'};
+ // Every guide-view row carries a Level 2/3 presentation, so Level 1 is empty there.
+ assert.deepEqual(filterCatalog(rows, filters, false), []);
+ // The archive view shows the catalog-only (Level 1) rows instead.
+ assert.deepEqual(filterCatalog(rows, filters, true).map(row=>row.id), ['2', '3']);
+ assert.equal(levelFilterRequiresArchiveView('1', false), true);
+ assert.equal(levelFilterRequiresArchiveView('1', true), false);
+ assert.equal(levelFilterRequiresArchiveView('2', false), false);
+ assert.equal(levelFilterRequiresArchiveView('', false), false);
+ assert.equal(resolveCatalogView(filters, false), true);
+ assert.equal(resolveCatalogView(filters, true), true);
+ assert.equal(resolveCatalogView({...filters, level:'2'}, false), false);
+ assert.equal(resolveCatalogView({...filters, level:''}, false), false);
+});
+
+test('a Level 1 selection persists view=all and level=1 and restores the catalog rows', () => {
+ const filters = {query:'', category:'', state:'', level:'1'};
+ const url = serializeCatalogState(filters, resolveCatalogView(filters, false));
+ assert.equal(usesArchiveView(url), true);
+ assert.equal(new URLSearchParams(url).get('level'), '1');
+ const restored = readCatalogFilters(url);
+ assert.deepEqual(restored, filters);
+ assert.equal(resolveCatalogView(restored, usesArchiveView(url)), true);
+ assert.deepEqual(filterCatalog(rows, restored, usesArchiveView(url)).map(row=>row.id), ['2', '3']);
+});
+
+test('the state filter is generated from the snapshot, never hard-coded dead options', async () => {
+ const page = await readFile(new URL('../src/pages/competitions/index.astro', import.meta.url), 'utf8');
+ assert.match(page, /statesInSnapshot\.has\(option\.value\)/);
+ assert.match(page, /stateOptions\.map/);
+ assert.doesNotMatch(page, /<option value="upcoming">/);
+ assert.doesNotMatch(page, /<option value="undated">/);
+});
+
 // Execute the page's real event handlers with a deterministic DOM, history and fetch.
 // This catches wiring errors that URL-policy-only tests cannot see.
-async function catalogPageHarness(fetchRequest) {
+async function catalogPageHarness(fetchRequest, initialSearch = '') {
  const { default: ts } = await import('typescript');
  const { runInNewContext } = await import('node:vm');
  const { compactCatalog, expandCatalog, paginateCatalog } = await import('../src/content/discovery-index.js');
@@ -186,7 +223,7 @@ async function catalogPageHarness(fetchRequest) {
  });
  elements['#published-guides'].querySelectorAll = () => cards;
  elements['.catalog-shell'] = {dataset:{catalogAsset:'/data/competition-discovery.json'}};
- const location = new URL('http://local.test/competitions/');
+ const location = new URL(`http://local.test/competitions/${initialSearch}`);
  const entries = [location.href]; let cursor = 0;
  const listeners = {};
  const setUrl = url => { location.href = new URL(url,location).href; };
@@ -201,7 +238,7 @@ async function catalogPageHarness(fetchRequest) {
   window:{location,history,addEventListener:(event,callback)=>{listeners[event]=callback;}}, location,
   URLSearchParams, Intl, Date, setTimeout:callback=>{timers.set(++timerId,callback);return timerId;}, clearTimeout:id=>timers.delete(id),
   fetch:async()=>{fetchCount++; if (fetchRequest) await fetchRequest(fetchCount); return {ok:true,json:async()=>compactCatalog(archive,'2026-10-02')};},
-  createLatestTask, expandCatalog, paginateCatalog, getCatalogCardPresentation, readCatalogFilters, serializeCatalogState, usesArchiveView, filterCatalog, renderGuideCardDetails,
+  createLatestTask, expandCatalog, paginateCatalog, getCatalogCardPresentation, readCatalogFilters, serializeCatalogState, usesArchiveView, filterCatalog, levelFilterRequiresArchiveView, resolveCatalogView, renderGuideCardDetails,
  });
  const flush = async()=>{ for(const callback of [...timers.values()]) {timers.clear();callback();} await new Promise(resolve=>setImmediate(resolve)); };
  return {elements,cards,entries,location,history,flush,fetchCount:()=>fetchCount};
@@ -307,4 +344,36 @@ test('scope links capture the latest typed query before the debounce commits his
  assert.equal(usesArchiveView(h.location.search),true);
  assert.equal(e['#summary'].textContent,'Showing 1–100 of 250 archive matches.');
  assert.equal(h.entries.length,2);
+});
+
+test('selecting Level 1 in the guide view switches to the archive with the level applied',async()=>{
+ const h=await catalogPageHarness(), e=h.elements;
+ assert.equal(e['#summary'].textContent,'Showing 1–2 of 2 available guides.');
+ e['#level'].value='1';e['#level'].emit('change');
+ await h.flush();
+ assert.equal(usesArchiveView(h.location.search),true);
+ assert.equal(new URLSearchParams(h.location.search).get('level'),'1');
+ assert.equal(h.fetchCount(),1,'the Level 1 rows must actually load from the archive');
+ assert.equal(e['#summary'].textContent,'Showing 1–100 of 249 archive matches.');
+ assert.equal(e['#archive-view'].attrs['aria-current'],'page');
+ assert.equal(e['#guide-view'].attrs['aria-current'],'false');
+ assert.equal(new URLSearchParams(e['#guide-view'].href).has('level'),false,'the guide link must not return to an unsatisfiable Level 1 filter');
+ // Back returns to the guide view without the unsatisfiable Level 1 filter.
+ h.history.go(-1);await h.flush();
+ assert.equal(usesArchiveView(h.location.search),false);
+ assert.equal(e['#level'].value,'');
+ assert.equal(e['#summary'].textContent,'Showing 1–2 of 2 available guides.');
+ assert.equal(h.fetchCount(),1,'restoring the guide view must not refetch the archive');
+ assert.equal(h.entries.length,2,'restoring history must not append entries');
+});
+
+test('a persisted Level 1 URL without the archive view resolves to the archive view',async()=>{
+ const h=await catalogPageHarness(null,'?level=1'), e=h.elements;
+ await h.flush();
+ assert.equal(e['#level'].value,'1');
+ assert.equal(usesArchiveView(h.location.search),true);
+ assert.equal(new URLSearchParams(h.location.search).get('level'),'1');
+ assert.equal(h.fetchCount(),1);
+ assert.equal(e['#summary'].textContent,'Showing 1–100 of 249 archive matches.');
+ assert.equal(e['#archive-view'].attrs['aria-current'],'page');
 });

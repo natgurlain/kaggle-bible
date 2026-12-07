@@ -44,6 +44,7 @@ export default defineConfig({
 					items: [
 						{ label: 'Competition catalog', link: '/competitions/' },
 						{ label: 'Best practices', slug: 'practices' },
+						{ label: 'Learning projects', slug: 'exercises' },
 					],
 				},
 				{
