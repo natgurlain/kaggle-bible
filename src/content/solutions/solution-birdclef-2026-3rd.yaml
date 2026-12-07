@@ -1,0 +1,211 @@
+schema_version: 1
+id: solution-birdclef-2026-3rd
+status: draft
+title: "Third-place BirdCLEF+ 2026 solution — assembled families: 2025-recipe fine-tuning plus Perch KD, with prior-fusion post-processing"
+summary: "kapenon built a three-model weighted ensemble from two public-recipe families — fine-tunes of the BirdCLEF 2025 2nd-place SED recipe (with and without single-round pseudo-labels) and a Perch v2 knowledge-distillation model based on a public distilled-SED baseline — and combined them with site/hour prior fusion and per-file refinement; the ensemble scored private 0.95992 for rank 3 of 4,094 teams."
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-birdclef-2026
+team: kapenon
+authors:
+  - "kapenon"
+source_ids:
+  - source-birdclef-2026-3rd-writeup
+  - source-birdclef-2026-3rd-notebook
+  - source-birdclef-2026-official-leaderboard-api
+  - source-birdclef-2026-official-leaderboard
+  - source-birdclef-2026-official-data
+rank:
+  value: 3
+  basis: official-final-private
+  source_id: source-birdclef-2026-official-leaderboard-api
+scores:
+  - metric_id: birdclef-roc-auc
+    value: 0.95992
+    split: private-lb
+    configuration: "Final three-model weighted ensemble — 0.4 weight 2025-2nd FT w/o PL (efficientnetv2_s, mel 128, folds 0-4, TTA on), 0.2 weight 2025-2nd FT w/ PL (same backbone/mel, folds 1 and 3, TTA off), 0.4 weight Perch KD w/ PL (seresnext26t, mel 256, folds 0-4, TTA off); matches the leaderboard API rank-3 row, the rendered leaderboard page rank-3 row, and the private score displayed by the submission notebook (V1, scriptVersionId 325079187)."
+    fold_summary: null
+    claim_id: final-result-01
+validation:
+  strategy: custom
+  details: >-
+    Each family trains 5 folds (the write-up's ensemble table assigns folds 0-4
+    to two members and folds 1 and 3 to the pseudo-labeled member); fold
+    assignment, grouping and any validation metric are not documented in the
+    write-up, and no CV-versus-leaderboard relationship is reported. The
+    author's only stated validation-adjacent choice is sampling 1/sqrt(site_count)
+    for unlabeled soundscape windows to reduce site bias.
+  source_ids:
+    - source-birdclef-2026-3rd-writeup
+techniques:
+  - convolutional-network
+  - training-augmentation
+  - knowledge-distillation
+  - pseudo-labeling
+  - blending
+  - test-time-augmentation
+resources:
+  - id: training
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+  - id: inference
+    scope: inference
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: inference-resource-01
+reproducibility:
+  code_url: https://www.kaggle.com/code/kapenon/birdclef2026-3rd-place-submission
+  code_revision: null
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The Apache 2.0 submission notebook displays private 0.95992 and ran in 1m16s
+    (75.6-second successful log line); its rendered inputs list the three
+    published weight sets matching the write-up's families
+    (birdclef2026-ft2025-2nd-no-pl, birdclef2026-ft2025-2nd-pl,
+    birdclef2026-perch-kd) plus the birdclef2026-openVINO notebook. Training
+    code is not published; the models are fine-tunes/distillations of public
+    checkpoints (the BirdCLEF 2025 2nd-place recipe and tuckerarrants'
+    Distilled SED Baseline discussion 694479), neither of which was inspected
+    for this record. Nothing was downloaded or executed; code cells were not
+    read.
+claims:
+  - id: final-result-01
+    statement: "Kaggle's final leaderboard API lists kapenon at rank 3 with private score 0.95992 across 4,094 teams (GOLD, in the money); the rendered leaderboard page shows the same rank-3 row (kapenon 0.95992, 86 entries), and the author's submission notebook displays the same private score."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-official-leaderboard-api
+        locator: "privateLeaderboard rank 3 row; teams[teamId 15386427]"
+        support_summary: "The API returns rank 3, kapenon, 0.95992, GOLD, inTheMoney, with the write-up URL."
+      - source_id: source-birdclef-2026-official-leaderboard
+        locator: "Final standings; rank 3 row"
+        support_summary: "The rendered page shows rank 3, kapenon, 0.95992, 86 entries, with a write-up link — an independent render anchor for the same value."
+      - source_id: source-birdclef-2026-3rd-notebook
+        locator: "Rendered notebook metadata (Private Score, Best Score V1)"
+        support_summary: "The submission notebook displays private score 0.95992 on best version V1 (scriptVersionId 325079187)."
+    supports_claim_refs:
+      - competition-birdclef-2026#standings-01
+    reproduction_ids: []
+    conditions: "Final private leaderboard entry; the public split is 34% of test data per the competition API, so this private value is the registered final standing."
+    limitations: "A leaderboard row does not reproduce the pipeline or attribute the score to any component."
+  - id: ensemble-01
+    statement: "The final ensemble weights three members — 0.4 for the pseudo-label-free 2025-2nd FT model (efficientnetv2_s, mel 128, folds 0-4, TTA on), 0.2 for its pseudo-labeled variant (same mel and architecture, folds 1 and 3, TTA off), and 0.4 for the Perch KD model (seresnext26t, mel 256, folds 0-4, TTA off) — because the Perch KD and 2025-2nd FT pair differs in both features and architecture and 'raised the score the most', while the two 2025-2nd FT versions share mel and architecture so the pseudo-labeled weight was kept low at 0.2."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-3rd-writeup
+        locator: "Inference — Ensemble design; final ensemble table"
+        support_summary: "The write-up gives the weights, mel/backbone/fold/TTA columns and the reasoning that the cross-family pair raised the score most and that the shared-architecture member's weight stayed low."
+    supports_claim_refs:
+      - competition-birdclef-2026#lesson-01
+    reproduction_ids: []
+    conditions: "Weights are the author's final blend; no weight sweep is reported."
+    limitations: "No ablation isolates each member's contribution beyond the author's statement about the cross-family pair."
+  - id: families-01
+    statement: "The models come from two public-recipe families: '2025-2nd FT' fine-tunes the checkpoint of the BirdCLEF 2025 2nd-place SED recipe (tf_efficientnetv2_s_in21k + attention head, 234 classes, 32 kHz, 5-second windows, mel 128, 5 folds, BCE+Focal with label smoothing, AdamW, 20 epochs, wave mixup/SpecAugment/RandomFiltering/rare-species upsampling), and 'Perch KD' distills from Perch v2 as teacher based on tuckerarrants' public Distilled SED Baseline (seresnext26t_32x4d + DistillHead + SEDHead, mel 256, 25 epochs, classification plus distillation loss)."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-3rd-writeup
+        locator: "Training — model families; per-family parameter sections"
+        support_summary: "The write-up links the 2025 2nd-place write-up as the FT checkpoint source and discussion 694479 as the KD baseline source, and lists both families' data shares, losses, optimizers and augmentations."
+    supports_claim_refs:
+      - competition-birdclef-2026#lesson-01
+    reproduction_ids: []
+    conditions: "Both cited upstream resources were not inspected for this record; the write-up's descriptions are taken as the author's account of them."
+    limitations: "The upstream recipe details are second-hand through this write-up; their own write-ups/discussions remain leads."
+  - id: sampling-01
+    statement: "The author treats sampling as the central lever — 'Macro ROC-AUC + extreme imbalance, the focal-to-soundscape domain gap, soundscape-only species, and site bias all come down to sampling' — tuning rare-species upsampling, focal/soundscape batch shares (0.95/0.05 for the pseudo-label-free FT member; 0.7/0.1/0.2 focal/labeled-soundscape/unlabeled-soundscape for the pseudo-labeled members) and site weighting, and sampling unlabeled soundscape windows with 1/sqrt(site_count) to reduce site bias."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-3rd-writeup
+        locator: "Training — opening paragraph; per-family Data sections; Pseudo labels sections"
+        support_summary: "The write-up states the sampling rationale verbatim, gives the batch shares per family and the sqrt(site_count) sampling rule."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Batch shares are per-family training configurations; the macro ROC-AUC framing is the author's description of the metric."
+    limitations: "No sampling ablation is reported; site weighting details beyond the shares are not specified."
+  - id: pseudo-labels-01
+    statement: "Pseudo-labeling ran for a single round only (no iterative loop) in both pseudo-labeled members: the FT member's labels came from a source model trained with the same settings but focal/labeled-soundscape shares of 0.9/0.1 and no pseudo-labels, while the Perch KD member's labels came from an ensemble of three source models (2025-2nd FT w/o PL, Perch KD w/ PL, and Perch KD w/o PL on eca_nfnet_l0); unlabeled windows were sampled with 1/sqrt(site_count)."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-3rd-writeup
+        locator: "2025-2nd FT (w/ PL) — Pseudo labels; Perch KD (w/ PL) — Pseudo labels"
+        support_summary: "The write-up states the single-round constraint, the source-model configurations and the site-bias sampling rule for both members."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Soft sigmoid pseudo-label probabilities on unlabeled 5-second soundscape windows; hard labels on focal and labeled-soundscape batches."
+    limitations: "No comparison against iterative pseudo-labeling is reported; the author does not quantify the pseudo-label gain."
+  - id: postproc-01
+    statement: "Post-processing fuses per-site, per-hour and site×hour species priors counted from train_soundscapes_labels.csv, shrunk toward the overall mean by sample count (w = N/(N+K) with K_hour=8, K_site=8, K_sh=4) and added in logit space as logit(prediction) + 0.2 × logit(prior); per-file refinement then applies file_confidence_scale (top-2-window mean confidence to the 0.4 power), rank_aware_scaling (per-class maximum to the 0.4 power) and adaptive_delta_smooth (neighbor-blending alpha = 0.20 × (1 - max_prob)); the author states this chain is based heavily on public notebooks whose original authors could not be found."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-3rd-writeup
+        locator: "Inference — Post-processing: prior fusion; Post-processing: per-file refinement"
+        support_summary: "The write-up gives the prior-counting source, the shrinkage constants, the logit fusion weight, the three refinement steps with their exponents/alphas, and the untraceable-public-notebook caveat."
+      - source_id: source-birdclef-2026-official-data
+        locator: "Files; train_soundscapes"
+        support_summary: "The data page documents train_soundscapes_labels.csv with filename/start/end and primary_label per 5-second segment — the table the priors are counted from."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Constants are the author's final tuned values; no sweep or ablation is reported."
+    limitations: "The upstream public notebooks behind the chain are unattributed, so the post-processing's provenance is only partially documented."
+  - id: tta-01
+    statement: "Test-time augmentation is a weighted average of 0.4 × standard windows plus 0.3 × adjacent shifted windows; the ensemble table marks TTA on only for the pseudo-label-free 2025-2nd FT member."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-3rd-writeup
+        locator: "Inference — TTA; final ensemble table"
+        support_summary: "The write-up gives the 0.4/0.3 window blend and the per-member TTA flags."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Applies to the flagged member at inference; the remaining 0.3 weight of the blend is not explained beyond adjacent-window shifting."
+    limitations: "No isolated TTA gain is reported."
+  - id: inference-resource-01
+    statement: "Inference runs on the OpenVINO runtime with models in IR format; the published submission notebook ran in 1m16s (log shows a 75.6-second successful run) and displays private score 0.95992; the rendered notebook metadata states no accelerator or hardware, so the inference hardware class is unknown."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-3rd-writeup
+        locator: "Inference"
+        support_summary: "The write-up states the OpenVINO runtime and IR-format models."
+      - source_id: source-birdclef-2026-3rd-notebook
+        locator: "Rendered notebook metadata (Runtime, Logs, Private Score)"
+        support_summary: "The notebook page shows runtime 1m16s, the log line '75.6 second run - successful', private score 0.95992, and no hardware line."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Kaggle notebook inference; the write-up does not state where the OpenVINO runtime ran relative to Kaggle's session hardware."
+    limitations: "Runtime is for the rendered notebook version; training compute is not documented anywhere in the inspected sources."
+  - id: own-ideas-01
+    statement: "The author closes by stating that his own ideas could not beat methods based on publicly shared information, and that the final solution ended up as a mix of ideas from discussions and top solutions of past competitions."
+    kind: source-reported
+    evidence:
+      - source_id: source-birdclef-2026-3rd-writeup
+        locator: "Closing"
+        support_summary: "The write-up's Closing section contains this statement verbatim."
+    supports_claim_refs:
+      - competition-birdclef-2026#lesson-01
+    reproduction_ids: []
+    conditions: "Author's summary of the development process; specific experiments behind the statement are not enumerated."
+    limitations: "No controlled comparison identifies which 'own ideas' were tried and measured against the shared methods."
+unsuccessful_attempts:
+  - description: "The author's own ideas did not beat methods based on publicly shared information during development; the final system was assembled from discussion and past-competition solutions instead."
+    claim_id: own-ideas-01
+    conditions: "Author-reported summary; no individual failed experiment is documented with scores or conditions."
+transfer_limits:
+  - "The 0.95992 result depends on three published weight sets and a fold assignment scheme (0-4 / 1,3 / 0-4) that is not fully documented; reproducing it requires the author's datasets or the upstream public checkpoints."
+  - "The prior-fusion post-processing counts species priors from train_soundscapes_labels.csv; it presumes labeled soundscapes exist and that site/hour biases persist to the hidden test set."
+  - "Both model families are second-hand adaptations of public 2025/baseline resources that were not inspected here; their licenses and exact recipes remain leads."
+  - "Training hardware and total compute are undocumented, so the training pipeline's cost is not reproducible from the inspected sources."
+  - "The write-up reports no validation metric or CV-LB relationship, so validation quality behind the rank is unknown."

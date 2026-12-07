@@ -1,0 +1,31 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdclef-2026-1st-notebook
+title: "birdclef2026-1st-place-inference — Nikita Babych's BirdCLEF+ 2026 inference notebook"
+url: "https://www.kaggle.com/code/nikitababich/birdclef2026-1st-place-inference"
+kind: code
+authors:
+  - "Nikita Babych"
+published_at: "2026-06-17"
+accessed_at: "2026-12-07"
+revision: "scriptVersionId 325233223 (best version V3)"
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  2,898 bytes, rendered page metadata). Runtime 5m 30s; log line "329.8 second
+  run - successful"; competition notebook for BirdCLEF+ 2026; Private Score
+  0.96574 displayed on best version V3 (scriptVersionId 325233223); license
+  Apache 2.0; language Python; inputs: the BirdCLEF+ 2026 competition, datasets
+  birdclef-2026-1st-place-models, birdclef-2026-1st-place-src-inference and
+  perchv2_onnx, plus a Dependency Installation Script; table of contents names
+  "BirdCLEF 2026 Inference"; 0 comments. No accelerator/hardware line was
+  rendered. Code cells were not read; the notebook was not executed for this
+  record.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0"
+notes: >-
+  Registered reproducibility anchor for the rank-1 solution: the displayed
+  private score 0.96574 matches the leaderboard API's rank-1 row and fills the
+  rank-1 gap in the rendered leaderboard page. The listed inputs document that
+  inference depends on the published Perch v2 ONNX weights and the author's
+  model/source datasets.

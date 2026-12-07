@@ -1,0 +1,44 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdclef-2026-3rd-writeup
+title: "3rd Place Solution — BirdCLEF+ 2026 write-up"
+url: "https://www.kaggle.com/competitions/birdclef-2026/writeups/3rd-place-solution"
+kind: author-writeup
+authors:
+  - "kapenon"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  7,105 bytes, full render; matches the audit brief's expected ~7.1 KB).
+  Sections inspected: Inference (OpenVINO runtime with IR-format models;
+  ensemble-design bullets varying features, backbone and training recipe;
+  weighted TTA 0.4 standard + 0.3 adjacent shifted windows; prior-fusion
+  post-processing with site/hour/site×hour counts from
+  train_soundscapes_labels.csv, shrinkage w=N/(N+K) with K_hour=8, K_site=8,
+  K_sh=4 and logit fusion 0.2; per-file refinement file_confidence_scale,
+  rank_aware_scaling, adaptive_delta_smooth; statement that post-processing is
+  "based heavily on public notebooks" whose originals could not be found);
+  Training (sampling-strategy emphasis for macro ROC-AUC under extreme
+  imbalance; two model families — 2025-2nd FT fine-tuned from the BirdCLEF 2025
+  2nd-place checkpoint and Perch KD distillation based on tuckerarrants'
+  Distilled SED Baseline discussion 694479; final three-model ensemble table
+  with weights 0.4/0.2/0.4, folds and TTA flags; per-family data shares, model
+  parameters, augmentation and single-round pseudo-label details); Inference
+  Kernel (link to kapenon/birdclef2026-3rd-place-submission); Closing ("My own
+  ideas could not beat methods based on publicly shared information"). The
+  rendered page carries no publication date; published_at stays null.
+  Authorship is established by the leaderboard API's rank-3 teamName "kapenon"
+  and the kernel link in the write-up.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary author report for the rank-3 solution. It cites three external
+  resources that were NOT inspected for this record and remain leads: the
+  BirdCLEF 2025 2nd-place write-up (volodymyr-vialactea), tuckerarrants'
+  Distilled SED Baseline discussion (694479), and the public notebooks behind
+  the post-processing chain. The write-up reports no final numeric score; the
+  0.95992 private score comes from the leaderboard API/page and the author's
+  inference notebook.

@@ -1,0 +1,40 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdclef-2026-official-overview
+title: "BirdCLEF+ 2026 — official competition overview"
+url: "https://www.kaggle.com/competitions/birdclef-2026"
+kind: official-competition
+authors:
+  - "Cornell Lab of Ornithology (via Kaggle)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Kaggle pages are JS-rendered; inspected on 2026-12-07 through the r.jina.ai
+  rendering proxy with five fetches at ~12s pacing: the competition root three
+  times (byte-identical 3,719-byte renders), the /overview route (3,728 bytes)
+  and the /overview/evaluation route (3,739 bytes). Every fetch rendered only
+  the "Working Note Submission Timeline" and "Working Note Award Criteria"
+  sections: the working-note prize ($5,000, two best working notes, $2,500
+  each), the submission dates (June 3, 2026 competition deadline; June 17,
+  2026 working-note deadline; June 24 notification; July 6 camera-ready), and
+  the four review criteria (originality, quality, contribution, presentation,
+  max score 15). The Description and Evaluation subsections did NOT render in
+  any of the five fetches — a stable render gap on 2026-12-07, not an
+  intermittent one. Task and metric wording were therefore taken from the data
+  page (source-birdclef-2026-official-data), the competition API
+  (source-birdclef-2026-official-api), the meta-Kaggle inventory row
+  (source-birdclef-2026-meta-inventory) and the reviewed solution write-ups.
+  Wayback check: the closest archive snapshot (2026-10-19) returns only the
+  SPA shell (title line, 8,211 bytes), so no archived Description text is
+  available either.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The rendered portion documents the working-note award track (a CLEF working
+  note with a $5,000 prize), which is competition-specific context not present
+  on the 2020 Birdsong overview. The missing Description/Evaluation sections
+  are recorded as a stable 2026-12-07 render gap; the gap is not resolved by
+  any inspected source, and the metric aggregation wording comes from the
+  competition API and the 3rd-place write-up instead.

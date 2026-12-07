@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdclef-2026-official-rules
+title: "BirdCLEF+ 2026 — official competition rules"
+url: "https://www.kaggle.com/competitions/birdclef-2026/rules"
+kind: official-competition
+authors:
+  - "Cornell Lab of Ornithology (via Kaggle)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  23,563 bytes). The rendered page contains the Kaggle Competition Foundational
+  Rules only. Relevant sections: 4.b (submissions may not use or incorporate
+  information from hand labeling or human prediction of the validation dataset
+  or test data records); 5.b-d (team formation, private sharing prohibition —
+  "No private sharing outside of Teams"; public sharing on forums/notebooks is
+  allowed); 6.b (publicly shared competition code is deemed licensed under an
+  OSI-approved license that does not limit commercial use); 7.a (potential
+  winners determined solely by the private leaderboard ranking); 18.d-f
+  (private/public leaderboard definitions). No competition-specific rules
+  sections (submission limits, external-data terms, working-note terms)
+  appeared in the rendered fetch; submission limits were therefore taken from
+  the competition API (maxDailySubmissions 5, numScoredSubmissions 2, source-
+  birdclef-2026-official-api).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The rules render is limited to the Foundational Rules; any competition-
+  specific rules text is not documented in the inspected fetch. Claims about
+  winners-by-private-leaderboard, the hand-labeling prohibition and public-code
+  licensing rest on the rendered Foundational sections; the 5-per-day/2-scored
+  submission limits rest on the competition API.

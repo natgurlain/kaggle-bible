@@ -1,0 +1,36 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-birdclef-2026-official-leaderboard
+title: "BirdCLEF+ 2026 — official leaderboard page"
+url: "https://www.kaggle.com/competitions/birdclef-2026/leaderboard"
+kind: official-competition
+authors:
+  - "Cornell Lab of Ornithology (via Kaggle)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  9,884 bytes). The rendered standings begin at rank 2 — the rank-1 row is
+  absent from this render — and continue through rank 49. Visible rows include:
+  rank 2 tennogh 0.96013 (281 entries, write-up link); rank 3 kapenon 0.95992
+  (86 entries, write-up link); rank 4 "BirdCLEF+ 2026 Team🤗🤗🤗" 0.95902;
+  rank 5 Jiacheng Ma 0.95824; rank 6 Sinan Calisir 0.95762; rank 9 Yannan Chen
+  0.95661; rank 14 Dieter 0.95531; rank 17 BUET_Perceptron 0.95475; rank 25
+  Tucker Arrants 0.95326; rank 32 Nakamatsu Bird Lab 0.95210; rank 49 Diptyajit
+  Das 0.94962. Twenty-three write-up links were observed within the rendered
+  rank range 2-49. Every rendered rank matches the leaderboard API's private
+  scores exactly (source-birdclef-2026-official-leaderboard-api), which anchors
+  the API against the visible page. The rank-1 row (Nikita Babych 0.96574) is
+  supplied by the API; the rendered page does not state the private-split
+  percentage.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Rendered final standings for the private leaderboard of a closed competition.
+  The rank-1 absence in this render is retained as a render gap, not resolved:
+  the API row for rank 1 is the registered anchor and agrees with the 1st-place
+  author's own inference notebook (private score 0.96574 displayed). The
+  2026-12-07 render was a single fetch; no same-day re-check was performed
+  because the API fully covers the standings.
