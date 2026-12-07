@@ -3,11 +3,11 @@ schema_version: 1
 id: competition-birdclef-2026
 meta_kaggle_id: '129329'
 slug: birdclef-2026
-status: draft
+status: published
 title: "BirdCLEF+ 2026: Perch v2 distillation, capped noisy-student self-training, and shared-recipe assembly under a ROC AUC metric"
 summary: "An evidence map of the 2026 Pantanal acoustic species identification competition: the 1st-place team distilled Perch v2 embeddings and ran capped multi-iterative noisy-student self-training into a rank-blended ten-member ensemble, while the 3rd-place team assembled a past competition's recipe and a public distilled baseline into a three-model weighted ensemble — both under a Birdclef ROC AUC metric scored on hidden test soundscapes delivered at submission time."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-birdclef-210 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 learning_card:
   outcome: "Explain how the 2026 BirdCLEF+ podium combined Perch v2 distillation, capped pseudo-label self-training and shared public recipes under a Birdclef ROC AUC metric, and how that evidence map differs from the published 2020 Birdsong guide."
   prerequisites:
@@ -21,7 +21,7 @@ learning_goals:
   - "Evaluate when pseudo-labeling helps: capped label sums, single-round versus iterative self-training, and the correlation effects on ensembles."
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: birdclef-2026
 competition_url: https://www.kaggle.com/competitions/birdclef-2026
 end_date: '2026-06-03'

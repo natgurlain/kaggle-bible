@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-birdclef-2026-3rd
-status: draft
+status: published
 title: "Third-place BirdCLEF+ 2026 solution — assembled families: 2025-recipe fine-tuning plus Perch KD, with prior-fusion post-processing"
 summary: "kapenon built a three-model weighted ensemble from two public-recipe families — fine-tunes of the BirdCLEF 2025 2nd-place SED recipe (with and without single-round pseudo-labels) and a Perch v2 knowledge-distillation model based on a public distilled-SED baseline — and combined them with site/hour prior fusion and per-file refinement; the ensemble scored private 0.95992 for rank 3 of 4,094 teams."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-birdclef-210 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-birdclef-2026
 team: kapenon
 authors:

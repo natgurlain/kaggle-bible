@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-birdclef-2026-1st
-status: draft
+status: published
 title: "First-place BirdCLEF+ 2026 solution — Perch v2 distillation, multi-iterative noisy-student self-training, and a rank-blended diverse ensemble"
 summary: "Nikita Babych distilled CNN backbones from Perch v2 embeddings with a cosine loss, fine-tuned them, then ran multi-iterative noisy-student self-training guarded by capped pseudo-label sums and a separate labeled-soundscape injector; the final rank-blended ensemble of nine fine-tuned models plus Perch v2's native linear head scored private 0.96574 for rank 1 of 4,094 teams."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-birdclef-210 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-birdclef-2026
 team: Nikita Babych
 authors:
