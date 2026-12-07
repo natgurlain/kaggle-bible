@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-godaddy-discovery-index
+title: farid.one curated Kaggle solutions index — competitions.yml (GoDaddy entry 559)
+url: https://raw.githubusercontent.com/faridrashidi/kaggle-solutions/main/data/competitions.yml
+kind: discovery-index
+authors:
+  - faridrashidi
+published_at: null
+accessed_at: '2026-12-07'
+revision: 02be839f921395631a48d9d61dc0879073058c62
+locator_notes: "Entry 559 'GoDaddy - Microbusiness Density Forecasting' (Featured, $60,000, 3,547 teams, SMAPE, year 2023, done: true) lists 11 curated solution links with ranks: 1 (discussion/395131), 2 (395264), 3 (418287), 4 (394821), 6 (417821), 10 (418770), 11 (417803), 32 (395011), 35 (418657), 44 (418355), 48 (417946). Fetched directly with curl on 2026-12-07 (959,290 bytes); file last commit 02be839f (2026-12-06)."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Discovery index only: it establishes candidate solution links, not ranks, gains, or reproducibility. The rank-1 through rank-4 links were verified by rendering the individual discussion pages (registered separately); the rank 6, 10, 11, 32, 35, 44, and 48 links remain unverified leads and are recorded as gaps."

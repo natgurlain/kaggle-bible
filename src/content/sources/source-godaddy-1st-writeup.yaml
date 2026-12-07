@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-godaddy-1st-writeup
+title: '"#1 solution - generalization with linear regression" (kaggleqrdl, 1st place)'
+url: https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/discussion/395131
+kind: author-writeup
+authors:
+  - kaggleqrdl
+published_at: '2023-07-16'
+accessed_at: '2026-12-07'
+revision: null
+locator_notes: "Solution Writeup · 1st place · Jul 16, 2023; Author block @kaggleqrdl. Rendered 2026-12-07 via r.jina.ai (33,754 bytes; the discussion URL redirects to writeups/kaggleqrdl-1-solution-generalization-with-linear-r). Sections: Introduction (3,135 counties; density as registered GoDaddy domains per adult population, two-year-lagged census; training history Aug 2019–Dec 2022; January public-LB validation); Method (three sklearn LinearRegression feature sets for the 4-, 3-, and 2-month lookaheads); Insights (LB overfitting/probing impaired by the dec22/jan23 data snafu, lead ~0.2→~0.08 over the top 20; LinearRegression reliability vs the alternatives tried; early stopping on greedy feature selection; last-window CV; data sufficiency; rounding required, clipping unhelpful); ideas that didn't seem important (per-county models, other datasets, zone/whois files, crawling); Future directions; an earlier community thread appended."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Author-reported first place; the leaderboard's rank-1 row names the same account. The write-up links the author's public dataset gd2022datasets, the first-place-code notebook, and the prize-submission discussion; those are registered separately. The batch-5 audit lead anticipated a ~14.4 KB render of this discussion; the fresh 2026-12-07 render was 33,754 bytes."

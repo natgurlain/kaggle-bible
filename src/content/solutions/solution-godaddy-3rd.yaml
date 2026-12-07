@@ -1,0 +1,137 @@
+schema_version: 1
+id: solution-godaddy-3rd
+status: draft
+title: Author-reported third-place GoDaddy solution — GRU month-ratio multipliers with GroupKFold and leaderboard-probing post-processing
+summary: Chris Deotte converted census-adjusted county density series into month-over-month ratios, trained a small TensorFlow GRU (3 × 8 units) on 56,000 county series with GroupKFold, inferred recursively from the December 2022 last value, and post-processed the first ratio with public-LB probing (1.0045), boosting the GRU solution to third place; his final two submissions were GRU with post-processing (3rd) and a linear model with post-processing (10th).
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-godaddy-microbusiness-density-forecasting
+team: Chris Deotte
+authors:
+  - Chris Deotte
+source_ids:
+  - source-godaddy-3rd-writeup
+  - source-godaddy-official-leaderboard
+rank:
+  value: 3
+  basis: official-final-private
+  source_id: source-godaddy-official-leaderboard
+scores:
+  - metric_id: smape
+    value: 3.8405
+    split: private-lb
+    configuration: Final official private-leaderboard score for team Chris Deotte; the author's final submission is GRU with post-processing (GRU + PP).
+    fold_summary: null
+    claim_id: score-01
+validation:
+  strategy: group-kfold
+  details: The author creates 18 time series per county (13 consecutive training months predicting the next 5) and converts values to month-over-month ratios (12 training ratios, 5 validation ratios); GroupKFold keeps all time series for each county within the same fold so the CV score is accurate for hyperparameter optimization. No numeric CV values or fold counts are published.
+  source_ids:
+    - source-godaddy-3rd-writeup
+techniques:
+  - recurrent-network
+resources:
+  - id: final-pipeline
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: https://www.kaggle.com/code/cdeotte/gru-model-3rd-place-gold
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: The write-up states the full preprocess/train/infer code is published in the linked Kaggle notebook; the rendered notebook page exposed title and published time (2023-06-17) but the render proxy returned only the page shell without source cells, so the code was not inspected. No reproduction was attempted.
+claims:
+  - id: approach-01
+    statement: The author predicts month-over-month multipliers with a TensorFlow GRU — adjusting density to a common 2021 census population, building 18 series per county (13 training months predicting 5, 56,000 series total), training only on the largest 90% of counties, converting values to ratios (12 train / 5 valid), fitting 3 × GRU(units=8) layers with a Dense(5, linear) head, Adam 1e-4 and MSE loss under GroupKFold, then inferring recursively from the December 2022 last known value.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-3rd-writeup
+        locator: Steps 1–5 sections and the build_model code block
+        support_summary: The author describes each step (census adjustment, series construction, county subset, ratio conversion, GroupKFold GRU) and shows the model definition.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported pipeline for the 3,135-county dataset with 41 historical months.
+    limitations: Hyperparameters beyond the shown architecture are not reported; the small-county last-value fallback assumes near-constant density for the smallest 10%.
+  - id: m5-multiplier-01
+    statement: The author credits Kaggle's M5 competition for the insight that predicting multipliers between test and train periods was most important, and cites Vitaly Kudelya's '21 lines of code' notebook showing a last-value baseline multiplied by the January/December multiplier of 1.0045 achieved gold on the public leaderboard for many months.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-3rd-writeup
+        locator: '"Predict Multipliers with TensorFlow GRU" section, first paragraphs'
+        support_summary: The author cites the M5 discussion and Vitaly's notebook for the multiplier approach and the 1.0045 public-LB result.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's account of prior-competition inspiration; the M5 discussion and Vitaly's notebook were not separately inspected.
+    limitations: The 1.0045 public-LB claim is second-hand within this write-up; M5's WRMSSE hierarchy context differs from this task.
+  - id: probing-postprocess-01
+    statement: The author post-processes the first predicted ratio (January 2023 over December 2022) using public-LB probing, which indicated the best January/December average ratio for the largest 90% of counties is 1.0045, and reports this boosting moved the GRU solution from 12th place gold (the write-up elsewhere says 15th) to 3rd place gold; small-county ratios were probed separately by size group.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-3rd-writeup
+        locator: '"Step 6 - Infer and Post Process" section'
+        support_summary: The author describes the probing-derived 1.0045 ratio adjustment and the placement boost, with the 15th/12th passage inconsistency noted in the source record.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported probing result; the write-up states the pre-post-processing placement inconsistently (15th in one passage, 12th in another).
+    limitations: No numeric pre/post-processing scores are published; the inconsistency is recorded without reconciliation.
+  - id: split-01
+    statement: The author describes the public leaderboard as one future month and the private leaderboard as three future months with a 2-month gap between the training data and test, over 3,135 counties and 41 historical months.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-3rd-writeup
+        locator: '"Predict Multipliers with TensorFlow GRU" opening paragraph; "Original Train Data" section'
+        support_summary: The author states the split structure and the data dimensions.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's description of the competition's scoring windows.
+    limitations: The inspected sources do not enumerate which months the final rescored leaderboard used beyond March–May 2023.
+  - id: final-submissions-01
+    statement: The author's final two submissions were GRU with post-processing (3rd place) and a linear model with post-processing (10th place), with the linear model detailed in a separate discussion.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-3rd-writeup
+        locator: '"More Solution Models" section'
+        support_summary: The author lists the two final submissions and their placements, linking discussion 395098 for the linear model.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported submission history; the linked linear-model discussion was not inspected.
+    limitations: The linear model's configuration is not described in this write-up.
+  - id: rank-01
+    statement: The Kaggle write-up displays a third-place label and the final leaderboard's rank-3 row names the same account; this record treats the placement as verified against the official final leaderboard.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-3rd-writeup
+        locator: Write-up header 'Solution Writeup · 3rd place · Jun 30, 2023'
+        support_summary: The write-up is labeled third place.
+      - source_id: source-godaddy-official-leaderboard
+        locator: Final standings row 3 (Chris Deotte, 3.8405, gold medal, write-up link)
+        support_summary: The completed-competition leaderboard lists Chris Deotte at rank 3 with a link to this write-up.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The leaderboard render presents final standings; the private-split attribution rests on the stated ~88% private share, the rules' private-leaderboard winner determination, and matching private-rank write-up titles elsewhere on the page.
+    limitations: The rendered score column carries no explicit split label; the match is account-level rather than team-roster verified.
+  - id: score-01
+    statement: The final leaderboard lists a 3.8405 SMAPE score for rank 3 (Chris Deotte).
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-official-leaderboard
+        locator: Final standings row 3 score column
+        support_summary: The completed leaderboard shows 3.8405 for the rank-3 team.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final-standings score on the completed competition's leaderboard (private split, approximately 88% of test data).
+    limitations: The author does not restate this value in the write-up; the score is not decomposed by forecast month.
+unsuccessful_attempts: []
+transfer_limits:
+  - The multiplier/GRU design is scoped to this county panel, its 41-month history, and the documented 2-month train-test gap; the M5 multiplier lesson is cited second-hand and M5's hierarchy context differs.
+  - The 1.0045 probing ratio and the small-county size-group ratios come from this competition's public-LB feedback and do not transfer to different splits or horizons.
+  - The top-90% county subset and last-value fallback for small counties assume the smallest counties are near-constant; that assumption is dataset-specific.
+  - The write-up's 15th-versus-12th pre-post-processing inconsistency is unresolved; no reproduction receipt exists because the linked code was not inspected.

@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-godaddy-official-data
+title: GoDaddy - Microbusiness Density Forecasting — official data page
+url: https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/data
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-07'
+revision: null
+locator_notes: "Dataset Description; Files; Size; Type; License; Data Explorer. Rendered 2026-12-07 via r.jina.ai (7,953 bytes): forecasting-phase description (static forecasts; submissions rescored as new data arrives, notebooks not rerun), train.csv columns (row_id, cfips, county_name, state_name, first_day_of_month, microbusiness_density target with two-year-lagged population, active raw count not provided for test), sample_submission.csv and test.csv (unchanging), revealed_test.csv (older test months published mid-February, schema matching train.csv), census_starter.csv ACS columns (pct_bb, pct_college, pct_foreign_born, pct_it_workers, median_hh_inc by year, two-year lag), 5 files totalling 11.39 MB CSV, license 'Subject to Competition Rules', and the encouragement to use external data."
+access_status: accessible
+content_reviewed: true
+license: Subject to Competition Rules
+notes: "Official Data tab inspected through a rendering proxy on 2026-12-07; the dataset files were not downloaded or analyzed. The page does not state the county count or the training date range; those figures come from the inspected write-ups."

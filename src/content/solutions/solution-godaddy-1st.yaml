@@ -1,0 +1,166 @@
+schema_version: 1
+id: solution-godaddy-1st
+status: draft
+title: Author-reported first-place GoDaddy solution — linear-regression projection from an overfit public-LB baseline
+summary: kaggleqrdl combined public-leaderboard probing with three sklearn LinearRegression models projecting 2–4 month-ahead county microbusiness density, selecting features by cross-validation on the last possible window and stopping greedy selection early; the author reports linear regression beat the many alternatives tried, and the dec22/jan23 data snafu impaired leaderboard overfitting.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-godaddy-microbusiness-density-forecasting
+team: kaggleqrdl
+authors:
+  - kaggleqrdl
+source_ids:
+  - source-godaddy-1st-writeup
+  - source-godaddy-1st-prize-submit
+  - source-godaddy-snafu
+  - source-godaddy-official-leaderboard
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-godaddy-official-leaderboard
+scores:
+  - metric_id: smape
+    value: 3.7877
+    split: private-lb
+    configuration: Final official private-leaderboard score for team kaggleqrdl; the author's described system is linear-regression projection built on an overfit January public-LB baseline.
+    fold_summary: null
+    claim_id: score-01
+validation:
+  strategy: custom
+  details: The author selected features by cross-validating on the last possible window (2, 3, and 4 months ahead respectively) without overlap, and reports falsifying candidate models by sampling at a multitude of different cross-validation windows while performing greedy feature selection with early stopping (overfitting signals beyond roughly 4–5 features and diminishing improvement rates). No numeric CV values, fold counts, or window dates are published.
+  source_ids:
+    - source-godaddy-1st-writeup
+    - source-godaddy-1st-prize-submit
+techniques:
+  - out-of-fold
+resources:
+  - id: final-pipeline
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: https://www.kaggle.com/code/kaggleqrdl/first-place-code
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: The author links the first-place-code Kaggle notebook for SMAPE root-solving and probing code; the rendered notebook page exposed title, author, and published time (2023-06-22) but the render proxy returned only the page shell without source cells, so the code was not inspected. The prize-submission post attaches a formal model submit file (dataset kaggleqrdl/gd2022-model-submit-final) naming voly_analysis.py and smape_root_solving.py; the attached file was not downloaded. No reproduction was attempted.
+claims:
+  - id: approach-01
+    statement: The author took a baseline prediction for the January public leaderboard based on overfitting it and used linear regression to project into March, April, and May 2023, with three sklearn LinearRegression feature sets for the 4-, 3-, and 2-month lookaheads over county microbusiness density.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-1st-writeup
+        locator: Method section; feature-list code block and feature notes
+        support_summary: The author describes the overfit-January baseline plus linear-regression projection and lists the three LinearRegression feature configurations, defining lags, shifts, pct_change, an active-change logit flag, census columns, and host-survey unemployment/labor-force columns from the author's public dataset.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported pipeline for the 3,135-county dataset; training history August 2019 through December 2022 per the same write-up.
+    limitations: No hyperparameters, fit details, or numeric scores are reported for the three models; the configuration strings are feature lists, not full model specs.
+  - id: lb-probing-01
+    statement: The author reports leaderboard overfitting/probing (focusing on about ten counties with recent volatility, using the top public-LB notebook and SMAPE root solving) as a key idea, and that the dec22/jan23 data snafu — described as 60% incorrect data measured by SMAPE — severely impaired it, shrinking the lead over the top 20 from about 0.2 to about 0.08.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-1st-writeup
+        locator: Insights section, first bullet
+        support_summary: The author describes probing via the top public-LB notebook plus volatile counties and attributes the impaired lead to the dec22/jan23 data error, citing the snafu discussion.
+      - source_id: source-godaddy-snafu
+        locator: Post body and code block; comment thread
+        support_summary: The author's snafu thread compares revealed_test December 2022 values with the public Venture Forward file, reporting dec/dec SMAPE 0.639 versus 0.00 for other months; a commenter reports 631 cfips with differing December active counts.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's account of the competition's data anomaly and its effect on probing; the 60% figure is the author's SMAPE-measured characterization.
+    limitations: The snafu thread shows no official resolution; the 0.2→0.08 lead figures are the author's recollection without published public-LB snapshots.
+  - id: model-choice-01
+    statement: The author reports trying practically every other model and technique — all sklearn regression models, various arima libraries, hierarchical models, xgboost, catboost, lgbm, pytorch/DL, manual tuning, grid search and optuna — and finding LinearRegression consistently produced more reliable CV scores, attributing the alternatives' exciting results to overfitting.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-1st-writeup
+        locator: Insights section, LinearRegression bullet; the every-model footnote
+        support_summary: The author lists the model families tried and states LR was more reliable in CV while other approaches were likely overfitting.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's comparative experience on this dataset and CV setup; no numeric comparison is published.
+    limitations: This is a process-of-elimination account, not a controlled ablation; 'more reliable' is qualitative.
+  - id: feature-selection-01
+    statement: The author used early stopping on greedy feature selection (overfitting beyond about 4–5 features plus diminishing improvement rates) and last-window cross-validation for selection, hypothesizing that the latest CV window matters for non-stationary data while noting high error standard deviation; the author also reports using all original training data up to the lag window, removing three problematic counties, keeping the 2021 break unmodified, and rounding based on active/population as a must while clipping did not help.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-1st-writeup
+        locator: Insights section, bullets on early stopping, last-window CV, and data usage
+        support_summary: The author describes the early-stopping heuristics, the last-window CV hypothesis and its volatility caveat, the data-sufficiency choices (including removing three counties and leaving the 2021 break), and the rounding/clipping findings.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported choices for this dataset; the three removed counties are not named in the write-up.
+    limitations: No numeric CV values accompany these choices; the early-stopping thresholds are intuition-based.
+  - id: elimination-01
+    statement: The author reports early per-county modeling work as wasted (barely enough data to validate per-county models), additional datasets — including Google keyword trends for 'godaddy' — as producing only sparks of good CV that frequently felt like overfitting, zone/whois files as unavailable without open publication, crawling as declined under a self-imposed data-sharing commitment, and clipping as unhelpful.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-1st-writeup
+        locator: '"Ideas that didn''t seem as important" section; Insights rounding bullet'
+        support_summary: The author lists the abandoned approaches and the reasons given for each.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's qualitative assessment within this competition.
+    limitations: No numeric comparisons are published for the abandoned approaches.
+  - id: rank-01
+    statement: The Kaggle write-up displays a first-place label and the final leaderboard's rank-1 row names the same account; this record treats the placement as verified against the official final leaderboard.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-1st-writeup
+        locator: Write-up header 'Solution Writeup · 1st place · Jul 16, 2023'
+        support_summary: The write-up is labeled first place.
+      - source_id: source-godaddy-official-leaderboard
+        locator: Final standings row 1 (kaggleqrdl, 3.7877, gold medal, write-up link)
+        support_summary: The completed-competition leaderboard lists kaggleqrdl at rank 1 with a link to this write-up.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The leaderboard render presents final standings; the private-split attribution rests on the stated ~88% private share, the rules' private-leaderboard winner determination, and matching private-rank write-up titles elsewhere on the page.
+    limitations: The rendered score column carries no explicit split label; the match is account-level (kaggleqrdl) rather than team-roster verified.
+  - id: score-01
+    statement: The final leaderboard lists a 3.7877 SMAPE score for rank 1 (kaggleqrdl).
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-official-leaderboard
+        locator: Final standings row 1 score column
+        support_summary: The completed leaderboard shows 3.7877 for the rank-1 team.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final-standings score on the completed competition's leaderboard (private split, approximately 88% of test data).
+    limitations: The author does not restate this value in the write-up; the score is not decomposed by forecast month.
+  - id: prize-submit-01
+    statement: The author states a formal model submit file was required for prize distribution and attaches it (dataset gd2022-model-submit-final), highlighting falsification across many CV windows, volatility predictable at the extremes, and SMAPE root solving; the post names voly_analysis.py and smape_root_solving.py inside the submission and lists eight high-volatility counties.
+    kind: source-reported
+    evidence:
+      - source_id: source-godaddy-1st-prize-submit
+        locator: Post body; Competitive Advantages section; county list
+        support_summary: The author describes the prize-payout submit file, its named scripts, and the competitive-advantages rationale.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's description of the submitted model file; the file itself was not inspected.
+    limitations: The attached dataset was not downloaded; the advantage claims are the author's characterization.
+unsuccessful_attempts:
+  - description: The author reports spending substantial time on various arima libraries and feeling that time was wasted.
+    claim_id: model-choice-01
+    conditions: A process-of-elimination account; no numeric comparison published.
+  - description: The author reports trying xgboost, catboost, lgbm, pytorch/DL, hierarchical models, grid search and optuna, with exciting CV results that were likely overfitting, and settling on LinearRegression.
+    claim_id: model-choice-01
+    conditions: Comparative experience on one dataset and CV setup; not a controlled ablation.
+  - description: The author reports early per-county modeling work as wasted — barely enough data to validate per-county models and features — and abandoned it.
+    claim_id: elimination-01
+    conditions: The author's qualitative assessment; no numeric comparison published.
+  - description: Additional datasets (including Google keyword trends for 'godaddy') produced sparks of good CV but frequently felt like overfitting; clipping did not help; zone/whois files were not openly available; crawling was declined as a self-imposed data-sharing commitment.
+    claim_id: elimination-01
+    conditions: The author's qualitative account within this competition.
+transfer_limits:
+  - The author's model choices are scoped to this county panel and CV setup; the process-of-elimination account does not establish that linear regression beats boosted or neural models on other datasets.
+  - Leaderboard probing depends on this competition's 4-decimal public-LB feedback and revealed-test cycle; it does not transfer to competitions without a probing-able public split.
+  - The snafu-impairment observation is specific to the dec22/jan23 data anomaly; it does not quantify how probing would fare with correct data.
+  - The code was not inspected (render gap), so no implementation detail or reproduction claim follows from the linked notebook.

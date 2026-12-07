@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-godaddy-3rd-writeup
+title: '"3rd Place - Predict Multipliers with GRU" (Chris Deotte)'
+url: https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/discussion/418287
+kind: author-writeup
+authors:
+  - Chris Deotte
+published_at: '2023-06-30'
+accessed_at: '2026-12-07'
+revision: null
+locator_notes: "Solution Writeup · 3rd place · Jun 30, 2023; Author block Chris Deotte. Rendered 2026-12-07 via r.jina.ai (18,634 bytes; discussion URL redirects to writeups/chris-deotte-3rd-place-predict-multipliers-with-gr). Sections: M5-derived multiplier insight and Vitaly's 21-lines notebook (last value × 1.0045 January/December multiplier, gold public LB for months); 3,135 counties and 41 historical months; public LB one future month, private LB three future months with a 2-month gap; census adjustment to a common 2021 population; 18 time series per county (13 train months predicting 5) totalling 56,000; top-90% largest counties only with the last known value for small counties; ratio conversion (12 train / 5 valid ratios); TensorFlow GRU (3 × GRU units=8, Dense(5, linear), Adam 1e-4, MSE) with GroupKFold keeping county series in one fold; recursive inference from the December 2022 last value; LB-probing post-processing setting the January/December ratio for the largest 90% at 1.0045, boosting the GRU solution to 3rd; final two submissions GRU+PP 3rd and Linear+PP 10th; code link; 26 comments."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Author-reported third place; the leaderboard's rank-3 row names the same account. The write-up states the simple GRU reached '15th place Gold' in one passage and '12th place Gold' in another; both statements are recorded without reconciliation. The linked notebook is registered separately as source-godaddy-3rd-code."

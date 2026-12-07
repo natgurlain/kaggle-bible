@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-godaddy-official-overview
+title: GoDaddy - Microbusiness Density Forecasting — official overview
+url: https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/overview
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-07'
+revision: null
+locator_notes: "Description; Evaluation; Submission File; Timeline; Prizes; Citation; Participation; Tags. Rendered 2026-12-07 via r.jina.ai (8,667 bytes): task description (county-level microbusiness density), SMAPE evaluation with the both-zero rule, row_id/microbusiness_density submission format, timeline (start 2022-12-15; entry and team-merger deadline 2023-03-07; final submission deadline 2023-03-14; end date 2023-06-14 winner's announcement; monthly rescore updates after the final deadline), six prizes totalling $60,000, participation (14,495 entrants; 3,834 participants; 3,547 teams; 6,088 submissions), and the Tabular/Business tags."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Official overview inspected through a rendering proxy on 2026-12-07. The overview names 2023-06-14 as the competition end date (winner's announcement) while the Kaggle competition API and the project inventory record the deadline as 2023-06-16T23:59:00Z; both are recorded without reconciliation."

@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-godaddy-2nd-writeup
+title: '"2nd Place solution: The Godaddy Microbusiness Data Cleaning Challenge" (Daniel Phalen)'
+url: https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/discussion/395264
+kind: author-writeup
+authors:
+  - Daniel Phalen
+published_at: '2023-06-18'
+accessed_at: '2026-12-07'
+revision: null
+locator_notes: "Solution Writeup · 2nd place · Jun 18, 2023; Author block Daniel Phalen; an author comment carries a '2nd in this Competition' badge. Rendered 2026-12-07 via r.jina.ai (14,581 bytes; discussion URL redirects to writeups/daniel-phalen-2nd-place-solution-the-godaddy-micro). Sections: data-quality framing (SMAPE as a relative metric; per-county contribution; ~0.0638 per month for a zero-to-nonzero change; January 2021 methodology change acknowledged by hosts; CFIPS 56033 anomaly); solution mix (public-LB probing of about 100 CFIPS at 4-decimal sensitivity, outlier reversion, smooth-change forecasting); continuous-contract smoothing inspired by GiBa's (titericz) notebook, best CV among those tried; XGBoost with the listed feature set (lagged density/active changes, prior-year census percentages avoiding forward bias, labor force, 10-year population change, latitude/longitude, GoDaddy website engagement/participation/MAI_composite, population-weighted neighbor density difference); a ~5,000 population cut; integer rounding helped a bit; recursive 1-month-ahead training less biased than direct 3-month forecasting; January patched from tuned public models then rolled forward. Five comments, including the author's walk-forward CV recommendation and a commenter's smoothing-before-CV correction."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Author-reported second place; the leaderboard's rank-2 row names the same account. The write-up links the Godaddy Microbusiness Final notebook (scriptVersionId 133942554 in the URL), registered separately as source-godaddy-2nd-code."
