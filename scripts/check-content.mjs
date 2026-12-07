@@ -1,4 +1,4 @@
-import { access, readFile, readdir } from 'node:fs/promises';
+import { access, readFile, readdir, stat } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -636,6 +636,91 @@ export function findDeadAnchors(html) {
 	return dead;
 }
 
+// Issue #166: cross-route internal link gate. Record references are validated
+// by ID (validateDirectReferences) and same-page fragments by findDeadAnchors,
+// so a relative or root-absolute href to a route the build never emitted —
+// the published llm-detect guide shipped ../solutions/... links with no such
+// route, de-linked in PR #167 — escapes every gate. Scan every built HTML
+// page: internal hrefs (root-absolute or relative, excluding same-page
+// fragments, external schemes such as https:/mailto:, and protocol-relative
+// URLs) must resolve to an existing built file, a directory route with
+// index.html, or an extensionless .html page. Query strings and fragments are
+// stripped before resolution; static assets (.json/.js/.css/.png/...) resolve
+// as files.
+export function findInternalLinkHrefs(html) {
+	const hrefs = [];
+	const seen = new Set();
+	// The leading (?:^|\s) guard keeps attribute names such as data-href from
+	// matching; both quote styles are accepted.
+	for (const match of String(html ?? '').matchAll(/(?:^|\s)href\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+		const href = (match[1] ?? match[2] ?? '').trim();
+		if (!href || href.startsWith('#') || href.startsWith('//')) continue;
+		if (/^[a-z][a-z0-9+.-]*:/i.test(href)) continue;
+		if (seen.has(href)) continue;
+		seen.add(href);
+		hrefs.push(href);
+	}
+	return hrefs;
+}
+
+async function isFile(filePath) {
+	try {
+		return (await stat(filePath)).isFile();
+	} catch {
+		return false;
+	}
+}
+
+// Resolve one internal href against the built tree. Query strings and
+// fragments are stripped; percent-encoding is decoded when valid. Returns null
+// when the href targets the current page itself (query/fragment only), which
+// is not a cross-route link.
+export function resolveInternalLink(root, pageFile, href) {
+	const dist = path.join(root, 'dist');
+	const stripped = href.split('#')[0].split('?')[0];
+	let decoded;
+	try {
+		decoded = decodeURIComponent(stripped);
+	} catch {
+		decoded = stripped;
+	}
+	if (!decoded) return null;
+	return decoded.startsWith('/')
+		? path.join(dist, decoded)
+		: path.resolve(path.dirname(pageFile), decoded);
+}
+
+async function internalLinkResolves(resolved) {
+	const hasExtension = /\.[A-Za-z0-9]+$/.test(path.basename(resolved));
+	if (hasExtension) return isFile(resolved);
+	if (await isFile(resolved)) return true;
+	if (await isFile(path.join(resolved, 'index.html'))) return true;
+	return isFile(`${resolved}.html`);
+}
+
+// Dead internal links of one built page: { href, expected } for every internal
+// href that does not resolve to a built route. expected is the dist-relative
+// route the href resolves to (index.html appended for route-style targets),
+// or null when the href escapes the dist tree.
+export async function findDeadInternalLinks(root, pageFile, html) {
+	const dist = path.join(root, 'dist');
+	const dead = [];
+	for (const href of findInternalLinkHrefs(html)) {
+		const resolved = resolveInternalLink(root, pageFile, href);
+		if (!resolved) continue;
+		const insideSite = resolved === dist || resolved.startsWith(dist + path.sep);
+		if (insideSite && await internalLinkResolves(resolved)) continue;
+		if (!insideSite) {
+			dead.push({ href, expected: null });
+			continue;
+		}
+		const relative = path.relative(root, resolved).split(path.sep).join('/');
+		const routeStyle = !/\.[A-Za-z0-9]+$/.test(path.basename(resolved));
+		dead.push({ href, expected: routeStyle ? `${relative}/index.html` : relative });
+	}
+	return dead;
+}
+
 function validateCatalogRows(catalog, errors) {
 	const requiredStrings = [
 		'id', 'slug', 'title', 'subtitle', 'competition_url', 'category', 'enabled_at', 'deadline_at',
@@ -887,6 +972,22 @@ export async function validateBuildOutput(root, entries, collections, allEntries
 		if (deadAnchors.length > 0) {
 			const route = path.relative(root, file).split(path.sep).join('/');
 			errors.push(`${route}: dead same-page anchor(s) ${deadAnchors.map((anchor) => `#${anchor}`).join(', ')}`);
+		}
+	}
+
+	// Cross-route internal link gate (issue #166): every internal href in a
+	// built page must resolve to an emitted route or static asset, so dead
+	// relative links like the llm-detect ../solutions/... shape (PR #167) fail
+	// the acceptance gate instead of shipping. Same-page fragments stay owned
+	// by the dead-anchor gate above and are never reported twice.
+	for (const { file, content } of outputContents) {
+		if (!/\.html$/i.test(file)) continue;
+		for (const { href, expected } of await findDeadInternalLinks(root, file, content)) {
+			const route = path.relative(root, file).split(path.sep).join('/');
+			const detail = expected
+				? `does not resolve to a built route; expected ${expected}`
+				: 'resolves outside the built site';
+			errors.push(`${route}: dead internal link "${href}" ${detail}`);
 		}
 	}
 

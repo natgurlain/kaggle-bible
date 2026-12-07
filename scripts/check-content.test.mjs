@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { satteri } from '@astrojs/markdown-satteri';
-import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, validateBuildOutput, validateClaimMarkers, validateOverlayRecordConsistency } from './check-content.mjs';
+import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, findDeadInternalLinks, findInternalLinkHrefs, validateBuildOutput, validateClaimMarkers, validateOverlayRecordConsistency } from './check-content.mjs';
 import {
 	filterPublicContent,
 	filterPublicGuides,
@@ -529,6 +529,137 @@ test('built pages fail the dead-anchor gate when a nav link points at a missing 
 		const cleanErrors = [];
 		await validateBuildOutput(root, entries, collections, [], cleanErrors);
 		assert.deepEqual(cleanErrors, []);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+// Issue #166: cross-route internal link gate fixtures. The acceptance review
+// at b27e480 found 2 dead internal links on the published llm-detect guide
+// (../solutions/... — no such route); PR #167 de-linked them. Record
+// references are validated by ID (validateDirectReferences) and same-page
+// fragments by findDeadAnchors, so this gate is the only check over built
+// hrefs that cross routes.
+test('built pages fail the cross-route link gate when an internal href has no built route', async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-cross-route-link-'));
+	try {
+		const dist = path.join(root, 'dist');
+		await mkdir(path.join(dist, 'data'), { recursive: true });
+		await writeFile(path.join(dist, 'index.html'), '<main>built</main>');
+		await writeCatalog(dist);
+
+		const entries = { competitions: [], solutions: [], sources: [], practices: [], reproductions: [] };
+		const collections = Object.fromEntries(Object.keys(entries).map((name) => [name, new Map()]));
+
+		// Direct scan behavior: same-page fragments, bare "#", external hosts,
+		// mailto, and protocol-relative URLs are not internal link candidates;
+		// relative and root-absolute hrefs are, deduplicated per page, and
+		// attribute names such as data-href do not match.
+		assert.deepEqual(findInternalLinkHrefs(
+			'<a href="#section">fragment</a><a href="#">top</a><a href="https://example.com/x">external</a>'
+			+ '<a href="mailto:editor@example.com">mail</a><a href="//cdn.example.com/x">protocol-relative</a>'
+			+ '<span data-href="/not-an-attribute">guard</span>'
+		), []);
+		assert.deepEqual(findInternalLinkHrefs(
+			'<a href="../solutions/example-solution/">a</a><a href="/competitions/example-guide/">b</a>'
+			+ '<a href="../../practices/example-practice/">c</a><a href="../solutions/example-solution/">a again</a>'
+		), ['../solutions/example-solution/', '/competitions/example-guide/', '../../practices/example-practice/']);
+
+		// The llm-detect dead-link shape: a relative ../solutions/... href on a
+		// guide page with no such emitted route fails, naming the page, the
+		// href, and the expected route.
+		await mkdir(path.join(dist, 'competitions/example-guide'), { recursive: true });
+		const guidePage = path.join(dist, 'competitions/example-guide/index.html');
+		await writeFile(guidePage, '<a href="../solutions/example-solution/">Solution record</a>');
+		const deadLinks = await findDeadInternalLinks(root, guidePage, await readFile(guidePage, 'utf8'));
+		assert.deepEqual(deadLinks, [{
+			href: '../solutions/example-solution/',
+			expected: 'dist/competitions/solutions/example-solution/index.html',
+		}]);
+		const deadErrors = [];
+		await validateBuildOutput(root, entries, collections, [], deadErrors);
+		assert.ok(deadErrors.some((error) => error.includes('dist/competitions/example-guide/index.html')
+			&& error.includes('"../solutions/example-solution/"')
+			&& error.includes('dist/competitions/solutions/example-solution/index.html')), JSON.stringify(deadErrors));
+
+		// A root-absolute dead route fails too.
+		await writeFile(guidePage, '<a href="/solutions/example-solution/">Missing route</a>');
+		const absoluteErrors = [];
+		await validateBuildOutput(root, entries, collections, [], absoluteErrors);
+		assert.ok(absoluteErrors.some((error) => error.includes('dist/competitions/example-guide/index.html')
+			&& error.includes('"/solutions/example-solution/"')
+			&& error.includes('dist/solutions/example-solution/index.html')), JSON.stringify(absoluteErrors));
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test('built pages with live cross-route links, assets, fragments, and external links pass', async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-live-cross-route-link-'));
+	try {
+		const dist = path.join(root, 'dist');
+		await mkdir(path.join(dist, 'data'), { recursive: true });
+		await writeFile(path.join(dist, 'index.html'), '<main>built</main>');
+		await writeCatalog(dist);
+		await mkdir(path.join(dist, 'competitions/example-guide'), { recursive: true });
+		await writeFile(path.join(dist, 'competitions/index.html'), '<main>catalog</main>');
+		await mkdir(path.join(dist, 'practices/example-practice'), { recursive: true });
+		await writeFile(path.join(dist, 'practices/example-practice/index.html'), '<main>practice</main>');
+		await writeFile(path.join(dist, '404.html'), '<main>404</main>');
+
+		const entries = { competitions: [], solutions: [], sources: [], practices: [], reproductions: [] };
+		const collections = Object.fromEntries(Object.keys(entries).map((name) => [name, new Map()]));
+
+		// Live routes (relative and root-absolute, with and without trailing
+		// slash), query strings, static assets, an extensionless .html page, a
+		// cross-route fragment link, a same-page fragment with a matching id,
+		// and external links all resolve or stay untouched.
+		await writeFile(path.join(dist, 'competitions/example-guide/index.html'), [
+			'<a href="../../practices/example-practice/">Practice</a>',
+			'<a href="/competitions/">Catalog</a>',
+			'<a href="/competitions/?view=all">Archive</a>',
+			'<a href="/data/competition-catalog.json">Catalog JSON</a>',
+			'<a href="/404">Not found page</a>',
+			'<a href="/practices/example-practice/#section">Practice section</a>',
+			'<a href="#section">Section</a><h2 id="section">Section</h2>',
+			'<a href="https://example.com/x">External</a>',
+			'<a href="mailto:editor@example.com">Mail</a>',
+			'<a href="//cdn.example.com/x">Protocol-relative</a>',
+		].join(''));
+		const errors = [];
+		await validateBuildOutput(root, entries, collections, [], errors);
+		assert.deepEqual(errors, []);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test('same-page fragments stay owned by the dead-anchor gate and are not double-reported', async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-fragment-ownership-'));
+	try {
+		const dist = path.join(root, 'dist');
+		await mkdir(path.join(dist, 'data'), { recursive: true });
+		await writeFile(path.join(dist, 'index.html'), '<main>built</main>');
+		await writeCatalog(dist);
+
+		const entries = { competitions: [], solutions: [], sources: [], practices: [], reproductions: [] };
+		const collections = Object.fromEntries(Object.keys(entries).map((name) => [name, new Map()]));
+
+		// A dead same-page fragment is reported once by the anchor gate; the
+		// cross-route link gate never names a "#..." href.
+		await mkdir(path.join(dist, 'competitions/example-guide'), { recursive: true });
+		await writeFile(path.join(dist, 'competitions/example-guide/index.html'),
+			'<a href="#missing-section">Missing section</a><a href="#">top</a>');
+		const fragmentErrors = [];
+		await validateBuildOutput(root, entries, collections, [], fragmentErrors);
+		assert.ok(fragmentErrors.some((error) => error.includes('dist/competitions/example-guide/index.html')
+			&& error.includes('dead same-page anchor') && error.includes('#missing-section')), JSON.stringify(fragmentErrors));
+		assert.equal(fragmentErrors.some((error) => error.includes('dead internal link')), false, JSON.stringify(fragmentErrors));
+
+		// A query-only href targets the current page and is not a cross-route
+		// candidate; fragments and bare "#" stay out of the link scan entirely.
+		assert.deepEqual(await findDeadInternalLinks(root, path.join(dist, 'competitions/example-guide/index.html'),
+			'<a href="?view=all">query</a><a href="#top">fragment</a><a href="#">top</a>'), []);
 	} finally {
 		await rm(root, { recursive: true, force: true });
 	}
