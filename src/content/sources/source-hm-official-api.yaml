@@ -1,0 +1,44 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hm-official-api
+title: "Kaggle competition metadata API — H&M Personalized Fashion Recommendations (competitionId 31254)"
+url: "https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionId=31254"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 via a direct GET request (HTTP 200, JSON, no
+  authentication). Fields used: id 31254; competitionName
+  h-and-m-personalized-fashion-recommendations; title "H&M Personalized
+  Fashion Recommendations"; brief "Provide product recommendations based on
+  previous purchases"; dateEnabled 2022-02-07T17:49:35.613Z; deadline
+  2022-05-09T23:59:00Z; evaluationAlgorithm {id 250, name "MAP@{K}", isMax
+  true, isPublic true, state LEGACY} with category note "Mean Average
+  Precision at K"; leaderboardPercentage 1; maxDailySubmissions 5;
+  numScoredSubmissions 2; hasSolution true; numPrizes 6;
+  finalLeaderboardHasBeenVerified true; showPrivateLeaderboard true; locked
+  true; maxTeamSize 5; teamMergerExplicitDeadline and
+  prohibitNewEntrantsExplicitDeadline 2022-05-02T23:59:00Z; kernelsPublishing-
+  DisabledDeadline 2022-05-02T00:00:00Z; totalTeams 2952; totalCompetitors
+  3759; totalSubmissions 38854; totalJoinedUsers 25177; totalSolutionRows
+  1371980; organization H&M Group (slug HMGroup, organizationId 3794);
+  hostName "H&M Group"; competitionHostSegmentId 1; license "Subject to
+  Competition Rules" (id 42, agreementRequired false); reward USD 50,000;
+  scoreTruncationNumDecimals 5; submissionSizeLimitMb 20480;
+  fileBasedSubmissions true; categories "recommender systems" (technique),
+  "retail and shopping" (subject), and the metric category map@{k}.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Kaggle's own competition metadata endpoint. Registered for lifecycle,
+  prize, organization, license and participation-count facts. The API metric
+  tag is the generic "MAP@{K}" with an Int32 K parameter (the archived
+  overview payload confirms Kaggle.Metrics.MeanAveragePrecisionAtK+Parameters);
+  the concrete K=12 definition comes from the Evaluation prose (source-hm-
+  official-overview and source-hm-official-overview-archived). The API does
+  not state the public/private test split percentage; that remains unknown
+  from the inspected sources.

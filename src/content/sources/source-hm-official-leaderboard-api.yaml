@@ -1,0 +1,39 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hm-official-leaderboard-api
+title: "Kaggle leaderboard API — H&M Personalized Fashion Recommendations final standings (competitionId 31254)"
+url: "https://www.kaggle.com/api/i/competitions.LeaderboardService/GetLeaderboard?competitionId=31254"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 via a direct GET request (HTTP 200, JSON, no
+  authentication). The response carries publicLeaderboard and
+  privateLeaderboard arrays (2,954 rows each) plus a teams array (2,954 rows)
+  with team names, submission counts and member display names, so rank-to-
+  name attribution is official. Private standings used: rank 1 senkin13 &
+  30CrMnSiA 0.03792 (teamId 8117974, GOLD, inTheMoney, 106 submissions;
+  members senkin13, 30CrMnSiA), rank 2 hello world 0.03741 (teamId 8316917,
+  GOLD, inTheMoney, 99 submissions; members Paweł Jankiewicz, (⊙﹏⊙)),
+  rank 3 sirius 0.03623 (teamId 8132465, GOLD, inTheMoney, 78 submissions;
+  member sirius), rank 4 Hongwei Zhang 0.03563 (teamId 8118941, GOLD,
+  inTheMoney, 89 submissions), rank 5 HAO 0.03553 (teamId 8336894, GOLD,
+  inTheMoney, 103 submissions), rank 6 Hard2Rec 0.03529 (teamId 8118438,
+  GOLD, inTheMoney, 148 submissions). Exactly the top six rows carry
+  inTheMoney true, consistent with the six prize tiers. Public standings for
+  the same teams: senkin13 & 30CrMnSiA public rank 1 (0.03716), hello world
+  public rank 2 (0.03683), Hongwei Zhang public rank 3 (0.03555), sirius
+  public rank 4 (0.03544) — sirius and Hongwei Zhang swap between public and
+  private order.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Kaggle's own leaderboard endpoint; the authoritative final-standings source
+  for this guide because the rendered leaderboard page omitted rows (see
+  source-hm-official-leaderboard). finalLeaderboardHasBeenVerified is true on
+  the competition metadata API and the competition is locked, so these are the
+  final closed-competition standings.
