@@ -109,7 +109,7 @@ Each component multiplies training and inference cost; the sources give no compo
 
 ## Next experiment
 
-On authorized Home Credit data, train a gradient-boosting model and a regularized logistic regression on one frozen stratified fold assignment, saving out-of-fold predictions. Compare each alone, their equal-weight rank average, and a logistic-regression stack fitted fold-wise, using per-fold AUC. Keep the ensemble only if it beats the best single model by the rule set beforehand. No expected gain is known. See the [Home Credit evidence map](/competitions/home-credit-default-risk/).
+On authorized Home Credit data, train a gradient-boosting model and a regularized logistic regression on one frozen stratified fold assignment, saving out-of-fold predictions. Compare each alone, their equal-weight rank average, and a logistic-regression stack fitted fold-wise, using per-fold AUC. Keep the ensemble only if it beats the best single model by the rule set beforehand. No expected gain is known. See the [Home Credit full guide](/competitions/home-credit-default-risk/).
 
 ## Sources and review notes
 

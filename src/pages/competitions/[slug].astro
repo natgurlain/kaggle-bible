@@ -243,8 +243,9 @@ const citationSource = (reference: unknown) => {
 				</article>
 			</section>
 
+			{/* Issue #217: guide-body heading is level-aware via levelLabel — Level 2 records render "Evidence map", Level 3 full-guide records render "Full guide". The id/aria-labelledby anchor is unchanged so same-page anchors and the dead-anchor gate still resolve. */}
 			<section class="content-section guide-body" aria-labelledby="guide-content-heading">
-				<h2 id="guide-content-heading">Evidence map</h2>
+				<h2 id="guide-content-heading">{levelLabel}</h2>
 				<div class="prose" set:html={guideBodyHTML}></div>
 			</section>
 

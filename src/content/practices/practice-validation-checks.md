@@ -89,7 +89,7 @@ More folds or forecast origins require more runs, but these sources provide no c
 
 ## Next experiment
 
-On data you are authorized to use, evaluate one simple M5 baseline at several rolling 28-day origins. Keep the metric and feature availability fixed, record each origin separately, then decide whether the stability is adequate to test one more complex approach. Do not infer an expected score from the historical write-ups. See the [M5 evidence map](/competitions/m5-forecasting-accuracy/) and the companion practice record `practice-compute-planning`.
+On data you are authorized to use, evaluate one simple M5 baseline at several rolling 28-day origins. Keep the metric and feature availability fixed, record each origin separately, then decide whether the stability is adequate to test one more complex approach. Do not infer an expected score from the historical write-ups. See the [M5 full guide](/competitions/m5-forecasting-accuracy/) and the companion practice record `practice-compute-planning`.
 
 ## Sources and review notes
 
