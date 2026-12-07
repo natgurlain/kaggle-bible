@@ -1,5 +1,6 @@
 ---
 import SocialMeta from '../../components/SocialMeta.astro';
+import GuideJsonLd from '../../components/GuideJsonLd.astro';
 import LearningActivity from '../../components/LearningActivity.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import EvidenceDisclosure from '../../components/EvidenceDisclosure.astro';
@@ -166,6 +167,15 @@ const citationSource = (reference: unknown) => {
 		<link rel="icon" type="image/x-icon" href="https://www.kaggle.com/static/images/favicon.ico" />
 		<title>{competition.data.title} · Kaggle Bible</title>
 		<SocialMeta title={`${competition.data.title} · Kaggle Bible`} description={competition.data.summary} />
+		{/* Issue #186: JSON-LD (Article + BreadcrumbList) from frontmatter only;
+			datePublished is the record's reviewed_at, and fields the record lacks
+			(dateModified, author, image) are omitted by the component. */}
+		<GuideJsonLd
+			title={competition.data.title}
+			description={competition.data.summary}
+			slug={competition.data.slug}
+			reviewedAt={competition.data.reviewed_at}
+		/>
 	</head>
 	<body>
 		<SiteNav />
