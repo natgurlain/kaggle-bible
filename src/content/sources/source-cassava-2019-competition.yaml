@@ -10,6 +10,13 @@ accessed_at: '2026-12-04'
 revision: null
 locator_notes: "Dataset description paragraphs (9,436 labeled images; 12,595 unlabeled images; FGVC6 workshop at CVPR 2019; NaCRRI + Makerere AI Lab annotation). Inspected via the r.jina.ai rendering proxy on 2026-12-04."
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 39
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 1526 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: "Official overview of the earlier 2019 Kaggle competition 'Cassava Disease Classification' (same host group, NaCRRI + Makerere AI Lab). Introduces 9,436 labeled images and 12,595 unlabeled images of cassava leaves across the same five categories, and states the competition was part of the FGVC6 workshop at CVPR 2019. Registered as context for the '2019 data' that several 2020-competition teams used as external augmentation; the rules of competition 13836 permitted external data only when publicly available to all participants for free. The overlap between the 2019 images and the 2020 competition images is documented by community notebooks (e.g. zzy990106/duplicate-images-in-two-competitions) but was not quantified in the official sources inspected here."

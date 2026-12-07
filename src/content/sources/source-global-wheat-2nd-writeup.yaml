@@ -1,0 +1,87 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-2nd-writeup
+title: "2nd place solution with code [MIT compliant] — Global Wheat Detection (OverFeat / Peiyuan Liao)"
+url: "https://www.kaggle.com/competitions/global-wheat-detection/writeups/overfeat-2nd-place-solution-with-code-mit-complian"
+kind: author-writeup
+authors:
+  - "Peiyuan Liao (Kaggle team: OverFeat)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy via the farid/
+  leaderboard-API discussion link https://www.kaggle.com/c/global-wheat-detection/
+  discussion/175961 (HTTP 200, 11,085 bytes, first attempt); the proxy reports
+  the Final URL as this write-up URL, which matches the leaderboard API's
+  solutionWriteUpUrl for the rank-2 private team; both the API and Kaggle's own
+  redirect agree on this exact slug, which ends in "-complian". RENDER GAP: the
+  render ends after the
+  original post — no author block, no citation block and no comment thread
+  rendered at authoring time, so published_at is recorded as null and the
+  authorship rests on the independent bases below. Authorship bases: the post
+  self-identifies as an update of the author's previous post (discussion/172433),
+  links the author's own code (github.com/liaopeiyuan/TransferDet), and the
+  same-named repository pgsrv/TransferDet (source-global-wheat-2nd-code)
+  self-describes as "team OverFeat's submission" and links this very
+  discussion/175961 as its Solution Journal; the leaderboard API names the
+  rank-2 team OverFeat with member "Peiyuan Liao". Sections used: [update] code
+  availability note; thanks to @rwightman (efficientdet-pytorch) and @shonenkov
+  (starter kernel); challenge characterization ("very noisy dataset and huge
+  domain shift between train/test, and within train/test as well"; kernel time
+  limit enables semi-supervised learning); validation choice — "relative
+  detection loss" on a 20% stratified split with bad boxes removed by manual
+  inspection (hint: discussion 166564#927359), mAP distrusted as "a heavy
+  processed result" (NMS hyperparameters etc.), public LB "with a grain of
+  salt", no large ensemble due to time; data insights — noisy boxes from
+  annotator disagreement (including an automatic Yolov3 annotator), 10%/5%
+  coordinate-degradation experiments both dropped performance ("the data is
+  more informative than a 5% shift"), noisy anchors from 1024 crops of larger
+  pictures with edge heads annotated only when >= 1/3 visible, a simple CNN
+  source-classifier reaching 99.99% validation accuracy, metric learning on 4
+  sources reaching 80%+ homogeneity on 3 unseen sources; DetectorRS first
+  attempt "only managed to get pass 0.72 LB"; EfficientDet D4-D7 tests — D6 with
+  COCO-pretrained weights best (D0-D5 too small; D7 needs ~1536 input which did
+  not fit the GPU; D6 with noisy-student/AdvProp pretrained cls backbone and
+  random-initialized FPN/box/cls did not converge); 10+ techniques dissected
+  from timm-efficientdet, "simplicity and elegance prevailed" — default D6
+  setting, anchors unchanged (KNN clustering of anchors gave worse results),
+  default huber + focal loss; augmentation recipe (albumentations:
+  RandomSizedCrop 800-1024→1024 p=0.5, OneOf HueSaturationValue/
+  RandomBrightnessContrast p=0.9, ToGray p=0.01, HorizontalFlip/VerticalFlip/
+  RandomRotate90/Transpose p=0.5, JpegCompression 85-95 p=0.2, OneOf
+  Blur/MedianBlur p=0.1, Resize 1024, Cutout 8 holes 64px p=0.5, BboxParams
+  pascal_voc) and __getitem__ mixing (test or >0.33 → normal; else >0.5 →
+  cutmix; else mixup; 1:1 mixup, beta version failed — box reweighting in the
+  loss got worse results); WBF over 8x TTA (16x has duplicates) with exclusion
+  of low-score/too-big/too-small boxes — overall baseline public LB around
+  0.753; jigsaw — restoring original full-sized images (cf. TGS competition and
+  popular public kernels), edge-box fracture problem, automatic merge procedure
+  (boxes with a coordinate divisible by 1024, prune over edges, generate edge
+  segments, pairwise-IoU, greedy pairing, fuse), 0.5 chance of feeding images
+  without cropping (e.g. resize 2048x2048 → 1024x1024), "I did some ablation
+  experiments and this does improve model performance" (no numbers given);
+  semi-supervised learning — first model based on "A Simple Semi-Supervised
+  Learning Framework for Object Detection" (weighted sum of losses on original
+  and jigsaw images), then the "Adversarial Examples Improve Image Recognition"
+  trick (copied baseline BatchNorm stats replicated twice; stage-2 original and
+  jigsaw data through different norms with separate stats; inference uses the
+  original distribution; extended 7-split-per-source norm and norm-averaging
+  improved locally but not on public LB); detection variant of FixMatch designed
+  but did not fit the GPU at 1024; STAC, SplitBatchNorm, Pi-Model, Mean Teacher
+  "did not fit under the kernel eval time frame"; final semi-supervised stage —
+  frozen backbone to train within 16GB VRAM, different hyperparameters for
+  pseudo-labels, "Most choices are more empirical than insightful"; closing
+  note on working alone and a possible tech report. No final numeric score is
+  reported in the post.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary second-place account; unusually reflective (validation philosophy,
+  annotation-noise experiments, distribution-shift diagnosis). The post reports
+  no final score; the rank-2 private 0.6879 comes from the leaderboard API
+  (source-global-wheat-official-leaderboard-api) and the repository README
+  (source-global-wheat-2nd-code). The render gap (no author/citation block) is
+  recorded as author-observed render state, not resolved; authorship is
+  independently established by the bases above.

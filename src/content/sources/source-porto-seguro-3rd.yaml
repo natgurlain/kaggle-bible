@@ -10,6 +10,13 @@ accessed_at: '2026-12-04'
 revision: null
 locator_notes: "Post labeled '3rd place solution' by topic author 'utility · 3rd in this Competition'; numbered solution items 1-4; comment thread including the NN architecture reply and a commenter's address of the author as 'Dmitry'"
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 53
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 16129 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: "Fetched through the r.jina.ai rendering proxy on 2026-12-04. The official leaderboard's rank-3 row links to the canonical writeup 'utility-3rd-place-solution' with the same content. The author posts under the Kaggle username 'utility'; a commenter addresses him as 'Dmitry', but no legal name is asserted from the page. No publication date was rendered in the capture. No code link appears in the inspected post."

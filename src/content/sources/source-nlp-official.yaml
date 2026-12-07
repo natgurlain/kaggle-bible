@@ -12,6 +12,7 @@
   "revision": null,
   "locator_notes": "Evaluation; target and submission fields",
   "access_status": "accessible",
+  "access_note": "2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 57 chars visible) for non-browser clients, but the r.jina.ai rendering proxy returns the full content (proxy 200, 4823 chars of rendered content). Dual path per the #168 convention: access_status remains accessible; the direct-fetch block is an access limitation, not unavailability of the recorded content.",
   "content_reviewed": true,
   "license": null,
   "notes": "Official binary disaster task and positive-class F1 inspected. No current final standings, full rules audit, competition-data execution or submission."

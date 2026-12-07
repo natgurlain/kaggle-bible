@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-2nd-notebook-inference
+title: "kmat2019/cmi-sleep-2ndplace — second-place inference notebook"
+url: "https://www.kaggle.com/code/kmat2019/cmi-sleep-2ndplace"
+kind: code
+authors:
+  - "K_mat (Kaggle: kmat2019)"
+published_at: "2023-12-15"
+accessed_at: "2026-12-07"
+revision: "best score shown for version V6, scriptVersionId 155070962, as rendered on 2026-12-07"
+locator_notes: >-
+  Rendered via the r.jina.ai proxy on 2026-12-07 (HTTP 200, 2,630 bytes —
+  notebook metadata render; code cells not rendered). Metadata used: title
+  "CMI_Sleep_2ndplace"; published 2023-12-15T03:43:04Z; runtime 47m 41s on GPU
+  P100; log "2861.3 second run - successful"; Best Score 0.850 V6 (linked to
+  scriptVersionId 155070962); license Apache 2.0; inputs: the competition and
+  dataset CMISleep_2ndplace_kmat; 2,856 views; silver-medal badge; copied from
+  a private notebook (+51,-628). Linked from the second-place write-up as the
+  inference step.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0 (per rendered notebook metadata)"
+notes: >-
+  The displayed best score 0.850 matches the private rank-2 leaderboard row
+  (source-cmi-leaderboard-api), which is the score provenance used by the
+  solution record. Notebook metadata only; code cells and outputs were not
+  inspected and the notebook was not executed. The write-up's full pipeline
+  (2 CNN models x 10 predictions) is not established to match this notebook's
+  rendered scope.

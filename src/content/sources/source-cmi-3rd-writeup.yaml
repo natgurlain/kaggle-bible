@@ -1,0 +1,50 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-3rd-writeup
+title: "3rd place solution - GRU, UNET and LGB! — Child Mind Institute Detect Sleep States (Quants and poets)"
+url: "https://www.kaggle.com/c/child-mind-institute-detect-sleep-states/discussion/459599"
+kind: author-writeup
+authors:
+  - "Quants and poets — write-up links the FNoaGut repository and thanks @kyakovlev; leaderboard API team members are Konstantin Yakovlev and Fnoa; the rendered page carries no author byline"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Rendered via the r.jina.ai proxy on 2026-12-07 (HTTP 200, 5,920 bytes, single
+  attempt; FULL render). The discussion URL resolves to the canonical write-up
+  page /competitions/child-mind-institute-detect-sleep-states/writeups/
+  quants-and-poets-3rd-place-solution-gru-unet-and-l. Sections used: Structure
+  (preprocessing, GRU + UNET + LGB training, inference and postprocess);
+  Preprocessing (one-day sequences, granularity reduced 5s → 30s, sequences of
+  length 2880 normally containing an onset and a wakeup; 7 features: anglez_std,
+  enmo_std, noise_day_before, noise_day_after, noise, hour_min_onset,
+  hour_min_wakeup; absolute anglez gave +0.002 on local validation; only
+  standard-deviation aggregations worked among those tried; noise detection via
+  exactly repeated values at the same hour/minute/second; two frequency-encoding
+  variables at hour-minute level; series-reversal augmentation increased local
+  validation by 0.01); mid-competition single-model ablation on the leaderboard
+  (image only, not rendered as text); Training (best single model GRU with
+  local validation 0.835; GRU and UNET trained similarly; augmentation just
+  series inversion; 2-output targets for onsets and wakeups; target
+  transformation adding two steps back and one forward; cross-entropy loss);
+  Leaderboard variability ("the private is more correlated with our local
+  validation than the public one"; public instability made the team suspect a
+  bug; best private submission the ensemble GRU*0.68 + UNET*0.2 + LGB*0.12,
+  CV ~0.840, public LB 0.784, private LB 0.848); LGB part (made the ensemble
+  the day before the end, +0.002 in the private LB in the last submission;
+  best LGB single 0.757 public / 0.82 private); Inference and postprocess (8
+  GRU + 2 UNET models, inference runtime ~1.5 hours; peaks kept at a tuned
+  minimum distance); Conclusions (tight competition); GitHub code link
+  https://github.com/FNoaGut/child-mind-institute-detect-sleep-states-3rd-place-solution.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary account of the third-place team. Score discrepancies against the
+  leaderboard API are recorded, not reconciled: the write-up reports public
+  0.784 / private 0.848 while source-cmi-leaderboard-api shows public 0.785 /
+  private 0.846 for the same team; the competition allows up to 2 final
+  selections, so the write-up and the leaderboard rows may reflect different
+  selected submissions. The ablation image did not render as text. The linked
+  GitHub repository is no longer available (source-cmi-3rd-code). The write-up's
+  publication date did not render.

@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ashrae-discovery-index
+title: "kaggle.farid.one curated solutions index — ASHRAE entry (competitions.yml)"
+url: "https://kaggle.farid.one/"
+kind: discovery-index
+authors:
+  - "faridrashidi (curated index; GitHub repo faridrashidi/kaggle-solutions)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: "data/competitions.yml at main branch, fetched 2026-12-07 (959,290 bytes)"
+locator_notes: >-
+  Inspected on 2026-12-07 by direct fetch of the underlying raw file
+  https://raw.githubusercontent.com/faridrashidi/kaggle-solutions/main/data/competitions.yml
+  (the data file behind the kaggle.farid.one site; the site root returned HTTP
+  200 and links to this repository). The ASHRAE - Great Energy Predictor III
+  entry (number 354, id 9994, Featured, $25,000, metric Root Mean Squared
+  Logarithmic Error, year 2019, done true) lists ten solution links: rank 1
+  /discussion/124709, rank 2 /discussion/123481, rank 3 /discussion/124984,
+  rank 5 /discussion/127086, rank 9 /discussion/123525, rank 13 /discussion/123496,
+  rank 20 /discussion/123654, rank 25 /discussion/125307, rank 40 /discussion/122863,
+  and an "all solutions" kernel /discussion/123526. The rank-1, rank-2 and
+  rank-3 links were individually verified and inspected this audit
+  (source-ashrae-1st-writeup, source-ashrae-2nd-writeup, source-ashrae-3rd-writeup);
+  the remaining seven links are recorded as unreviewed discovery leads. The
+  index also reports team count "1,877" for this competition, which differs from
+  the Kaggle API totalTeams 3,614 at access time; not reconciled.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Discovery-only source: a curated third-party index used to locate solution
+  discussion links, not evidence for ranks, scores, or solution content. Per the
+  batch-5 audit guidance, Kaggle /writeups index pages render only a
+  cookie-banner shell through the proxy, so link discovery went through this
+  curated index and individual discussion/write-up pages were then verified
+  directly; this record reflects the curated index inspection, not a writeups
+  index inspection.

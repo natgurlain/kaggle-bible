@@ -12,6 +12,7 @@
   "revision": null,
   "locator_notes": "Evaluation: RMSE between logarithms; official overview Ames task",
   "access_status": "accessible",
+  "access_note": "2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 54 chars visible) for non-browser clients, but the r.jina.ai rendering proxy returns the full content (proxy 200, 4001 chars of rendered content). Dual path per the #168 convention: access_status remains accessible; the direct-fetch block is an access limitation, not unavailability of the recorded content.",
   "content_reviewed": true,
   "license": null,
   "notes": "Official task and log-price error definition inspected. Current participation rules not fully inspected; no final standings, data download or submission asserted."

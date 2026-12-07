@@ -1,0 +1,253 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# DRAFT authored by the author-cmi-batch5 subagent on 2026-12-07 from live
+# source inspection; status stays draft per the project convention (see
+# docs/editorial-workflow.md) pending the lead's mechanical post-APPROVE flip.
+schema_version: 1
+id: solution-cmi-1st
+status: published
+title: "First-place CMI Detect Sleep States solution — single GRU-net with minute connection and tolerance-aware greedy post-processing"
+summary: >-
+  The shimacos/sakami/kami team reached private 0.852 (rank 1) with a single
+  CNN → Residual GRU → CNN model — CV 0.8206, public 0.768, private 0.829,
+  which the write-up calls "equivalent to 9th place" — improved by a
+  metric-aware post-processing stage: a calibrated second-level model over
+  per-minute event probabilities plus a greedy per-point submission selection
+  that estimates tolerance-window AP sums and discounts predictions around
+  already-chosen points. The post-processing moved public 0.768 → 0.790 and
+  private 0.829 → 0.852. The write-up documents no failed attempts; the
+  repository pins five stratified folds and is unlicensed.
+reviewed_by: review-cmi-208 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
+competition_id: competition-child-mind-institute-detect-sleep-states
+team: "shimacos vs. sakami vs. kami"
+authors:
+  - "shimacos"
+  - "sakami"
+  - "kami"
+source_ids:
+  - source-cmi-1st-writeup
+  - source-cmi-1st-code
+  - source-cmi-1st-notebook
+  - source-cmi-leaderboard-api
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-cmi-leaderboard-api
+scores:
+  - metric_id: event-detection-ap
+    value: 0.852
+    split: private-lb
+    configuration: "Final selected submission — the single GRU-net model plus the tolerance-aware greedy post-processing (second-level model plus per-point submission optimisation); matches the rank-1 private leaderboard row and the write-up's stated post-processing private score."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: event-detection-ap
+    value: 0.790
+    split: public-lb
+    configuration: "The post-processed final submission on the public leaderboard; the leaderboard API shows this team at public rank 3 with 0.790, and the write-up reports the post-processing lifted public from 0.768 to 0.790."
+    fold_summary: null
+    claim_id: postproc-01
+  - metric_id: event-detection-ap
+    value: 0.768
+    split: public-lb
+    configuration: "The single model before post-processing, as reported in the write-up's single-model summary and change log."
+    fold_summary: null
+    claim_id: single-model-01
+  - metric_id: event-detection-ap
+    value: 0.829
+    split: private-lb
+    configuration: "The single model before post-processing; the write-up states this was 'equivalent to 9th place' on the private leaderboard."
+    fold_summary: null
+    claim_id: single-model-01
+  - metric_id: event-detection-ap
+    value: 0.8206
+    split: local-cv
+    configuration: "Single-model CV after the full change log (baseline 0.7510 through nine documented changes); the write-up does not document the fold structure in prose, and the repository pins five stratified fold files."
+    fold_summary: null
+    claim_id: cv-changelog-01
+validation:
+  strategy: stratified-kfold
+  details: >-
+    The repository pins five stratified fold files (input/folds/
+    stratify_fold_0..4.yaml) and its README states those default folds were
+    used; split_folds.py implements StratifiedKFold with n_folds=5,
+    stratifying series by per-series event-count decile (qcut of train_events
+    counts into 10 bins, plus a class for series with no events), keeping each
+    series whole. The write-up itself does not describe the split in prose;
+    its change log is CV-driven (baseline CV 0.7510 to final 0.8206), and the
+    README warns that re-splitting folds is not reproducible ("results change
+    every time it is run"). Fold-to-series assignment details beyond the pinned
+    files are not documented.
+  source_ids:
+    - source-cmi-1st-writeup
+    - source-cmi-1st-code
+techniques:
+  - convolutional-network
+  - gradient-boosting
+  - transformer
+resources:
+  - id: run-training
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+  - id: run-inference
+    scope: inference
+    hardware_class: single-gpu
+    accelerator_model: NVIDIA P100
+    accelerator_count: 1
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: notebook-resource-01
+reproducibility:
+  code_url: https://github.com/sakami0000/child-mind-institute-detect-sleep-states-1st-place
+  code_revision: d50865a396c466281c1853f893da4c18005e08a3
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    Repository inspected via the GitHub API and raw file fetches on 2026-12-07
+    at the pinned revision (README 744 bytes, 237-file tree, split_folds.py,
+    cv_train.yaml); not executed. No LICENSE file exists, so the code license
+    is unknown. The README documents Docker-compose training ("inv run-all")
+    and states fold re-splitting is not reproducible. The default Hydra config
+    (Spec2DCNN / CNNSpectrogram / UNet1DDecoder) does not document which
+    configuration produced the write-up's CNN → Residual GRU → CNN structure.
+    The linked inference notebook (Apache 2.0, rendered runtime 6m 25s on GPU
+    P100) depends on the CMI-cv-model dataset and one listed input dataset
+    renders as "no longer available"; its code cells were not inspected.
+claims:
+  - id: architecture-01
+    statement: "The single model has the structure CNN (down sample) → Residual GRU → CNN (up sample), based on danielphalen's cmss-grunet-train notebook, with SEScale input scaling from the SE module (arXiv 1709.01507) and a minute connection that concatenates minute-related embeddings in the final layer because ground-truth events show a bias in the minute."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-1st-writeup
+        locator: "Single model → Model structure; SEScale; Minute connection"
+        support_summary: "The write-up states the CNN → Residual GRU → CNN structure, credits the danielphalen notebook, shows the SEScale code, and explains the minute connection as accounting for the minute bias of ground-truth events."
+    supports_claim_refs:
+      - competition-child-mind-institute-detect-sleep-states#minute-pattern-01
+    reproduction_ids: []
+    conditions: "Author-reported architecture of the final single model; the repository's default Hydra configs do not document the corresponding run configuration."
+    limitations: "No isolated ablation separates the minute connection from the rest of the architecture in the write-up; the change log attributes +6 CV points to concatenating minute features in the final layer."
+  - id: data-prep-01
+    statement: "Each series was divided into daily chunks offset by 0.35 days; during training half of each chunk is used per epoch; at evaluation overlapping sections are averaged and chunk ends are trimmed by 30 minutes."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-1st-writeup
+        locator: "Single model → Data Preparation"
+        support_summary: "The write-up describes the chunking code, the per-epoch half-chunk sampling, and the evaluation-time averaging with 30-minute edge trimming."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Training-time data preparation for the single model; the 30-minute trimming change is logged as +4 CV points."
+    limitations: "The reason for the 0.35-day offset is not explained in the write-up."
+  - id: target-decay-01
+    statement: "Targets decay with distance from ground-truth events over the metric's tolerance steps (12..360), attenuating further each training epoch; the author states attenuation narrows the range of predicted values and allows detection of finer peaks. Per-epoch target decay is logged as +19 CV points over the baseline."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-1st-writeup
+        locator: "Single model → Target; Change logs"
+        support_summary: "The write-up shows the tolerance-based decaying target code, the per-epoch attenuation code, the stated rationale, and the +19pt change-log entry."
+    supports_claim_refs:
+      - competition-child-mind-institute-detect-sleep-states#metric-01
+    reproduction_ids: []
+    conditions: "Target design for the single model; the tolerance steps match the official metric's step tolerances."
+    limitations: "The +19pt figure is an author-reported CV delta in a sequential change log, not a controlled ablation."
+  - id: periodicity-01
+    statement: "Device-removal periods were predicted rule-based from the daily periodicity of the data (citing discussion 456177) and used as a filter for inputs and predictions; the periodicity flag was also added as an input feature (+6 CV points logged for that addition)."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-1st-writeup
+        locator: "Single model → Periodicity Filter; Input Features; Change logs"
+        support_summary: "The write-up describes the periodicity filter, cites the periodicity discussion, lists the periodicity flag among categorical input features, and logs +6pt for adding the input flag."
+    supports_claim_refs:
+      - competition-child-mind-institute-detect-sleep-states#data-conventions-01
+    reproduction_ids: []
+    conditions: "Rule-based detection of periods where the accelerometer device was removed; the official data page states predictions during such periods are scored false positives."
+    limitations: "The cited discussion 456177 was not inspected; no ablation isolates the output filter from the input flag."
+  - id: input-features-01
+    statement: "Input features were categorical hour, minute, weekday and periodicity flag, plus numerical anglez/45, enmo.log1p().clip_max(1.0)/0.1, 12-step rolling mean/std/max of anglez and enmo, and a 5-minute rolling median of the absolute anglez difference."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-1st-writeup
+        locator: "Single model → Input Features"
+        support_summary: "The write-up lists the categorical and numerical feature sets verbatim."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Final single-model feature set; month and day features were removed earlier in the change log (+7pt)."
+    limitations: "No per-feature ablation is reported beyond the change-log entries."
+  - id: cv-changelog-01
+    statement: "The write-up documents a sequential CV change log from a baseline of CV 0.7510 (public 0.728) to CV 0.8206 (public 0.768) through nine changes: per-epoch target decay (+19pt), output periodicity filter (+11pt), input periodicity flag (+6pt), batch 16→4 with hidden 128→64 and layers 2→8 (+11pt), daily score-sum normalisation (+6pt), removal of month and day inputs (+7pt), 30-minute chunk edge trimming (+4pt), and minute-feature concatenation in the final layer (+6pt)."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-1st-writeup
+        locator: "Single model → Change logs"
+        support_summary: "The write-up lists each change with its CV delta and, where reported, the public score at that stage."
+    supports_claim_refs:
+      - competition-child-mind-institute-detect-sleep-states#lesson-01
+    reproduction_ids: []
+    conditions: "Changes were applied sequentially to the same single-model line; each delta is measured against the previous configuration, not a controlled one-factor-at-a-time matrix."
+    limitations: "Deltas are author-reported CV points on the team's fold split; the batch/hidden/layers change bundles three parameter changes."
+  - id: single-model-01
+    statement: "The single model's final scores were CV 0.8206, public LB 0.768, and private LB 0.829, which the write-up states was 'equivalent to 9th place'."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-1st-writeup
+        locator: "Single model (opening paragraph)"
+        support_summary: "The write-up states the three final single-model scores and the 9th-place equivalence."
+    supports_claim_refs:
+      - competition-child-mind-institute-detect-sleep-states#lesson-01
+    reproduction_ids: []
+    conditions: "Before post-processing; the 9th-place equivalence is the author's assessment."
+    limitations: "The private value is author-reported; the leaderboard API shows the team's final private row at 0.852 after post-processing."
+  - id: postproc-01
+    statement: "Post-processing created the final submission through a second-level model and greedy point selection: the second-level model averages first-level predictions per minute, detects peaks (find_peaks height 0.001, distance 8), builds 8-minute chunks around peaks, and trains LightGBM/CatBoost over aggregated features plus CNN-RNN/CNN/Transformer sequence models with calibrated outputs; submission points are chosen by estimating the sum of tolerance-window scores (12..360 steps) at candidate points, discounting predictions within each tolerance of already-chosen points, and iteratively adopting the highest-scoring point per series. The author reports this moved public 0.768 → 0.790 and private 0.829 → 0.852."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-1st-writeup
+        locator: "Post Processing; Additional Techniques; Details of the 2nd Level Model"
+        support_summary: "The write-up describes the second-level model, the per-point score estimation and recalculation with tolerance discounting, the iterative adoption loop, and the reported public/private jumps; it notes the metric does not differentiate predictions within the same minute and that daily normalisation, incremental score differences and JIT compilation supported the computation."
+    supports_claim_refs:
+      - competition-child-mind-institute-detect-sleep-states#lesson-01
+      - competition-child-mind-institute-detect-sleep-states#metric-01
+    reproduction_ids: []
+    conditions: "Applied to the single model's outputs; the private jump of +0.023 is author-reported and matches the leaderboard API rank-1 row."
+    limitations: "The post-processing is metric-specific (tolerance structure and minute granularity); no component is isolated by ablation, and the step_size tuning ('crucial') is reported without a sweep."
+  - id: final-result-01
+    statement: "The final leaderboard (via the leaderboard API) places the team at private rank 1 with 0.852 and public rank 3 with 0.790 across 1,878 ranked rows; the write-up's post-processing figures (private 0.852, public 0.790) match those rows."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-leaderboard-api
+        locator: "privateLeaderboard rank 1; publicLeaderboard rank 3"
+        support_summary: "The API response shows team 10972377 'shimacos vs. sakami vs. kami' at private rank 1 with displayScore 0.852 and public rank 3 with 0.790."
+      - source_id: source-cmi-1st-writeup
+        locator: "Post Processing (opening)"
+        support_summary: "The write-up reports the post-processing result as public 0.790 and private 0.852."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Final verified standings (finalLeaderboardHasBeenVerified true in the competition API); scores truncated to 3 decimals."
+    limitations: "A leaderboard row does not reproduce the pipeline or attribute the score to components; the rendered leaderboard page carried no rows (render gap)."
+  - id: notebook-resource-01
+    statement: "The linked inference notebook rendered a runtime of 6m 25s on a GPU P100 (published 2023-12-19, Apache 2.0)."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-1st-notebook
+        locator: "Rendered notebook metadata (runtime, hardware, license)"
+        support_summary: "The rendered metadata shows '6m 25s · GPU P100' and the Apache 2.0 license line."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Kaggle notebook inference under the competition's notebook-only submission rules."
+    limitations: "Runtime is for the rendered notebook version; training compute is not documented in the inspected sources."
+unsuccessful_attempts: []
+transfer_limits:
+  - "The rank-1 result is a single model plus metric-specific post-processing; the post-processing stage encodes the official tolerance structure (12..360 steps) and the minute-granularity observation, and is not a general technique."
+  - "CV tracked the private split (0.8206 CV vs 0.829 private) but not the public split (0.768); the leaderboard page states the private leaderboard uses approximately 75% of the test data, so the public split is its complement, and public-LB-driven selection would have mis-ranked this team (public rank 3)."
+  - "The repository carries no license file, the README warns fold re-splitting is not reproducible, and the default Hydra configs do not document the final run configuration, so the pipeline is code-available but not reproducibility-complete."
+  - "The inference notebook depends on participant-published datasets, one of which renders as no longer available; reproducibility is disclosure-dependent."
+  - "Training hardware, GPU hours, and total experimentation cost are undocumented."

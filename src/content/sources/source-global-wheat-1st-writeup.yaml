@@ -1,0 +1,60 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-global-wheat-1st-writeup
+title: "1st place solution [MIT-Compliant] — Global Wheat Detection (DungNB / @nguyenbadung)"
+url: "https://www.kaggle.com/competitions/global-wheat-detection/writeups/dungnb-1st-place-solution-mit-compliant"
+kind: author-writeup
+authors:
+  - "DungNB (Kaggle: @nguyenbadung)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  11,694 bytes, first attempt; full render — matches the 11.6 KB audit-lead
+  render size). The render includes the citation block ("DungNB. 1st place
+  solution [MIT-Compliant]. ... 2020. Kaggle"), the author block
+  (@nguyenbadung, "Posted 6 years ago · 1st in this Competition") and the
+  comment thread with author replies, so published_at remains null (only
+  relative dates shown). Sections used: Summary (custom mosaic data augmentation,
+  MixUp, heavy augmentation, data cleaning, EfficientDet, Faster RCNN FPN,
+  ensemble multi-scale model via Weighted-Boxes-Fusion, TTA HorizontalFlip/
+  VerticalFlip/Rotate90, pseudo labeling); Data Processing (border-preserving
+  custom mosaic combining 4 training images; MixUp; heavy augmentation list
+  RandomCrop/HorizontalFlip/VerticalFlip/ToGray/IAAAdditiveGaussianNoise/
+  GaussNoise/MotionBlur/MedianBlur/Blur/CLAHE/Sharpen/Emboss/
+  RandomBrightnessContrast/HueSaturationValue; external data "wheat spikes"
+  (discussion 164346, license reference #928613) and "wheat 2017"
+  (plantimages.nottingham.ac.uk, discussion 148561#863159) with author-created
+  bounding-box annotations cropped to 1024x1024 after contacting the authors;
+  data cleaning — deleted tiny boxes (width or height < 10px), fixed too-big
+  boxes); Model (5 folds, stratified-kfold split by source usask_1, arvalis_1,
+  arvalis_2...; Adam initial LR 5e-4 for EfficientDet, SGD 5e-3 for Faster RCNN
+  FPN; cosine-annealing; mixed precision with nvidia-apex); Performance
+  (EfficientDet-d7 768 per-fold Valid AP/Public LB AP: Fold0 0.709/0.746, Fold1
+  0.716/0.750, Fold2 0.707/0.749, Fold3 0.716/0.748, Fold4 0.713/0.740;
+  EfficientDet-d7 1024 Fold1,3; EfficientDet-d5 512 Fold4; Faster RCNN FPN-
+  resnet152 1024 Fold1; ensemble of 9 models via WBF: 0.7629 Public LB / 0.7096
+  Private LB on the old testset); Pseudo labeling (base EfficientDet-d6 640
+  Fold1 0.716 Valid AP; Round1 10 epochs on trainset + hidden-testset ensemble
+  output from base checkpoint — old testset 0.7719/0.7175, new testset
+  0.7633/0.6787; Round2 6 further epochs from Round1 checkpoint on Round1
+  pseudo output — old testset 0.7754/0.7205, new testset 0.7656/0.6897);
+  GitHub link https://github.com/dungnb1333/global-wheat-dection-2020. Comment
+  thread: SPIKE dataset "very noisy" — warm-up 20 epochs on
+  trainset+wheat2017+spike without mixup, then 80 epochs on trainset+wheat2017
+  with mixup; TTA = (hflip, original) x (vflip, original) x (rot90, original)
+  = 8; without external data Ed7 768 Fold0 Public LB 0.7403; hardware NVIDIA
+  Tesla V100 32GB + 2080 Ti 11GB; gradient accumulation "didn't work"; batch
+  sizes ed7 768 = 8, Faster RCNN FPN resnet152 1024 = 20; mid-competition
+  context comments (3rd/4th place mentions by other participants).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary first-hand account of the winning pipeline; the write-up's "new
+  testset" Round-2 figures (0.7656 public / 0.6897 private) match the
+  leaderboard API's rank-1 entries exactly (public rank 15, private rank 1),
+  tying the account to the verified standings. The write-up distinguishes an
+  "old testset" from a "new testset" without official prose documenting the
+  change — recorded as author-reported context.

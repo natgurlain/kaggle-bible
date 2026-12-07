@@ -1,0 +1,267 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
+schema_version: 1
+id: solution-ashrae-1st
+status: published
+title: "First-place ASHRAE solution - Isamu & Matt: anomaly-cleaned multi-subset CatBoost/LightGBM/MLP ensembles with leak-free validation hedges"
+summary: >-
+  Isamu & Matt (Matt Motoki and Isamu Yamashita) removed meter-data anomalies
+  (constant streaks, large spikes, visually identified anomalies validated
+  across buildings at the same site), imputed missing temperature values by
+  linear interpolation, corrected the train/test-versus-weather timezone offset,
+  and trained CatBoost, LightGBM and MLP models on different subsets (per meter,
+  per site, per building+meter) using overlapping 6-month validation windows.
+  They ensembled with expm1(mean(log1p(x))) averaging and an Optuna-tuned
+  generalized weighted mean, used cleaned leak data only as a holdout for the
+  second-stage model, hedged with leak-free public kernels, and submitted a plain
+  average of their top-4 public-LB submissions. Official final private
+  leaderboard row: rank 1, RMSLE 1.231 (public 0.938, public rank 14). The
+  write-up reports one isolated numeric effect (about 0.002 from
+  square_feet-standardizing the target) and no hardware or runtime profile.
+reviewed_by: review-ashrae-207 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
+competition_id: competition-ashrae-energy-prediction
+team: "Isamu & Matt"
+authors:
+  - "Matt Motoki (mmotoki)"
+  - "Isamu Yamashita (yamsam)"
+source_ids:
+  - source-ashrae-1st-writeup
+  - source-ashrae-1st-ensemble-kernel
+  - source-ashrae-official-leaderboard
+  - source-ashrae-organizers-paper
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-ashrae-official-leaderboard
+scores:
+  - metric_id: rmsle
+    value: 1.231
+    split: private-lb
+    configuration: "Official final private leaderboard row for Isamu & Matt (rank 1, gold medal); the leaderboard is verified final (GetCompetition finalLeaderboardHasBeenVerified true). The write-up does not report this number itself."
+    fold_summary: null
+    claim_id: rank-01
+  - metric_id: rmsle
+    value: 0.938
+    split: public-lb
+    configuration: "Public leaderboard score reported by the organizers' paper (section 5.1: public 0.938 with a rank of 14) and matching the Kaggle API public row (rank 14, displayScore 0.938). Not the final ranking metric."
+    fold_summary: null
+    claim_id: public-placement-01
+validation:
+  strategy: custom
+  details: >-
+    The write-up documents K-fold CV using consecutive months as the validation
+    set, with published code producing twelve overlapping 6-month validation
+    windows over the 12 months of training data (get_validation_months with
+    n=6); "trying different validation schemes allowed us to train models that
+    added diversity to our final ensemble". No numeric CV scores, no fold-level
+    results, and no description of how CV related to the public/private
+    leaderboard splits are reported. Cleaned leak data was used as a holdout set
+    to tune the second-stage model, which is an external-data validation channel
+    rather than a CV split.
+  source_ids:
+    - source-ashrae-1st-writeup
+techniques:
+  - gradient-boosting
+  - dense-neural-network
+  - target-encoding
+  - blending
+resources:
+  - id: final-pipeline
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+  - id: ensemble-script
+    scope: inference
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: 0.15
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: kernel-runtime-01
+reproducibility:
+  code_url: "https://www.kaggle.com/code/mmotoki/generalized-weighted-mean"
+  code_revision: "Version 2 of 2 (rendered version history; published 2020-01-06)"
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The write-up links Matt Motoki's "generalized weighted mean" kernel (the
+    ensembling implementation) and his "hierarchical-bayesian-target-encoding"
+    kernel (the Bayesian target encoder). Only the generalized-weighted-mean
+    kernel was registered and inspected, as metadata and table of contents
+    through a rendering proxy (Apache 2.0 license block, collaborators Matt
+    Motoki owner and Isamu viewer, 8m46s successful run); the executed code cells
+    were not present in the render, so the implementation was not inspected and
+    nothing was executed. The target-encoding kernel was not separately
+    registered. No reproduction receipt exists.
+claims:
+  - id: approach-01
+    statement: >-
+      The team cleaned the meter data (three anomaly classes: long constant-value
+      streaks, large positive/negative spikes, and visually identified anomalies,
+      validated across multiple buildings at the same site), imputed missing
+      temperature values with linear interpolation, corrected the timezone offset
+      between train/test and weather metadata, and trained CatBoost, LightGBM and
+      MLP models on different data subsets (one model per meter, per site_id, and
+      per building_id+meter).
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-1st-writeup
+        locator: "Preprocessing (Remove anomalies; Impute Missing Temperature Values; Local Time Zone Correlation); Models"
+        support_summary: "The write-up describes the three anomaly classes with cross-building validation, linear-interpolation temperature imputation, the timezone correction from discussion/112841, and the three model families trained on the three subset strategies."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "The authors' description of their own two-pipeline team solution (each member trained separate models for diversity); re-inspected 2026-12-07."
+    limitations: "No isolated ablation of the anomaly-removal or imputation steps is reported; the organizers' paper independently summarizes the same preprocessing ('Removed anomalies in meter data and imputed missing values in weather data')."
+  - id: rank-01
+    statement: "The official final private leaderboard places Isamu & Matt at rank 1 with RMSLE 1.231; the leaderboard is verified final."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-official-leaderboard
+        locator: "GetLeaderboard private row 1 (teamId 3794765, Isamu & Matt [mmotoki, yamsam], displayScore 1.231, GOLD); page render Prize Winners row 1; GetCompetition finalLeaderboardHasBeenVerified true"
+        support_summary: "The Kaggle API private leaderboard and the rendered final-standings page both show Isamu & Matt at rank 1 with 1.231, and the competition metadata marks the final leaderboard verified."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Official final private ranking of the closed competition, accessed 2026-12-07."
+    limitations: "The write-up itself does not print the 1.231 value; the score entry is sourced from the official leaderboard, not from the author's text."
+  - id: public-placement-01
+    statement: "The organizers' paper reports the first-place team's public leaderboard score as 0.938 with a public rank of 14; the Kaggle API public row matches (rank 14, 0.938)."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-organizers-paper
+        locator: "Section 5.1 First-place solution"
+        support_summary: "The paper states their final private test score was 1.231 and their public test/validation set score was 0.938 with a rank of 14."
+      - source_id: source-ashrae-official-leaderboard
+        locator: "GetLeaderboard public row for teamId 3794765 (rank 14, displayScore 0.938)"
+        support_summary: "The API public leaderboard independently shows the same team at public rank 14 with 0.938."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Public-split placement; the public leaderboard is not the final ranking metric."
+    limitations: "The public/private score gap (0.938 vs 1.231) is a split difference, not a performance change by the team."
+  - id: squarefeet-target-01
+    statement: "Near the end of the competition the team standardized the target by dividing by square_feet (predicting log1p(meter_reading/square_feet), an idea from Artyom Vorobyov's discussion/122263); the models trained with the standardized target added ensemble diversity and improved their score by about 0.002."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-1st-writeup
+        locator: "Preprocessing; Target Transformations"
+        support_summary: "The write-up states the standardized-target models added diversity to the final ensemble and improved the score by about 0.002, with further ideas left unexplored for lack of time."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported effect on their own score; the write-up does not say whether the 0.002 was measured as an isolated comparison or inside the combined ensemble."
+    limitations: "One author-reported improvement of unspecified metric direction (RMSLE improvement, i.e. lower); no baseline configuration, split, or isolation statement is given."
+  - id: features-01
+    statement: "The team's feature work combined a conservative selected set (Isamu) and a brute-force set (Matt): raw train/test, weather and building metadata; building_id+meter interactions; holiday and time-of-day features; count/frequency features; lag temperature features; Savitzky-Golay smoothed and first/second-order differentiated temperature features; cyclic encodings of periodic features; and Bayesian target encoding."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-1st-writeup
+        locator: "Feature Engineering and Feature Selection"
+        support_summary: "The write-up lists the feature families and links Matt Motoki's hierarchical Bayesian target encoding kernel."
+      - source_id: source-ashrae-organizers-paper
+        locator: "Table 2 row 1 (Features column); section 5.1"
+        support_summary: "The organizers' table summarizes '28 features engineered including holidays' for the first-place team."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported feature list; the paper's count (28) and the write-up's list are recorded side by side without reconciliation."
+    limitations: "No feature-importance or ablation analysis is reported; the write-up does not state which features were decisive."
+  - id: validation-01
+    statement: "The team used K-fold CV with consecutive months as validation sets, publishing code that generates twelve overlapping 6-month validation windows over the 12 training months, and tried different validation schemes to add ensemble diversity."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-1st-writeup
+        locator: "Models; get_validation_months code block"
+        support_summary: "The write-up shows the validation-month generator and states that different validation schemes added diversity to the final ensemble."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported validation design; no numeric CV results are published."
+    limitations: "The folds are cyclic and overlapping (mod-12 month windows), not a clean expanding-window protocol; no statement connects CV scores to public or private leaderboard outcomes."
+  - id: ensemble-01
+    statement: "The team ensembled many models to reduce public-LB overfitting risk: averaging log values as expm1(mean(log1p(x))) rather than raw values, a generalized weighted mean tuned with Optuna, cleaned leak data used as a holdout for tuning the second-stage model, leak-free public kernels included in the mix (rohanrao 'ASHRAE: Half and Half', aitude 'ASHRAE- KFold LightGBM - without leak (1.08)', purist1024 'Ashrae: simple data cleanup (LB 1.08 no leaks)'), and a final plain average of the top-4 public-LB submissions."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-1st-writeup
+        locator: "Ensembling"
+        support_summary: "The write-up lists the averaging scheme, the Optuna-tuned generalized weighted mean, the cleaned-leak holdout for the second-stage model, the three leak-free kernels, and the final top-4 plain average."
+      - source_id: source-ashrae-1st-ensemble-kernel
+        locator: "Kernel table of contents (Generalized mean; Leak Validation for public kernels (not used leak data); Leak Validation for Blending; Tune with Optuna; Submit)"
+        support_summary: "The registered kernel's section names corroborate the generalized-mean, leak-validation and Optuna-tuning structure described in the write-up (metadata only; code cells not rendered)."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported ensembling design; the kernel render corroborates structure but not implementation."
+    limitations: "No ensemble-weight values, no per-component contributions, and no validation scores for the ensemble selection are reported."
+  - id: leak-handling-01
+    statement: "The team framed their private-test strategy around the competition's leak episode: the write-up thanks 'those who made the leaks public' and states 'The decision to use only non-leak data for the private test set helped to make this competition fair', and the team used cleaned leak data only as a holdout for tuning the second-stage model while hedging with leak-free public kernels."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-1st-writeup
+        locator: "Opening paragraph; Ensembling (cleaned leak data holdout; leak-free public kernels)"
+        support_summary: "The opening thanks the leak sharers and notes the non-leak private-test decision; the ensembling section describes the cleaned-leak holdout and the leak-free kernel hedges."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "The authors' account of their leak handling; the organizers' paper separately records that one previously non-public site's data was removed from the private test set."
+    limitations: "The write-up does not quantify how much the leak holdout influenced the final selection; 'only non-leak data for the private test set' describes the organizers' private-test decision as received by participants, not a team action."
+  - id: mlp-01
+    statement: "The MLP models were standard Keras architectures of entity embeddings plus numerical features followed by dense layers, similar to the isaienkov and abhishek kernels cited by the author."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-1st-writeup
+        locator: "Comment thread; Matt Motoki reply about the MLP architecture"
+        support_summary: "Matt Motoki replies that the MLP architecture was entity embeddings + numerical features followed by a few dense layers in Keras, citing two community kernels."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author's answer in the write-up comment thread, not part of the main body."
+    limitations: "No hyperparameters, training length, or per-meter NN results are reported."
+  - id: kernel-runtime-01
+    statement: "The registered generalized-weighted-mean kernel shows a successful run of 8 minutes 46 seconds (526.2 seconds), which covers the ensembling/submission step only, not model training."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-1st-ensemble-kernel
+        locator: "Rendered runtime block (8m 46s) and logs line (526.2 second run - successful)"
+        support_summary: "The kernel page render reports an 8m46s runtime and a successful 526.2-second run."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Runtime of the public ensemble kernel as rendered on 2026-12-07; scoped to that script."
+    limitations: "Does not bound training compute, total experimentation cost, or the private-pipeline runtime; hardware is not stated in the render."
+  - id: unsuccessful-smoothing-01
+    statement: "Smoothing the final model predictions initially helped but later hurt the public LB score; the authors guess smoothing helps spiky low-quality predictions while their already-smooth ensemble predictions did not need it."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-1st-writeup
+        locator: "What Didn't Work (second bullet)"
+        support_summary: "The write-up reports initial success with prediction smoothing followed by public-LB degradation, with the authors' guess about why."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported observation about their own pipeline; no numbers or isolation statement."
+    limitations: "The turning point and magnitude are not quantified."
+  - id: unsuccessful-same-meter-01
+    statement: "Ensembling predictions for buildings sharing the same meter readings (e.g. buildings 1225 and 1226 at meter 0, following discussion/122263) did not improve the public LB, and the authors did not have time to explore whether they had implemented it wrongly."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-1st-writeup
+        locator: "What Didn't Work (first bullet)"
+        support_summary: "The write-up reports the same-meter building-ensemble attempt failed to improve the public LB and was left unexplored."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported negative result; no isolation or measurement details."
+    limitations: "Absence of improvement is on the public LB, which the team itself treated as an overfitting risk; the attempt's configuration is not described."
+unsuccessful_attempts:
+  - description: "Ensembling predictions of buildings with the same meter readings (buildings 1225/1226, meter 0) did not improve the public LB and was left unexplored for lack of time."
+    claim_id: unsuccessful-same-meter-01
+    conditions: "Author-reported negative result on the public split; implementation correctness unverified."
+  - description: "Prediction smoothing helped initially but started hurting the public LB once the ensemble predictions were already smooth; abandoned."
+    claim_id: unsuccessful-smoothing-01
+    conditions: "Author-reported observation without quantified turning point."
+transfer_limits:
+  - "Anomaly removal and cross-building validation within a site are tailored to this meter dataset's failure modes; the write-up presents them as dataset-specific practice, not a universal cleaning recipe."
+  - "The leak-holdout and leak-free-kernel hedging depend on the competition's external leaked data existing and being posted publicly; they do not transfer to competitions without such data."
+  - "No hardware, runtime, or total-compute figures are reported for the training pipeline, so the solution sets no feasible cost bound for readers."
+  - "The about-0.002 standardized-target effect is a single author-reported number without an isolation statement; it should not be read as a general gain from target standardization."

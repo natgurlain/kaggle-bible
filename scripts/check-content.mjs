@@ -446,6 +446,35 @@ export function validatePracticeEvidenceScope(errors, entries, collections) {
 	}
 }
 
+// Issue #185: source-access resilience warning (advisory, never an error).
+// A source whose notes record an access gate — a CAPTCHA/Cloudflare shell,
+// HTTP 403/404/410, or an unreachable/deleted page — without any recorded
+// fallback or mirror leaves readers and future reviews without an alternative
+// path to the evidence. docs/editorial-workflow.md: retain the bibliographic
+// record, label the access problem, and prefer an author-provided replacement
+// or a legitimately accessible archived revision. Negated fallback statements
+// ("no Wayback Machine snapshot was found") do not count as a fallback;
+// author-provided replacements ("the canonical repository is ...") do. The
+// warning prints but never fails the gate: a source whose gate genuinely has
+// no mirror yet is a recorded gap, not a broken build.
+const SOURCE_GATE_PATTERN = /(\b40[34]\b|\b410\b|cloudflare|captcha|recaptcha|hcaptcha|just a moment|bot[- ]?(?:verification|check|gate|block)|render-blocked|access[- ]?blocked|unreachable|deleted or made private)/i;
+const NEGATED_FALLBACK_PATTERN = /(no|without|never)\s+(?:[a-z-]+\s+){0,3}(?:wayback|archive|mirror|snapshot|fallback|proxy|replacement)\b[^.;]*\b(?:found|available|exists|created|located)\b/gi;
+const SOURCE_FALLBACK_PATTERN = /(web\.archive\.org|wayback|mirror|archived (?:snapshot|revision|copy)|r\.jina\.ai|rendering proxy|proxy|canonical (?:repository|repo|url|path)|author-provided replacement|replacement (?:repository|repo|url|link))/i;
+
+export function findSourceAccessWarnings(sources) {
+	const warnings = [];
+	for (const entry of sources) {
+		const text = [entry.data.access_note, entry.data.notes, entry.data.locator_notes]
+			.filter((value) => typeof value === 'string' && value.trim())
+			.join('\n');
+		if (!SOURCE_GATE_PATTERN.test(text)) continue;
+		const withoutNegations = text.replace(NEGATED_FALLBACK_PATTERN, ' ');
+		if (SOURCE_FALLBACK_PATTERN.test(withoutNegations)) continue;
+		warnings.push(`${entry.file} (${entry.data.id}): access notes record a gate (bot block/CAPTCHA/HTTP 40x/dead) without a fallback or mirror; register a Wayback mirror, a rendering-proxy path, or an author-provided replacement, or resolve the gate`);
+	}
+	return warnings;
+}
+
 function normalizeLeakText(value) {
 	return String(value ?? '')
 		.replace(/\[claim:[^\]]+\]/gi, ' ')
@@ -1240,6 +1269,7 @@ export function snapshotFreshnessWarning(snapshotDate, { maxAgeDays = DEFAULT_SN
 
 export async function checkContent(root = defaultRoot, { report = true } = {}) {
 	const errors = [];
+	const warnings = [];
 	const entries = Object.fromEntries(definitions.map(([name]) => [name, []]));
 	for (const [collection, directory, extension] of definitions) {
 		const files = (await walk(path.join(root, directory))).filter((file) => file.endsWith(extension)).sort();
@@ -1281,6 +1311,9 @@ export async function checkContent(root = defaultRoot, { report = true } = {}) {
 	await validateClaimMarkers(errors, entries);
 	validatePublicationStates(errors, entries, collections, allById);
 	validatePracticeEvidenceScope(errors, entries, collections);
+	// Issue #185: advisory warnings for gated sources without fallbacks; they
+	// never add to errors and never fail the gate.
+	warnings.push(...findSourceAccessWarnings(entries.sources));
 	validateReviewReceipts(errors, entries);
 
 	// Issue #141(b): overlay/record consistency runs on every check-content pass
@@ -1303,6 +1336,9 @@ export async function checkContent(root = defaultRoot, { report = true } = {}) {
 		await validateBuildOutput(root, entries, collections, allById.values(), errors);
 	}
 
+	if (report) {
+		for (const warning of warnings) process.stderr.write(`warning: ${warning}\n`);
+	}
 	// Issue #187: snapshot freshness is a data-PR signal, so an aged snapshot
 	// prints a warning (never an error) with its current age. A missing manifest
 	// skips the check; other read failures propagate.
@@ -1316,12 +1352,12 @@ export async function checkContent(root = defaultRoot, { report = true } = {}) {
 
 	if (errors.length) {
 		if (report) for (const error of errors) process.stderr.write(`- ${error}\n`);
-		return { ok: false, errors };
+		return { ok: false, errors, warnings };
 	}
 	if (report) {
 		process.stdout.write(`Content checks passed: ${Object.values(entries).reduce((count, records) => count + records.length, 0)} editorial records checked.\n`);
 	}
-	return { ok: true, errors: [] };
+	return { ok: true, errors: [], warnings };
 }
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {

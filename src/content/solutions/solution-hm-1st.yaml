@@ -1,0 +1,282 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# DRAFT: authored by the author-hm-batch5 subagent on 2026-12-07 from live
+# source inspection. Status stays draft until the lead's mechanical post-APPROVE
+# flip per docs/editorial-workflow.md; reviewed_by/reviewed_at stay null while
+# the independent exact-head review is pending.
+schema_version: 1
+id: solution-hm-1st
+status: published
+title: "First-place H&M solution — retrieval strategies + interaction feature engineering + GBDT ranking (5 LightGBM + 7 CatBoost ensemble)"
+summary: >-
+  senkin13 & 30CrMnSiA framed H&M as candidate generation plus ranking: they
+  generated recent-popular-item candidates (fashion changes fast and has
+  seasonality), engineered almost entirely user-item interaction features,
+  downsampled negatives to 1-2 million per week, and ranked with GBDT. Their
+  best single LightGBM scored cv 0.0441 / lb 0.0367; the final submission
+  ensembled 5 LightGBM and 7 CatBoost classifiers at lb 0.0371. The official
+  final private leaderboard row is 0.03792 for rank 1. They documented that
+  cold-start items never rank into the top 12 and that image/text features did
+  not help the ranking model. No public code repository is published.
+reviewed_by: review-hm-204 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
+competition_id: competition-h-and-m-personalized-fashion-recommendations
+team: "senkin13 & 30CrMnSiA"
+authors:
+  - "senkin13 (write-up author; first pipeline)"
+  - "30CrMnSiA (Kaggle handle h4211819; write-up co-author and teammate)"
+source_ids:
+  - source-hm-1st-writeup
+  - source-hm-official-leaderboard-api
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-hm-official-leaderboard-api
+scores:
+  - metric_id: map-at-12
+    value: 0.03792
+    split: private-lb
+    configuration: "Official final private leaderboard row 1 for senkin13 & 30CrMnSiA (teamId 8117974, 106 submissions), taken from the leaderboard API; the write-up's own figures are live-competition 'lb' numbers, not this final row."
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: map-at-12
+    value: 0.0371
+    split: public-lb
+    configuration: "Write-up-reported final ensemble (5 LightGBM + 7 CatBoost) live-competition LB score. The write-up does not label the split; the figure aligns closely with the team's official public-LB row 0.03716, so it is treated as the live public leaderboard, not a private score."
+    fold_summary: null
+    claim_id: model-01
+  - metric_id: map-at-12
+    value: 0.0367
+    split: public-lb
+    configuration: "Write-up-reported best single LightGBM live-competition LB score; split not labeled by the author (cf. official public row 0.03716)."
+    fold_summary: null
+    claim_id: model-01
+  - metric_id: map-at-12
+    value: 0.0441
+    split: local-cv
+    configuration: "Write-up-reported CV of the best single LightGBM model."
+    fold_summary: null
+    claim_id: model-01
+validation:
+  strategy: temporal-holdout
+  details: >-
+    The write-up states the team used 6 weeks of transaction data as train and
+    the last week as validation, retrieved 100 candidates per user, and had a
+    stable CV-LB correlation; they focused on improving the single LightGBM
+    model toward the last week (cv 0.0430 / lb 0.0362 at that stage). No
+    multi-fold CV structure is documented, and the split between the 6-week
+    train window and the last-week validation window is the only validation
+    detail given.
+  source_ids:
+    - source-hm-1st-writeup
+techniques:
+  - gradient-boosting
+  - blending
+resources:
+  - id: run-01
+    scope: training
+    hardware_class: single-gpu
+    accelerator_model: "NVIDIA TITAN RTX"
+    accelerator_count: 1
+    vram_gb_per_device: null
+    ram_gb: 128
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: infra-01
+  - id: run-02
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: 300
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: infra-01
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    No public code repository is linked from the write-up; a comment-thread
+    request for code went unanswered in the inspected render. The only external
+    code reference is the general github.com/shenweichen/GraphEmbedding library
+    (answered to a ProNE question), which is not the team's solution code. No
+    reproduction was assessed for this guide.
+claims:
+  - id: approach-01
+    statement: >-
+      The team's solution combined various retrieval strategies, feature
+      engineering and GBDT ranking. Candidate generation was the key lever:
+      they mainly generated recent popular items because fashion changes fast
+      and has seasonality, and retrieved 100 candidates per user. They tried
+      adding cold-start items but those "will never be ranked to top12 due to
+      lacking of interaction information". User and item interaction
+      information was the most important signal; the features they created are
+      almost all interaction features. About 50% of users have no transactions
+      in the recent 3 months, so they created many cumulative features for
+      those users plus last-week/last-month/last-season features for active
+      users. Image and text features did not help the ranking model, though the
+      authors expect them to be useful for the cold-start problem.
+    kind: source-reported
+    evidence:
+      - source_id: source-hm-1st-writeup
+        locator: "Overview"
+        support_summary: "The Overview section states the retrieval-strategies + feature-engineering + GBDT combination, the recent-popular-item candidate generation with the fashion/seasonality rationale, the cold-start top-12 limitation, the interaction-feature dominance, the ~50% no-transaction statistic with cumulative and recency features, and the image/text features note."
+    supports_claim_refs:
+      - "competition-h-and-m-personalized-fashion-recommendations#approach-1st-01"
+    reproduction_ids: []
+    conditions: "Historical 2022 competition; the write-up describes the team's own pipeline; trick-level deltas are not isolated ablations."
+    limitations: "No isolated ablation separates candidate generation from feature engineering or the GBDT ranking; the cold-start and image/text findings are author observations without numeric comparisons."
+  - id: retrieval-01
+    statement: >-
+      In the early stage the team focused on increasing the hit number of the
+      retrieved 100 candidates, trying various strategies to cover more
+      positive samples. The write-up reports a HitNum@100 table by week:
+      2020-09-16 39142, 2020-09-09 38427, 2020-09-02 41019.
+    kind: source-reported
+    evidence:
+      - source_id: source-hm-1st-writeup
+        locator: "Retrieval (aka: candidate generation | recall)"
+        support_summary: "The Retrieval section states the early focus on increasing the hit number of retrieved 100 candidates and gives the three-row weekly HitNum@100 table."
+    supports_claim_refs:
+      - "competition-h-and-m-personalized-fashion-recommendations#approach-1st-01"
+    reproduction_ids: []
+    conditions: "Hit counts are the team's internal retrieval diagnostics over their candidate windows, not leaderboard scores."
+    limitations: "The table does not define the HitNum metric precisely beyond the @100 cutoff; no candidate-strategy breakdown is given."
+  - id: features-01
+    statement: >-
+      Features were created from the retrieval strategies: user-item
+      interactions for repurchase, collaborative-filtering scores for itemCF,
+      similarity for embedding retrieval, and item counts for popularity. The
+      feature types were Count (user-item and user-category over last
+      week/month/season/same-week-of-last-year/all, plus time-weighted counts),
+      Time (first and last transaction days), Mean/Max/Min aggregations of age,
+      price and sales_channel_id, Difference/Ratio (difference between a user's
+      age and the mean age of who purchased the item; ratio of one user's
+      purchased-item count to the item's count), and Similarity (item2item
+      collaborative-filtering score, item2item word2vec cosine similarity,
+      user2item ProNE cosine similarity).
+    kind: source-reported
+    evidence:
+      - source_id: source-hm-1st-writeup
+        locator: "Ranking — Feature Engineering"
+        support_summary: "The Feature Engineering section gives the retrieval-derived feature basis and the five-row feature-type table with the listed examples."
+    supports_claim_refs:
+      - "competition-h-and-m-personalized-fashion-recommendations#approach-1st-01"
+    reproduction_ids: []
+    conditions: "Feature list is the team's own engineering; no per-feature importance or ablation is reported."
+    limitations: "The ProNE user2item similarity is referenced without a training description; the comment thread points to the general GraphEmbedding library."
+  - id: model-01
+    statement: >-
+      Negative downsampling was required because retrieving 100-500 candidates
+      per user yields very many negatives; the team found 1-2 million negative
+      samples per week performed better (code: neg_samples = 1000000, seed =
+      42). Their best single model was a LightGBM (cv 0.0441, lb 0.0367); the
+      final system trained 5 LightGBM and 7 CatBoost classifiers and ensembled
+      them at lb 0.0371. CatBoost's LB score was much worse than LightGBM's,
+      and LightGBM had a very stable CV-LB correlation.
+    kind: source-reported
+    evidence:
+      - source_id: source-hm-1st-writeup
+        locator: "Ranking — Downsampling; Ranking — Model"
+        support_summary: "The Downsampling section gives the 1-2M negative rationale and the seed=42 code snippet; the Model section gives the best-single LightGBM cv/lb, the 5+7 ensemble lb, and the catboost-vs-lightgbm and stability statements."
+    supports_claim_refs:
+      - "competition-h-and-m-personalized-fashion-recommendations#approach-1st-01"
+      - "competition-h-and-m-personalized-fashion-recommendations#comparability-01"
+    reproduction_ids: []
+    conditions: "The cv/lb figures are live-competition numbers without an explicit split label; lb aligns closely with the official public row 0.03716. The 5+7 ensemble composition is author-reported."
+    limitations: "No isolated ablation of downsampling ratio or of the ensemble composition; catboost's weaker LB is an author observation."
+  - id: infra-01
+    statement: >-
+      Engineering optimizations: TreeLite accelerated LightGBM inference 2X,
+      and CatBoost-GPU inference was 30X faster than LightGBM-CPU inference;
+      categorical features were label-encoded (both ways) with reduce_mem_usage;
+      a feature store saved intermediate features to a dictionary and final
+      features to feather so existing features were not recomputed; and all
+      users were split into 28 groups to run inference simultaneously across
+      multiple servers. Hardware: the author had a desktop with 128G RAM, 64
+      vcore CPU and a TITAN RTX GPU ("enough to run most of our models to
+      win"), his teammate had a 64G RAM desktop, and in the last week the team
+      rented 300G RAM GCP instances (plus vast.ai GPU servers) to run bigger
+      models.
+    kind: source-reported
+    evidence:
+      - source_id: source-hm-1st-writeup
+        locator: "Optimization; Machine"
+        support_summary: "The Optimization section lists the TreeLite/CatBoost-GPU speedups, label encoding, feature store and 28-group parallel inference; the Machine section gives the desktop specs, the teammate's RAM, and the last-week 300G GCP rental (with the vast.ai GPU mention in Overview)."
+    supports_claim_refs:
+      - "competition-h-and-m-personalized-fashion-recommendations#compute-01"
+    reproduction_ids: []
+    conditions: "Hardware is the author's own setup and last-week rentals; no wall-clock or total GPU-hour totals are documented."
+    limitations: "The 300G figure is the rented GCP instance size, not a measured total; accelerator counts beyond the single TITAN RTX are not stated."
+  - id: final-01
+    statement: >-
+      The official final private leaderboard records rank 1 for senkin13 &
+      30CrMnSiA at 0.03792 MAP@12 (106 submissions, GOLD, inTheMoney), with a
+      link to this write-up. The write-up is labeled "1st place" and dated
+      May 23, 2022.
+    kind: source-reported
+    evidence:
+      - source_id: source-hm-official-leaderboard-api
+        locator: "Final private leaderboard row 1"
+        support_summary: "The leaderboard API lists private rank 1, team senkin13 & 30CrMnSiA (teamId 8117974), score 0.03792, inTheMoney true, 106 submissions."
+      - source_id: source-hm-1st-writeup
+        locator: "Header label; citation block"
+        support_summary: "The rendered write-up carries the 'Solution Writeup · 1st place · May 23, 2022' label and the citation naming senkin13 and 30CrMnSiA."
+    supports_claim_refs:
+      - "competition-h-and-m-personalized-fashion-recommendations#final-01"
+    reproduction_ids: []
+    conditions: "Final closed-competition private leaderboard; winners determined solely by private ranking per the rules."
+    limitations: "The leaderboard does not decompose the score into components."
+  - id: notworked-01
+    statement: >-
+      The write-up documents two non-working directions: adding cold-start
+      items to the candidate set (they "will never be ranked to top12 due to
+      lacking of interaction information"), and image/text features for the
+      ranking model (they "didn't help", though the authors expect them to be
+      useful for the cold-start problem).
+    kind: source-reported
+    evidence:
+      - source_id: source-hm-1st-writeup
+        locator: "Overview"
+        support_summary: "The Overview section states the cold-start top-12 limitation and that image and text features did not help while being potentially useful for cold start."
+    supports_claim_refs:
+      - "competition-h-and-m-personalized-fashion-recommendations#dl-01"
+    reproduction_ids: []
+    conditions: "Author-reported for this team's ranking setup; no numeric comparisons are given."
+    limitations: "Absence of a documented boost here is not evidence these techniques fail generally; the third-place team used text/image embeddings from public pre-trained models as ranking features."
+unsuccessful_attempts:
+  - description: >-
+      Adding cold-start items to the candidate set did not work: they "will
+      never be ranked to top12 due to lacking of interaction information."
+    claim_id: notworked-01
+    conditions: "Author-reported; the team's retrieval/ranking pipeline; no numeric comparison given."
+  - description: >-
+      Image and text features did not help the ranking model (the team notes
+      they should be useful for the cold-start problem, which the final ranking
+      did not address).
+    claim_id: notworked-01
+    conditions: "Author-reported for this team's ranking setup; the third-place team's use of text/image embeddings is a documented disagreement."
+transfer_limits:
+  - >-
+    The 0.03792 final private score comes from a 12-model GBDT ensemble
+    (5 LightGBM + 7 CatBoost) over ~100 retrieved candidates with heavy
+    interaction feature engineering; it is not attributable to any single
+    component.
+  - >-
+    The write-up's "lb" figures (0.0362/0.0367/0.0371) are live-competition
+    numbers without an explicit split label; they align closely with the
+    official public-LB row (0.03716) but must not be read as private scores.
+  - >-
+    No public code repository exists; a reproduction would require
+    re-deriving the retrieval strategies and the interaction feature pipeline.
+  - >-
+    The compute description covers a single desktop plus rented last-week
+    instances; no wall-clock or total GPU-hour totals are documented.
+  - >-
+    The 28-group parallel inference and the TreeLite/CatBoost-GPU optimizations
+    are engineering details bound to this team's submission-time constraints,
+    not transferable modeling claims.

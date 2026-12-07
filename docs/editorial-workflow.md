@@ -52,7 +52,7 @@ Summarize sources in original wording, attribute authors, and link to originals.
 
 ## Maintenance cadence
 
-Run external link checks weekly once automation exists; triage repeated failures monthly. Review primary-source accessibility and high-use guides quarterly. Reassess runnable instructions after dependency changes or reader failure reports. Automated link checks update access status, not factual review dates.
+Run external link checks weekly once automation exists; triage repeated failures monthly. Review primary-source accessibility and high-use guides quarterly. Reassess runnable instructions after dependency changes or reader failure reports. Automated link checks update access status, not factual review dates. The source-access sweep (`scripts/sweep-source-urls.mjs`, committed report `docs/source-access-sweep.md`) classifies every recorded source URL for non-browser clients — reachable, render-blocked, rate-limited, dead, or dual-path — using direct fetch plus a rendering-proxy fallback. Its results are advisory: they add dated `access_note` entries and mirrors, and never delete historical evidence or rewrite factual review dates (issue #185).
 
 If a source disappears, retain its bibliographic record and label the access problem. Prefer an author-provided replacement or a legitimately accessible archived revision; do not rewrite the claim as verified without evidence. If support becomes insufficient, flag or withdraw the claim and update dependent practices.
 

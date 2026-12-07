@@ -174,6 +174,10 @@ export const sourceSchema = z.object({
 	revision: z.string().nullable(),
 	locator_notes: z.string().nullable(),
 	access_status: z.enum(['accessible', 'login-required', 'unavailable', 'unchecked']),
+	// Issue #185: dated note recording an access gate (bot block/CAPTCHA/dead)
+	// and the fallback or mirror used for it. Optional: only gated or dead
+	// sources carry one. It never replaces locator_notes or access_status.
+	access_note: z.string().nullable().optional(),
 	content_reviewed: z.boolean(),
 	license: z.string().nullable(),
 	notes: z.string(),

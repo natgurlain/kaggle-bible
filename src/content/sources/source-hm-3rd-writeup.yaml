@@ -1,0 +1,48 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hm-3rd-writeup
+title: "sirius — 3rd place solution write-up (H&M Personalized Fashion Recommendations)"
+url: "https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/writeups/sirius-3rd-place-solution"
+kind: author-writeup
+authors:
+  - "sirius (Kaggle handle sirius81; solo author)"
+published_at: "2022-05-15"
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  ~19.4 KB full render) of discussion/324129, which redirects to
+  writeups/sirius-3rd-place-solution. The render carries the "Solution
+  Writeup · 3rd place · May 15, 2022" label, the body, the Author block
+  (sirius/sirius81), the citation block, and the comment thread (40 comments,
+  96 upvotes). Sections used: opening (solo author, "new kaggler but an old
+  RECSYSer"; pipeline "very similar to others' (candidate generation +
+  ranking)"; "LB scores in the following are all single model Private
+  scores"; thanks referencing the $8000 prize); the two highlighted levers —
+  recall-strategy features (whether an article is recalled by strategy_name
+  and its rank under that strategy, plus expanding candidates per user from
+  dozens to hundreds, boosting LB 0.02855 -> 0.03262; recall-num increase
+  alone gave "very very poor" CV) and BPR matrix factorization user2item
+  similarity (trained per week with all transactions before the target week
+  using the implicit library; BPR similarity AUC ~0.720 vs whole ranking model
+  ~0.806 vs best other single feature ~0.680; boosting LB 0.03363 -> 0.03510);
+  UPDATE 2022.05.15 sections Recalling (most popular items; recently
+  purchased; relative items to recent purchases; popular items under user
+  attributes age/gender; same prod_name as recent purchases), Samples
+  (pos:neg ~1:300, downsampling keeps 30*len(pos) negatives, positives only
+  recalled items), Features (static attributes; 7d/30d/all counts; day-diff;
+  BPR/word2vec/jaccard/text-image similarities from public pre-trained models;
+  item popularity incl. time-weighted 1/days and a weekly trend score from a
+  Kaggle kernel by bfyone; recall-strategy features), Models (final version is
+  the average score of 16 models across lightgbm/catboost/xgboost with varied
+  learning rate, max_depth and random seed). No public code repository is
+  linked.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary author write-up for the third-place team (sirius, solo). The
+  author explicitly labels the quoted LB figures as single-model Private
+  scores during the competition; they are not the final private leaderboard
+  row (0.03623, see source-hm-official-leaderboard-api). The author's
+  "$8000" mention matches the official 3rd-place prize tier.

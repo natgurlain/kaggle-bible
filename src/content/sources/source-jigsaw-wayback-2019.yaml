@@ -23,6 +23,13 @@ locator_notes: >-
   Prizes post ($12,000 / $10,000 / $8,000 for places 1-3 and $5,000 each
   for places 4-10).
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: archive.org returned a transient rate-limit
+  episode during the run (Cloudflare-branded shell, HTTP 200 with ~120 chars
+  visible) and the rendering proxy was refused (HTTP 403). A post-sweep
+  re-probe the same day returned HTTP 200 with the full snapshot content
+  (324,204 bytes), so the mirror is directly reachable; archive.org rate
+  limiting is transient and access_status remains accessible.
 content_reviewed: true
 license: null
 notes: >-

@@ -1,0 +1,37 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-1st-code
+title: "sakami0000/child-mind-institute-detect-sleep-states-1st-place (GitHub repository)"
+url: "https://github.com/sakami0000/child-mind-institute-detect-sleep-states-1st-place"
+kind: code
+authors:
+  - "sakami0000 (team member sakami, per the leaderboard API team membership)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: "d50865a396c466281c1853f893da4c18005e08a3 (main branch HEAD, committed 2023-12-19T16:51:54Z)"
+locator_notes: >-
+  Inspected via the GitHub API and raw.githubusercontent.com on 2026-12-07 at
+  the pinned revision. Repository metadata: default branch main, 237 files,
+  pushed 2023-12-19, no license file (API license field null). Files read:
+  README.md (744 bytes — kaggle-api dataset download, Docker compose training
+  via "inv run-all", note that re-splitting folds with --overwrite-folds is
+  "Not reproducible, so results change every time it is run" and that default
+  fold values exist in input/folds which were used; inference via the Kaggle
+  notebook shimacos/kaggle-smi-submission-final); file tree (kami/run Hydra
+  configs incl. cv_train.yaml, decoder/feature-extractor variants, input/folds/
+  stratify_fold_0..4.yaml, kami/src augmentation cutmix/mixup, loss variants
+  incl. tolerance.py); kami/run/split_folds.py (StratifiedKFold with n_folds=5,
+  stratifying series by per-series event-count decile via qcut(10) plus a class
+  for series with no events); kami/run/conf/cv_train.yaml (defaults: model
+  Spec2DCNN, feature_extractor CNNSpectrogram, decoder UNet1DDecoder, five
+  stratify folds, datamodule how random with train_stride 3600, loss bce).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Code artifact linked from the first-place write-up. No LICENSE file exists in
+  the repository, so the license is unknown and reuse is not granted. The
+  default Hydra configs do not document which configuration produced the
+  write-up's CNN → Residual GRU → CNN description; the config-to-final-run
+  correspondence is not established in the inspected sources. The repository
+  was not executed.

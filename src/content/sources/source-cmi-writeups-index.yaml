@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+# ORPHAN: registered for the record of the discovery dead-end; deliberately
+# not listed in any record's source_ids because its content did not review.
+schema_version: 1
+id: source-cmi-writeups-index
+title: "Child Mind Institute - Detect Sleep States — writeups index page"
+url: "https://www.kaggle.com/competitions/child-mind-institute-detect-sleep-states/writeups"
+kind: official-competition
+authors:
+  - "Child Mind Institute (host)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Rendered via the r.jina.ai proxy on 2026-12-07 (HTTP 200, 1,548 bytes, single
+  attempt; SHELL ONLY — RENDER GAP). The render contains only the page chrome
+  and a "We can't find that page" error block; the write-ups listing did not
+  render. This matches the audit lead's note that writeups index pages render
+  only a shell. Solution-link discovery was done through the curated farid
+  index (source-cmi-farid-index) instead, and individual write-up pages were
+  then verified directly.
+access_status: accessible
+content_reviewed: false
+license: null
+notes: >-
+  Discovery dead-end recorded as a gap: the index page carries no usable
+  listing in the 2026-12-07 render. Not used as evidence for any claim. Kept
+  as a registered source so the render state and the discovery route are
+  documented; it is intentionally absent from competition source_ids so the
+  later publication flip is not blocked by an unreviewed linked source.

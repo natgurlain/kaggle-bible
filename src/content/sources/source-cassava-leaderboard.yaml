@@ -10,6 +10,13 @@ accessed_at: '2026-12-04'
 revision: null
 locator_notes: "Final leaderboard standings table (rank, team, members, score, entries); note 'The private leaderboard is calculated with approximately 69% of the test data'; writeup links per team. Inspected via the r.jina.ai rendering proxy with table waiting on 2026-12-04, which rendered the full final standings."
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 44
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 8125 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: "Official final leaderboard for competition 13836 (verified final standings). Key rows: 1st golddiggaz (hiarsl, jannish, sebastiangnther) 0.9132 with 131 entries; 2nd Devon Stanfield (devonstanfield) 0.9043 with 3 entries; 3rd T0m (tomyanabe) 0.9028 with 244 entries; 11th Overfit? (tonyxu, ludovick, woshifym) 0.9017 with 274 entries; 14th Mean Predictors (kozodoi, lizzzi1) 0.9016 with 170 entries. The page states the private leaderboard is calculated with approximately 69% of the test data."

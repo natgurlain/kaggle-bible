@@ -1,0 +1,218 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
+schema_version: 1
+id: solution-ashrae-3rd
+status: published
+title: "Third-place ASHRAE solution - eagle4: simultaneous-zero removal, diverse CNN/boosting experiments, and a leak-trained LightGBM stacker"
+summary: >-
+  eagle4 (chabir, identified as Xavier Capdepon in the organizers' paper) ran
+  many experiments and attributed the result mostly to cleaning: a multi-hour
+  script eliminated zero readings occurring in the same period at the same site
+  across all meters ("the trick that gave me an advantage"), and the author
+  states "most of the performance was due to the cleaning more than my feature
+  engineering". Models were Keras CNN (aerdem4 style), LightGBM and CatBoost on
+  diverse cleaned-data versions; none beat the best leak-free public kernel. The
+  final best submission combined a small sample of leak-free (~10) experiment
+  predictions through a LightGBM stacker trained on leaky rows, kept as the
+  second final submission after its public-LB hit (about +0.025) was judged
+  overfitting. Official final private leaderboard row: rank 3, RMSLE 1.234. A
+  GitHub directory with the level-1/level-2 notebooks and a reproduction README
+  (AWS hardware and per-component timings) is registered; it was inspected as
+  documentation only.
+reviewed_by: review-ashrae-207 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
+competition_id: competition-ashrae-energy-prediction
+team: "eagle4"
+authors:
+  - "chabir (eagle4; Xavier Capdepon per the organizers' paper Table 2)"
+source_ids:
+  - source-ashrae-3rd-writeup
+  - source-ashrae-3rd-code
+  - source-ashrae-official-leaderboard
+  - source-ashrae-organizers-paper
+rank:
+  value: 3
+  basis: official-final-private
+  source_id: source-ashrae-official-leaderboard
+scores:
+  - metric_id: rmsle
+    value: 1.234
+    split: private-lb
+    configuration: "Official final private leaderboard row for eagle4 (rank 3, gold medal); the organizers' paper Table 2 lists the same 1.234 for third place. The write-up does not print the value and its '(6th on private LB)' remark about the pearson-selected average submission is ambiguous against the final rank."
+    fold_summary: null
+    claim_id: rank-01
+validation:
+  strategy: null
+  details: >-
+    The author reports "diverse experiments with different CV schemes" over the
+    competition but documents no single split protocol; attempts to find a CV
+    split correlated with the public LB did not succeed, and the best local-CV
+    models did not beat the best leak-free public kernel. Leak rows were used as
+    the training set of the level-2 LightGBM ensembling model. No numeric CV
+    scores are reported.
+  source_ids:
+    - source-ashrae-3rd-writeup
+techniques:
+  - gradient-boosting
+  - convolutional-network
+  - dense-neural-network
+  - stacking
+  - blending
+resources:
+  - id: cleaning-pipeline
+    scope: full-pipeline
+    hardware_class: cpu-only
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: 4.5
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: resource-01
+  - id: catboost-gpu-run
+    scope: training
+    hardware_class: single-gpu
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: 1.5
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: resource-01
+reproducibility:
+  code_url: "https://github.com/chabir/kaggle_materials/tree/master/ASHRAE%20-%20Great%20Energy%20Predictor%20III%20-%203rd%7C3614"
+  code_revision: "87960fd734b5ebf11cac9972b2ef4b7a1bb61de6 (repository HEAD at access time; commit date 2023-05-06)"
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The write-up's Update section links this GitHub directory; the inspected
+    listing matches the described pipeline (generate_datasets.ipynb,
+    generate_leak_data.ipynb, six level-1 notebooks, level2--ensembling_model.ipynb,
+    a Catboost-on-GPU subdirectory, Keras_NN_weights, requirement.txt,
+    model_summary.pdf) and the README documents the reproduction environment and
+    run order. Inspected as documentation only — no notebook was executed, so no
+    reproduction receipt exists. The repository license was not inspected.
+claims:
+  - id: approach-01
+    statement: >-
+      The author's preprocessing eliminated all zero readings occurring in the
+      same period at the same site across all meters (a script running for a few
+      hours, aimed at removing simultaneous "vertical" zero lines), built on
+      public-kernel ideas, and the author credits this cleaning as the source of
+      the advantage: "most of the performance was due to the cleaning more than
+      my feature engineering".
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-3rd-writeup
+        locator: "Preprocessing; opening paragraphs"
+        support_summary: "The write-up describes the simultaneous-zero elimination script, the ganfear zeros visualization credited, the 'trick that gave me an advantage' remark, and the cleaning-over-features conclusion."
+      - source_id: source-ashrae-organizers-paper
+        locator: "Table 2 row 3 (Preprocess column)"
+        support_summary: "The organizers' paper independently summarizes the third-place preprocessing as 'Eliminated 0s in the same period in the same site'."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported retrospective account (posted April 2022 per the render header)."
+    limitations: "The paper's Table 2 wording ('same site', 'same period') and the write-up's (same site, same period, across all meters) are recorded side by side; no removal counts or isolated score effect are reported."
+  - id: rank-01
+    statement: "The official final private leaderboard places eagle4 at rank 3 with RMSLE 1.234; the organizers' paper Table 2 lists the same score for third place (Xavier Capdepon). The write-up's '(6th on private LB)' remark about the pearson-selected average submission is ambiguous and is not treated as the final rank."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-official-leaderboard
+        locator: "GetLeaderboard private row 3 (teamId 3796602, eagle4 [chabir], displayScore 1.234, GOLD); page render Prize Winners row 3"
+        support_summary: "The Kaggle API private leaderboard shows eagle4 at rank 3 with 1.234."
+      - source_id: source-ashrae-organizers-paper
+        locator: "Table 2 row 3"
+        support_summary: "The organizers' table lists rank 3, Xavier Capdepon, score 1.234."
+      - source_id: source-ashrae-3rd-writeup
+        locator: "Opening combination paragraph"
+        support_summary: "The author says the combined results were averaged 'after selection by pearson correlation (6th on private LB)' and that the leak-ensembled alternative kept as the second final submission 'appears this was the best on the final private LB'."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Official final private ranking of the closed competition, accessed 2026-12-07; author-reported account retained alongside."
+    limitations: "The write-up's '(6th on private LB)' figure is not explained; it may describe an intermediate leaderboard state. No reconciliation is asserted."
+  - id: zero-removal-01
+    statement: "The simultaneous-zero elimination (same site, same period, across all meters) was the author's believed source of advantage; using this preprocessed data in the top public kernels always gave a better LB."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-3rd-writeup
+        locator: "Preprocessing"
+        support_summary: "The author states the elimination goal (remove simultaneous vertical zero lines) and that the preprocessed data always improved LB in the top public kernels."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported observation; 'always gave me a better LB' is qualitative."
+    limitations: "No isolated numeric comparison between cleaned and uncleaned data is reported."
+  - id: models-01
+    statement: "The author trained Keras CNN (aerdem4 style), LightGBM and CatBoost on diverse cleaned-data versions and feature selections (including removal of building_id); none beat the best leak-free public kernel; meter-level decision-tree models were better on local CV than one multimeter model; the NN approximately matched the trees on CV and public LB but its predictions were uncorrelated, which was useful for diversity."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-3rd-writeup
+        locator: "Models"
+        support_summary: "The author reports the model families, the failure to beat the best leak-free kernel, the meter-level tree advantage, and the NN-trees correlation/diversity observation."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported comparisons against community kernels; no numeric scores."
+    limitations: "'Better on local CV' and 'approximately the same results' are qualitative."
+  - id: solar-feature-01
+    statement: "A solar-horizontal-radiation feature computed from a 16-site latitude dictionary (solar hour, solar declination, horizontal radiation, clipped at zero) — taken from a research paper — worked well for meter 1 (chilled water) and was included only in the final-submission experiments."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-3rd-writeup
+        locator: "Feature Engineering (code block and commentary)"
+        support_summary: "The write-up shows the latitude dictionary and solar-radiation computation and states it worked well for meter 1 in the other submission."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported feature; scoped to meter 1 and the final-submission experiments."
+    limitations: "No numeric effect or isolation statement; the feature's source paper is not named in the inspected text."
+  - id: ensemble-01
+    statement: "The author combined over 30 experiments into a single submission by simple average after selection by pearson correlation; the best final submission instead used a small sample of leak-free (~10) predictions as features for a LightGBM stacker (plus the original 'meter' feature to reduce overfitting) trained on leaky rows, kept as the second final submission after its public-LB hit of about +0.025 was judged overfitting — and it became the best on the final private LB."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-3rd-writeup
+        locator: "Opening combination paragraph; Ensembling"
+        support_summary: "The author describes the pearson-selected average, the leak-trained LightGBM stacker over ~10 leak-free predictions, the expected-small-but-observed-+0.025 public-LB hit, and the decision to keep it as the second final submission which became best on private."
+      - source_id: source-ashrae-3rd-code
+        locator: "Directory listing (level2--ensembling_model.ipynb; six level-1 notebooks including withoutleak001)"
+        support_summary: "The registered repository contains a level-2 ensembling notebook and level-1 notebooks matching the described leak-free/leaky split of experiments."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported ensembling design; the repository corroborates the structure but was not executed."
+    limitations: "The rationale (first ~11% of test rows predict better than the last ~11%) is the author's hypothesis; no per-row-block error analysis is provided in the inspected text."
+  - id: resource-01
+    statement: "The reproduction README documents AWS hardware and timings: all notebooks except catboost on an m5a.8xlarge (32 vCPU, written as '128MB'), Deep Learning AMI Ubuntu 18.0, Python 3.6.8; catboost on a p3.2xlarge (8 vCPU, written as '61MB'), Deep Learning AMI Ubuntu 16.04, Python 3.6.6; clean-data generation 4-4.5 hours total (a single groupby 3.5 hours); LightGBM 30 min-1 h training / 5 min prediction; Dense NN 1 h / 3 min; CNN 2.5 h+ / 50 min; CatBoost 1.5 h / 45 min."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-3rd-code
+        locator: "README HARDWARE & SOFTWARE, DATA PROCESSING, TRAINING AND PREDICTIONS sections"
+        support_summary: "The README lists the instance types, AMIs, Python versions, the cleaning duration, and the per-model training/prediction timings."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Documentation of the author's reproduction environment at the pinned revision; inspected as documentation, not executed."
+    limitations: "The README's '128MB' and '61MB' memory figures read as typos for GB on those instance types and are recorded as written without correction; the per-component timings are not a total wall-clock measurement and may overlap; no GPU model is named for p3.2xlarge."
+  - id: unsuccessful-01
+    statement: "The author lists approaches that did not work or gave no significant improvement: pseudo labeling (per hengck23's posts), an NN decoder-encoder using the leak (mjahrer style, with reniew succeeding per discussion/122203), thermometer encoding on cloud coverage, treating temperature features as categorical with target encoding, and an adaptation of anokas's time-series feature tool."
+    kind: source-reported
+    evidence:
+      - source_id: source-ashrae-3rd-writeup
+        locator: "Didn't work for me or didn't give any significative improvement"
+        support_summary: "The write-up lists the five abandoned approaches with references to community posts."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported list; none is quantified."
+    limitations: "'No significant improvement' is the author's qualitative judgment; no scores or isolation statements accompany the list."
+unsuccessful_attempts:
+  - description: "Pseudo labeling was tried (following hengck23's posts) without significant improvement."
+    claim_id: unsuccessful-01
+    conditions: "Author-reported qualitative judgment."
+  - description: "An NN decoder-encoder using the leak (mjahrer style) was tried; the author notes reniew appeared to succeed in that direction (discussion/122203) but the author's own attempt did not pay off."
+    claim_id: unsuccessful-01
+    conditions: "Author-reported qualitative judgment; the referenced successful direction was not inspected."
+  - description: "Thermometer encoding on cloud coverage, categorical temperature features with target encoding, and an adaptation of anokas's time-series feature tool gave no significant improvement."
+    claim_id: unsuccessful-01
+    conditions: "Author-reported qualitative judgment; no numbers."
+transfer_limits:
+  - "The simultaneous-zero elimination rule is specific to this dataset's zero/anomaly patterns; the write-up offers it as the author's believed trick, not a validated general cleaning rule."
+  - "The leak-trained stacker depends on external leaked meter data existing for the test rows; it does not transfer to competitions without such data, and the author's own public-LB experience (+0.025) shows the tradeoff can look like overfitting before the private split reveals it."
+  - "The hardware and timing figures come from a reproduction README with unit typos and per-component (not total) timings; they are not a measured full-pipeline budget."
+  - "The retrospective account was posted in 2022 and some comparisons (e.g. against community kernels) are qualitative; no numeric validation results are reported."

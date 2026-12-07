@@ -27,6 +27,12 @@ locator_notes: >-
   github.com/bestfitting/kaggle/tree/master/siim_acr; 4th:
   github.com/amirassov/kaggle-pneumothorax).
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 403 (challenge gate) for
+  non-browser clients, but the r.jina.ai rendering proxy returns the full
+  content (proxy 200, 32623 chars of rendered content). Dual path per the #168
+  convention: access_status remains accessible; the direct-fetch block is an
+  access limitation, not unavailability of the recorded content.
 content_reviewed: true
 license: null
 notes: >-

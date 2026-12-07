@@ -1,0 +1,36 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-leaderboard-api
+title: "Kaggle GetLeaderboard API response — competition 53666 final public and private standings"
+url: "https://www.kaggle.com/api/i/competitions.LeaderboardService/GetLeaderboard?competitionId=53666"
+kind: official-competition
+authors:
+  - "Kaggle platform (structured leaderboard service)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Direct HTTP GET on 2026-12-07 (HTTP 200, 1,369,653-byte JSON body). Keys:
+  publicLeaderboard (1,878 rows), privateLeaderboard (1,878 rows), teams
+  (1,878 rows with teamName, submissionCount, teamMembers,
+  solutionWriteUpUrl). Final private standings (top 5): rank 1 team 10972377
+  "shimacos vs. sakami vs. kami" 0.852 (members shimacos, sakami, kami;
+  write-up /competitions/child-mind-institute-detect-sleep-states/writeups/
+  shimacos-vs-sakami-vs-kami-1st-place-solution); rank 2 team 11008610 "K_mat"
+  0.850 (member K_mat; write-up .../k-mat-2nd-place-solution); rank 3 team
+  10872957 "Quants and poets" 0.846 (members Konstantin Yakovlev, Fnoa;
+  write-up .../quants-and-poets-3rd-place-solution-gru-unet-and-l); rank 4 team
+  10887172 "penguin46 & NikhilMishra" 0.845 (members NikhilMishra, penguin46;
+  write-up .../penguin46-nikhilmishra-4th-place-solution-nikhil-s); rank 5 team
+  10873322 "Ruby" 0.844. Public standings (top 3): rank 1 K_mat 0.799; rank 2
+  penguin46 & NikhilMishra 0.793; rank 3 shimacos vs. sakami vs. kami 0.790.
+  38 teams carry a non-empty solutionWriteUpUrl.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Standings source of record for this evidence map because the rendered
+  leaderboard page carried no rows (source-cmi-official-leaderboard render
+  gap). The API exposes the verified final standings; finalLeaderboardHasBeenVerified
+  is true in source-cmi-competition-api. Score display is truncated to 3
+  decimals per the competition API (scoreTruncationNumDecimals 3).
