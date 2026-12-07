@@ -1,0 +1,44 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ashrae-3rd-code
+title: "chabir/kaggle_materials — ASHRAE Great Energy Predictor III 3rd-place reproduction directory"
+url: "https://github.com/chabir/kaggle_materials/tree/master/ASHRAE%20-%20Great%20Energy%20Predictor%20III%20-%203rd%7C3614"
+kind: code
+authors:
+  - "chabir (eagle4, third-place team member)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: "87960fd734b5ebf11cac9972b2ef4b7a1bb61de6 (repository HEAD at access time; commit date 2023-05-06)"
+locator_notes: >-
+  Inspected on 2026-12-07 by direct fetch: the GitHub API directory listing for
+  the repository root and for the ASHRAE directory, plus the directory README
+  via raw.githubusercontent.com. The ASHRAE directory contains README.md,
+  requirement.txt, model_summary.pdf, generate_datasets.ipynb,
+  generate_leak_data.ipynb, level1 notebooks (multimeter003 lightgbm,
+  multimeter004_nobuild lightgbm, nn001 DenseNN, nn007lofo CNN,
+  whatsyourcv3_0052_trncl lightgbm, withoutleak001 lightgbm),
+  level2--ensembling_model.ipynb, a "Catboost on GPU" subdirectory, and
+  Keras_NN_weights. README contents: summary link to discussion/124984;
+  hardware/software for all notebooks except catboost — AWS m5a.8xlarge
+  (32 vCPU, written as "128MB"), Deep Learning AMI (Ubuntu) Version 18.0
+  (ami-07b18f799864a106a), Python 3.6.8 Anaconda; catboost — AWS p3.2xlarge
+  (8 vCPU, written as "61MB"), Deep Learning AMI (Ubuntu) Version 16.04
+  (ami-0e30cdd8359d89531), Python 3.6.6 Anaconda; data setup via
+  "kaggle competitions download -c ashrae-energy-prediction"; data processing —
+  clean-data generation 4-4.5 hours total (a single groupby takes 3.5 hours),
+  run generate_datasets.ipynb then generate_leak_data.ipynb; training and
+  prediction timings — LightGBM 30 min-1 h training / 5 min prediction, Dense NN
+  1 h / 3 min, CNN 2.5 h+ / 50 min, CatBoost 1.5 h / 45 min; run order: six
+  level1 notebooks, catboost on a GPU instance, then level2--ensembling_model.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The repository linked from the third-place write-up's Update section; the
+  directory structure matches the write-up's described pipeline (leak-free level1
+  experiments plus a leak-trained level2 ensembling model). The README's memory
+  figures are written as "128MB" and "61MB", which read as typos for GB on those
+  instance types; recorded as written and not reconciled. Inspected as
+  documentation only — no notebook was executed, so no reproduction receipt
+  exists. The repository license field was not inspected; unknown is not
+  permission to reuse.

@@ -1,0 +1,39 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ashrae-official-overview
+title: "ASHRAE - Great Energy Predictor III — official competition overview"
+url: "https://www.kaggle.com/competitions/ashrae-energy-prediction/overview"
+kind: official-competition
+authors:
+  - "Kaggle / ASHRAE (competition host: ASHRAE, slug ashraecertified)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Kaggle pages are JS-rendered; inspected on 2026-12-07 through the r.jina.ai
+  rendering proxy (HTTP 200, 11,399-byte markdown render; full body captured).
+  Sections used: header ("Featured Prediction Competition", "Late Submission"
+  badge, start Oct 15 2019 / close Dec 19 2019), Description (pay-for-performance
+  framing; chilled water, electric, hot water and steam meters; data from over
+  1,000 buildings over a three-year timeframe; ASHRAE host blurb), Evaluation
+  (RMSLE formula with natural log, "Note that not all rows will necessarily be
+  scored"), Notebook Submissions, Submission File (id,meter_reading format),
+  Prizes (1st $10,000; 2nd $7,000; 3rd $5,000; 4th $2,000; 5th $1,000; winners
+  invited to ASHRAE 2020 meetings; extra winner obligation of a sub-5-minute
+  solution video), Timeline (Dec 12 2019 team-merger and entry deadlines;
+  Dec 19 2019 final submission deadline; 11:59 PM UTC), Prior Competitions
+  (Great Building Energy Predictor Shootout I 1993 and II 1994; CV-RMSE + MBE
+  metric history; rehosted Shootout I). Structured companion data (Kaggle
+  GetCompetition API, 2026-12-07) confirms id 9994, Featured category, host
+  ASHRAE, RMSLE evaluation algorithm, deadline 2019-12-19T23:59:00Z, and
+  finalLeaderboardHasBeenVerified true.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official task framing, metric, timeline, prizes, and competition-history
+  source. The rendered overview does not describe the competition's
+  mid-competition data-leak episode; that account is carried by the
+  organizers' arXiv paper (source-ashrae-organizers-paper) and the participant
+  write-ups. Direct (non-proxy) fetches were not attempted for this page in
+  this audit.

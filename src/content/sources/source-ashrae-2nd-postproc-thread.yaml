@@ -1,0 +1,44 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ashrae-2nd-postproc-thread
+title: "Why does postprocessing work? 2nd place magic — oleg90777 forum thread (discussion/123528)"
+url: "https://www.kaggle.com/competitions/ashrae-energy-prediction/discussion/123528"
+kind: author-writeup
+authors:
+  - "Oleg Knaub (oleg90777, second-place team member; carries a '2nd in this Competition' badge in the render)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  11,357-byte render); the thread is the post-processing companion referenced
+  twice from the second-place write-up ("Read more about it here" and the
+  Post-Processing section link). Post body "Why does postprocessing work? 2nd
+  place magic": data cleaning was the key to a good score; buildings reviewed
+  individually and outliers removed; correcting predictions with a value less
+  than 1 works because deleted zero/low values raised the prediction mean;
+  "I think this strategy enabled us to take 2nd place in private (14th. Public,
+  without leak site-4)". Controlled illustrations on building_id 1000, meter 0:
+  (a) no-outlier building — cv 0.15, lb 0.11, postprocessing above or below 1
+  worsens LB; (b) synthetic outlier (month 2 zeroed in train, month 11 zeroed in
+  test) — cv 1.16, lb 1.255, postprocess *0.94 gives lb 1.23; (c) outlier
+  removed from train — cv 0.17, lb 1.19, postprocess *0.92 (regulating the
+  prediction mean toward train) gives lb 1.14. Comment thread: rohanrao ("2nd
+  in this Competition" badge) reports trying time-series models including a
+  Prophet kernel ("ASHRAE Prophet's Prophecy"), stating performance "was not
+  even close to boosting methods and didn't add any value whatsoever. So we
+  dropped the approach completely. This dataset is very suitable for boosting
+  models"; another commenter reports choosing 0.96 from a 0.96-1.0 range (a
+  different competitor, not the team). Host Clayton Miller comments on the find.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  First-party detail behind the second-place team's post-processing choice, with
+  small synthetic experiments and LB numbers; the write-up's 0.8-0.85 factor and
+  this thread's 0.92/0.94 illustration numbers are recorded as distinct
+  author-reported figures. The thread's "14th. Public, without leak site-4"
+  remark differs from the write-up's "12th on public" and from the official API
+  public rank 12 for team cHa0s; the qualified thread figure is retained without
+  reconciliation. The Prophet remark is a team member's comment in this thread,
+  not part of the main write-up body.

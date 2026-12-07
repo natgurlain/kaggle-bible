@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ashrae-1st-ensemble-kernel
+title: "Generalized Weighted Mean — mmotoki Kaggle kernel (1st-place ensembling)"
+url: "https://www.kaggle.com/code/mmotoki/generalized-weighted-mean"
+kind: code
+authors:
+  - "Matt Motoki (mmotoki, owner); Isamu Yamashita (yamsam, listed viewer/collaborator)"
+published_at: "2020-01-06"
+accessed_at: "2026-12-07"
+revision: "Version 2 of 2 (per rendered version history)"
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  5,296-byte render). The render captured the kernel's metadata and structure
+  but not the executed code cells: title "Generalized Weighted Mean", "Copied
+  from private notebook", publication 2020-01-06T03:29:27Z, version 2 of 2,
+  runtime 8m 46s (526.2-second successful run), language Python, bronze medal
+  badge, 2,984 views, 48 upvotes. Table of contents sections: Generalized mean;
+  Leak Validation for public kernels (not used leak data); Leak Validation for
+  Blending; Tune with Optuna; Submit. Input lists the ASHRAE competition plus
+  several now-unavailable datasets and community notebooks (feather-format
+  loader, "Ashrae: simple data cleanup (LB 1.08 no leaks)", "ASHRAE: Leak Data
+  Station"). Collaborators: Matt Motoki (Owner), Isamu (Viewer). License block:
+  "released under the Apache 2.0 open source license". The body code cells were
+  not present in the proxy render, so the kernel is registered as structure/metadata
+  evidence, not as inspected implementation.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0 (per the kernel's rendered license block)"
+notes: >-
+  Code artifact referenced by the first-place write-up ("This kernel shows how we
+  ensembled our predictions"). It corroborates the write-up's ensembling claims
+  (generalized weighted mean, Optuna tuning, leak-validation sections) but the
+  render gap means the actual implementation was not inspected; no reproduction
+  was performed. Registered as a code source with an explicit render limitation.

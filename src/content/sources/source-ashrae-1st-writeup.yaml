@@ -1,0 +1,56 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ashrae-1st-writeup
+title: "1st Place Solution Team Isamu & Matt — ASHRAE - Great Energy Predictor III"
+url: "https://www.kaggle.com/competitions/ashrae-energy-prediction/writeups/isamu-matt-1st-place-solution-team-isamu-matt"
+kind: author-writeup
+authors:
+  - "Matt Motoki (mmotoki)"
+  - "Isamu Yamashita (yamsam)"
+published_at: "2020-01-07"
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy: the
+  discussion URL /discussion/124709 (the rank-1 link in the curated index
+  source-ashrae-discovery-index) redirects to this canonical write-up URL; the
+  render is 21,980 bytes and carries the header "Solution Writeup · 1st place ·
+  Jan 7, 2020" plus a citation block dated 2020. Sections used: opening thanks
+  ("The decision to use only non-leak data for the private test set helped to
+  make this competition fair"; thanks to "those who made the leaks public");
+  Preprocessing (three anomaly classes — long streaks of constant values, large
+  positive/negative spikes, visually identified anomalies — with cross-building
+  validation within a site; linear interpolation for missing temperature values;
+  timezone correction per discussion/112841; log1p(meter_reading) target; site-0
+  kBTU unit correction per discussion/119261; late standardization to
+  log1p(meter_reading/square_feet) per Artyom Vorobyov's discussion/122263,
+  reported to improve the score by about 0.002 and add ensemble diversity);
+  Feature Engineering (conservative vs brute-force split between the two
+  authors; raw features, building_id+meter interactions, holiday/time-of-day
+  features, count features, lag temperature features, Savitzky-Golay smoothed
+  and 1st/2nd-order differentiated temperature, cyclic encodings, Bayesian
+  target encoding via mmotoki's kernel); Models (CatBoost, LightGBM, MLP trained
+  on subsets: 1 model per meter, per site_id, per (building_id, meter);
+  get_validation_months code producing twelve overlapping 6-month validation
+  windows); Ensembling (cleaned leak data as holdout for the second-stage model;
+  expm1(mean(log1p(x))) averaging; Optuna-tuned generalized weighted mean;
+  leak-free public kernels included — rohanrao "ASHRAE: Half and Half", aitude
+  "ASHRAE- KFold LightGBM - without leak (1.08)", purist1024 "Ashrae: simple
+  data cleanup (LB 1.08 no leaks)"; final ensemble a plain average of the top 4
+  public-LB submissions); What Didn't Work (ensembling predictions of buildings
+  sharing meter readings, e.g. 1225/1226 meter 0 — no public-LB improvement;
+  prediction smoothing — initial success then hurt the public LB); comment
+  thread (Matt Motoki reply describing the MLP as entity embeddings + numerical
+  features + dense layers in Keras, citing isaienkov and abhishek kernels;
+  author carries a "1st in this Competition" badge).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the first-place team, authored jointly by both
+  members ("combined summary our team's solution"; each author trained separate
+  models for ensemble diversity). The write-up reports one isolated numeric
+  effect (about 0.002 from the square_feet-standardized target) and otherwise
+  describes system design without validation scores, hardware, or runtime.
+  Rendered size differs from the earlier batch-5 audit note (7.7 KB) because of
+  proxy rendering settings; this record reflects the 2026-12-07 render.
