@@ -5,6 +5,7 @@ import PublishedLibrary from '../../components/PublishedLibrary.astro';
 import manifest from '../../../data/competition-inventory.manifest.json';
 import catalog from '../../../public/data/competition-catalog.json';
 import { getCatalogCardPresentation } from '../../content/catalog-policy.js';
+import { bootstrapCatalogAsset, bootstrapSelection, completeFacets, fullCatalogAsset } from '../../content/discovery-index.js';
 const publishedRows = catalog.filter(row => getCatalogCardPresentation(row).guideHref !== null);
 const categories = [...new Set(catalog.map(row => row.category).filter(Boolean))].sort();
 // Only offer states the snapshot actually contains; zero-row options (e.g.
@@ -16,7 +17,13 @@ const stateOptions = [
 	{ value: 'closed', label: 'Closed' },
 	{ value: 'undated', label: 'Undated' },
 ].filter(option => statesInSnapshot.has(option.value));
-const catalogAsset = '/data/competition-discovery.json';
+// Issue #184: the archive entry fetches the slim bootstrap at the canonical
+// discovery path when the persisted filters are fully covered by these
+// facets, and lazy-loads the full snapshot only when a filter reaches past
+// the trim (closed rows, Level 1). The facets travel with the page so the
+// first archive fetch needs no extra round trip to choose its asset.
+const bootstrapFacets = completeFacets(catalog, bootstrapSelection(catalog));
+const bootstrapMeta = JSON.stringify(bootstrapFacets);
 ---
 
 <!doctype html>
@@ -42,7 +49,7 @@ const catalogAsset = '/data/competition-discovery.json';
 	</head>
 	<body>
 		<SiteNav />
-		<main id="main-content" tabindex="-1" class="catalog-shell" data-catalog-asset={catalogAsset}>
+		<main id="main-content" tabindex="-1" class="catalog-shell" data-catalog-asset={bootstrapCatalogAsset} data-catalog-full-asset={fullCatalogAsset} data-catalog-bootstrap-meta={bootstrapMeta}>
 			<header class="catalog-header">
 				<a class="back-link" href="/">← Kaggle Bible</a>
 				<p class="eyebrow">Browse the archive</p>
@@ -104,7 +111,7 @@ const catalogAsset = '/data/competition-discovery.json';
 
 		<script>
 			import { createLatestTask } from '../../content/loading-policy.js';
-			import { expandCatalog, paginateCatalog } from '../../content/discovery-index.js';
+			import { bootstrapCovers, expandCatalog, paginateCatalog } from '../../content/discovery-index.js';
 			import { renderGuideCardDetails } from '../../content/guide-card-policy.js';
 			import {
 				getCatalogCardPresentation,
@@ -141,10 +148,24 @@ const catalogAsset = '/data/competition-discovery.json';
 			const level = document.querySelector<HTMLSelectElement>('#level')!;
 			const summary = document.querySelector<HTMLParagraphElement>('#summary')!;
 			const results = document.querySelector<HTMLDivElement>('#results')!;
-			const catalogAsset = document.querySelector<HTMLElement>('.catalog-shell')?.dataset.catalogAsset;
-		if (!catalogAsset) throw new Error('The catalog asset path is missing.');
+			const catalogShell = document.querySelector<HTMLElement>('.catalog-shell');
+			const catalogAsset = catalogShell?.dataset.catalogAsset;
+			const fullCatalogAsset = catalogShell?.dataset.catalogFullAsset;
+			if (!catalogAsset || !fullCatalogAsset) throw new Error('The catalog asset path is missing.');
+			// Issue #184: coverage facets for the slim bootstrap. Missing or
+			// malformed facets mean "not covered", so the page loads the full
+			// snapshot, which is always complete.
+			const bootstrapMeta: { complete_states: string[]; complete_levels: string[] } | null = (() => {
+				try {
+					const raw = catalogShell?.dataset.catalogBootstrapMeta;
+					return raw ? JSON.parse(raw) : null;
+				} catch {
+					return null;
+				}
+			})();
 			const guideRows: CatalogCompetition[] = JSON.parse(document.querySelector('#guide-records')!.textContent!);
 			let competitions: CatalogCompetition[] = [];
+			let loadedScope: 'bootstrap' | 'full' | undefined;
 			let guideCards: Record<string, Parameters<typeof renderGuideCardDetails>[0]> = {};
 			const published = document.querySelector<HTMLElement>('#published-guides')!;
 			const region = document.querySelector<HTMLElement>('#result-region')!;
@@ -305,19 +326,32 @@ const catalogAsset = '/data/competition-discovery.json';
 				delete document.documentElement.dataset.archivePending;
 				render(historyMode);
 			}
+			function startCatalogLoad(asset: string): Promise<void> {
+				return fetch(asset)
+					.then(response => { if (!response.ok) throw new Error('Archive unavailable'); return response.json(); })
+					.then(data => {
+						competitions = expandCatalog(data) as CatalogCompetition[];
+						guideCards = data.guide_cards ?? {};
+						loadedScope = data.schema_version === 2 ? 'bootstrap' : 'full';
+						const priority: Record<string,number> = {'Getting Started':0, Featured:1, Research:2};
+						competitions.sort((a,b) => (priority[a.category] ?? 3) - (priority[b.category] ?? 3) || b.deadline_at.localeCompare(a.deadline_at) || Number(a.id) - Number(b.id));
+					}).catch(error => { load = undefined; throw error; });
+			}
 			async function ensureArchive() {
 				await updates.run(async () => {
-					if (!load) {
-						load = fetch(catalogAsset!)
-							.then(response => { if (!response.ok) throw new Error('Archive unavailable'); return response.json(); })
-							.then(data => {
-								competitions = expandCatalog(data) as CatalogCompetition[];
-								guideCards = data.guide_cards ?? {};
-								const priority: Record<string,number> = {'Getting Started':0, Featured:1, Research:2};
-								competitions.sort((a,b) => (priority[a.category] ?? 3) - (priority[b.category] ?? 3) || b.deadline_at.localeCompare(a.deadline_at) || Number(a.id) - Number(b.id));
-							}).catch(error => { load = undefined; throw error; });
-					}
+					// Issue #184: the first archive fetch picks the slim
+					// bootstrap when every persisted filter is covered by the
+					// page facets, otherwise the full snapshot directly.
+					if (!load) load = startCatalogLoad(bootstrapCovers(currentFilters(), bootstrapMeta) ? catalogAsset! : fullCatalogAsset!);
 					await load;
+					// A bootstrap load can land while filters deepened past its
+					// coverage; top up with the full snapshot so every filter
+					// stays satisfiable. Once the full snapshot is loaded it
+					// answers every filter, so no asset is fetched again.
+					if (archiveView && loadedScope === 'bootstrap' && !bootstrapCovers(currentFilters(), bootstrapMeta)) {
+						load = startCatalogLoad(fullCatalogAsset!);
+						await load;
+					}
 				}, {
 					pending: () => { region.setAttribute('aria-busy', 'true'); summary.textContent = 'Loading archive…'; retry.hidden = true; },
 					complete: () => { render(); published.hidden = true; },
