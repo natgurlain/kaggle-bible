@@ -1,0 +1,293 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# DRAFT: authored by the author-hm-batch5 subagent on 2026-12-07 from live
+# source inspection. Status stays draft until the lead's mechanical post-APPROVE
+# flip per docs/editorial-workflow.md; reviewed_by/reviewed_at stay null while
+# the independent exact-head review is pending.
+schema_version: 1
+id: solution-hm-2nd
+status: draft
+title: "Second-place H&M solution (hello world) — popularity recall + two-stage LightGBM, diverse recall with postal-code counters and Rust feature engineering"
+summary: >-
+  hello world (wht1996 and Paweł Jankiewicz) combined two complementary
+  pipelines. wht1996 abandoned itemCF recall after it underperformed plain
+  popularity selection, recalled ~600 most popular products per user, used a
+  first LightGBM (binary objective) to select 130 candidates plus the user's
+  historical purchases, then a second LightGBM (lambdarank objective) with
+  richer feature groups. paweljankiewicz built diverse recall strategies —
+  popularity counters over customer-attribute combinations including
+  postal_code, MobileNet image similarities, cooccurrences, and random graph
+  walks — with feature engineering written in Rust, and a custom lambdarankmap
+  objective for LGBMRanker. Their reported progression was 0.0355 (wht1996
+  single) -> 0.0362 (with paweljankiewicz candidates) -> 0.0368 (ensemble).
+  The official final private leaderboard row is 0.03741 for rank 2. They
+  documented that recbole deep learning models "weren't so good". No public
+  code repository is published.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-h-and-m-personalized-fashion-recommendations
+team: "hello world"
+authors:
+  - "wht1996 (display name (⊙﹏⊙); topic author; recall + two-stage LightGBM)"
+  - "Paweł Jankiewicz (Kaggle handle paweljankiewicz; diverse recall, Rust feature engineering, lambdarankmap objective)"
+source_ids:
+  - source-hm-2nd-writeup
+  - source-hm-official-leaderboard-api
+rank:
+  value: 2
+  basis: official-final-private
+  source_id: source-hm-official-leaderboard-api
+scores:
+  - metric_id: map-at-12
+    value: 0.03741
+    split: private-lb
+    configuration: "Official final private leaderboard row 2 for hello world (teamId 8316917, 99 submissions), taken from the leaderboard API; the write-up's figures are live-competition 'Leaderboard' numbers, not this final row."
+    fold_summary: null
+    claim_id: final-01
+  - metric_id: map-at-12
+    value: 0.0368
+    split: public-lb
+    configuration: "Write-up-reported ensemble score. The write-up does not label the split; the figure aligns closely with the team's official public-LB row 0.03683, so it is treated as the live public leaderboard, not a private score."
+    fold_summary: null
+    claim_id: model-01
+  - metric_id: map-at-12
+    value: 0.0362
+    split: public-lb
+    configuration: "Write-up-reported score after adding paweljankiewicz candidates to wht1996's single model; split not labeled by the author."
+    fold_summary: null
+    claim_id: model-01
+  - metric_id: map-at-12
+    value: 0.0355
+    split: public-lb
+    configuration: "Write-up-reported single-model Leaderboard score for wht1996's pipeline before candidate merging; split not labeled by the author."
+    fold_summary: null
+    claim_id: model-01
+validation:
+  strategy: temporal-holdout
+  details: >-
+    paweljankiewicz trained the models using 2-3 months of transactions with
+    the last week to validate. wht1996's two LightGBM models use a binary
+    objective in the recall stage and a lambdarank objective in the sorting
+    stage (per the comment thread), with the recall stage using a single window
+    size and the sorting stage multiple windows of different sizes. No fold
+    structure or CV score is documented.
+  source_ids:
+    - source-hm-2nd-writeup
+techniques:
+  - gradient-boosting
+  - blending
+resources:
+  - id: run-01
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    No public code repository is linked from the write-up. The write-up
+    describes a Rust feature-engineering mini-framework and a custom
+    lambdarankmap objective, but neither is published as a repository here. No
+    reproduction was assessed for this guide.
+claims:
+  - id: approach-01
+    statement: >-
+      The team ran two complementary pipelines. wht1996 first tried recall
+      methods such as itemCF but found the effect "was not even as good as
+      directly selecting popular products", so he recalled about 600 most
+      popular products per user (with simple strategies referring to the user's
+      history; per the comment thread, recent top-selling products plus top
+      sellers under the section ids the user historically purchased), trained a
+      first LightGBM (binary objective) to select 130 candidates per user by
+      model score, added all products the user purchased in history as the final
+      candidate set, then trained a second LightGBM (lambdarank objective) for
+      the final result with more complex features. paweljankiewicz focused on
+      generating a diverse set of recall strategies and wrote the feature
+      engineering in Rust with a mini framework for parallel feature
+      extraction; he ended with 1000 candidates per customer ("way too many"),
+      had trouble improving beyond 0.0340, and with wht1996's help improved the
+      single model to 0.0348.
+    kind: source-reported
+    evidence:
+      - source_id: source-hm-2nd-writeup
+        locator: "wht1996 solution; @paweljankiewicz solution; comment thread"
+        support_summary: "The write-up gives wht1996's itemCF-to-popularity recall switch, the ~600 popular selection, the 130-candidate LightGBM selection plus historical purchases, and the second richer LightGBM; paweljankiewicz's diverse recall, Rust framework, 1000-candidate plateau and 0.0348 improvement; the comments add the section-id popular selection and the binary-vs-lambdarank objective split."
+    supports_claim_refs:
+      - "competition-h-and-m-personalized-fashion-recommendations#approach-2nd-01"
+    reproduction_ids: []
+    conditions: "Historical 2022 competition; the two sub-solutions are described by their respective authors within one team write-up."
+    limitations: "The exact feature set of wht1996's first (recall) LightGBM is only partially documented (the comment thread notes it lacks itemCF features and complex features present in the sorting stage)."
+  - id: features-01
+    statement: >-
+      wht1996's second LightGBM used feature groups: user basic features (num,
+      price, sales_channel_id); product basic features (statistics per product
+      attribute including times, price, age, sales_channel_id, FN, Active,
+      club_member_status, fashion_news_frequency, last purchase time, average
+      purchase interval); user-product combination features (num, time,
+      sales_channel_id, last purchase time, average purchase interval);
+      age-product combination features (product popularity under each age
+      group); user-product repurchase features (whether the user will repurchase
+      the product and whether the product will be repurchased); higher-order
+      combinatorial features (e.g. predicting when the user will next purchase
+      the product, computed numerically as last purchase time plus the average
+      purchase interval, per the comment thread); and itemCF similarity
+      features. paweljankiewicz's features included customer/article
+      attributes, similarity-based measures (average similarity of candidate
+      items vs items the customer bought), and streaks counting consecutive
+      purchases of a product, category or section.
+    kind: source-reported
+    evidence:
+      - source_id: source-hm-2nd-writeup
+        locator: "wht1996 solution (feature groups); @paweljankiewicz solution (Features); comment thread"
+        support_summary: "The write-up lists wht1996's seven feature groups and paweljankiewicz's attribute/similarity/streak features; the comments give the streak pseudocode and the next-purchase-time computation."
+    supports_claim_refs:
+      - "competition-h-and-m-personalized-fashion-recommendations#approach-2nd-01"
+    reproduction_ids: []
+    conditions: "Feature list is the team's own engineering; no per-feature importance or ablation is reported."
+    limitations: "The recall-stage feature set is not fully enumerated; the itemCF feature's construction is not detailed beyond similarity scoring."
+  - id: recall-01
+    statement: >-
+      paweljankiewicz's recall used popularity counters over customer-attribute
+      combinations — "what boosted my score significantly was including
+      postal_code" — and article-attribute combinations intersected with the
+      customer's history, across recency windows of 1, 3, 7, 30 and 90 days. He
+      also used MobileNet image similarities, basket and basket-to-basket
+      cooccurrences, and a random graph walk over the item-user graph. In the
+      comment thread he stated that popularity in the last 1/3/7 days combined
+      with postal_code plus age or other item/customer attributes creates very
+      precise candidates, with some combinations reaching 10-11% precision, and
+      listed popular_postal_* and popular_global_dep_* feature scores. He did
+      not see a significant boost from image embeddings.
+    kind: source-reported
+    evidence:
+      - source_id: source-hm-2nd-writeup
+        locator: "@paweljankiewicz solution — Candidate strategies; comment thread"
+        support_summary: "The Candidate strategies section lists the counter combinations, recency windows, image similarities, cooccurrences and graph walk; the comments give the postal_code 'boosted my score significantly' statement, the 10-11% precision figure, the feature-score list, and the no-significant-boost image-embedding note."
+    supports_claim_refs:
+      - "competition-h-and-m-personalized-fashion-recommendations#approach-2nd-01"
+      - "competition-h-and-m-personalized-fashion-recommendations#dl-01"
+    reproduction_ids: []
+    conditions: "Precision figures are the author's comment-thread reports for his candidate generators; the 10-11% is a per-combination precision, not a leaderboard score."
+    limitations: "A different participant (rank 52) reported postal-code aggregation underperforming plain popularity in his case, so the postal-code gain is not universally reproduced across the reviewed sources."
+  - id: model-01
+    statement: >-
+      paweljankiewicz wrote a lambdarankmap objective for LGBMRanker (mostly by
+      copying the code from XGBoost), which was slightly better than lambdarank
+      (which uses the NDCG objective); he trained on 2-3 months of transactions
+      with the last week to validate. The team's reported score progression was
+      0.0355 for wht1996's single model, 0.0362 after adding paweljankiewicz
+      candidates, and 0.0368 for the ensemble. The team cooperated by
+      exchanging solutions and candidates (with scores).
+    kind: source-reported
+    evidence:
+      - source_id: source-hm-2nd-writeup
+        locator: "@paweljankiewicz solution — Modeling; wht1996 solution; How we cooperated"
+        support_summary: "The Modeling section gives the lambdarankmap-vs-lambdarank comparison and the 2-3-month/last-week training; the wht1996 section gives the 0.0355/0.0362/0.0368 progression; How we cooperated states the exchange of solutions and candidates."
+    supports_claim_refs:
+      - "competition-h-and-m-personalized-fashion-recommendations#approach-2nd-01"
+      - "competition-h-and-m-personalized-fashion-recommendations#comparability-01"
+    reproduction_ids: []
+    conditions: "The 'Leaderboard' figures are live-competition numbers without an explicit split label; the ensemble 0.0368 aligns closely with the official public row 0.03683. The lambdarankmap advantage is an author comparison, not an isolated ablation."
+    limitations: "No CV score is reported separately from leaderboard numbers; the ensemble composition is not decomposed."
+  - id: final-01
+    statement: >-
+      The official final private leaderboard records rank 2 for hello world at
+      0.03741 MAP@12 (99 submissions, GOLD, inTheMoney), with members Paweł
+      Jankiewicz and (⊙﹏⊙) (wht1996). The write-up is labeled "2nd place" and
+      renders no posting date.
+    kind: source-reported
+    evidence:
+      - source_id: source-hm-official-leaderboard-api
+        locator: "Final private leaderboard row 2; teams array"
+        support_summary: "The leaderboard API lists private rank 2, team hello world (teamId 8316917), score 0.03741, inTheMoney true, 99 submissions, members Paweł Jankiewicz and (⊙﹏⊙)."
+      - source_id: source-hm-2nd-writeup
+        locator: "Header label; citation block; Authors block"
+        support_summary: "The rendered write-up carries the 'Solution Writeup · 2nd place' label (no date) and names wht1996/(⊙﹏⊙) and Paweł Jankiewicz as authors."
+    supports_claim_refs:
+      - "competition-h-and-m-personalized-fashion-recommendations#final-01"
+    reproduction_ids: []
+    conditions: "Final closed-competition private leaderboard; winners determined solely by private ranking per the rules."
+    limitations: "The leaderboard does not decompose the score into components; the write-up renders no date, so published_at is null."
+  - id: competition-design-01
+    statement: >-
+      The team commented that a large part of the competition was about
+      predicting the availability of products for different postal_codes, and
+      that it was "disguised as a recommendation system competition to some
+      extent". They suggested future organizers provide the state of articles
+      (which are available and where) and provide a list of customers with
+      transactions in the submission week, because predicting for customers
+      without transactions was computationally heavy.
+    kind: source-reported
+    evidence:
+      - source_id: source-hm-2nd-writeup
+        locator: "How to improve competitions like this"
+        support_summary: "The section states the availability-per-postal-code framing and the two suggestions about article availability state and the submission-week customer list."
+    supports_claim_refs:
+      - "competition-h-and-m-personalized-fashion-recommendations#approach-2nd-01"
+    reproduction_ids: []
+    conditions: "Author commentary and opinion about competition design, not a measured result."
+    limitations: "The framing is the authors' interpretation; a rank-30 commenter independently agreed that predicting for all users was a slowdown, but no official availability data was provided."
+  - id: notworked-01
+    statement: >-
+      The write-up's "What didn't work" section states that deep learning models
+      did not work: "I tried several recbole models but they weren't so good."
+      Additionally, wht1996's itemCF-based recall underperformed direct
+      popularity selection, and paweljankiewicz reported that adopting wht1996's
+      shorter training window worsened his own score.
+    kind: source-reported
+    evidence:
+      - source_id: source-hm-2nd-writeup
+        locator: "@paweljankiewicz solution — What didn't work; wht1996 solution; comment thread"
+        support_summary: "The What didn't work section states the recbole deep-learning failure; the wht1996 section states the itemCF recall underperformance; the comments record paweljankiewicz's worsened score when using wht1996's fewer weeks."
+    supports_claim_refs:
+      - "competition-h-and-m-personalized-fashion-recommendations#dl-01"
+    reproduction_ids: []
+    conditions: "Author-reported; conditions are this team's pipelines, not isolated ablations."
+    limitations: "The recbole failure is a qualitative statement without numeric comparison; the first-place team separately found image/text features unhelpful for ranking, a consistent but independent negative signal."
+unsuccessful_attempts:
+  - description: >-
+      Deep learning models: several recbole models were tried and "weren't so
+      good" for this task.
+    claim_id: notworked-01
+    conditions: "Author-reported qualitative statement; no numeric comparison or model list given."
+  - description: >-
+      itemCF-based recall did not perform as well as directly selecting popular
+      products, so the team used popularity-based recall instead.
+    claim_id: notworked-01
+    conditions: "Author-reported for wht1996's recall stage; the comparison is against plain popularity selection."
+  - description: >-
+      Adopting wht1996's shorter training window worsened paweljankiewicz's
+      score, so the two members kept different training windows.
+    claim_id: notworked-01
+    conditions: "Author-reported in the comment thread; a training-window sensitivity observation, not a general claim."
+transfer_limits:
+  - >-
+    The 0.03741 final private score is a team ensemble of two distinct
+    pipelines (wht1996's popularity-recall plus two-stage LightGBM and
+    paweljankiewicz's diverse-recall candidate set); it is not attributable to
+    either component alone.
+  - >-
+    The write-up's "Leaderboard" figures (0.0355/0.0362/0.0368) are
+    live-competition numbers without an explicit split label; the ensemble
+    figure aligns closely with the official public-LB row (0.03683) but must
+    not be read as a private score.
+  - >-
+    No public code repository exists; the Rust feature-engineering framework
+    and the lambdarankmap objective are described but not published.
+  - >-
+    No hardware or runtime documentation is provided; the resource profile is
+    unknown.
+  - >-
+    The postal_code popularity insight is competition-specific — the team
+    itself frames the task as partly an availability-prediction problem — and
+    transferring it depends on an analogous store-availability structure; a
+    different participant reported postal-code aggregation underperforming in
+    his case.

@@ -1,0 +1,41 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hm-official-overview-archived
+title: "H&M Personalized Fashion Recommendations — archived competition overview (2022-05-13 Wayback snapshot: description, timeline, prizes, evaluation payloads)"
+url: "https://web.archive.org/web/20220513100112id_/https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/"
+kind: official-competition
+authors:
+  - "Kaggle / H&M Group (competition host pages)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: "Wayback snapshot 20220513100112"
+locator_notes: >-
+  Inspected on 2026-12-07 via direct curl (HTTP 200, 50,338 bytes) of the
+  2022-05-13 Wayback snapshot; the page embeds the host posts as markdown
+  payloads in its initial HTML. Sections read: description (H&M Group is a
+  family of brands with 53 online markets and approximately 4,850 stores;
+  product recommendations are key to the shopping experience and to
+  sustainability because they reduce returns and transportation emissions;
+  participants develop recommendations from previous transactions plus
+  customer and product metadata spanning garment type, customer age,
+  product-description text, and garment images; "no preconceptions on what
+  information that may be useful"; categorical algorithms, NLP and image-
+  processing deep learning are all left to the participant); timeline
+  (February 7, 2022 start; May 2, 2022 entry deadline with rule acceptance;
+  May 2, 2022 team-merger deadline; May 9, 2022 final submission deadline;
+  all deadlines 11:59 PM UTC); prizes (1st $15,000, 2nd $10,000, 3rd $8,000,
+  4th $7,000, 5th $5,000, 6th $5,000); evaluation (the same MAP@12 formula
+  and notes as the live render, postId 11169346); embedded metadata including
+  evaluationAlgorithm id 250 abbreviation "MAP@{K}" with K as an Int32
+  parameter, requiresSameRowCountInSubmissionAndSolution true, and
+  totalSolutionRows 1,371,980.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Competition-time archived snapshot of the official host pages; registered
+  because the description, timeline and prize-tier facts come from this
+  snapshot while the live proxy render returned only the evaluation and
+  submission sections (see source-hm-official-overview). The snapshot
+  predates the 2026 page state but contains the competition-time official
+  prose.

@@ -1,0 +1,42 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hm-discovery-farid
+title: "Farid Rashidi's Kaggle Solutions — curated solution index for H&M Personalized Fashion Recommendations (discovery lead)"
+url: "https://kaggle.farid.one/"
+kind: discovery-index
+authors:
+  - "Farid Rashidi"
+published_at: null
+accessed_at: "2026-12-07"
+revision: "faridrashidi/kaggle-solutions data/competitions.yml @ 02be839f921395631a48d9d61dc0879073058c62 (committed 2026-12-06T00:30:56Z)"
+locator_notes: >-
+  Inspected on 2026-12-07. The site index (kaggle.farid.one, competition
+  markup) and the underlying GitHub raw file
+  (raw.githubusercontent.com/faridrashidi/kaggle-solutions/main/data/
+  competitions.yml, fetched directly) were read via direct curl. The H&M entry
+  (number 487) records title "H&M Personalized Fashion Recommendations",
+  kind "Featured", prize "$50,000", team "2,952", year "2022", done true, and
+  a curated solutions list of 24 discussion links tagged by rank: 1
+  (discussion/324070), 2 (324197), 3 (324129), 4 (324094, kind code),
+  5 (324098), 6 (324075 and 324278), 8 (324185), 9 (324127), 10 (324223),
+  11 (324084, kind code), 12 (324310), 13 (324207), 16 (324158), 17 (324595),
+  22 (325407 kind code, 324152, 324224), 23 (324085), 25 (324293), 26
+  (324350), 30 (324411), 46 (324205), plus an "All solutions" link
+  (324221). The Kaggle /writeups index route did not render a solution list
+  for this competition (see source-hm-writeups-index), so this curated index
+  was used for solution-link discovery. The rank labels for 1 and 2 match the
+  official leaderboard API; the farid write-up-link labels for ranks 4, 12,
+  13, 23, 25, 30 and 46 cross-match the write-up links exposed by the rendered
+  leaderboard page. Ranks 3 and 5-26 beyond the cross-matched set are not
+  independently tied to official standings rows here.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Discovery index only, per docs/content-model.md: an index is a discovery
+  lead and is not sufficient evidence for detailed solution claims. No claim
+  in this guide relies on this source for a source-reported fact; the two
+  structured solution records cite the individually inspected write-ups
+  (source-hm-1st-writeup, source-hm-2nd-writeup) and the leaderboard API. The
+  remaining 22 curated links are recorded as unreviewed leads for later
+  batches.

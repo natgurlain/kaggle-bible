@@ -1,0 +1,36 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hm-official-leaderboard
+title: "H&M Personalized Fashion Recommendations — official leaderboard page (live render: partial, rows omitted)"
+url: "https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/leaderboard"
+kind: official-competition
+authors:
+  - "Kaggle / H&M Group (competition host page)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  ~7.3 KB rendered). The render shows the private-leaderboard table with
+  Team Members / Score / Entries / Last Solution columns but omits several
+  rows: it jumps from rank 1 to rank 4, then 4 to 7, 7 to 12, 12 to 13, and
+  continues with gaps (ranks 2, 3, 5, 6, 8-11, 16, 17, 26 and others absent
+  from this fetch). Rendered rows confirm rank 1 senkin13 & 30CrMnSiA 0.03792
+  with 106 entries and a write-up link to
+  writeups/senkin13-30crmnsia-1st-place-solution (matching the leaderboard
+  API's private rank-1 score and submission count exactly), rank 4 Hongwei
+  Zhang 0.03563 / 89 entries with a write-up link, and write-up links on
+  ranks 12 (kazuki-2-shimacos-1e-3-12th-place-writeup), 13 (pksha), 18
+  (silogram), 22 (h-m-m-n-m-g-m), 23 (zkmrd), 25 (keisuke), 30 (yannick) and
+  46 (nadare). The missing rows 2 and 3 (hello world, sirius) are present in
+  the leaderboard API response (source-hm-official-leaderboard-api), so the
+  omission is a render gap, not a standings gap.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Rendered leaderboard page registered for its render-state record and for the
+  rank-1 corroboration (score, entry count, write-up link) and the write-up
+  links it does expose. Final standings are taken from the leaderboard API
+  because this render is partial; the omitted rows are recorded as a render
+  gap in the guide's gaps claim, not resolved here.
