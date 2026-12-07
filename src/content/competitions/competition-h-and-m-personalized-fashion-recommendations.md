@@ -552,8 +552,9 @@ model-quality statements [claim:comparability-01].
 
 Coverage: reviewed (three independently authored primary solution sources; two
 structured solution records — first and second place; third place is
-evidence-map coverage via its write-up only). The curated farid index lists 24
-further solution links that remain unreviewed discovery leads
+evidence-map coverage via its write-up only). The curated farid index lists 24 solution links in total; the first, second,
+and third places are covered here, and the remaining 21 curated links are
+recorded as unreviewed discovery leads
 [claim:gaps-01].
 
 **Suggested first experiment — editorial inference:** with authorized access to
@@ -613,7 +614,7 @@ is covered at guide level via [claim:approach-3rd-01].
 | --- | --- | --- | --- | --- | --- |
 | 1 | senkin13 & 30CrMnSiA | Retrieval strategies + interaction FE + GBDT; 5 LightGBM + 7 CatBoost ensemble | 0.03792 private (official); 0.0371 / 0.0367 "lb" (unlabeled, ≈ public 0.03716); 0.0441 cv | 6-week train / last-week valid | none published |
 | 2 | hello world | Popularity recall + two-stage LightGBM; diverse recall (postal-code counters, graph walks), Rust FE, lambdarankmap | 0.03741 private (official); 0.0368 / 0.0362 / 0.0355 "Leaderboard" (unlabeled, ≈ public 0.03683) | 2-3 month train / last-week valid | none published |
-| 3 | sirius | Candidate generation + ranking; recall-strategy features; BPR user2item similarity; 16-model GBDT average | 0.03623 private (official); 0.03510 / 0.03263 single-model Private (author-labeled) | per-week BPR; target-week holdout | none published |
+| 3 | sirius | Candidate generation + ranking; recall-strategy features; BPR user2item similarity; 16-model GBDT average | 0.03623 private (official); 0.03510 / 0.03262 single-model Private (author-labeled) | per-week BPR; target-week holdout | none published |
 
 The first and second places agree that popularity-style recall and interaction
 features carry the signal, and both ensembled GBDT models; the third place
