@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-competition-api
+title: "Kaggle GetCompetition API response — competition 53666 (child-mind-institute-detect-sleep-states)"
+url: "https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionId=53666"
+kind: official-competition
+authors:
+  - "Kaggle platform (structured metadata service)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Direct HTTP GET on 2026-12-07 (HTTP 200, 3,090-byte JSON body). Fields used:
+  id 53666; competitionName child-mind-institute-detect-sleep-states; title
+  "Child Mind Institute - Detect Sleep States"; briefDescription "Detect sleep
+  onset and wake from wrist-worn accelerometer data"; dateEnabled
+  2023-09-05T17:46:31.510Z; deadline 2023-12-05T23:59:00Z;
+  leaderboardPercentage 25; maxDailySubmissions 5; numScoredSubmissions 2;
+  numPrizes 6; maxTeamSize 5; totalTeams 1877; totalCompetitors 2436;
+  totalSubmissions 38329; totalJoinedUsers 12912; onlyAllowKernelSubmissions
+  true; rowIdColumnName row_id; requiredSubmissionFilename submission.csv;
+  evaluationAlgorithm {name "Event Detection AP", isMax true, kernelId
+  42595776, state AVAILABLE}; categories health, time series analysis,
+  multiclass classification, custom metric; organization/host Child Mind
+  Institute; license CC BY-NC-SA 4.0 (agreementRequired false); reward USD
+  50000; locked true; finalLeaderboardHasBeenVerified true; scoreTruncationNumDecimals 3.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Structured platform metadata corroborating the rendered overview page. The
+  leaderboardPercentage field reads 25; the leaderboard page states the private
+  leaderboard uses approximately 75% of the test data, which is consistent with
+  25 denoting the public share, but that interpretation is not documented in
+  the inspected sources and is flagged as such in the competition record.

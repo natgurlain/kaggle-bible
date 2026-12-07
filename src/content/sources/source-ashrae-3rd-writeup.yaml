@@ -1,0 +1,61 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-ashrae-3rd-writeup
+title: "[3rd Place] Solution (eagle4 / chabir) — ASHRAE - Great Energy Predictor III"
+url: "https://www.kaggle.com/competitions/ashrae-energy-prediction/writeups/eagle4-3rd-place-solution"
+kind: author-writeup
+authors:
+  - "eagle4 (chabir; identified as Xavier Capdepon in the organizers' paper section 5.3)"
+published_at: "2022-04-01"
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  14,090-byte render); the discussion URL /discussion/124984 (the rank-3 link in
+  the curated index source-ashrae-discovery-index) redirects to this canonical
+  write-up URL. Render header: "Solution Writeup · 3rd place · Apr 1, 2022"
+  (the citation block below the body prints 2020; the header date is recorded as
+  rendered). Sections used: opening (solution "likely to disappoint ... given
+  the lack of sophistication"; time spent on feature engineering, CV-to-public-LB
+  correlation attempts that did not hold, NN architecture searches, and papers;
+  credit to gunesevitan for web-scraping guidance); combination decision
+  ("combine all the results (over 30) ... using a simple average after selection
+  by pearson correlation (6th on private LB)"; a leak-ensembled alternative kept
+  as the second final submission that "appears this was the best on the final
+  private LB"); Preprocessing (public-kernel ideas; a multi-hour script
+  eliminating all 0s in the same period when they occur at the same site, across
+  all meters — "I believe that this is the trick that gave me an advantage";
+  ganfear's zeros visualization credited); Feature Engineering (row features,
+  count/combination features, temperature lags, RH/feel-like/presence-of-other-
+  meters with marginal upside, and a solar-horizontal-radiation feature from a
+  research paper using a 16-site latitude dictionary, working well for meter 1
+  and included only in the final submission); Models (Keras CNN in aerdem4
+  style, LightGBM, CatBoost on diverse cleaned-data versions and feature
+  selections including removal of building_id; "without ever beating the best
+  kernel without leak"; meter-level decision trees better on local CV than one
+  multimeter model; NN approximately matched trees on CV/LB but was
+  uncorrelated, good for diversity; "most of the performance was due to the
+  cleaning more than my feature engineering"); Ensembling (best submission an
+  ensemble of a small sample of leak-free (~10) predictions among all
+  experiments; LightGBM used with these predictions as features plus the original
+  "meter" feature to reduce overfitting; leaky rows used as the ensembling
+  model's training set; the rationale that the first ~11% of test rows (public
+  LB) predict better than the last ~11% (private LB); expected a small public-LB
+  hit but observed about +0.025 and judged it overfitting, yet kept it as the
+  second final submission which became best on private); Didn't work section
+  (pseudo labeling per hengck23 posts; NN decoder-encoder using the leak per
+  mjahrer style with reniew succeeding per discussion/122203; thermometer
+  encoding on cloud coverage; temperature as categorical with target encoding;
+  adaptation of anokas's time-series feature tool); Update (GitHub code at
+  chabir/kaggle_materials, ASHRAE directory).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary solution source for the third-place team, a single author's
+  retrospective account (posted well after the competition). The write-up's
+  "(6th on private LB)" remark about the pearson-selected average submission is
+  ambiguous against the official final rank 3; the official leaderboard and the
+  organizers' paper (rank 3, private 1.234) carry the verified placement, and
+  the write-up itself says the leak-ensembled alternative "appears this was the
+  best on the final private LB". Recorded without reconciliation.
