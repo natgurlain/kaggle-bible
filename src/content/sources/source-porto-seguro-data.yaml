@@ -11,6 +11,13 @@ accessed_at: '2026-12-04'
 revision: null
 locator_notes: "Data Description; File descriptions; Data Explorer summary (3 files, 119 columns, 300.58 MB)"
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 53
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 1898 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: "Fetched through the r.jina.ai rendering proxy on 2026-12-04. Describes feature-name groups (ind/reg/car/calc), bin/cat postfixes, -1 as the missing marker, the target column, and the train/test/sample_submission files. The dataset files themselves were not downloaded; the License section rendered empty."

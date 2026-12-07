@@ -11,6 +11,13 @@ accessed_at: '2026-12-04'
 revision: null
 locator_notes: "Submission Limits; Team Limits; Competition Timeline; Competition-Specific Terms (total prizes, leaderboard prizes, TPU Star prizes, winner license, data access and use, external data condition). Inspected via the r.jina.ai rendering proxy on 2026-12-04."
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 44
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 30151 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: "Official rules page for competition 13836. Records: maximum 5 submissions per day; up to 2 final submissions for judging; maximum team size 5; start November 19, 2020; entry deadline February 11, 2021; final submission deadline February 18, 2021 11:59 PM UTC; total prizes $18,000 ($8,000 first, $4,000 second, $3,000 third) plus three $1,000 'TPU Star' prizes; winner license Open Source; data access for academic, research and non-commercial use; external data permitted only when publicly available to all participants for free. This summary is not legal advice."

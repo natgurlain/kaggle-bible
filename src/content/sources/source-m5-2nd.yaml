@@ -10,6 +10,13 @@ accessed_at: '2026-12-05'
 revision: null
 locator_notes: Sections re-inspected 2026-12-05 — 1. Before we start; 2. The starting point (baseline notebook link and 0.75 benchmark remark); 3. The bottom level lgb model (per-store training, lr 0.2, 3600 iterations, no historic-sales features); 4.) The problem with the correct level (custom asymmetric loss with multiplier); 5. Aligning with an independent top-level prediction (N-BEATS top five levels, 15 bottom-level variants, ensemble selection); 6. What did not work (DeepAR exploration, MinT/OLS/WLS reconciliation on a rented 128 GB AWS instance); 8. Credits (community kernels used as starting points).
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 27
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 5098 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: Participant report re-inspected on 2026-12-05 through a rendering proxy (r.jina.ai) of the canonical write-up URL; full body text retrieved. No author code repository link appears in the re-inspected text; the write-up credits community kernels used as starting points. The displayed second-place label was not independently matched to an official final-leaderboard row in the source audit.

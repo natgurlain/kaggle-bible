@@ -74,7 +74,7 @@ Required body sections: decision, use when, avoid/adapt when, procedure, diagnos
 
 ## Source and reproduction records
 
-Sources contain `schema_version`, `id`, `title`, `url`, `kind` (`official-competition | author-writeup | code | paper | documentation | discovery-index`), `authors`, nullable `published_at`, `accessed_at`, `revision`, `locator_notes`, `access_status` (`accessible | login-required | unavailable | unchecked`), `content_reviewed`, `license`, and `notes`.
+Sources contain `schema_version`, `id`, `title`, `url`, `kind` (`official-competition | author-writeup | code | paper | documentation | discovery-index`), `authors`, nullable `published_at`, `accessed_at`, `revision`, `locator_notes`, `access_status` (`accessible | login-required | unavailable | unchecked`), optional nullable `access_note`, `content_reviewed`, `license`, and `notes`. `access_note` records a dated access gate (bot block, CAPTCHA, Cloudflare challenge, dead page) and the fallback or mirror used for it; it is present only on gated or dead sources and never replaces `locator_notes` or `access_status`. A source reachable through a rendering proxy while direct fetch is gated stays `accessible` with a dual-path note (issue #168 convention); `pnpm check-content` warns (never errors) when a note records a gate without a fallback or mirror.
 
 A search result or index is a discovery lead. It is not sufficient evidence for a detailed solution claim. `content_reviewed: true` means the relevant content was inspected; it does not itself mean an independent reproduction occurred. Sources behind login remain explicitly access-limited and are not treated as inspected evidence unless their relevant contents are available for review.
 
