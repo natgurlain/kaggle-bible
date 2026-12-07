@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { satteri } from '@astrojs/markdown-satteri';
-import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, validateBuildOutput, validateClaimMarkers } from './check-content.mjs';
+import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, validateBuildOutput, validateClaimMarkers, validateOverlayRecordConsistency } from './check-content.mjs';
 import {
 	filterPublicContent,
 	filterPublicGuides,
@@ -1112,5 +1112,166 @@ test('docs deep-links to published guides fail the stale archive-link gate', asy
 		assert.equal(pending.ok, true, pending.errors.join('\n'));
 	} finally {
 		await rm(root, { recursive: true, force: true });
+	}
+});
+
+
+function publishedGuideFixture() {
+	const eligible = level2Fixture();
+	eligible.record.data.slug = 'evidence-map';
+	eligible.record.data.kaggle_slug = 'example-competition';
+	eligible.record.data.meta_kaggle_id = '123';
+	eligible.record.data.status = 'published';
+	eligible.record.data.editorial_status = 'published';
+	const entries = {
+		competitions: [eligible.record],
+		solutions: [...eligible.solutions.values()],
+		sources: [...eligible.sources.values()],
+		practices: [],
+		reproductions: [],
+	};
+	return { entries, collections: eligible };
+}
+
+test('reverse catalog gate fails when a published guide has no matching catalog row', async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-reverse-catalog-missing-'));
+	try {
+		const dist = path.join(root, 'dist');
+		await mkdir(path.join(dist, 'data'), { recursive: true });
+		await writeFile(path.join(dist, 'index.html'), '<main>built</main>');
+		const { entries, collections } = publishedGuideFixture();
+
+		// Catalog sync is manual: a row for an unrelated competition leaves the
+		// published guide unlinked, which must fail with the guide identity named.
+		await writeCatalog(dist, [{ ...validCatalogRow(), id: '9999', slug: 'unrelated-competition' }]);
+		const errors = [];
+		await validateBuildOutput(root, entries, collections, Object.values(entries).flat(), errors);
+		assert.ok(
+			errors.some((error) => error.includes('published guide "evidence-map" (competition-example, Meta Kaggle id 123) has no catalog row matching its Meta Kaggle identity')),
+			JSON.stringify(errors),
+		);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test('reverse catalog gate fails when the catalog row mismatches the guide identity', async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-reverse-catalog-mismatch-'));
+	try {
+		const dist = path.join(root, 'dist');
+		await mkdir(path.join(dist, 'data'), { recursive: true });
+		await writeFile(path.join(dist, 'index.html'), '<main>built</main>');
+		const { entries, collections } = publishedGuideFixture();
+
+		// The row carries the guide's competition slug but a different Meta Kaggle
+		// id and no guide link, so catalogGuideMatchesRecord fails and the reverse
+		// gate must name the guide slug and record identity.
+		await writeCatalog(dist, [{ ...validCatalogRow(), id: '456' }]);
+		const errors = [];
+		await validateBuildOutput(root, entries, collections, Object.values(entries).flat(), errors);
+		assert.ok(
+			errors.some((error) => error.includes('published guide "evidence-map" (competition-example, Meta Kaggle id 123) has no catalog row matching its Meta Kaggle identity')),
+			JSON.stringify(errors),
+		);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test('overlay/record consistency gate fails the published-vs-pending-review contradiction', async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-overlay-mismatch-'));
+	try {
+		const directory = path.join(root, 'src/content/competitions');
+		const data = path.join(root, 'data');
+		await mkdir(directory, { recursive: true });
+		await mkdir(data, { recursive: true });
+		await writeFile(path.join(directory, 'competition-overlay-mismatch.md'), [
+			'---',
+			'id: competition-overlay-mismatch',
+			'status: draft',
+			'editorial_status: in-review',
+			'kaggle_bible_completeness_level: 2',
+			'meta_kaggle_id: "424242"',
+			'slug: overlay-mismatch',
+			'kaggle_slug: overlay-mismatch',
+			'---',
+			'',
+			'# Pending review guide',
+		].join('\n'));
+		await writeFile(path.join(data, 'competition-editorial.csv'), [
+			'id,completeness_level,editorial_status,priority,work_order,learning_path_stage,guide_slug,reviewed_by,reviewed_at,notes',
+			'424242,2,published,,1,,overlay-mismatch,Reviewer A,2026-12-06,published while the record awaits review',
+			'424243,1,queued,,,beginner,,,2026-12-06,queued without a guide record',
+		].join('\n'));
+
+		const result = await checkContent(root, { report: false });
+		assert.equal(result.ok, false);
+		assert.ok(result.errors.some((error) => error.includes('data/competition-editorial.csv: row 2 (competition "424242") editorial_status "published" disagrees with guide record "competition-overlay-mismatch" editorial_status "in-review"')), JSON.stringify(result.errors));
+		assert.ok(result.errors.some((error) => error.includes('data/competition-editorial.csv: row 2 (competition "424242") editorial_status "published" disagrees with guide record "competition-overlay-mismatch" status "draft"')), JSON.stringify(result.errors));
+		assert.ok(result.errors.some((error) => error.includes('reviewed_by "Reviewer A" disagrees with guide record "competition-overlay-mismatch" reviewed_by "unset"')), JSON.stringify(result.errors));
+		// A queued work-queue row without a guide record is legitimate and must not fail.
+		assert.equal(result.errors.some((error) => error.includes('424243')), false, JSON.stringify(result.errors));
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test('overlay/record consistency gate compares overlay rows with the guide records they name', () => {
+	const header = 'id,completeness_level,editorial_status,priority,work_order,learning_path_stage,guide_slug,reviewed_by,reviewed_at,notes';
+	const entry = {
+		file: 'src/content/competitions/competition-titanic.md',
+		data: {
+			id: 'competition-titanic',
+			status: 'published',
+			editorial_status: 'published',
+			kaggle_bible_completeness_level: 3,
+			meta_kaggle_id: '3136',
+			slug: 'titanic',
+			reviewed_by: 'Reviewer A',
+		},
+	};
+
+	const agreeing = [header, '3136,3,published,path,1,beginner,titanic,Reviewer A,2026-12-05,matching row'].join('\n');
+	const agreeingErrors = [];
+	validateOverlayRecordConsistency(agreeingErrors, agreeing, [entry]);
+	assert.deepEqual(agreeingErrors, []);
+
+	// Work-queue overlay rows may precede a guide record; published rows may not.
+	const queuedWithoutRecord = [];
+	validateOverlayRecordConsistency(queuedWithoutRecord, [header, '3136,2,queued,,,beginner,,,'].join('\n'), []);
+	assert.deepEqual(queuedWithoutRecord, []);
+	const publishedWithoutRecord = [];
+	validateOverlayRecordConsistency(publishedWithoutRecord, [header, '3136,2,published,,,beginner,,,'].join('\n'), []);
+	assert.ok(publishedWithoutRecord.some((error) => error.includes('is published but no guide record exists')), JSON.stringify(publishedWithoutRecord));
+
+	// Field-level disagreements are named with the overlay row and the guide record.
+	const reviewerMismatch = [];
+	validateOverlayRecordConsistency(reviewerMismatch, [header, '3136,3,published,path,1,beginner,titanic,Reviewer B,2026-12-05,x'].join('\n'), [entry]);
+	assert.ok(reviewerMismatch.some((error) => error.includes('reviewed_by "Reviewer B" disagrees with guide record "competition-titanic" reviewed_by "Reviewer A"')), JSON.stringify(reviewerMismatch));
+
+	const levelMismatch = [];
+	validateOverlayRecordConsistency(levelMismatch, [header, '3136,2,published,path,1,beginner,titanic,Reviewer A,2026-12-05,x'].join('\n'), [entry]);
+	assert.ok(levelMismatch.some((error) => error.includes('completeness_level "2" disagrees with guide record "competition-titanic" kaggle_bible_completeness_level "3"')), JSON.stringify(levelMismatch));
+
+	// A review-state overlay row accepts a draft or in-review record, but a
+	// published record under a non-published overlay state still fails.
+	const draftRecord = { ...entry, data: { ...entry.data, status: 'draft', editorial_status: 'in-review', reviewed_by: '' } };
+	const draftReviewErrors = [];
+	validateOverlayRecordConsistency(draftReviewErrors, [header, '3136,3,in-review,,,beginner,titanic,,'].join('\n'), [draftRecord]);
+	assert.deepEqual(draftReviewErrors, []);
+	const publishedUnderQueued = [];
+	validateOverlayRecordConsistency(publishedUnderQueued, [header, '3136,3,queued,,,beginner,titanic,Reviewer A,'].join('\n'), [entry]);
+	assert.ok(publishedUnderQueued.some((error) => error.includes('editorial_status "queued" disagrees with guide record "competition-titanic" status "published"')), JSON.stringify(publishedUnderQueued));
+});
+
+test('content checks pass on current main with the overlay and reverse catalog gates', async () => {
+	const previous = process.env.CHECK_BUILT_CONTENT;
+	try {
+		delete process.env.CHECK_BUILT_CONTENT;
+		const result = await checkContent(undefined, { report: false });
+		assert.equal(result.ok, true, result.errors.join('\n'));
+	} finally {
+		if (previous === undefined) delete process.env.CHECK_BUILT_CONTENT;
+		else process.env.CHECK_BUILT_CONTENT = previous;
 	}
 });
