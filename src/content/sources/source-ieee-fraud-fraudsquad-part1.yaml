@@ -18,7 +18,16 @@ locator_notes: >-
   author will write "1st Place Solution - Part 2"; the Part 2 post (authors
   Konstantin Yakovlev and Chris Deotte, verified on its page) refers to Part 1
   as its own; the Part 1 UPDATE links the cdeotte XGB kernel. Confidence high,
-  basis documented here.
+  basis documented here. A dated attempt: the author-observed 2026-12-07
+  re-fetch succeeded on the first attempt (no CAPTCHA), and the render showed
+  the author block — "Chris Deotte · 1st in this Competition · Posted 7 years
+  ago" (handle cdeotte), which would make attribution page-self as well as
+  cross-referenced; independent same-day re-verification was not established
+  (the reviewer's same-day rechecks demonstrated Kaggle renders are
+  intermittent), so the author block is recorded as author-observed and the
+  cross-referenced attribution basis above remains the registered basis. The
+  2026-12-04 no-author-block and CAPTCHA-on-alternative-URL states are
+  retained as history.
 access_status: accessible
 content_reviewed: true
 license: null

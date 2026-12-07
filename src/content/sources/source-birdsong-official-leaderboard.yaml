@@ -21,13 +21,26 @@ locator_notes: >-
   link); rank 4 [DimaBert]UsuSani 0.670; rank 5 0.669; rank 6 0.668; rank 7
   0.668; rank 9 0.658; rank 10 0.649; rank 18 0.635; rank 33 0.625; rank 36
   0.623; rank 39 0.622; rank 43 0.621. Thirteen write-up links were observed
-  across ranks 1, 3, 4, 5, 6, 7, 9, 10, 18, 33, 36, 39 and 43.
+  across ranks 1, 3, 4, 5, 6, 7, 9, 10, 18, 33, 36, 39 and 43. Author-observed
+  re-fetch on 2026-12-07 (render-gap sweep): the render showed 47 rank rows,
+  including the previously absent rank-2 row — "Niw" (vlomme) 0.677 with 151
+  entries and a write-up link; ranks 1 and 3 were unchanged (Ryan Wong 0.681 /
+  103 entries; "Is this a Pigeon?" 0.675 / 108 entries); 18 write-up links were
+  observed and ranks 5 and 26 were absent. The independent same-day re-check
+  (reviewer, r.jina.ai, ~12s pacing, retries) observed a DIFFERENT render:
+  ranks 5 and 26 PRESENT, 13 write-up links, and the rank-2 row absent in 2
+  fetches. The two same-day observations contradict each other; the render is
+  intermittent and unverified, and neither observation is asserted as the
+  render state. The 73% private-split header rendered in both observations.
 access_status: accessible
 content_reviewed: true
 license: null
 notes: >-
-  Official final standings for the private leaderboard. The missing rank-2
-  row is recorded as observed and is listed as an unresolved question in the
-  guide; the cause is not documented in the inspected sources. The private
-  split is approximately 73% of the test data, which bounds how public-to-
-  private score gaps should be interpreted.
+  Official final standings for the private leaderboard. The authoring-time
+  absence of the rank-2 row is retained as history; the author-observed
+  2026-12-07 re-fetch rendered it (Niw 0.677) but the independent same-day
+  re-check did not (absent in 2 fetches) and observed a different row/link
+  profile (ranks 5/26 present, 13 links), so the rank-2 value is recorded as
+  author-observed, not verified render state, and the render is intermittent.
+  The private split is approximately 73% of the test data, which bounds how
+  public-to-private score gaps should be interpreted.

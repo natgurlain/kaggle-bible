@@ -13,7 +13,16 @@ locator_notes: >-
   Inspected on 2026-12-04 through the r.jina.ai rendering proxy (the
   discussion/175324 URL redirects to this write-up URL). The render ends
   after the original post: the page's author block, citation, and comment
-  thread did not render, so the posting date is recorded as unknown.
+  thread did not render at authoring time, so the posting date was recorded
+  as unknown. Author-observed re-fetch on 2026-12-07 (render-gap sweep): the
+  render showed the author block (Ian Pan / vaillant), the citation block
+  ("Ian Pan. [2nd place] Solution Overview. ... 2020. Kaggle") and the
+  79-comment thread; the posting date was still shown only relatively
+  ("Posted 6 years ago"), so published_at remains null. Independent
+  same-day re-verification of this render was not established (the reviewer's
+  same-day rechecks demonstrated Kaggle renders are intermittent), so these
+  blocks are recorded as author-observed, not verified render state;
+  authorship remains established by the independent bases below.
   Authorship is established by the self-posted code link
   (github.com/i-pan/kaggle-melanoma), the discussion listing that names the
   topic author as Ian Pan (Kaggle profile "vaillant"), and the repository's

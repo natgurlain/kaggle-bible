@@ -20,6 +20,15 @@ locator_notes: >-
   Leaderboard Finisher), and the Top 3 Winning Teams block naming 1st "All
   Data Are Ext", 2nd "aloe", 3rd "Deloitte Analytics Spain" with links to
   each team's Kaggle solution thread, GitHub repository, and video.
+  Re-check on 2026-12-07 (render-gap sweep): a direct fetch again returned
+  HTTP 403 with a Cloudflare "Just a moment..." challenge page, matching the
+  2026-12-05 re-check; the r.jina.ai rendering proxy returned HTTP 200 with
+  the full page content, including every section cited above (participation
+  figures, the $30,000 total, both special-prize outcomes, and the Top 3
+  Winning Teams block). The 2026-12-05 state recorded below — where even the
+  proxy returned a bot-verification interstitial — did not persist: as of
+  2026-12-07 the page is retrievable through the established rendering-proxy
+  path, while direct HTTP access remains blocked.
 access_status: accessible
 content_reviewed: true
 license: null
@@ -29,8 +38,13 @@ notes: >-
   SIIM's participation figures, which differ slightly from the repository's
   inventory snapshot (3,308 teams / 4,110 competitors / 101,845 submissions);
   both figures are recorded with provenance rather than reconciled. The page
-  does not state final leaderboard scores. Access re-check on 2026-12-05: a
-  direct fetch returned HTTP 403 and the r.jina.ai rendering proxy returned a
-  bot-verification/CAPTCHA interstitial instead of the page content, so the
-  page is not currently retrievable; the 2026-12-04 inspection recorded in
-  locator_notes is retained as the historical basis for these claims.
+  does not state final leaderboard scores. Access history: the 2026-12-04
+  inspection recorded in locator_notes is the historical basis for these
+  claims; a 2026-12-05 re-check found a direct fetch returning HTTP 403 and
+  the rendering proxy returning a bot-verification/CAPTCHA interstitial; a
+  2026-12-07 re-check found the direct fetch still returning the Cloudflare
+  403 challenge while the rendering proxy returned the full page content
+  again. The page is currently retrievable through the rendering proxy — the
+  same path used for the original inspection — so access_status remains
+  accessible; the direct-fetch block is recorded as an access limitation,
+  not as unavailability of the recorded content.

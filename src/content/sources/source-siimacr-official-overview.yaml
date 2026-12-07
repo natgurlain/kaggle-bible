@@ -21,12 +21,23 @@ locator_notes: >-
   page carries an UPDATE banner that the dataset is no longer available via the
   Cloud Healthcare API, pointing to a community mirror (seesee/siim-train-test).
   The Description, Evaluation, Rules and Timeline sections were absent from this
-  rendered fetch and were read instead from source-siimacr-official-overview-archived.
+  rendered fetch at authoring time and were read instead from
+  source-siimacr-official-overview-archived. Author-observed re-fetch on
+  2026-12-07 (render-gap sweep): the live render returned the Description,
+  Evaluation (including the Dice-coefficient formula), Timeline, Prizes and
+  Acknowledgments sections; the Rules section was still absent (nav link
+  only). Independent same-day re-verification of this render was not
+  established (the reviewer's same-day rechecks demonstrated Kaggle renders
+  are intermittent), so these sections are recorded as author-observed; the
+  archived snapshot remains the registered evidence path.
 access_status: accessible
 content_reviewed: true
 license: null
 notes: >-
   Official host-page content for data access and dataset scale. The live
-  overview render does not expose the evaluation prose, so the metric formula
-  and submission-format facts are registered against the archived snapshot
-  source rather than inferred from this render.
+  overview render did not expose the evaluation prose at authoring time, so
+  the metric formula and submission-format facts are registered against the
+  archived snapshot source rather than inferred from this render; the
+  author-observed 2026-12-07 re-fetch returned the evaluation prose (Dice
+  formula), which is consistent with but not an independent verification of
+  the archived registration.

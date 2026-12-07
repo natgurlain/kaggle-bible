@@ -289,16 +289,25 @@ claims:
       The rendered final private leaderboard shows rank 1 "All Data Are Ext"
       at 0.9490, rank 3 "Deloitte Analytics Spain" at 0.9484, and rank 4
       "Atagi Yuya" at 0.9476; the rank-2 row ("aloe" per the SIIM host page)
-      did not render in either fetch, so the second-place final private score
-      is not verifiable from the inspected sources.
+      did not render in either 2026-12-04 fetch, so the second-place final
+      private score was not verifiable from those inspected sources; an
+      author-observed 2026-12-07 re-fetch rendered the rank-2 row ("aloe"
+      0.9485, 61 entries), but independent same-day re-checks (r.jina.ai,
+      ~12s pacing, retries) could not reproduce it — aloe absent in 5
+      reviewer fetches — so the row remains intermittent, the value is
+      author-observed, and the second-place final private score is not
+      independently verified.
     kind: source-reported
     evidence:
       - source_id: source-siim-isic-official-leaderboard
-        locator: "Final private leaderboard render, ranks 1 and 3–49"
+        locator: "Final private leaderboard render, ranks 1 and 3–49 (2026-12-04); author-observed rank-2 render (2026-12-07, not independently reproduced)"
         support_summary: >-
-          The rendered leaderboard shows All Data Are Ext 0.9490 (rank 1),
+          The 2026-12-04 render shows All Data Are Ext 0.9490 (rank 1),
           Deloitte Analytics Spain 0.9484 (rank 3), Atagi Yuya 0.9476 (rank
-          4); no rank-2 row rendered in either fetch.
+          4); no rank-2 row rendered in either fetch. The author-observed
+          2026-12-07 re-fetch rendered rank 2 aloe 0.9485 (61 entries), but
+          independent same-day re-checks could not reproduce it (aloe absent
+          in 5 reviewer fetches).
       - source_id: source-siim-isic-siim-host-summary
         locator: "Top 3 Winning Teams block"
         support_summary: >-
@@ -426,16 +435,16 @@ The dedicated [rare-positive rebalancing practice](/practices/rare-positive-reba
 | Rank | Team | Final private LB | Central moves |
 | --- | --- | --- | --- |
 | 1 | All Data Are Ext | 0.9490 | Multi-year pooled validation (cv_all/cv_2020); 9-class diagnosis target; 18-model rank-averaged ensemble [claim:leaderboard-01] |
-| 2 | aloe | not rendered | 3-class relabeling; pseudo-labeling with 7x upsampling; three-model no-metadata ensemble; Without Context special prize [claim:leaderboard-01] |
+| 2 | aloe | not verified (author-observed 0.9485 on 2026-12-07; intermittent render) | 3-class relabeling; pseudo-labeling with 7x upsampling; three-model no-metadata ensemble; Without Context special prize [claim:leaderboard-01] |
 | 3 | Deloitte Analytics Spain | 0.9484 | 8-model multi-resolution EfficientNet-B6 ensemble on multi-year data; enriched with two public notebooks (10-model average + weighted metadata) [claim:leaderboard-01] |
 | 4 | Atagi Yuya | 0.9476 | EfficientNet-B6 384x384; CV-driven selection; blend with a high-public notebook [claim:leaderboard-01] |
 
-The 0.9490, 0.9484, and 0.9476 figures are the leaderboard-verified scores; the 2nd-place row's final private score did not render and is not stated in the write-up [claim:leaderboard-01]. The stage scores quoted in the Approaches section are author-reported values produced under different pipelines and splits; they are not comparable across teams. The top-three spread (0.9490 to 0.9484, about 0.0006) is within the shake-up scale the 1st-place team describes [claim:shake-01], which is exactly why the team's pooled-validation and rank-averaging discipline — rather than any single score — is the transferable content here.
+The 0.9490, 0.9484, and 0.9476 figures are the leaderboard-verified scores; the 2nd-place row's final private score did not render in the 2026-12-04 fetches and is not stated in the write-up; the author-observed 2026-12-07 render showed it (aloe 0.9485) but independent same-day re-checks could not reproduce it, so it is not independently verified [claim:leaderboard-01]. The stage scores quoted in the Approaches section are author-reported values produced under different pipelines and splits; they are not comparable across teams. The top-three spread (0.9490 to 0.9484, about 0.0006) is within the shake-up scale the 1st-place team describes [claim:shake-01], which is exactly why the team's pooled-validation and rank-averaging discipline — rather than any single score — is the transferable content here.
 
 ## Decisive techniques and evidence
 
 - **Pooling prior-year data for validation (1st).** The team pooled 2018+2019+2020 data because the 2020 test set and training split are too small and too positive-sparse for stable AUC; cv_all tracked the pooled metric and cv_2020 a same-year sanity check. Conditions: auxiliary same-domain data with a higher positive rate (paper: 17.85% vs 1.76%). Limitation: cv_all is not comparable to a 2020-only CV number, and the stratification variables of Deotte's folds are not detailed in the inspected sources [View evidence](#evidence-solution-siim-isic-1st-place-validation-01).
-- **Diagnosis-as-target with cross-entropy (1st).** Replacing the binary target with a 9-class mapped diagnosis target under cross-entropy reported ~+0.01; predictions used the MEL-class softmax probability. Conditions: a richer label set plus a documented year-to-year label mapping. Limitation: no ablation table rendered; Table 2 of the paper was not available [View evidence](#evidence-solution-siim-isic-1st-place-target-01).
+- **Diagnosis-as-target with cross-entropy (1st).** Replacing the binary target with a 9-class mapped diagnosis target under cross-entropy reported ~+0.01; predictions used the MEL-class softmax probability. Conditions: a richer label set plus a documented year-to-year label mapping. Limitation: no ablation table rendered in the inspected fetches; Table 2 of the paper was not available at authoring time (the 2026-12-07 ar5iv re-fetch renders it natively) [View evidence](#evidence-solution-siim-isic-1st-place-target-01).
 - **Rank averaging (1st).** Combining 18 heterogeneous models by ranking each model/fold's probabilities to uniform [0,1] and averaging. This is presented for combining models whose probability distributions differ; the inspected sources do not ablate it against plain probability averaging [View evidence](#evidence-solution-siim-isic-1st-place-ensemble-01).
 - **Pseudo-labeling with upsampling (2nd).** Soft 3-class test pseudo-labels from a no-metadata 5-fold B6 model, pseudo-melanomas (>0.5) upsampled 7x, trained with soft cross-entropy. The author calls this key, but no ablation against the same architecture without pseudo-labeling is documented, and the pseudo-label model's CV includes test-data influence [View evidence](#evidence-solution-siim-isic-2nd-place-pseudolabel-01).
 - **3-class relabeling (2nd).** Training a 2019-only diagnosis model and using it to label 2020 unknowns (5th-percentile nevus threshold), then training other/benign-nevus/melanoma with vanilla cross-entropy. Conditions: an auxiliary year carrying the richer labels [View evidence](#evidence-solution-siim-isic-2nd-place-target-01).
@@ -468,17 +477,17 @@ The lesson is bounded: it presumes auxiliary same-domain data and a richer label
 
 ## Sources, gaps, and corrections
 
-Registered sources (all inspected 2026-12-04): official overview, data, rules, and leaderboard tabs and the meta-Kaggle inventory row (id 20270) — `accessible`, content reviewed; the SIIM host summary page — `accessible`; the 1st-, 2nd-, 3rd-, and 4th-place write-ups — `accessible`; the 1st-place arXiv paper (2010.05351) — `accessible`; and the 1st-, 2nd-, and 3rd-place MIT-licensed repositories — `accessible`. Kaggle pages are JS-rendered and were read through the r.jina.ai rendering proxy; rendered pages omit some interactive elements (author blocks, some leaderboard rows, comment counts).
+Registered sources (all inspected 2026-12-04): official overview, data, rules, and leaderboard tabs and the meta-Kaggle inventory row (id 20270) — `accessible`, content reviewed; the SIIM host summary page — `accessible`; the 1st-, 2nd-, 3rd-, and 4th-place write-ups — `accessible`; the 1st-place arXiv paper (2010.05351) — `accessible`; and the 1st-, 2nd-, and 3rd-place MIT-licensed repositories — `accessible`. Kaggle pages are JS-rendered and were read through the r.jina.ai rendering proxy; rendered pages omit some interactive elements (author blocks, some leaderboard rows, comment counts). A 2026-12-07 render-gap re-fetch re-inspected the leaderboard, the 2nd-place write-up, the SIIM host summary and the arXiv paper: the arXiv paper's Table 2 renders natively (ar5iv) and the SIIM host page renders through the proxy again (direct fetch still returns a Cloudflare 403) — both independently reproduced on review; the previously absent rank-2 row and the write-up author block rendered in the author-observed fetch but could not be reproduced by independent same-day re-checks, so they remain intermittent and author-observed; each source record carries the dated details.
 
 Gaps and unresolved questions:
 
-- The rank-2 leaderboard row ("aloe") did not render in either fetch, and the 2nd-place write-up does not state the selected ensemble's private score, so the second-place final private score is a gap [claim:leaderboard-01].
+- The rank-2 leaderboard row ("aloe") did not render in either 2026-12-04 fetch, and the 2nd-place write-up does not state the selected ensemble's private score; the author-observed 2026-12-07 render showed the row (aloe 0.9485, 61 entries), but independent same-day re-checks could not reproduce it — the gap is not independently closed and the row remains intermittent [claim:leaderboard-01].
 - The metric naming (overview prose "area under the ROC curve" vs inventory/page metric tag MCAUC) is not reconciled in the sources [claim:metric-01].
 - The 3rd-place post attaches 0.9484/0.9620 to the paragraph about the two public notebooks, while the author's reply and the leaderboard identify the final 10-model solution as the 3rd-place submission; the sources leave a small ambiguity about whether that score belongs to the notebooks alone or the combined ensemble.
 - The 1st-place write-up annotates Ensemble 2's private 0.9481 as "(3rd place)"; the inspected sources do not explain how that counterfactual rank was computed, and 0.9481 would slot below the actual 3rd-place 0.9484.
 - The SIIM host page and the inventory/overview widgets report different participation counts; the difference is not explained [claim:participation-01].
 - The reviewed sources do not document a re-release or extension of this competition; the closest documented lineage is the host comment pointing to the successor isic-2024-challenge on Kaggle [claim:successor-01].
-- The 2nd-place write-up's author block and posting date did not render; authorship is established by the self-posted code link, the discussion listing naming Ian Pan (vaillant), and the repository's checkpoint dataset (vaillant/melanoma-checkpoints).
+- The 2nd-place write-up's author block and posting date did not render in the 2026-12-04 fetch; an author-observed 2026-12-07 render showed the author block (Ian Pan / vaillant) and citation block, but independent same-day re-verification was not established, so these remain author-observed and the posting date stays relative-only. Authorship was established at authoring time by the self-posted code link, the discussion listing naming Ian Pan (vaillant), and the repository's checkpoint dataset (vaillant/melanoma-checkpoints).
 - The 4th-place write-up links no repository and does not state its hardware; the referenced public notebooks were not inspected.
 
 This record was published after exact-head independent review (reviewer receipt in the frontmatter). No material corrections are known at publish time.

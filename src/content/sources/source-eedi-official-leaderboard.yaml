@@ -18,19 +18,32 @@ locator_notes: >-
   medal, score 0.52670, 128 entries, 2 members, write-up link pointing to the
   Efficiency Track 1st place solution page). Also visible: rank 3 Waseda Pochi
   0.60248, rank 4 takoi & charmq & kami 0.60044, and the rank-7 team's write-up
-  slug "terekaerumasahmet-private-7th-public-2nd-place-sol".
+  slug "terekaerumasahmet-private-7th-public-2nd-place-sol". Author-observed
+  re-fetch on 2026-12-07 (render-gap sweep): the render showed 48 rank rows,
+  including the previously absent rank-2 row — "CQYR" 0.60480 with 255 entries
+  and a write-up link; rank 44 was absent and rows beyond ~48 were still not
+  shown; the private-split banner rendered: "The private leaderboard is
+  calculated with approximately 72% of the test data." Rank 1 (MTH 101
+  0.63881) and rank 33 (Dipam Chakraborty 0.52670) were unchanged. Independent
+  same-day re-verification was not established (the reviewer's same-day
+  rechecks demonstrated Kaggle renders are intermittent), so these
+  observations are recorded as author-observed, not verified render state.
 access_status: accessible
 content_reviewed: true
 license: null
 notes: >-
   Scores on this page are private-leaderboard MAP@25 values; the rank-1 score
   0.63881 matches the private score shown on the winning team's pinned
-  inference notebook. The rendered snapshot dropped some rows (including the
-  rank-2 entry and rows beyond roughly rank 49), so it is not a complete
-  roster; claims here are limited to the rows above. The page shows no per-team
-  public scores and no efficiency-track standings; the rank-7 team's write-up
-  slug ("private-7th-public-2nd-place") is the only direct evidence in the
-  inspected sources of a large public-to-private rank shift. The efficiency
-  track is ranked separately via the inversion Efficiency Leaderboard notebook,
-  whose standings table could not be read in the rendered snapshot (see
-  source-eedi-efficiency-lb-notebook).
+  inference notebook. The 2026-12-06 rendered snapshot dropped some rows
+  (including the rank-2 entry and rows beyond roughly rank 49); the
+  author-observed 2026-12-07 re-fetch rendered the rank-2 row (CQYR 0.60480),
+  but independent same-day re-verification was not established, so the gap is
+  not independently closed and the roster is still not complete (rank 44 and
+  rows beyond ~48 absent in that observation), so claims here are limited to
+  the rows above. The page shows no
+  per-team public scores and no efficiency-track standings; the rank-7 team's
+  write-up slug ("private-7th-public-2nd-place") is the only direct evidence
+  in the inspected sources of a large public-to-private rank shift. The
+  efficiency track is ranked separately via the inversion Efficiency
+  Leaderboard notebook, whose standings table could not be read in the
+  rendered snapshots (see source-eedi-efficiency-lb-notebook).
