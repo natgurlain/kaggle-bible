@@ -25,7 +25,12 @@ locator_notes: >-
   epoch, batch 64, 15 epochs except Model 1 at 18, NVIDIA Tesla V100 mixed
   precision, up to 8 GPUs), 5 Ensemble (18 models; final ensemble a simple
   average of the models' probability ranks). Table 2 (per-model
-  configurations) did not render.
+  configurations) did not render at authoring time. Re-fetch on 2026-12-07
+  (render-gap sweep) through the r.jina.ai rendering of the ar5iv HTML
+  version: the full paper text renders, including Table 2 with all 18
+  per-model configuration rows and the ensemble row (e.g. Model 1: B3, 9
+  classes, 768→512, 0.9762/0.9300/0.9305/0.9182; ensemble 0.9845/0.9600/
+  0.9490/0.9442).
 access_status: accessible
 content_reviewed: true
 license: null

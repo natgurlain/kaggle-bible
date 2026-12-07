@@ -21,11 +21,19 @@ locator_notes: >-
   score matches the leaderboard API (source-siimacr-official-leaderboard-api)
   exactly for all 46 present ranks; the write-up links match the API's
   solutionWriteUpUrl values. The private-split percentage header did not render.
+  Re-fetch on 2026-12-07 (render-gap sweep): the render now shows all 49 rank
+  rows — ranks 2 (X5 0.8665), 5 (earhian 0.8643) and 6 (xknife 0.8635), absent
+  from the 2026-12-06 render, are present — and the private-split header
+  renders: "The private leaderboard is calculated with approximately 99% of
+  the test data." Every rendered score still matches the leaderboard API
+  (source-siimacr-official-leaderboard-api) exactly for all present ranks.
 access_status: accessible
 content_reviewed: true
 license: null
 notes: >-
   Rendered public view of the final standings; registered as corroboration for
-  the API standings. Because ranks 2, 5 and 6 are absent from the render, the
-  top-5 standings in this record come from the leaderboard API, with this page
-  anchoring the API wherever both overlap.
+  the API standings. Because ranks 2, 5 and 6 were absent from the 2026-12-06
+  render, the top-5 standings in this record come from the leaderboard API,
+  with this page anchoring the API wherever both overlap. The 2026-12-07
+  re-fetch renders those rows (and the ~99% private-split header) natively,
+  closing the authoring-time gap; the API remains the registered top-5 anchor.

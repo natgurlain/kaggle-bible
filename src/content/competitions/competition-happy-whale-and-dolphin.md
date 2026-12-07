@@ -203,17 +203,19 @@ claims:
       The final private leaderboard records rank 1 for Preferred Dolphin at
       0.87579 (105 entries), rank 2 for Rist Whales at 0.87262 (61 entries),
       and rank 4 for All Data Are Ext at 0.86517 (107 entries), each with a
-      write-up link. The rank-3 row was absent from both leaderboard renderings
-      at inspection; the rank-3 team is lafe, confirmed by the "3rd in this
-      Competition" badges on its write-up threads and by the host recap's
-      curated write-up list (3rd Place part 1, part 2, supplement). The
-      pre-authoring briefing's rank-3 score of 0.86974 could not be verified
-      live and is not cited as a fact here.
+      write-up link. The rank-3 row was absent from both 2026-12-06 leaderboard
+      renderings at inspection; the rank-3 team is lafe, confirmed by the "3rd
+      in this Competition" badges on its write-up threads and by the host
+      recap's curated write-up list (3rd Place part 1, part 2, supplement).
+      The pre-authoring briefing's rank-3 score of 0.86974 could not be
+      verified live at authoring time; the 2026-12-07 re-fetch renders the
+      rank-3 row natively — lafe 0.86974 (266 entries) — confirming the
+      briefing value as a dated fresh rendered observation.
     kind: source-reported
     evidence:
       - source_id: source-happywhale-official-leaderboard
-        locator: "Final leaderboard rows 1, 2, 4; missing rank-3 row"
-        support_summary: "Two identical renderings list ranks 1, 2, 4-49 with scores and entry counts; the list jumps from 2 to 4."
+        locator: "Final leaderboard rows 1, 2, 4 (rank-3 row missing on 2026-12-06; present on the 2026-12-07 re-fetch)"
+        support_summary: "Two identical renderings on 2026-12-06 list ranks 1, 2, 4-49 with scores and entry counts; the list jumps from 2 to 4. The 2026-12-07 re-fetch renders rank 3 (lafe 0.86974, 266 entries)."
       - source_id: source-happywhale-official-recap
         locator: "Top Solution Write-ups list"
         support_summary: "The host recap lists 3rd Place part 1 (discussion/319789), part 2 (discussion/319896), and supplement (discussion/320191), confirming a 3rd-place team with a multi-thread write-up; the list has no 2nd-place entry although the leaderboard row carries a write-up link."
@@ -223,7 +225,7 @@ claims:
     supports_claim_refs: []
     reproduction_ids: []
     conditions: "Final closed-competition standings; the host recap notes the leaderboard was cleaned and some teams disqualified after the competition, which may bear on the missing row."
-    limitations: "The rank-3 final private score is unverifiable from the renderings; the 0.86974 briefing value is deferred."
+    limitations: "The rank-3 final private score was unverifiable from the 2026-12-06 renderings; the 2026-12-07 re-fetch renders it (lafe 0.86974, 266 entries), and the cause of the earlier absence remains undocumented."
   - id: approach-1st-01
     statement: >-
       First place (Preferred Dolphin: knshnb and charmq) built an ensemble of
@@ -283,7 +285,7 @@ claims:
     supports_claim_refs: []
     reproduction_ids: []
     conditions: "Historical 2022 competition; the round scores are live-competition LB pairs, not isolated ablations; the team explicitly credits the public jpbremer dataset as indispensable ('Without it we could not achieve a high score in a short period of time')."
-    limitations: "No code repository exists; team membership beyond takuoko (named in the body) could not be fully verified — tascj0's public profile shows 2/1588 with teammates takuok and amanatsu, while the briefing's 'ishikei' is unverifiable and deferred."
+    limitations: "No code repository exists; team membership beyond takuoko (named in the body) could not be fully verified at authoring time — tascj0's public profile shows 2/1588 with teammates takuok and amanatsu; the 2026-12-07 re-fetch renders the write-up's citation block naming 'takuoko, ishikei, tascj' and the badge date 'Apr 21, 2022', confirming the briefing's 'ishikei' item."
   - id: approach-3rd-01
     statement: >-
       Third place (lafe) documented its solution across three forum threads
@@ -322,7 +324,7 @@ claims:
         support_summary: "The supplement lists the failed re-rank/DBA/GNN-re-rank post-processing strategies and the Bayesian-search equivalence observation near 0.880."
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: "Historical 2022 competition; fold-LB and local-cv figures are the team's internal numbers during the competition, not final private scores; the team's final private score is unverifiable (missing rank-3 leaderboard row)."
+    conditions: "Historical 2022 competition; fold-LB and local-cv figures are the team's internal numbers during the competition, not final private scores; the team's final private score was unverifiable at authoring time (missing rank-3 leaderboard row); the 2026-12-07 re-fetch renders it (0.86974)."
     limitations: "Three threads by one team are not independent sources; the part thread's cv ~880 figures are local cv on backfin-only validation (per comments), not MAP@5 leaderboard scores."
   - id: approach-4th-01
     statement: >-
@@ -526,9 +528,9 @@ claims:
   - id: comparability-01
     statement: >-
       Editorial synthesis: the verified final private scores are tight
-      (rank 1 0.87579, rank 2 0.87262, rank 4 0.86517; the rank-3 row is
-      missing from the renderings), and each score embeds a different
-      decision procedure and ensemble scale: the first place submitted ~50
+      (rank 1 0.87579, rank 2 0.87262, rank 3 0.86974 — rendered on the
+      2026-12-07 re-fetch — and rank 4 0.86517), and each score embeds a
+      different decision procedure and ensemble scale: the first place submitted ~50
       models but its own post-competition check found a 2-model ensemble at
       0.87336 private ("could still win first place"), the second place
       submitted 4 models, and the fourth place 12 models with
@@ -538,8 +540,8 @@ claims:
     kind: editorial-inference
     evidence:
       - source_id: source-happywhale-official-leaderboard
-        locator: "Final leaderboard rows 1, 2, 4"
-        support_summary: "The verified scores and entry counts for the three visible top rows."
+        locator: "Final leaderboard rows 1, 2, 4 (rank 3 added by the 2026-12-07 re-fetch)"
+        support_summary: "The verified scores and entry counts for the top rows; rank 3 (lafe 0.86974) rendered on the 2026-12-07 re-fetch."
       - source_id: source-happywhale-1st-writeup
         locator: "Other"
         support_summary: "The ~50-model final ensemble and the 2-model 0.89385/0.87336 post-competition confirmation."
@@ -556,27 +558,32 @@ claims:
       - "final-01"
       - "newindividual-01"
     reproduction_ids: []
-    conditions: "Editorial synthesis of source-reported facts; the ranks and scores themselves are verified leaderboard facts (except rank 3, unverifiable)."
+    conditions: "Editorial synthesis of source-reported facts; the ranks and scores themselves are verified leaderboard facts (rank 3 was unverifiable at authoring time; the 2026-12-07 re-fetch renders the rank-3 row, lafe 0.86974)."
     limitations: "Attributing the rank gaps to ensemble scale and decision rules is inference; no source decomposes any team's score into components."
   - id: gaps-01
     statement: >-
       Known gaps recorded at inspection: the rank-3 leaderboard row was absent
-      from both renderings and the rank-3 final private score (briefing value
-      0.86974) is unverifiable; the host recap's curated write-up list omits
-      the 2nd-place write-up that the leaderboard row links; the 4th-place
-      write-up renders without a byline or date; the briefing's 2nd-place
-      membership item "ishikei" could not be verified (tascj0's profile shows
-      teammates takuok and amanatsu alongside tascj0, and the write-up names
-      only takuoko); the phalanx bbox dataset thread was not independently
-      fetched; community dataset licenses are largely unstated (awsaf49
-      renders "Unknown"); the second, third, and fourth places document no
-      hardware or GPU-hour totals; and the briefing's "private ~76%" figure
-      matched no verified rendering (verified top scores are ~0.87).
+      from both 2026-12-06 renderings and the rank-3 final private score
+      (briefing value 0.86974) was unverifiable at authoring time — the
+      2026-12-07 re-fetch renders the rank-3 row natively (lafe 0.86974, 266
+      entries), closing that gap as a dated fresh rendered observation; the
+      host recap's curated write-up list omits the 2nd-place write-up that the
+      leaderboard row links; the 4th-place write-up renders without a byline
+      or date; the briefing's 2nd-place membership item "ishikei" could not be
+      verified at authoring time (tascj0's profile shows teammates takuok and
+      amanatsu alongside tascj0, and the write-up named only takuoko) — the
+      2026-12-07 re-fetch renders the write-up's citation block naming
+      "takuoko, ishikei, tascj" and its badge date "Apr 21, 2022"; the
+      phalanx bbox dataset thread was not independently fetched; community
+      dataset licenses are largely unstated (awsaf49 renders "Unknown"); the
+      second, third, and fourth places document no hardware or GPU-hour
+      totals; and the briefing's "private ~76%" figure matched no verified
+      rendering (verified top scores are ~0.87).
     kind: editorial-inference
     evidence:
       - source_id: source-happywhale-official-leaderboard
-        locator: "Full leaderboard rendering (two identical fetches)"
-        support_summary: "The rendering jumps from rank 2 to rank 4 in both fetches; verified top scores are 0.87579/0.87262/0.86517."
+        locator: "Full leaderboard rendering (two identical fetches on 2026-12-06; re-fetch 2026-12-07)"
+        support_summary: "The 2026-12-06 renderings jump from rank 2 to rank 4 in both fetches; verified top scores are 0.87579/0.87262/0.86517. The 2026-12-07 re-fetch renders the rank-3 row natively (lafe 0.86974, 266 entries)."
       - source_id: source-happywhale-official-recap
         locator: "Top Solution Write-ups list"
         support_summary: "The curated list starts at 1st and 3rd with no 2nd-place entry."
@@ -585,10 +592,10 @@ claims:
         support_summary: "The rendered write-up shows no byline or posting date; authorship comes from the discussion index."
       - source_id: source-happywhale-2nd-writeup
         locator: "Rendered page; Acknowledge section"
-        support_summary: "The write-up names only takuoko; the page renders no date or full roster."
+        support_summary: "The 2026-12-06 write-up named only takuoko and rendered no date or full roster; the 2026-12-07 re-fetch renders the citation block naming 'takuoko, ishikei, tascj' and the badge date 'Apr 21, 2022'."
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: "Gaps recorded as of the 2026-12-06 inspection; none were resolved during authoring."
+    conditions: "Gaps recorded as of the 2026-12-06 inspection; the 2026-12-07 render-gap re-fetch resolves the rank-3 row, the 2nd-place byline/date and the 'ishikei' membership item; the remaining gaps stand."
     limitations: ""
   - id: lesson-01
     statement: >-
@@ -979,8 +986,9 @@ Transferable lessons, bounded to the reviewed evidence:
 
 Limits: four of the top teams were reviewed (ranks 1-4); ranks 5+ were not.
 Trick deltas are author-reported stage progressions, not ablations. No
-reproduction was executed. The third place's final score is unverifiable and
-its three threads are one team's account [claim:final-01]. Two teams disagree
+reproduction was executed. The third place's final score was unverifiable at
+authoring time (the 2026-12-07 re-fetch renders it: 0.86974) and its three
+threads are one team's account [claim:final-01]. Two teams disagree
 on sub-center ArcFace and ConvNeXt; both results stand [claim:approach-1st-01]
 [claim:approach-4th-01].
 
@@ -1025,28 +1033,27 @@ externally verified claim.
 
 Recorded at inspection; unresolved during authoring [claim:gaps-01]:
 
-- The rank-3 leaderboard row was absent from both renderings (list jumps 2 -> 4);
-  the briefing's 0.86974 for lafe is unverifiable and deferred. Rank 3 itself
-  is confirmed by write-up badges and the host recap list.
+- The rank-3 leaderboard row was absent from both 2026-12-06 renderings (list jumps 2 -> 4); the briefing's 0.86974 for lafe was unverifiable and deferred at authoring time. The 2026-12-07 re-fetch renders the rank-3 row natively (lafe 0.86974, 266 entries), closing the gap as a dated fresh rendered observation. Rank 3 itself was confirmed by write-up badges and the host recap list.
 - The host recap's curated write-up list omits the 2nd-place write-up that the
   leaderboard row links.
 - The 4th-place write-up renders without a byline or date; authorship rests on
   the discussion index and the body's teammate mention.
-- The briefing's 2nd-place membership "ishikei" could not be verified; tascj0's
-  public profile shows 2/1588 with teammates takuok and amanatsu, and the
-  write-up names only takuoko.
+- The briefing's 2nd-place membership "ishikei" could not be verified at authoring time; the 2026-12-07 re-fetch renders the write-up's citation block naming "takuoko, ishikei, tascj" (and the badge date "Apr 21, 2022"), confirming that item. tascj0's public profile shows 2/1588 with teammates takuok and amanatsu.
 - The phalanx bbox dataset thread was not independently fetched; attribution
   taken from the first-place write-up.
 - Community dataset licenses are largely unstated (awsaf49 renders "Unknown";
   jpbremer's dataset license not inspected beyond the threads).
 - Second, third, and fourth places document no hardware or GPU-hour totals.
 - The briefing's "private ~76%" figure matched no verified rendering; the
-  verified final private scores are 0.87579 / 0.87262 / 0.86517.
+  verified final private scores are 0.87579 / 0.87262 / 0.86974 (rank 3 added
+  by the 2026-12-07 re-fetch) / 0.86517.
 
 ### Unresolved questions
 
-- What was lafe's final private score, and did the missing rank-3 row reflect
-  the post-competition leaderboard cleaning the host recap describes?
+- What was lafe's final private score, and did the 2026-12-06 missing rank-3
+  row reflect the post-competition leaderboard cleaning the host recap
+  describes? The 2026-12-07 re-fetch renders lafe at 0.86974; the cause of the
+  earlier absence remains undocumented.
 - Why did sub-center ArcFace work for the first place but fail for the fourth
   place, on the same competition? (Both results stand; no source reconciles
   them.)

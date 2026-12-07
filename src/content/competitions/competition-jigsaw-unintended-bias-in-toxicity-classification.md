@@ -282,23 +282,29 @@ claims:
     limitations: "The inventory deadline_at disagrees with the rules-page and archived-timeline dates; no source explains the difference, so both are reported."
   - id: leaderboard-01
     statement: >-
-      The registered leaderboard capture is partial: it shows 7th place
-      "[DSI] kaggler-ja PPPAP" at 0.94660 and 10th place "Harness the beasts"
-      at 0.94649, but rows for ranks 1–6 are missing from the rendered page.
-      The 10th-place row is independently confirmed by that team's GitHub
-      README (private LB 0.94649, 10th place). First place is therefore
-      carried as author-reported: the 1st-place team's slides state "1st
-      place in Public and Private Leaderboard" and their write-up is titled
-      as the 1st-place solution. No final private-LB score values are
-      registered for 1st or 5th place.
+      The 2026-12-04 registered leaderboard capture was partial: it showed
+      7th place "[DSI] kaggler-ja PPPAP" at 0.94660 and 10th place "Harness
+      the beasts" at 0.94649, with rows for ranks 1–6 missing from the
+      rendered page; first place was therefore carried as author-reported at
+      authoring time (the 1st-place team's slides state "1st place in Public
+      and Private Leaderboard" and their write-up is titled as the 1st-place
+      solution). The 2026-12-07 re-fetch renders all 49 rows, including the
+      previously absent ranks 1–6: rank 1 "[ods.ai] Toxiciology" 0.94734
+      (members sh73ch, bolkonsky, nprokoptsev — matching the slides' team),
+      rank 2 "Limerobot" 0.94720, rank 3 "F.H.S.D.Y" 0.94707, rank 4
+      "COMBAT WOMBAT" 0.94706, rank 5 "vecxoz" 0.94683, rank 6 "yuval r"
+      0.94678. The 10th-place row is independently confirmed by that team's
+      GitHub README (private LB 0.94649, 10th place).
     kind: source-reported
     evidence:
       - source_id: source-jigsaw-official-leaderboard
-        locator: "Rendered final-leaderboard rows (partial capture)"
+        locator: "Rendered final-leaderboard rows (partial capture on 2026-12-04; all 49 rows on the 2026-12-07 re-fetch)"
         support_summary: >-
-          Rows 7–49 rendered with gaps; rank 7 row "[DSI] kaggler-ja PPPAP"
-          score 0.94660; rank 10 row "Harness the beasts" score 0.94649;
-          ranks 1–6 absent from the capture.
+          The 2026-12-04 capture shows rows 7–49 with gaps; rank 7 row
+          "[DSI] kaggler-ja PPPAP" score 0.94660; rank 10 row "Harness the
+          beasts" score 0.94649; ranks 1–6 absent from the capture. The
+          2026-12-07 re-fetch renders all 49 rows including ranks 1–6 (rank
+          1 "[ods.ai] Toxiciology" 0.94734).
       - source_id: source-jigsaw-thuwyh-code
         locator: "Repository README"
         support_summary: >-
@@ -310,8 +316,8 @@ claims:
           "Result — 1st place in Public and Private Leaderboard."
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: "Official final leaderboard as partially captured on 2026-12-04; medal icons in the markdown capture appear misaligned with rank numbers and are not treated as evidence."
-    limitations: "Because ranks 1–6 were not captured, the first-place standing rests on author self-reports rather than the official table."
+    conditions: "Official final leaderboard as partially captured on 2026-12-04 (medal icons in that capture appear misaligned with rank numbers and are not treated as evidence); re-fetched on 2026-12-07, where all 49 rows render with medals aligned (gold ranks 1-16, silver from 17)."
+    limitations: "Ranks 1–6 were not captured at authoring time, so the first-place standing rested on author self-reports; the 2026-12-07 re-fetch renders the official rank-1 row ([ods.ai] Toxiciology 0.94734), closing that gap as a dated fresh rendered observation."
   - id: approach-01
     statement: >-
       All four documented top-ten approaches are transformer-centric ensembles:
@@ -574,13 +580,13 @@ The 10th-place solution is the only registered approach with public code: the Gi
 
 ## Source coverage note
 
-Four independent primary author groups are registered: the ods.ai team (write-up plus their own conference slides — one group, two artifacts), vecxoz (solo write-up), the [DSI] kaggler-ja PPPAP team (write-up; author handle not rendered, team name matches the leaderboard row), and thuwyh / Harness the beasts (write-up plus their GitHub repository; authorship corroborated by the repository description and README). Official sources: the overview, data, rules, and leaderboard pages, a 2019 Wayback snapshot carrying the host's Description/Evaluation/Timeline/Prizes posts, the meta-Kaggle inventory row (id 12500), and the Borkan et al. (2019) paper. The EliotAndres/kaggle-past-solutions index was used only to locate leads; its metric label ("Overall AUC") conflicts with the official definition and is not relied on. Not registered: the host's benchmark kernel (near-empty render), the 4th-place write-up (discussion 101927 rendered only page chrome), the 2nd/3rd/6th/8th/9th-place write-ups (not located during review), and the third-/fourth-/eighth-place ideas referenced on the ods.ai slides.
+Four independent primary author groups are registered: the ods.ai team (write-up plus their own conference slides — one group, two artifacts; the 2026-12-07 re-fetch renders the write-up's author block, YuryBolkonsky/bolkonsky), vecxoz (solo write-up), the [DSI] kaggler-ja PPPAP team (write-up; the 2026-12-07 re-fetch renders its author block — Abhishek Thakur, pvd, atfujita, R0seNb1att — matching the leaderboard row's member link), and thuwyh / Harness the beasts (write-up plus their GitHub repository; authorship corroborated by the repository description and README). Official sources: the overview, data, rules, and leaderboard pages, a 2019 Wayback snapshot carrying the host's Description/Evaluation/Timeline/Prizes posts, the meta-Kaggle inventory row (id 12500), and the Borkan et al. (2019) paper. The EliotAndres/kaggle-past-solutions index was used only to locate leads; its metric label ("Overall AUC") conflicts with the official definition and is not relied on. Not registered: the host's benchmark kernel (near-empty render), the 4th-place write-up (discussion 101927 rendered only page chrome), the 2nd/3rd/6th/8th/9th-place write-ups (not located during review), and the third-/fourth-/eighth-place ideas referenced on the ods.ai slides.
 
 ## Source limitations
 
-- All Kaggle pages and write-ups were inspected on 2026-12-04 through the r.jina.ai rendering proxy; rendered pages omit some interactive elements (author blocks, comment counts). The 1st- and 7th-place write-ups render no author handle, so authorship for those records rests on team names, thanked teammates, and (for 1st place) the team's slides.
-- The final leaderboard capture is partial: rows 7–49 rendered with gaps; rows 1–6 are missing, and medal icons in the capture appear misaligned with rank numbers, so medals are not treated as evidence. First place is author-reported [claim:leaderboard-01].
-- The live competition pages no longer render the host's Description/Evaluation posts; those are registered from a 2019 Wayback snapshot, which predates the competition close.
+- All Kaggle pages and write-ups were inspected on 2026-12-04 through the r.jina.ai rendering proxy; rendered pages omitted some interactive elements (author blocks, comment counts) at authoring time. The 2026-12-07 re-fetch renders the 1st-place write-up's author block (YuryBolkonsky/bolkonsky, badge date Aug 10, 2019) and the 7th-place write-up's author block (Abhishek Thakur, pvd, atfujita, R0seNb1att); authorship for those records was previously carried on team names, thanked teammates, and (for 1st place) the team's slides.
+- The 2026-12-04 final leaderboard capture was partial: rows 7–49 rendered with gaps; rows 1–6 were missing, and medal icons in that capture appeared misaligned with rank numbers, so medals were not treated as evidence. First place rested on author self-reports at authoring time [claim:leaderboard-01]; the 2026-12-07 re-fetch renders all 49 rows with medals aligned (rank 1 "[ods.ai] Toxiciology" 0.94734).
+- The live competition pages no longer rendered the host's Description/Evaluation posts at authoring time; those were registered from a 2019 Wayback snapshot, which predates the competition close. The 2026-12-07 re-fetch renders both host posts live (ROC-AUC, Subgroup/BPSN/BNSP AUC, generalized mean with p = -5); the Wayback snapshot remains registered.
 - The meta-Kaggle inventory deadline (2019-07-18T19:35:00Z) disagrees with the rules-page final submission deadline (2019-06-26) and the archived re-run window (ending 2019-07-10); no registered source explains the difference.
 - The ods.ai slides' "42 toxicity labels" phrasing does not match the official column list, and their 0.9441 → 0.9452 improvement figure does not state its evaluation split.
 - No solution was reproduced; the 10th-place repository was inspected but not executed. All scores except the two leaderboard-captured rows are author-reported.
@@ -591,9 +597,9 @@ Under a composite bias-aware metric, the documented top teams either built train
 
 ## Unresolved questions
 
-- Which teams actually placed 1st–6th, and with what final private scores? The leaderboard capture is missing those rows, so first place rests on author self-reports [claim:leaderboard-01].
+- Which teams actually placed 1st–6th, and with what final private scores? The 2026-12-04 capture was missing those rows; the 2026-12-07 re-fetch renders them (1 [ods.ai] Toxiciology 0.94734, 2 Limerobot 0.94720, 3 F.H.S.D.Y 0.94707, 4 COMBAT WOMBAT 0.94706, 5 vecxoz 0.94683, 6 yuval r 0.94678), closing the question as a dated fresh rendered observation [claim:leaderboard-01].
 - Why does the meta-Kaggle inventory deadline (2019-07-18T19:35:00Z) differ from the rules-page final submission deadline (2019-06-26) and the archived re-run window (ending 2019-07-10)? No registered source explains it [claim:lifecycle-01].
 - On which split did the ods.ai team measure the 0.9441 → 0.9452 improvement from their mimic loss? The slides do not say [claim:approach-02].
 - How much of the top-ten performance spread comes from bias-aware losses versus ensemble size and compute? No registered ablation isolates this; the 7th-place team's blend weights are explicitly unexplained.
-- Who authored the 7th-place write-up? The rendered page shows no author handle; the team name matches the leaderboard row, and thanked teammates include @pvduy23, @atsunorifujita, and @frankrosenblatt.
+- Who authored the 7th-place write-up? The 2026-12-04 rendered page showed no author handle; the 2026-12-07 re-fetch renders the author block (Abhishek Thakur/abhishek, pvd/pvduy23, atfujita/atsunorifujita, R0seNb1att/frankrosenblatt), matching the leaderboard row's member link.
 - A validation practice cross-link (for example practice-validation-checks or practice-model-comparison) is future work: this record's `practice_ids` is empty until a practice's evidence matches this competition's composite-metric and subgroup-diagnostics setting.

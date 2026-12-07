@@ -21,7 +21,12 @@ locator_notes: >-
   successful"; Apache 2.0 license; 60 comments; input includes the
   competition data and one "[Private Datasource]". The standings table
   itself is client-rendered and did not appear in the snapshot, so no
-  efficiency-track ranks or scores could be read from it.
+  efficiency-track ranks or scores could be read from it. Re-fetch on
+  2026-12-07 (render-gap sweep): the render again returned only page
+  metadata (version 98 of 98; runtime 25s; log "24.9 second run -
+  successful"; Apache 2.0; 63,671 views; 60 comments); the standings table
+  is still client-rendered and absent, and this render did not include the
+  comment bodies (count only). The gap stands.
 access_status: accessible
 content_reviewed: true
 license: "Apache 2.0"

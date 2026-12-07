@@ -15,12 +15,21 @@ locator_notes: >-
   the final private standings: rank 1 "All Data Are Ext" 0.9490, rank 3
   "Deloitte Analytics Spain" 0.9484, rank 4 "Atagi Yuya" 0.9476, then ranks
   5-49. The rank-2 row ("aloe" per the SIIM host page) did not render in
-  either fetch; that gap is recorded rather than filled from other sources.
+  either fetch at authoring time; that gap was recorded rather than filled
+  from other sources. Re-fetch on 2026-12-07 (render-gap sweep): the render
+  now shows all 49 rank rows, including the previously absent rank-2 row —
+  "aloe" (vaillant) 0.9485 with 61 entries and a write-up link — while the
+  ranks 1/3/4 scores are unchanged (0.9490 / 0.9484 / 0.9476). The rank-2
+  row is recorded as a fresh rendered observation dated 2026-12-07, not as
+  part of the 2026-12-04 inspection.
 access_status: accessible
 content_reviewed: true
 license: null
 notes: >-
-  Final private leaderboard used to verify winning team names and the three
-  rendered scores (0.9490, 0.9484, 0.9476). Scores are rounded to four
-  decimals as displayed. A leaderboard row does not attribute a score to any
-  pipeline component.
+  Final private leaderboard used to verify winning team names and the
+  rendered scores (0.9490, 0.9484, 0.9476 at authoring time; the rank-2 row
+  0.9485 added by the dated 2026-12-07 re-render). Scores are rounded to
+  four decimals as displayed. A leaderboard row does not attribute a score to
+  any pipeline component. The authoring-time absence of the rank-2 row is
+  retained as history; the gap is closed by the 2026-12-07 re-fetch, which
+  renders the row natively.

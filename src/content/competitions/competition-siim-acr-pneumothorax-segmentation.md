@@ -231,15 +231,15 @@ claims:
         locator: "privateLeaderboard ranks 1-5 and publicLeaderboard entries for the same teamIds"
         support_summary: "The leaderboard API gives the private standings, team names, and the public ranks for the same teams quoted above."
       - source_id: source-siimacr-official-leaderboard
-        locator: "Rendered standings rows (ranks 1, 3, 4, 7-49 present; ranks 2, 5, 6 absent)"
-        support_summary: "Every rendered row matches the API scores exactly; the render omits ranks 2, 5 and 6, so the API anchors the top-5 standings."
+        locator: "Rendered standings rows (ranks 1, 3, 4, 7-49 present, ranks 2, 5, 6 absent on 2026-12-06; all 49 rows present on the 2026-12-07 re-fetch)"
+        support_summary: "Every rendered row matches the API scores exactly; the 2026-12-06 render omits ranks 2, 5 and 6, so the API anchors the top-5 standings; the 2026-12-07 re-fetch renders those rows (X5 0.8665, earhian 0.8643, xknife 0.8635) and the ~99% private-split header."
       - source_id: source-siimacr-host-summary
         locator: "Top 10 Winning Teams section"
         support_summary: "The SIIM host page names the same top-10 teams (1st [dsmlkz] sneddy, 2nd X5, 3rd Bestfitting, 4th [ods.ai] amirassov, 5th Earhian), corroborating team attribution."
     supports_claim_refs: []
     reproduction_ids: []
     conditions: "Final private leaderboard computed on approximately 99% of the test data (official-api disclaimer); verified at close."
-    limitations: "The rendered page omits ranks 2, 5 and 6; public scores are computed on approximately 1% of the test data, which the official disclaimer warns may differ from final standings."
+    limitations: "The 2026-12-06 rendered page omits ranks 2, 5 and 6 (the 2026-12-07 re-fetch renders them, matching the API, plus the ~99% private-split header); public scores are computed on approximately 1% of the test data, which the official disclaimer warns may differ from final standings."
   - id: contrast-01
     statement: >-
       The three reviewed top-4 write-ups embody three different

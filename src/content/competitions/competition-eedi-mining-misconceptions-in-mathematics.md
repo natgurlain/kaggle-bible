@@ -270,18 +270,23 @@ claims:
       the rank-33 row links to the author's Efficiency Track 1st place write-up.
       The rank-7 team's write-up slug ("private-7th-public-2nd-place") is the
       only direct evidence in the inspected sources of a large public-to-
-      private rank shift. The rendered snapshot dropped some rows (including
-      the rank-2 entry), so it is not a complete roster.
+      private rank shift. The 2026-12-06 rendered snapshot dropped some rows
+      (including the rank-2 entry), so it was not a complete roster; the
+      2026-12-07 re-fetch renders the rank-2 row natively (CQYR 0.60480, 255
+      entries) and the ~72% private-split banner, but the roster is still
+      partial (rank 44 and rows beyond ~48 absent).
     kind: source-reported
     evidence:
       - source_id: source-eedi-official-leaderboard
-        locator: "Final leaderboard rows (rank 1 MTH 101 0.63881; rank 7 slug; rank 33 Dipam Chakraborty 0.52670)"
+        locator: "Final leaderboard rows (rank 1 MTH 101 0.63881; rank 7 slug; rank 33 Dipam Chakraborty 0.52670; rank 2 CQYR 0.60480 added by the 2026-12-07 re-fetch)"
         support_summary: >-
-          The leaderboard snapshot carries these rows and write-up links.
+          The 2026-12-06 snapshot carries these rows and write-up links; the
+          2026-12-07 re-fetch adds the rank-2 row (CQYR 0.60480) and the ~72%
+          private-split banner.
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: "Rendered snapshot inspected 2026-12-06."
-    limitations: "Some rows did not render; per-team public scores are not shown on this page."
+    conditions: "Rendered snapshot inspected 2026-12-06; re-fetched 2026-12-07."
+    limitations: "Some rows did not render in the 2026-12-06 snapshot; rank 44 and rows beyond ~48 remain absent on the 2026-12-07 re-fetch; per-team public scores are not shown on this page."
   - id: approach-contrast-01
     statement: >-
       The two documented winners optimized in opposite directions because the
@@ -461,17 +466,18 @@ claims:
   - id: gaps-01
     statement: >-
       Documented gaps: the official Efficiency Leaderboard notebook's standings
-      table could not be read in the inspected snapshot, so the Efficiency Track
-      1st place rank rests on the author's write-up (author-report basis); only
-      two of the leaderboard's teams (rank 1 and rank 33) have registered
-      solution records here; the five members of the rank-1 team MTH 101 are
-      not identified in the inspected sources; the final efficiency-score value
-      of the efficiency-winning submission is not reported anywhere inspected;
-      and all ablation deltas are author-reported, not reproduced.
+      table could not be read in the inspected snapshot (re-checked 2026-12-07:
+      still client-rendered and absent), so the Efficiency Track 1st place rank
+      rests on the author's write-up (author-report basis); only two of the
+      leaderboard's teams (rank 1 and rank 33) have registered solution records
+      here; the five members of the rank-1 team MTH 101 are not identified in
+      the inspected sources; the final efficiency-score value of the
+      efficiency-winning submission is not reported anywhere inspected; and all
+      ablation deltas are author-reported, not reproduced.
     kind: editorial-inference
     evidence:
       - source_id: source-eedi-efficiency-lb-notebook
-        locator: "Notebook snapshot (standings table not rendered; comments readable)"
+        locator: "Notebook snapshot (standings table not rendered on 2026-12-06 or the 2026-12-07 re-fetch; comments readable on 2026-12-06)"
         support_summary: >-
           The efficiency standings were unreadable; comments corroborate the
           track mechanics only.
@@ -523,7 +529,7 @@ These schemes are not directly comparable: the main-track CV number describes fo
 | 1 | Efficiency (author-reported) | Dipam Chakraborty | 0.32362 (pinned notebook; ranked by the separate runtime-weighted metric) | Single Qwen2.5-0.5B embedder; prefix/KV-cache reuse; cached misconception embeddings; SLERP merge of six fine-tunes [claim:score-comparability-01] |
 | 33 | Main leaderboard | Dipam Chakraborty | 0.52670 (official final private) | 32B embedder + 32B pointwise/listwise rerankers, all LoRA (context row; same author as the efficiency winner) [claim:leaderboard-01] |
 
-The 0.63881 and 0.52670 figures are leaderboard-verified private scores; the 0.32362 figure is the pinned efficiency notebook's displayed private score, and that submission's rank rests on the author's write-up because the efficiency standings table did not render [claim:gaps-01]. Comparability caveats for any reading of these numbers [claim:score-comparability-01]:
+The 0.63881 and 0.52670 figures are leaderboard-verified private scores; the 0.32362 figure is the pinned efficiency notebook's displayed private score, and that submission's rank rests on the author's write-up because the efficiency standings table did not render (re-checked 2026-12-07: still absent) [claim:gaps-01]. Comparability caveats for any reading of these numbers [claim:score-comparability-01]:
 
 - **Compute span.** The main-track winner trained on rented 2x H100 instances and serves 14B/32B/72B rankers (AWQ-quantized) in a 25-minute 2x T4 inference notebook; the efficiency winner's system is a 0.5B model that runs on CPU in about a minute. Neither score implies the other's budget is reachable [View evidence](#evidence-solution-eedi-1st-resources-training-01)[View evidence](#evidence-solution-eedi-efficiency-1st-resources-inference-01).
 - **Separate metric.** The efficiency track is ranked by a minimized runtime-weighted score on CPU-only finalists, not by MAP@25; its ranks and prizes are independent of the main leaderboard, and a submission may be eligible for both [claim:efficiency-metric-01].
@@ -573,8 +579,8 @@ Registered sources (all inspected 2026-12-06): the official [overview](https://w
 
 ### Gaps and unresolved questions
 
-- The Efficiency Leaderboard notebook's standings table did not render, so the Efficiency Track 1st place rank is author-reported and the final efficiency-score values are unknown; the notebook's readable comments corroborate the track mechanics only [claim:gaps-01].
-- Only two of the leaderboard's teams have registered solution records; ranks 2-32 and 34+ are unregistered, and the rendered leaderboard dropped some rows (including the rank-2 entry).
+- The Efficiency Leaderboard notebook's standings table did not render in the 2026-12-06 snapshot (re-checked 2026-12-07: still client-rendered and absent), so the Efficiency Track 1st place rank is author-reported and the final efficiency-score values are unknown; the notebook's readable comments (2026-12-06) corroborate the track mechanics only [claim:gaps-01].
+- Only two of the leaderboard's teams have registered solution records; ranks 2-32 and 34+ are unregistered. The 2026-12-06 rendered leaderboard dropped some rows (including the rank-2 entry); the 2026-12-07 re-fetch renders the rank-2 row natively (CQYR 0.60480, 255 entries), but rank 44 and rows beyond ~48 remain absent.
 - The five members of the rank-1 team MTH 101 are not identified in the inspected sources; the write-up is single-authored in voice.
 - The efficiency notebook's 74.0-second measured run is not reconciled with the write-up's ~30-minute / ~14-minute runtime figures, and the model artifact name (merge_0p5_r50_b64_3xslerp) is not reconciled with the write-up's six-model / four-step merge description.
 - The efficiency winner's synthetic-data generation protocol ("good quality synthetic data on missing concepts") is referenced without detail, and its training hardware and fold structure are undocumented.

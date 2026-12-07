@@ -15,7 +15,12 @@ locator_notes: >-
   Conversation AI, Featured Code Competition) and the host FAQ section. The
   Description and Evaluation host posts are not rendered in the live capture;
   their full text was read from the 2019 Wayback Machine snapshot registered
-  as source-jigsaw-wayback-2019.
+  as source-jigsaw-wayback-2019. Re-fetch on 2026-12-07 (render-gap sweep):
+  the live render now includes the Description and Evaluation host posts —
+  the full evaluation text renders (ROC-AUC on the full evaluation set;
+  Subgroup, BPSN and BNSP AUC per identity; the generalized mean of per-
+  identity bias AUCs with p = -5). The Wayback snapshot remains registered as
+  the earlier evidence path.
 access_status: accessible
 content_reviewed: true
 license: null

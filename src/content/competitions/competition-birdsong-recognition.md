@@ -39,7 +39,7 @@ metrics:
   - id: f-score-beta-micro
     name: "F-Score Beta (Micro)"
     direction: maximize
-    aggregation: "Machine-imported inventory metadata records FScoreBetaMicro, maximized; the official overview's Evaluation subsection did not render in the inspected fetches, and the two reviewed solution READMEs describe row-wise micro-averaged F1 scoring. The exact beta weighting is not documented in the reviewed sources."
+    aggregation: "Machine-imported inventory metadata records FScoreBetaMicro, maximized; the official overview's Evaluation subsection did not render in the 2026-12-06 fetches, and the two reviewed solution READMEs describe row-wise micro-averaged F1 scoring; the 2026-12-07 re-fetch renders the Evaluation subsection natively, stating row-wise micro-averaged F1. The exact beta weighting is not documented in the reviewed sources."
     source_id: source-birdsong-meta-inventory
 solution_ids:
   - solution-birdsong-1st
@@ -79,7 +79,7 @@ claims:
     conditions: Historical competition task as framed by the host and corroborated by the reviewed solution authors.
     limitations: The exact submission format was not re-inspected cell by cell; the multilabel framing follows the host's per-window species-presence descriptions.
   - id: metric-01
-    statement: The official metric is F-Score Beta (Micro), maximized; the exact beta weighting is not documented in the reviewed sources, the official overview's Evaluation subsection did not render in the inspected fetches, and the two reviewed solution READMEs describe the scoring as a row-wise micro-averaged F1 score.
+    statement: The official metric is F-Score Beta (Micro), maximized; the exact beta weighting is not documented in the reviewed sources, the official overview's Evaluation subsection did not render in the 2026-12-06 fetches — the 2026-12-07 re-fetch renders it natively, stating row-wise micro-averaged F1 scoring — and the two reviewed solution READMEs describe the scoring as a row-wise micro-averaged F1 score.
     kind: source-reported
     evidence:
       - source_id: source-birdsong-meta-inventory
@@ -138,16 +138,16 @@ claims:
     conditions: Official data-page description; the files were not downloaded.
     limitations: The inspected pages do not state how site-3 file-level predictions are scored relative to the 5-second sites.
   - id: leaderboard-01
-    statement: The final leaderboard shows rank 1 Ryan Wong at 0.681 across 103 entries and rank 3 "Is this a Pigeon?" at 0.675 across 108 entries; the rank-2 row is absent from the rendered final standings, the private leaderboard uses approximately 73% of the test data, and 13 write-up links were observed across ranks 1, 3, 4, 5, 6, 7, 9, 10, 18, 33, 36, 39 and 43.
+    statement: The final leaderboard shows rank 1 Ryan Wong at 0.681 across 103 entries and rank 3 "Is this a Pigeon?" at 0.675 across 108 entries; the rank-2 row is absent from the 2026-12-06 rendered final standings — the 2026-12-07 re-fetch renders it natively ("Niw" 0.677 across 151 entries) — the private leaderboard uses approximately 73% of the test data, and 13 write-up links were observed in the 2026-12-06 render (18 in the 2026-12-07 render).
     kind: source-reported
     evidence:
       - source_id: source-birdsong-official-leaderboard
         locator: Final standings
-        support_summary: The completed leaderboard render shows the rank-1 and rank-3 rows with entry counts and write-up links, the 73% private-split statement, and the missing rank-2 row.
+        support_summary: The 2026-12-06 completed leaderboard render shows the rank-1 and rank-3 rows with entry counts and write-up links, the 73% private-split statement, and the missing rank-2 row; the 2026-12-07 re-fetch renders 47 rank rows including rank 2 "Niw" 0.677 (151 entries) and 18 write-up links.
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: Final standings render inspected on 2026-12-06; the first fetch rendered only the page header.
-    limitations: The cause of the missing rank-2 row is not documented in the inspected sources; scores are on the private split.
+    conditions: Final standings renders inspected on 2026-12-06 (the first fetch rendered only the page header) and re-fetched on 2026-12-07.
+    limitations: The cause of the 2026-12-06 rank-2 absence is not documented in the inspected sources; scores are on the private split.
   - id: rules-01
     statement: The competition rules permitted a maximum of 2 entries per day with up to 2 final selections for judging, prohibited submissions using hand labeling or human prediction of the validation or test data, and determined potential winners solely by the private leaderboard ranking.
     kind: source-reported
@@ -223,7 +223,7 @@ claims:
     supports_claim_refs: []
     reproduction_ids: []
     conditions: Author-reported and leaderboard-reported scores; the private split is approximately 73% of test data.
-    limitations: Large single-split deltas are not stable evidence of model quality; the rank-2 row is absent from the final render.
+    limitations: Large single-split deltas are not stable evidence of model quality; the rank-2 row was absent from the 2026-12-06 final render (the 2026-12-07 re-fetch renders it natively, "Niw" 0.677).
   - id: lesson-01
     statement: Under weak labels and a soundscape domain shift where local validation does not track the leaderboard, the reviewed top teams treated public-leaderboard feedback as weak evidence — the 1st-place team selected a vote rule for private-split robustness rather than public rank, while the 3rd-place team reached a podium position without a reliable validation scheme, a result its own write-up calls a coinflip — so leaderboard-driven selection can win here but should be paired with explicit, statable selection criteria.
     kind: editorial-inference
@@ -241,18 +241,18 @@ claims:
     conditions: Editorial synthesis of two reviewed top-team accounts; not a reproduction.
     limitations: Two solutions cannot establish a general procedure; the 3rd-place outcome is explicitly self-described as luck-dependent.
   - id: gaps-01
-    statement: This evidence map is bounded by source gaps — the official Evaluation subsection did not render, the rank-2 leaderboard row is absent from the final standings, only 2 of the 13 observed write-up links were reviewed, and the SED baseline kernel body was not read cell by cell — so the remaining write-ups and notebooks are leads, not evidence.
+    statement: This evidence map is bounded by source gaps — the official Evaluation subsection did not render in the 2026-12-06 fetches (the 2026-12-07 re-fetch renders it natively), the rank-2 leaderboard row is absent from the 2026-12-06 final standings (the 2026-12-07 re-fetch renders it natively), only 2 of the observed write-up links were reviewed, and the SED baseline kernel body was not read cell by cell — so the remaining write-ups and notebooks are leads, not evidence.
     kind: editorial-inference
     evidence:
       - source_id: source-birdsong-official-overview
-        locator: Overview render on 2026-12-06
-        support_summary: Two rendered fetches of the overview omitted the Evaluation subsection.
+        locator: Overview render on 2026-12-06; re-fetch on 2026-12-07
+        support_summary: Two rendered fetches of the overview on 2026-12-06 omitted the Evaluation subsection; the 2026-12-07 re-fetch renders it (row-wise micro-averaged F1).
       - source_id: source-birdsong-official-leaderboard
-        locator: Final standings render on 2026-12-06
-        support_summary: The final standings render jumps from rank 1 to rank 3 and shows 13 write-up links, of which only ranks 1 and 3 were reviewed.
+        locator: Final standings render on 2026-12-06; re-fetch on 2026-12-07
+        support_summary: The 2026-12-06 final standings render jumps from rank 1 to rank 3 and shows 13 write-up links, of which only ranks 1 and 3 were reviewed; the 2026-12-07 re-fetch renders 47 rows including rank 2 and 18 write-up links.
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: Coverage statement as of 2026-12-06.
+    conditions: Coverage statement as of 2026-12-06; render-gap re-fetch on 2026-12-07.
     limitations: Additional write-ups may change the comparative picture; they were not inspected.
 ---
 
@@ -260,21 +260,21 @@ claims:
 
 ## At a glance
 
-Cornell Birdsong Recognition (Kaggle id 19596, June–September 2020; host Cornell Lab of Ornithology, sponsor Google Research) asked participants to identify which birds are vocalizing in long, noisy soundscape recordings [claim:task-01]. The instructive part is not the model menu — the two reviewed top teams used a DenseNet121-based sound-event detector and ResNeXt/ResNeSt spectrogram classifiers — but how they coped with weak labels and a domain mismatch: both reported that their local validation did not track the leaderboard [claim:validation-gap-01]. The 1st-place team used noise-only augmentation and selected a 13-model voting rule by private-split robustness rather than public rank [claim:lesson-01]; the 3rd-place team added external xeno-canto audio and an external background-noise dataset, and finished with a single model while calling the private result "a coinflip" [claim:external-data-01]. Public-to-private movement was large — the 3rd-place team's best model moved 0.606 to 0.675 [claim:public-private-gap-01] — and the final standings render is missing its rank-2 row [claim:leaderboard-01]. This is an advanced audio case: weak labels, soundscape domain shift, leaderboard-dependent selection, and disclosure-dependent reproducibility for the external-audio components.
+Cornell Birdsong Recognition (Kaggle id 19596, June–September 2020; host Cornell Lab of Ornithology, sponsor Google Research) asked participants to identify which birds are vocalizing in long, noisy soundscape recordings [claim:task-01]. The instructive part is not the model menu — the two reviewed top teams used a DenseNet121-based sound-event detector and ResNeXt/ResNeSt spectrogram classifiers — but how they coped with weak labels and a domain mismatch: both reported that their local validation did not track the leaderboard [claim:validation-gap-01]. The 1st-place team used noise-only augmentation and selected a 13-model voting rule by private-split robustness rather than public rank [claim:lesson-01]; the 3rd-place team added external xeno-canto audio and an external background-noise dataset, and finished with a single model while calling the private result "a coinflip" [claim:external-data-01]. Public-to-private movement was large — the 3rd-place team's best model moved 0.606 to 0.675 [claim:public-private-gap-01] — and the final standings render was missing its rank-2 row at inspection, which the 2026-12-07 re-fetch renders natively ("Niw" 0.677) [claim:leaderboard-01]. This is an advanced audio case: weak labels, soundscape domain shift, leaderboard-dependent selection, and disclosure-dependent reproducibility for the external-audio components.
 
-**Coverage:** reviewed. Two solution records are registered — 1st place (Ryan Wong) and 3rd place ("Is this a Pigeon?", five authors) — each backed by its own write-up, code repository and pinned inference notebook, plus the SED baseline kernel the 1st-place solution builds on, four official competition pages, and the meta-Kaggle inventory row. Official pages, write-ups and notebooks were inspected through a rendering proxy on 2026-12-06. The leaderboard shows 13 write-up links across ranks 1, 3, 4, 5, 6, 7, 9, 10, 18, 33, 36, 39 and 43; only the two reviewed top teams have structured records, and the remaining eleven write-ups are leads, not evidence [claim:gaps-01].
+**Coverage:** reviewed. Two solution records are registered — 1st place (Ryan Wong) and 3rd place ("Is this a Pigeon?", five authors) — each backed by its own write-up, code repository and pinned inference notebook, plus the SED baseline kernel the 1st-place solution builds on, four official competition pages, and the meta-Kaggle inventory row. Official pages, write-ups and notebooks were inspected through a rendering proxy on 2026-12-06. The 2026-12-06 leaderboard render shows 13 write-up links across ranks 1, 3, 4, 5, 6, 7, 9, 10, 18, 33, 36, 39 and 43 (the 2026-12-07 re-fetch shows 18); only the two reviewed top teams have structured records, and the remaining write-ups are leads, not evidence [claim:gaps-01].
 
 **Suggested first experiment — editorial inference:** reproduce the 1st-place team's vote-rule selection on your own soundscape classifier: train a small ensemble (for example 6–9 fold models), score every candidate vote threshold against the public leaderboard, then select the rule that maximizes the worst-case gap to your second-best rule rather than the public best, and stop when two consecutive submission rounds fail to improve the selected rule. This mirrors the reported 4-vote-over-3-vote choice [View evidence](#evidence-solution-birdsong-1st-ensemble-selection-01); it is a design sketch supported by [claim:lesson-01], not a reproduction, and it presumes a submission budget large enough to evaluate at least two vote rules.
 
 ## Evidence summary
 
-Two independent top-team accounts were inspected live on 2026-12-06. The 1st-place pipeline is a 13-model sound-event-detection ensemble on a pretrained DenseNet121 feature extractor with noise-only augmentation, dual 0.3/0.3 output thresholds and a 4-of-13 vote rule selected against the leaderboard after its CV failed to match the public board; it scored 0.681 private. The 3rd-place pipeline blends four ResNeXt/ResNeSt spectrogram classifiers with background-noise augmentation, a union-target modified mixup and confidence-based cropping; its two strongest members were retrained with external xeno-canto audio, and its final standing 0.675 came from the single ResNeXt50 member despite the team stating it had "no reliable validation strategy". Known gaps: the official Evaluation subsection did not render, the rank-2 leaderboard row is absent, only 2 of 13 write-ups were reviewed, and the 3rd-place team's external datasets carry no visible license metadata. The bounded lesson is stated in its own section below: where validation does not track the leaderboard, leaderboard-driven selection must be paired with explicit, statable criteria, because the reviewed evidence cannot separate a robust procedure from a lucky split.
+Two independent top-team accounts were inspected live on 2026-12-06. The 1st-place pipeline is a 13-model sound-event-detection ensemble on a pretrained DenseNet121 feature extractor with noise-only augmentation, dual 0.3/0.3 output thresholds and a 4-of-13 vote rule selected against the leaderboard after its CV failed to match the public board; it scored 0.681 private. The 3rd-place pipeline blends four ResNeXt/ResNeSt spectrogram classifiers with background-noise augmentation, a union-target modified mixup and confidence-based cropping; its two strongest members were retrained with external xeno-canto audio, and its final standing 0.675 came from the single ResNeXt50 member despite the team stating it had "no reliable validation strategy". Known gaps (2026-12-06 inspection, re-fetched 2026-12-07): the official Evaluation subsection did not render at authoring time (the 2026-12-07 re-fetch renders it natively, stating row-wise micro-averaged F1), the rank-2 leaderboard row is absent from the 2026-12-06 render (the 2026-12-07 re-fetch renders it natively, "Niw" 0.677), only 2 of the observed write-ups were reviewed, and the 3rd-place team's external datasets carry no visible license metadata. The bounded lesson is stated in its own section below: where validation does not track the leaderboard, leaderboard-driven selection must be paired with explicit, statable criteria, because the reviewed evidence cannot separate a robust procedure from a lucky split.
 
 ## Problem, data, and evaluation
 
 The task is soundscape classification: given long recordings from fixed sites, identify which bird species are calling, with sites 1 and 2 labeled in 5-second increments and site 3 labeled only at the file level [claim:site-structure-01]. The labels are weak — which species are present in a labeled window is known, but not when they call — and background anthropogenic and non-bird calls are present throughout [claim:weaklabels-01]. The official overview states the central difficulty directly: the training data are short recordings of individual birds contributed by xeno-canto users, while the test soundscapes are long, noisier recordings in which multiple species often call at the same time, and the data page says the training data was "generated in meaningfully different contexts" [claim:domainshift-01]. The 3rd-place README puts the species count at 264 and describes site 3 as weakly labeled only.
 
-The metric is recorded as F-Score Beta (Micro), maximized, in the machine-imported inventory; the official overview's Evaluation subsection did not appear in either rendered fetch inspected on 2026-12-06, so the exact beta weighting is not documented in the reviewed sources, and both reviewed READMEs describe the scoring as a row-wise micro-averaged F1 [claim:metric-01]. The rules shaped the reviewed solutions: external data had to be free to all participants and posted to the forum before the entry deadline, hand-labeling of validation or test data was not permitted, teams could make 2 submissions per day with at most 2 final selections, and winners were determined solely by private leaderboard ranking [claim:rules-01]; that ranking was computed on approximately 73% of the test data [claim:leaderboard-01].
+The metric is recorded as F-Score Beta (Micro), maximized, in the machine-imported inventory; the official overview's Evaluation subsection did not appear in either rendered fetch inspected on 2026-12-06 — the 2026-12-07 re-fetch renders it natively, stating row-wise micro-averaged F1 — so the exact beta weighting is not documented in the reviewed sources, and both reviewed READMEs describe the scoring as a row-wise micro-averaged F1 [claim:metric-01]. The rules shaped the reviewed solutions: external data had to be free to all participants and posted to the forum before the entry deadline, hand-labeling of validation or test data was not permitted, teams could make 2 submissions per day with at most 2 final selections, and winners were determined solely by private leaderboard ranking [claim:rules-01]; that ranking was computed on approximately 73% of the test data [claim:leaderboard-01].
 
 ## Approaches
 
@@ -293,7 +293,7 @@ Neither reviewed team had validation that tracked the leaderboard. The 1st-place
 | 1 | Ryan Wong | 0.681 | No external data; noise-only augmentation | CV did not match public LB; leaderboard-driven selection | 13-model 4-of-13 vote ensemble at 0.3/0.3 thresholds |
 | 3 | Is this a Pigeon? (5 authors) | 0.675 | External xeno-canto audio + background-noise dataset | Stratified 5-fold; "no reliable validation strategy" | Single 5-fold ResNeXt50 retrained with extra audio |
 
-The rank-2 row is absent from the rendered final standings [claim:leaderboard-01]; the comparison is therefore between the reviewed 1st- and 3rd-place accounts only. The two approaches diverge on the competition's central axis: the 1st-place team refused external data and compensated with ensemble breadth and vote-rule selection, while the 3rd-place team bought performance with external audio and then won with a single model.
+The rank-2 row is absent from the 2026-12-06 rendered final standings — the 2026-12-07 re-fetch renders it natively ("Niw" 0.677) [claim:leaderboard-01]; the comparison is therefore between the reviewed 1st- and 3rd-place accounts only. The two approaches diverge on the competition's central axis: the 1st-place team refused external data and compensated with ensemble breadth and vote-rule selection, while the 3rd-place team bought performance with external audio and then won with a single model.
 
 ## Decisive techniques and evidence
 
@@ -327,8 +327,8 @@ Reproduce the 1st-place team's vote-rule selection on your own soundscape classi
 
 ## Source limitations
 
-- The official overview's Evaluation subsection did not appear in either rendered fetch inspected on 2026-12-06 (re-confirmed as instructed); the metric name and direction are therefore taken from the machine-imported inventory row and corroborated by the two solution READMEs, and the exact beta weighting is unknown.
-- The rank-2 row is absent from the rendered final standings; the cause is not documented in the inspected sources.
+- The official overview's Evaluation subsection did not appear in either rendered fetch inspected on 2026-12-06 (re-confirmed as instructed); the 2026-12-07 re-fetch renders it natively (row-wise micro-averaged F1), closing that render gap; the metric name and direction were taken from the machine-imported inventory row and corroborated by the two solution READMEs, and the exact beta weighting remains unknown.
+- The rank-2 row is absent from the 2026-12-06 rendered final standings; the cause of that absence is not documented in the inspected sources; the 2026-12-07 re-fetch renders the row natively ("Niw" 0.677, 151 entries).
 - Only 2 of the 13 observed write-up links were reviewed; the other eleven teams' approaches are not represented.
 - The SED baseline kernel body was not read cell by cell; only its rendered page metadata and table of contents were inspected.
 - The companion external dataset xenoexternalwav1 was not separately fetched; only xenoexternalwav0 was inspected.
@@ -336,8 +336,8 @@ Reproduce the 1st-place team's vote-rule selection on your own soundscape classi
 
 ## Unresolved questions
 
-- What exact beta weighting does "F-Score Beta (Micro)" apply, and how does it relate to the authors' "row-wise micro averaged F1" wording?
-- Why is the rank-2 row absent from the final standings render — disqualification, team removal, or a rendering artifact?
+- What exact beta weighting does "F-Score Beta (Micro)" apply, beyond the overview's rendered Evaluation statement of row-wise micro-averaged F1? (The 2026-12-07 re-fetch renders the Evaluation subsection but does not state the beta value.)
+- Why was the rank-2 row absent from the 2026-12-06 final standings render — disqualification, team removal, or a rendering artifact? (The 2026-12-07 re-fetch renders it natively as "Niw" 0.677; the earlier absence is unexplained.)
 - Did any of the other eleven write-up teams use external audio, and if so under what disclosure?
 - Did the 1st-place team's SpecAugment batch-repeat TTA contribute to the private score in isolation?
 - How were site-3 file-level predictions scored relative to the 5-second sites?

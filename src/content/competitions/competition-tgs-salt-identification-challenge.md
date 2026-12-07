@@ -153,16 +153,19 @@ claims:
       rank-1 row appeared — showing Tim & Sberbank AI Lab at 0.89590,
       [ods.ai] topcoders at 0.89545, teamname (rank 4) at 0.89543, and
       [ods.ai] Salts and Spices (rank 11) at 0.89151; twelve rendered rows link
-      solution write-ups.
+      solution write-ups. The 2026-12-07 re-fetch still omits the rank-1 row
+      (46 rows; ranks 1, 12 and 37 absent; 15 write-up links) and renders the
+      private-split header: "The private leaderboard is calculated with
+      approximately 67% of the test data."
     kind: source-reported
     evidence:
       - source_id: source-tgs-salt-official-leaderboard
-        locator: "Final standings table (rows 2–49 as rendered; write-up description links)"
-        support_summary: "The rendered leaderboard shows the rows quoted and twelve write-up links; no rank-1 row was present in the fetch."
+        locator: "Final standings table (rows 2–49 as rendered on 2026-12-06; 46 rows as re-fetched on 2026-12-07; write-up description links)"
+        support_summary: "The rendered leaderboard shows the rows quoted and twelve write-up links; no rank-1 row was present in the fetch. The 2026-12-07 re-fetch shows 46 rows with 15 write-up links, no rank-1 row, and the ~67% private-split header."
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: "Rendered final private leaderboard at access time."
-    limitations: "The absent rank-1 row, the public/private split percentages, and per-team public scores were not available in the rendered fetch and are recorded as gaps, not inferred."
+    conditions: "Rendered final private leaderboard at access time (2026-12-06) and on re-fetch (2026-12-07)."
+    limitations: "The absent rank-1 row (confirmed still absent on 2026-12-07) and per-team public scores are recorded as gaps, not inferred; the ~67% private-split header renders as of the 2026-12-07 re-fetch, while the public split percentage remains unrendered."
   - id: approach-01
     statement: >-
       Both reviewed systems are ImageNet-pretrained convolutional networks with
@@ -282,13 +285,15 @@ claims:
     limitations: "Expected gains are unknown; the competition is closed, so the experiment applies only to the historical data release."
   - id: gaps-01
     statement: >-
-      Known gaps: the rendered final leaderboard omits the rank-1 row; the
-      official overview page's Description subsection was absent from two
-      rendered fetches (task description confirmed via the data page instead);
-      neither write-up reports hardware or total GPU hours; the eleventh-place
-      write-up reports no numeric scores and links no code; the private>public
-      split anomaly remains a hypothesis; and the fourth-place post-processing
-      rules are summarised in prose rather than documented per rule.
+      Known gaps: the rendered final leaderboard omits the rank-1 row
+      (confirmed still absent on the 2026-12-07 re-fetch); the official
+      overview page's Description subsection was absent from the 2026-12-06
+      rendered fetches (the 2026-12-07 re-fetch renders it natively; the task
+      description was also confirmed via the data page); neither write-up
+      reports hardware or total GPU hours; the eleventh-place write-up reports
+      no numeric scores and links no code; the private>public split anomaly
+      remains a hypothesis; and the fourth-place post-processing rules are
+      summarised in prose rather than documented per rule.
     kind: editorial-inference
     evidence: []
     supports_claim_refs:
@@ -329,7 +334,7 @@ A comparability caveat applies to the whole leaderboard: the eleventh-place team
 
 ## Top-solution comparison
 
-The structured records below give each team's rank (verified against the final leaderboard), private scores with their split, validation schemes, techniques, resource configuration (unknown for both teams) and code status. The two systems agree on backbone family, deep supervision and snapshot ensembling; they disagree on how to spend their final days: the fourth-place team invested in pseudo-labeling, which its author called "maybe the only worked trick", while the eleventh-place team invested in tile-neighbour heuristics whose private benefit they could not demonstrate. [claim:approach-01] The leaderboard row above both teams (rank 1) is absent from the rendered standings, so no top-line comparison against the winner is possible here. [claim:leaderboard-01]
+The structured records below give each team's rank (verified against the final leaderboard), private scores with their split, validation schemes, techniques, resource configuration (unknown for both teams) and code status. The two systems agree on backbone family, deep supervision and snapshot ensembling; they disagree on how to spend their final days: the fourth-place team invested in pseudo-labeling, which its author called "maybe the only worked trick", while the eleventh-place team invested in tile-neighbour heuristics whose private benefit they could not demonstrate. [claim:approach-01] The leaderboard row above both teams (rank 1) is absent from the rendered standings (confirmed still absent on the 2026-12-07 re-fetch), so no top-line comparison against the winner is possible here. [claim:leaderboard-01]
 
 ## Decisive techniques and evidence
 
@@ -357,9 +362,9 @@ What transfers is the audit procedure, not a score target: recover each solution
 
 ## Sources, gaps, and corrections
 
-Registered sources (all inspected 2026-12-06): `source-tgs-salt-official-overview` (Evaluation and Submission File sections; the Description subsection was absent from two rendered fetches and is recorded as an access limitation), [official competition page](https://www.kaggle.com/competitions/tgs-salt-identification-challenge); `source-tgs-salt-official-data` (Background and Data sections), [data page](https://www.kaggle.com/competitions/tgs-salt-identification-challenge/data); `source-tgs-salt-official-leaderboard` (final standings; rank-1 row absent in the rendered fetch), [leaderboard](https://www.kaggle.com/competitions/tgs-salt-identification-challenge/leaderboard); `source-tgs-salt-meta-inventory` (repository inventory row id=10151, meta-Kaggle dataset version 2322); `source-tgs-salt-4th-writeup` and `source-tgs-salt-4th-code` (pinned at 446a00a), [write-up](https://www.kaggle.com/competitions/tgs-salt-identification-challenge/writeups/teamname-4th-place-solution-code-updated) and [repository](https://github.com/SeuTao/Kaggle_TGS2018_4th_solution); `source-tgs-salt-11th-writeup`, [write-up](https://www.kaggle.com/competitions/tgs-salt-identification-challenge/writeups/ods-ai-salts-and-spices-11th-place-solution-writeu). No contradictions between the two reviewed write-ups were found; their score deltas are complementary, and the ambiguous "~0.1 increase vs 0.001" phrasing in the eleventh-place post-processing paragraph is quoted as written with the fourth-place figures as context.
+Registered sources (all inspected 2026-12-06; render-gap re-fetch 2026-12-07): `source-tgs-salt-official-overview` (Evaluation and Submission File sections; the Description subsection was absent from the 2026-12-06 rendered fetches and the 2026-12-07 re-fetch renders it natively), [official competition page](https://www.kaggle.com/competitions/tgs-salt-identification-challenge); `source-tgs-salt-official-data` (Background and Data sections), [data page](https://www.kaggle.com/competitions/tgs-salt-identification-challenge/data); `source-tgs-salt-official-leaderboard` (final standings; rank-1 row absent in the 2026-12-06 render and confirmed still absent on the 2026-12-07 re-fetch; the ~67% private-split header renders on re-fetch), [leaderboard](https://www.kaggle.com/competitions/tgs-salt-identification-challenge/leaderboard); `source-tgs-salt-meta-inventory` (repository inventory row id=10151, meta-Kaggle dataset version 2322); `source-tgs-salt-4th-writeup` and `source-tgs-salt-4th-code` (pinned at 446a00a), [write-up](https://www.kaggle.com/competitions/tgs-salt-identification-challenge/writeups/teamname-4th-place-solution-code-updated) and [repository](https://github.com/SeuTao/Kaggle_TGS2018_4th_solution); `source-tgs-salt-11th-writeup` (author block renders on the 2026-12-07 re-fetch: Aleksei Rozhkov and Ivan Sosin), [write-up](https://www.kaggle.com/competitions/tgs-salt-identification-challenge/writeups/ods-ai-salts-and-spices-11th-place-solution-writeu). No contradictions between the two reviewed write-ups were found; their score deltas are complementary, and the ambiguous "~0.1 increase vs 0.001" phrasing in the eleventh-place post-processing paragraph is quoted as written with the fourth-place figures as context.
 
-**Gaps:** the rank-1 leaderboard row is missing from the rendered standings; the overview Description subsection was not returned by the rendering proxy; neither team reports hardware or GPU hours; the eleventh-place write-up reports no numeric scores and no code; the private>public split anomaly is an unverified hypothesis; the fourth-place post-processing rules are summarised in prose. [claim:gaps-01]
+**Gaps:** the rank-1 leaderboard row is missing from the rendered standings (confirmed still absent on the 2026-12-07 re-fetch); the overview Description subsection was not returned by the 2026-12-06 rendering proxy but renders on the 2026-12-07 re-fetch; neither team reports hardware or GPU hours; the eleventh-place write-up reports no numeric scores and no code; the private>public split anomaly is an unverified hypothesis; the fourth-place post-processing rules are summarised in prose. [claim:gaps-01]
 
 ### Unresolved questions
 

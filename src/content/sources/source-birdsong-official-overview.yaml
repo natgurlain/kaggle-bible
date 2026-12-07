@@ -22,9 +22,15 @@ locator_notes: >-
   call at the same time); host attribution is the Cornell Lab of Ornithology
   Center for Conservation Bioacoustics. The Evaluation subsection did not
   appear in either rendered fetch on 2026-12-06 (re-confirmed as instructed
-  by the authoring brief); metric wording is therefore corroborated by the
+  by the authoring brief); metric wording was therefore corroborated by the
   meta-Kaggle inventory row (source-birdsong-meta-inventory) and by the
-  1st- and 3rd-place solution READMEs instead.
+  1st- and 3rd-place solution READMEs instead. Re-fetch on 2026-12-07
+  (render-gap sweep): the Evaluation subsection now renders — "Submissions
+  will be evaluated based on their row-wise micro averaged F1 score" — plus
+  the submission format (per row_id/time window a space-separated list of
+  unique calling birds, code nocall for silent windows, and the three-site
+  labeling scheme). The exact beta weighting behind the page's "F-Score Beta
+  (Micro)" metric tag is still not stated on the page.
 access_status: accessible
 content_reviewed: true
 license: null
@@ -33,5 +39,7 @@ notes: >-
   soundscape recordings rather than classifying isolated individual-bird
   recordings. The weak-label caveat and the training/test context mismatch
   are stated on the page itself and are the competition's defining data
-  characteristics. The missing Evaluation render is recorded as a source
-  limitation in the guide rather than filled from memory.
+  characteristics. The Evaluation subsection's 2026-12-06 absence is retained
+  as history; the 2026-12-07 re-fetch renders it natively (row-wise micro
+  averaged F1), closing the gap. The exact beta weighting behind the
+  "F-Score Beta (Micro)" tag remains undocumented.

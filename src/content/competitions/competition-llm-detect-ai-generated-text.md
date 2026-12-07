@@ -252,12 +252,12 @@ claims:
     kind: source-reported
     evidence:
       - source_id: source-llmdetect-official-leaderboard
-        locator: "Final leaderboard rows 1-3, 9, 40, 44, 47; 54%-of-test banner"
-        support_summary: The leaderboard snapshot carries these rows and write-up slugs; the 54% banner did not render in the proxy snapshot but was confirmed via a search-engine rendering of the same URL.
+        locator: "Final leaderboard rows 1-3, 9, 40, 44, 47; 54%-of-test banner (page-self rendered on the 2026-12-07 re-fetch)"
+        support_summary: The 2026-12-06 snapshot carries these rows and write-up slugs; the 54% banner did not render in the proxy snapshot but was confirmed via a search-engine rendering of the same URL; the 2026-12-07 re-fetch renders the banner directly on the page and restores rows 13 and 29 (all 49 rows present).
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: "Rendered snapshot inspected 2026-12-06."
-    limitations: "The rendered table dropped some rows (ranks 13 and 29) and shows no per-team public scores; the rank-1 team name rendered only as emoji; the 54% banner was read via a secondary rendering of the same page."
+    conditions: "Rendered snapshot inspected 2026-12-06; re-fetched 2026-12-07."
+    limitations: "The 2026-12-06 rendered table dropped ranks 13 and 29 and shows no per-team public scores; the 2026-12-07 re-fetch renders all 49 rows (including 13 and 29) and the 54% banner page-self; the rank-1 team name still renders only as emoji."
   - id: prompt-structure-01
     statement: >-
       The hosts never revealed the test generative models. Community
@@ -608,28 +608,29 @@ claims:
   - id: gaps-01
     statement: >-
       Documented gaps: the host-maintained Efficiency Leaderboard notebook's
-      standings table could not be read in the inspected snapshot, so the
-      Efficiency-track 3rd place rank rests on the author's write-up
-      (author-report basis); the rank-1 team's leaderboard display name
-      rendered only as emoji, so the roster comes from the write-ups; two
-      pinned notebooks display private scores slightly different from the
-      leaderboard (0.987402 vs 0.987824; 0.975009 vs 0.974994); runtime
-      figures are unreconciled across sources (37m 20s vs ~6 hours; 8 minutes
-      vs 41 seconds; >2 hours vs 1m 40s); the efficiency notebook's logged run
-      is marked "failure" and one of its inputs is private; the 50-150h/person
-      1st-place compute lead could not be verified; no official ruling on
-      public release of self-generated data was found in the inspected threads;
-      ranks 4+ are unregistered and the 2nd- and 3rd-place teams have guide-
-      level claims only, not solution records; and all deltas are
-      author-reported, not reproduced.
+      standings table could not be read in the inspected snapshot (re-checked
+      2026-12-07: still client-rendered and absent), so the Efficiency-track
+      3rd place rank rests on the author's write-up (author-report basis); the
+      rank-1 team's leaderboard display name rendered only as emoji (confirmed
+      still emoji-only on the 2026-12-07 re-fetch), so the roster comes from
+      the write-ups; two pinned notebooks display private scores slightly
+      different from the leaderboard (0.987402 vs 0.987824; 0.975009 vs
+      0.974994); runtime figures are unreconciled across sources (37m 20s vs
+      ~6 hours; 8 minutes vs 41 seconds; >2 hours vs 1m 40s); the efficiency
+      notebook's logged run is marked "failure" and one of its inputs is
+      private; the 50-150h/person 1st-place compute lead could not be
+      verified; no official ruling on public release of self-generated data
+      was found in the inspected threads; ranks 4+ are unregistered and the
+      2nd- and 3rd-place teams have guide-level claims only, not solution
+      records; and all deltas are author-reported, not reproduced.
     kind: editorial-inference
     evidence:
       - source_id: source-llmdetect-efficiency-lb-notebook
-        locator: "Notebook snapshot (metadata rendered; standings table not rendered)"
-        support_summary: The efficiency standings were unreadable in the inspected render.
+        locator: "Notebook snapshot (metadata rendered; standings table not rendered on 2026-12-06 or the 2026-12-07 re-fetch)"
+        support_summary: The efficiency standings were unreadable in the inspected render and in the 2026-12-07 re-fetch.
       - source_id: source-llmdetect-official-leaderboard
         locator: "Rendered leaderboard snapshot"
-        support_summary: Rank-1 team name rendered as emoji; rows 13 and 29 dropped.
+        support_summary: Rank-1 team name rendered as emoji (confirmed still emoji-only on the 2026-12-07 re-fetch); rows 13 and 29 dropped in the 2026-12-06 snapshot and restored on re-fetch.
       - source_id: source-llmdetect-1st-notebook
         locator: "Notebook metadata (Private Score 0.987402; unavailable inputs)"
         support_summary: Score mismatch and non-restorable inputs for the 1st-place notebook.
@@ -687,7 +688,7 @@ Because the public and private test data are split by prompt and the test prompt
 | 3 | Main leaderboard | nlp team | 0.974994 (official final private) | 12 deberta-v3-large (hard-example selection + ~35-model continuations) + adjusted tfidf pipeline; two-step probability ensemble; UMAP postprocessing [claim:third-approach-01][claim:leaderboard-01] |
 | 3 | Efficiency (author-reported) | HongCheng + Z.F | Not applicable (separate runtime-weighted metric; pinned notebook private 0.902804) | tfidf+SGD+CatBoost CPU pipeline; five measured runtime ablations; >2h -> ~8min at public AUC >0.956 [View evidence](#evidence-solution-llmdetect-efficiency-3rd-runtime-optimizations-01) |
 
-The 0.987824, 0.983412 and 0.974994 figures are leaderboard-verified private scores; the efficiency record's rank rests on the author's write-up because the efficiency standings table did not render [claim:gaps-01]. Comparability caveats for any reading of these numbers [claim:score-comparability-01][claim:compute-span-01]:
+The 0.987824, 0.983412 and 0.974994 figures are leaderboard-verified private scores; the efficiency record's rank rests on the author's write-up because the efficiency standings table did not render (re-checked 2026-12-07: still absent) [claim:gaps-01]. Comparability caveats for any reading of these numbers [claim:score-comparability-01][claim:compute-span-01]:
 
 - **Separate metric.** The efficiency track is ranked by a minimized runtime-weighted score on CPU-only finalists, not by ROC AUC; its ranks and prizes are independent of the main leaderboard, and the registered efficiency record's scores must not be compared with main-track scores.
 - **Public-to-private movement.** The public and private test data are split by prompt: LLMLab's write-up slug records "1st-public-9th-private", the 2nd-place author's tfidf blend was best on public but lower on private, and the efficiency team documents a public gain with private degradation. The rendered leaderboard shows no per-team public scores, so the full extent of the shift is undocumented in the inspected sources.
@@ -735,14 +736,14 @@ Registered sources (all inspected 2026-12-06): the official [overview](https://w
 
 ### Gaps and unresolved questions
 
-- The Efficiency Leaderboard notebook's standings table did not render, so the Efficiency-track 3rd place rank is author-reported and no official efficiency standings corroborate it [claim:gaps-01].
-- The rank-1 team's leaderboard display name rendered only as emoji; the three identified members come from the write-ups and discussion posts, and the write-up is team-authored [claim:gaps-01].
+- The Efficiency Leaderboard notebook's standings table did not render in the 2026-12-06 snapshot (re-checked 2026-12-07: still client-rendered and absent), so the Efficiency-track 3rd place rank is author-reported and no official efficiency standings corroborate it [claim:gaps-01].
+- The rank-1 team's leaderboard display name rendered only as emoji (confirmed still emoji-only on the 2026-12-07 re-fetch); the three identified members come from the write-ups and discussion posts, and the write-up is team-authored [claim:gaps-01].
 - Two pinned notebooks display private scores slightly different from the leaderboard (0.987402 vs 0.987824; 0.975009 vs 0.974994), and the efficiency notebook displays 0.902804 against a write-up public figure "above 0.956"; none is reconciled in the inspected sources.
 - Runtime figures are unreconciled across sources: 37m 20s notebook vs ~6-hour best-submission comment; 8-minute write-up vs 41-second notebook run (logged "failure"); >2-hour baseline statement vs the hubert101 notebook's 1m 40s GPU render.
 - An audit lead attributing 50-150 hours per person of 1st-place training could not be located in any inspected comment thread and is not cited; the verifiable compute facts are the GitHub README's external rented instances and per-run times, and the authors' ~6-hour notebook comment.
 - Rules/compliance ambiguity: no official ruling on whether self-generated training data (including proprietary-LLM outputs) had to be made public appears in the inspected comment threads; the code requirement's external-data clause does not explicitly address team-generated data [claim:rules-ambiguity-01].
 - The hosts never revealed the test generative models, and the data page leaves it open whether source texts were provided to the generating LLMs; the test prompt set is community-identified, not host-confirmed [claim:prompt-structure-01].
-- Ranks 4+ on the main leaderboard are unregistered (the rendered snapshot also dropped ranks 13 and 29), and the 2nd- and 3rd-place teams have guide-level claims only, not solution records; discussion 453410 (test-prompt identification) was not separately fetched.
+- Ranks 4+ on the main leaderboard are unregistered (the 2026-12-06 snapshot also dropped ranks 13 and 29; the 2026-12-07 re-fetch restores them), and the 2nd- and 3rd-place teams have guide-level claims only, not solution records; discussion 453410 (test-prompt identification) was not separately fetched.
 - All ablation deltas and per-model scores are author-reported; nothing in this guide reproduces them.
 
 This record is a draft pending the independent review required by docs/editorial-workflow.md; reviewer identity and date are recorded in the frontmatter at publication. No material corrections are known as of drafting.

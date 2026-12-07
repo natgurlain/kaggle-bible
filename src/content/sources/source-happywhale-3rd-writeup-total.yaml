@@ -5,14 +5,17 @@ title: "3rd solution (total) — Happywhale lafe (body detectors, BNNeck ArcFace
 url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin/discussion/319896"
 kind: author-writeup
 authors:
-  - "lafe (team; poster not rendered in the inspected view)"
+  - "lafe (Kaggle: biglafe; rendered poster block, 2026-12-07 re-fetch)"
 published_at: null
 accessed_at: "2026-12-06"
 revision: null
 locator_notes: >-
   Inspected on 2026-12-06 through the r.jina.ai rendering proxy as
   discussion/319896; the host recap lists it as "3rd Place part 2" (the total
-  solution). The rendered view showed no byline or date. Content used:
+  solution). The 2026-12-06 rendered view showed no byline or date. Re-fetch
+  on 2026-12-07 (render-gap sweep): the render now shows the poster block
+  "lafe · 3rd in this Competition · Posted 5 years ago" (handle biglafe); the
+  posting date is still shown only relatively. Content used:
   Dataset (self-built salient-whale-body pipeline: ~5000 randomly labeled
   bodies trained a YOLOv5 detector with mosaic=0/degrees=0/mixup=0, re-label
   low-confidence or multi-box images, retrain; test-set inference adjusts the
@@ -42,6 +45,8 @@ license: null
 notes: >-
   The most detailed of the three lafe threads. Fold-LB numbers in the tables
   are local/leaderboard values reported by the team during the competition,
-  not final private scores; the team's final private score is not verifiable
-  from the missing rank-3 leaderboard row. The thread explicitly links the
+  not final private scores; the team's final private score was not verifiable
+  from the rank-3 leaderboard row missing at authoring time — the 2026-12-07
+  leaderboard re-fetch renders that row (lafe 0.86974), closing the gap as a
+  dated fresh rendered observation. The thread explicitly links the
   companion "Part" thread (discussion/319789) for the backfin models.

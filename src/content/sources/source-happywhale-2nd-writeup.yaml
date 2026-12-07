@@ -5,16 +5,21 @@ title: "2nd place solution — Happywhale Rist Whales (pseudo-labeling-centric e
 url: "https://www.kaggle.com/competitions/happy-whale-and-dolphin/writeups/rist-whales-2nd-place-solution"
 kind: author-writeup
 authors:
-  - "takuoko (named in the write-up body; full team roster not rendered)"
-published_at: null
+  - "takuoko (takuok; author block); rendered citation block names takuoko, ishikei, tascj (2026-12-07 re-fetch)"
+published_at: "2022-04-21"
 accessed_at: "2026-12-06"
 revision: null
 locator_notes: >-
   Inspected on 2026-12-06 through the r.jina.ai rendering proxy (write-up URL
   and discussion/320502 both fetched; identical content, discussion URL
-  redirects to the write-up URL). The rendered page showed no byline or date;
-  a search-result rendering of the page showed "Solution Writeup · 2nd place ·
-  Apr 21, 2022", but the page rendering itself carries no date. Team name
+  redirects to the write-up URL). The 2026-12-06 rendered page showed no
+  byline or date; a search-result rendering of the page showed "Solution
+  Writeup · 2nd place · Apr 21, 2022", but the page rendering itself carried
+  no date. Re-fetch on 2026-12-07 (render-gap sweep): the page rendering
+  itself now carries the badge "Solution Writeup · 2nd place · Apr 21, 2022"
+  and a citation block naming "takuoko, ishikei, tascj" as the write-up's
+  authors; the author block shows takuoko (takuok). published_at is set to
+  2022-04-21 on that rendered-page basis. Team name
   "Rist Whales" comes from the rank-2 leaderboard row. Body attribution:
   "Many thanks to @jpbremer. We used the public fullbody dataset and
   annotation as our main dataset. Without it we could not achieve a high score
@@ -47,8 +52,11 @@ license: null
 notes: >-
   Primary solution source for the 2nd-place team; no code repository exists,
   so this is a references-only write-up. Team membership beyond takuoko could
-  not be verified from rendered pages: tascj0's public Kaggle profile shows a
-  2/1588 gold result in this competition with teammate avatars tascj0,
-  takuok, and amanatsu, but the pre-authoring briefing's "ishikei" could not
-  be confirmed and is not cited. The write-up's final private 0.872 is the
-  rounded form of the leaderboard row 0.87262.
+  not be verified from the 2026-12-06 rendered pages: tascj0's public Kaggle
+  profile shows a 2/1588 gold result in this competition with teammate
+  avatars tascj0, takuok, and amanatsu, and the pre-authoring briefing's
+  "ishikei" could not be confirmed at authoring time. The 2026-12-07
+  re-fetch renders a citation block naming "takuoko, ishikei, tascj",
+  confirming that membership item from the page itself (dated fresh rendered
+  observation). The write-up's final private 0.872 is the rounded form of
+  the leaderboard row 0.87262.

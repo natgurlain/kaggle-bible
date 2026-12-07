@@ -19,6 +19,13 @@ locator_notes: >-
   misaligned with the rank numbers (gold icons attached to rows 7/10/13),
   so medal placement is not treated as evidence; rank numbers themselves are
   corroborated by the independently titled 7th- and 10th-place write-ups.
+  Re-fetch on 2026-12-07 (render-gap sweep): the render now shows all 49 rank
+  rows (1-49 complete), including the previously absent ranks 1-6: 1
+  "[ods.ai] Toxiciology" 0.94734 (members sh73ch, bolkonsky, nprokoptsev),
+  2 "Limerobot" 0.94720, 3 "F.H.S.D.Y" 0.94707, 4 "COMBAT WOMBAT" 0.94706,
+  5 "vecxoz" 0.94683, 6 "yuval r" 0.94678. Rank 7 (0.94660) and rank 10
+  (0.94649) are unchanged. Medal icons now appear aligned (gold ranks 1-16,
+  silver from 17).
 access_status: accessible
 content_reviewed: true
 license: null
@@ -27,6 +34,6 @@ notes: >-
   "[DSI] kaggler-ja PPPAP" score 0.94660; 10th place "Harness the beasts"
   score 0.94649. The 10th-place score and rank are independently confirmed
   by that team's own GitHub README (source-jigsaw-thuwyh-code). Top rows
-  (ranks 1-6) were not captured; first-place standing is therefore carried
-  as author-reported from the 1st-place write-up and team slides rather than
-  from this page.
+  (ranks 1-6) were not captured at authoring time; the 2026-12-07 re-fetch
+  renders them natively (rank 1 "[ods.ai] Toxiciology" 0.94734), closing that
+  gap as a dated fresh rendered observation.

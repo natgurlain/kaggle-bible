@@ -21,13 +21,19 @@ locator_notes: >-
   link); rank 4 [DimaBert]UsuSani 0.670; rank 5 0.669; rank 6 0.668; rank 7
   0.668; rank 9 0.658; rank 10 0.649; rank 18 0.635; rank 33 0.625; rank 36
   0.623; rank 39 0.622; rank 43 0.621. Thirteen write-up links were observed
-  across ranks 1, 3, 4, 5, 6, 7, 9, 10, 18, 33, 36, 39 and 43.
+  across ranks 1, 3, 4, 5, 6, 7, 9, 10, 18, 33, 36, 39 and 43. Re-fetch on
+  2026-12-07 (render-gap sweep): the render now shows 47 rank rows, including
+  the previously absent rank-2 row — "Niw" (vlomme) 0.677 with 151 entries and
+  a write-up link; ranks 1 and 3 are unchanged (Ryan Wong 0.681 / 103 entries;
+  "Is this a Pigeon?" 0.675 / 108 entries); 18 write-up links were observed;
+  ranks 5 and 26 are absent. The 73% private-split header renders as before.
 access_status: accessible
 content_reviewed: true
 license: null
 notes: >-
-  Official final standings for the private leaderboard. The missing rank-2
-  row is recorded as observed and is listed as an unresolved question in the
-  guide; the cause is not documented in the inspected sources. The private
-  split is approximately 73% of the test data, which bounds how public-to-
-  private score gaps should be interpreted.
+  Official final standings for the private leaderboard. The authoring-time
+  absence of the rank-2 row is retained as history and the cause was not
+  documented in the inspected sources; the 2026-12-07 re-fetch renders the
+  rank-2 row natively (Niw 0.677), closing the gap as a dated fresh rendered
+  observation. The private split is approximately 73% of the test data, which
+  bounds how public-to-private score gaps should be interpreted.
