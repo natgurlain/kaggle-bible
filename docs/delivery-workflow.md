@@ -65,3 +65,17 @@ Each reviewed PR should make these items easy to find:
 - Any known limitation, unknown evidence, or follow-up issue.
 
 Receipts recorded before this amendment keep their historical deviation strings (`policy-named Claude Sonnet unavailable`) as history and are not rewritten.
+
+## Review-disposition audit
+
+`scripts/audit-review-dispositions.mjs` is a **manual audit step, not a CI gate**. On demand it lists every merged PR (`gh pr list --state merged --limit 200`), fetches each PR's comments and head SHA via the gh API, parses the review-disposition comments, and classifies each PR:
+
+- **(a) exact-head** — a recorded `APPROVE at exact head <sha>` (or `APPROVE at <sha>`) matches the merged `headRefOid`.
+- **(b) post-approve** — a comment records a disposition for a mechanical commit made after the APPROVE head (mechanical rebase, publish flip, record commit, hotfix).
+- **(c) FLAGGED** — no parseable review disposition.
+
+```bash
+node scripts/audit-review-dispositions.mjs
+```
+
+The script prints a table (PR number, title, head sha, verdict class, reviewed sha) and exits non-zero when any PR is FLAGGED. That exit code is a signal for the manual audit, never a merge blocker: PRs merged before the disposition convention carry no current-format record and are expected to be FLAGGED. Bot comments are ignored, and an exact-head match always wins over a post-APPROVE signal. The parser is covered by the fixture test in `scripts/audit-review-dispositions.test.mjs` (canned gh-API-shaped comments), which runs under `pnpm test:content`.
