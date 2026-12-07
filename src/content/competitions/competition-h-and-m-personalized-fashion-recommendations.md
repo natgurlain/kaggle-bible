@@ -97,7 +97,6 @@ source_ids:
   - source-hm-2nd-writeup
   - source-hm-3rd-writeup
   - source-hm-discovery-farid
-  - source-hm-writeups-index
 claims:
   - id: task-01
     statement: >-
@@ -468,9 +467,6 @@ claims:
       not independently tied to official standings rows here.
     kind: editorial-inference
     evidence:
-      - source_id: source-hm-writeups-index
-        locator: "Rendered shell"
-        support_summary: "The /writeups index fetch returned only the page shell and a 'We can't find that page' body, with no solution list."
       - source_id: source-hm-official-leaderboard
         locator: "Omitted rows"
         support_summary: "The rendered leaderboard page omitted ranks 2, 3, 5, 6 and others in the 2026-12-07 fetch."
@@ -557,17 +553,18 @@ and third places are covered here, and the remaining 21 curated links are
 recorded as unreviewed discovery leads
 [claim:gaps-01].
 
-**Suggested first experiment — editorial inference:** with authorized access to
-the official data [claim:data-01], build an identity-grouped temporal split that
-mimics the 7-day test window, generate a popularity-based candidate set per
-customer, and train one LightGBM ranker with a handful of user-item interaction
-features; measure MAP@12 on the held-out week and check CV-LB correlation
-[claim:approach-1st-01]. Then run exactly one recall-coverage change (expand
-candidates from dozens to a few hundred and add recall-strategy features)
-[claim:approach-3rd-01]. Stop when the single recall change's local MAP@12 gain
-flattens. This isolates the two levers this guide flags; it does not claim the
-0.037-level scores, which depend on the ensembles and feature stacks described
-below [claim:comparability-01].
+## Suggested first experiment
+
+Editorial inference: with authorized access to the official data [claim:data-01],
+build an identity-grouped temporal split that mimics the 7-day test window,
+generate a popularity-based candidate set per customer, and train one LightGBM
+ranker with a handful of user-item interaction features; measure MAP@12 on the
+held-out week and check CV-LB correlation [claim:approach-1st-01]. Then run
+exactly one recall-coverage change (expand candidates from dozens to a few
+hundred and add recall-strategy features) [claim:approach-3rd-01]. Stop when the
+single recall change's local MAP@12 gain flattens. This isolates the two levers
+this guide flags; it does not claim the 0.037-level scores, which depend on the
+ensembles and feature stacks described below [claim:comparability-01].
 
 ## Problem, data, and evaluation
 
@@ -714,8 +711,12 @@ Registered sources (IDs): official overview (live partial render) and archived
 overview (2022-05-13 Wayback snapshot) for task/metric/timeline/prizes; official
 data page; official rules page; competition metadata API; leaderboard API
 (final standings); rendered leaderboard page (partial, render-gap record); the
-three top-place write-ups; the farid curated index (discovery lead); and the
-/writeups index render-gap record.
+three top-place write-ups; and the farid curated index (discovery lead). The
+`/writeups` index render-gap record (`source-hm-writeups-index`) is retained as
+an orphan source record, not linked from this guide's `source_ids`: it documents
+that the route rendered no solution list, but because it carries no reviewed
+content (`content_reviewed: false`) it is not evidence and is deliberately not
+linked, so it does not block publication.
 
 Render-state notes (dated): on 2026-12-07 the live overview render exposed only
 the evaluation/submission sections; description/timeline/prizes were read from
