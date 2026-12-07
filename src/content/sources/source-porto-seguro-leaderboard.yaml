@@ -10,6 +10,13 @@ accessed_at: '2026-12-04'
 revision: null
 locator_notes: "Rendered rows for ranks 2-49; rank 2 (三个臭皮匠还是打不过诸葛亮, 0.29413) and rank 3 (utility, 0.29271) rows each link to their solution writeups"
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 53
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 9462 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: "Fetched through the r.jina.ai rendering proxy on 2026-12-04, twice. Both captures rendered rows starting at rank 2; the rank-1 row was not present in either capture, so the first-place official score and team name remain unconfirmed from this source. Private-leaderboard scores shown are the final results per rules section B.9."

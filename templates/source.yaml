@@ -9,6 +9,7 @@ accessed_at: null
 revision: null # Commit SHA, document version, or last-update identifier when available.
 locator_notes: null
 access_status: unchecked
+access_note: null # Dated access-gate + fallback/mirror note; only for gated or dead sources (issue #185).
 content_reviewed: false
 license: null # Unknown is not permission to reuse content/code.
 notes: "REPLACE: provenance, access limitations, or relationship to other sources"

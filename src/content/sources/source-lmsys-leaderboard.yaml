@@ -10,6 +10,13 @@ accessed_at: '2026-10-26'
 revision: null
 locator_notes: Private tab header notes; rank 1 row "BlackPearl (no leak)" 0.96898 with member link sayoulala and a link to the 1st-place write-up; rank 2 row "[Rist] pref(no leak)" 0.97425 with member links tascj0, liushuzhi and kapenon and a link to the 2nd-place write-up.
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 59
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 1240 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: The page states that the competition has completed, that the leaderboard reflects the final standings, and that the private leaderboard is calculated with approximately 45% of the test data. Team-member and write-up links were read from the rendered row markup. Re-accessed on 2026-12-05 by plain HTTP, returning HTTP 200 with the title "LMSYS - Chatbot Arena Human Preference Predictions | Kaggle"; Kaggle renders the leaderboard client-side, so the standings rows were not re-verified on that date and the content basis remains the 2026-10-26 inspection.

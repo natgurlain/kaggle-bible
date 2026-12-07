@@ -1,0 +1,43 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hm-official-rules
+title: "H&M Personalized Fashion Recommendations — official competition rules page (full live render)"
+url: "https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/rules"
+kind: official-competition
+authors:
+  - "Kaggle / H&M Hennes & Mauritz GBC AB (competition sponsor)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  ~32.2 KB full render). Sections used: general terms (one account per
+  participant; no private sharing outside teams; team mergers allowed with the
+  combined submission count constrained by the Team Merger Deadline; maximum
+  team size 5; maximum 5 entries per day; up to 2 final submissions for
+  judging); Competition-Specific Terms (sponsor H&M Hennes & Mauritz GBC AB,
+  Stockholm; TOTAL PRIZES AVAILABLE $50,000 split 1st $15,000 / 2nd $10,000 /
+  3rd $8,000 / 4th $7,000 / 5th $5,000 / 6th $5,000; WINNER LICENSE TYPE
+  Non-Exclusive; DATA ACCESS AND USE Non-Commercial Purposes & Academic
+  Research); Section A.1 winner license (worldwide, non-exclusive,
+  sub-licensable, transferable, royalty-free, perpetual, irrevocable right to
+  use the winning submission and its source code); Section A.2 automated
+  machine learning tools permitted with appropriate license; Section 5
+  (submissions may not use hand labeling or human prediction of validation or
+  test records); Section 7 (competition data contains private and public test
+  sets whose membership is not disclosed; non-commercial and academic-research
+  use only; data-security obligations; Section 7.C external data must be
+  publicly available and equally accessible to all participants at no cost);
+  Section 8 (private code sharing prohibited during the competition period;
+  public sharing on Kaggle permitted under an OSI-approved permissive license;
+  open-source dependencies must be OSI permissive); Section 9 (potential
+  winners determined solely by the private-leaderboard ranking; ties broken by
+  the earlier submission).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official rules source for team/submission limits, prize structure, winner
+  determination by private leaderboard, external-data conditions, and the
+  non-exclusive winner license. The competition-specific terms name the sponsor
+  as H&M Hennes & Mauritz GBC AB.

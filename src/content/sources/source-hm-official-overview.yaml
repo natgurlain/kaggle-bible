@@ -1,0 +1,37 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hm-official-overview
+title: "H&M Personalized Fashion Recommendations — official competition overview page (live render: evaluation + submission sections)"
+url: "https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/overview"
+kind: official-competition
+authors:
+  - "Kaggle / H&M Group (competition host pages)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  ~1.7 KB rendered). The render exposed the Evaluation and Submission File
+  sections only: the MAP@12 formula (1/U * sum over customers of
+  1/min(m,12) * sum over k=1..min(n,12) of P(k)*rel(k), with U = number of
+  customers, P(k) = precision at cutoff k, n = number of predictions per
+  customer, m = number of ground-truth values per customer, rel(k) = relevant
+  indicator) and the three evaluation notes (predictions for all customer_id
+  regardless of training purchases; customers with no test-period purchases
+  excluded from scoring; no penalty for using the full 12 predictions, so 12
+  predictions per customer are advantageous), plus the submission format
+  (customer_id,prediction with up to 12 space-separated article_id labels for
+  the 7-day period after the training period). The Description, Timeline and
+  Prizes sections were absent from this rendered fetch at authoring time and
+  were read instead from source-hm-official-overview-archived. A second fetch
+  of the base competition URL rendered the same evaluation/submission content.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official metric-definition source: the Evaluation prose names MAP@12
+  specifically while the Kaggle metric tag renders the generic "MAP@{K}"
+  (see source-hm-official-api); the Evaluation prose is treated as the metric
+  definition, the same convention used for the Happywhale and Humpback guides.
+  The description/timeline/prizes facts are registered against the archived
+  snapshot rather than this partial render.

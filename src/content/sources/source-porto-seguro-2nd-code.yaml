@@ -10,6 +10,13 @@ accessed_at: '2026-12-04'
 revision: null
 locator_notes: "Header comment 'part of 2nd place solution NN, public lb 0.284 private lb 0.29008'; StratifiedKFold setup; interaction_features/proj_num_on_cat imports; nn_model definition; training loop"
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 36
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 13887 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: "Fetched through the r.jina.ai rendering proxy on 2026-12-04; the EliotAndres discovery index lists this kernel as the 2nd-place solution, and the second-place writeup's author (xiaozhouwang) links it as 'best nn code'. The kernel imports a user-defined 'util' module (Gini, interaction_features, proj_num_on_cat) that is not part of the kernel; commenters report the util code was not uploaded. The kernel was inspected as text only; it was not executed."

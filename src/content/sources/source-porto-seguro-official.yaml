@@ -11,6 +11,13 @@ accessed_at: '2026-12-04'
 revision: null
 locator_notes: "Description; Evaluation (Scoring Metric, Submission File); Prizes; Timeline; Participation sections of the rendered overview"
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 53
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 6530 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: "The official page is JS-rendered; a plain fetch returns only the title. Inspected on 2026-12-04 through the r.jina.ai rendering proxy (https://r.jina.ai/https://www.kaggle.com/competitions/porto-seguro-safe-driver-prediction). Covers task description, Normalized Gini evaluation text, submission format, prize amounts, timeline, and participation counts. Full participation rules are registered separately in source-porto-seguro-rules."
