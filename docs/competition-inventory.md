@@ -48,4 +48,11 @@ python3 scripts/build_competition_inventory.py \
 
 `id` and `slug` identify the Kaggle record. If the source snapshot has no title, the inventory and built catalog use the stable slug as its display title rather than leaving a blank card. `record_state` is derived from enabled/deadline dates at the snapshot date. `metric_direction` is derived from Kaggle’s evaluation metadata. Counts and reward fields are source metadata and may be blank or platform-specific. `completeness_level`, `completeness_label`, `editorial_status`, `priority`, `work_order`, `learning_path_stage`, `guide_slug`, evidence-review fields, and `notes` are Kaggle Bible fields. `work_order` is an editorial sequence, not a ranking of competitions.
 
+## Field decision records
+
+Decisions from the 12,296-row verification on 2026-12-07, kept here so future refreshes do not silently reverse them:
+
+- **No `host_name` column.** The source export does carry a `HostName` column, but Kaggle leaves it empty for every competition — it was empty for all 12,296 rows of snapshot 2322 — and no repository consumer reads it (the catalog JSON fields never included it). The generator therefore dropped the column instead of tracking an always-empty field or inventing host data. If a future source snapshot populates `HostName`, re-add the field to `OUTPUT_FIELDS` and `build_row` in that refresh PR and regenerate.
+- **Two placeholder-era `enabled_at` rows are kept.** Id 31017 (`natural-language-processing-with-e-commerce-data`, enabled `2000-01-01T00:00:00Z`) and id 17374 (`csep546-aut19-kc2`, enabled `2001-07-01T00:00:00Z`) carry enabled dates that predate the platform. They are genuine Community-competition records — real deadlines (2021-09-27 and 2019-12-03), metrics, and participation counts — so they stay in the inventory; only the source `EnabledDate` is a placeholder. `record_state` is derived from the deadline, so both are correctly `closed`, and the row count stays 12,296. Neither id appears in the editorial overlay.
+
 The CSV is intentionally useful for sorting and filtering, but it is not evidence for a solution claim. Competition pages, official rules, write-ups, code, and reproduced artifacts must be registered as sources before editorial claims are published.
