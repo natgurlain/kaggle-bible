@@ -54,6 +54,25 @@ When every ticket is complete, open one pull request from `epic/evidence-pilot` 
 
 Do not merge ticket branches directly to `main` or put unrelated tickets on the epic branch. If scope changes, update the epic and affected acceptance criteria before implementing the extra work.
 
+## Post-merge branch and worktree hygiene
+
+Merging a pull request leaves two leftovers behind: the remote head branch and, when the work happened in an isolated worktree, the local worktree plus its local branch. These accumulate quickly (each agent worktree in `scripts/new-worktree.sh` keeps a branch and a directory under `.worktrees/`), so prune them after every merge wave instead of letting them pile up.
+
+Policy, applied after a PR is merged into its base:
+
+1. Delete the remote head branch of the merged PR.
+2. Remove the local worktree for that branch (`git worktree remove --force`) and delete the local branch (`git branch -D`).
+3. Run `scripts/prune-merged.sh` to do this automatically for every remote branch whose PR is merged. The script is **dry-run by default** and prints a KEEP/PRUNE line per branch; pass `--apply` to execute the deletions. Run the dry run first, check the plan, then apply.
+
+The script never touches:
+
+- `main`, `ticket/*`, and `epic/*` branches;
+- any branch with an open pull request;
+- any dirty worktree, which is treated as in-flight agent work;
+- the branch the script is currently running on.
+
+Detached-HEAD review worktrees are removed only when they are clean, their HEAD is not the head of an open PR, and their commit is already fully merged into `main` (older than the current wave). Create new worktrees with `scripts/new-worktree.sh`, which symlinks the shared `node_modules` and verifies the worktree is untracked and ignored.
+
 ## Review record
 
 Each reviewed PR should make these items easy to find:
