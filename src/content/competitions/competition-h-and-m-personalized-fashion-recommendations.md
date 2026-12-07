@@ -9,7 +9,7 @@
 schema_version: 1
 id: competition-h-and-m-personalized-fashion-recommendations
 slug: h-and-m-personalized-fashion-recommendations
-status: draft
+status: published
 title: "H&M Personalized Fashion Recommendations: candidate-generation + GBDT ranking where recall coverage, postal-code popularity and ensemble scale decided the top"
 summary: >-
   An evidence map of the H&M Personalized Fashion Recommendations competition
@@ -41,12 +41,12 @@ learning_goals:
   - "Use a temporal holdout that mimics the 7-day test window, and check CV-LB correlation before trusting local scores."
   - "Separate ensemble-scale and recall-coverage differences when comparing tightly packed leaderboard scores."
   - "Check whether image/text/deep-learning components earn a place in the ranker, or only in recall/candidate features, before reusing them."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-hm-204 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 meta_kaggle_id: "31254"
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: h-and-m-personalized-fashion-recommendations
 competition_url: "https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations"
 end_date: "2022-05-09"

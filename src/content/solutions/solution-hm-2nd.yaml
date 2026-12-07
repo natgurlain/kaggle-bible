@@ -5,7 +5,7 @@
 # the independent exact-head review is pending.
 schema_version: 1
 id: solution-hm-2nd
-status: draft
+status: published
 title: "Second-place H&M solution (hello world) — popularity recall + two-stage LightGBM, diverse recall with postal-code counters and Rust feature engineering"
 summary: >-
   hello world (wht1996 and Paweł Jankiewicz) combined two complementary
@@ -22,8 +22,8 @@ summary: >-
   The official final private leaderboard row is 0.03741 for rank 2. They
   documented that recbole deep learning models "weren't so good". No public
   code repository is published.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-hm-204 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-h-and-m-personalized-fashion-recommendations
 team: "hello world"
 authors:

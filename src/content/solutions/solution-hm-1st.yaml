@@ -5,7 +5,7 @@
 # the independent exact-head review is pending.
 schema_version: 1
 id: solution-hm-1st
-status: draft
+status: published
 title: "First-place H&M solution — retrieval strategies + interaction feature engineering + GBDT ranking (5 LightGBM + 7 CatBoost ensemble)"
 summary: >-
   senkin13 & 30CrMnSiA framed H&M as candidate generation plus ranking: they
@@ -17,8 +17,8 @@ summary: >-
   final private leaderboard row is 0.03792 for rank 1. They documented that
   cold-start items never rank into the top 12 and that image/text features did
   not help the ranking model. No public code repository is published.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-hm-204 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 competition_id: competition-h-and-m-personalized-fashion-recommendations
 team: "senkin13 & 30CrMnSiA"
 authors:
