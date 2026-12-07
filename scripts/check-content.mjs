@@ -483,6 +483,84 @@ function candidateAppears(candidate, normalizedOutput, segments) {
 // page, so nav/heading drift fails the acceptance gate instead of shipping
 // dead anchors. Scope is same-page href="#..." links only; cross-page
 // fragments (e.g. href="/exercises/#...") are outside this scan.
+// Stale deep-link gate (issue #142): docs pages must not deep-link to the
+// archive search (?view=all&q=<slug>) for a competition whose catalog row has
+// a published guide_slug. Published guides are reachable at /competitions/<slug>/;
+// the archive-search form ships the whole catalog payload and mislabels the
+// competition as guide-pending. Extract every /competitions/?... query that
+// selects the archive view with a q parameter; the caller decides per slug.
+export function findCatalogDeepLinkQueries(source) {
+	const slugs = [];
+	const normalized = String(source ?? '').replace(/&amp;/g, '&');
+	for (const match of normalized.matchAll(/\/competitions\/\?([^\s"'<>)\]]+)/g)) {
+		const params = new URLSearchParams(match[1]);
+		if (params.get('view') !== 'all') continue;
+		const query = params.get('q');
+		if (query === null || !query.trim()) continue;
+		// URLSearchParams already decodes percent-encoding.
+		slugs.push(query.trim());
+	}
+	return slugs;
+}
+
+// Published catalog rows eligible to fail the deep-link gate: editorial_status
+// published with a non-empty guide_slug. Built mode prefers the dist catalog;
+// otherwise the checked-in public catalog is used. A missing or invalid catalog
+// skips this gate (other checks report catalog problems separately).
+async function loadPublishedGuideCatalog(root) {
+	const candidates = [];
+	if (process.env.CHECK_BUILT_CONTENT === '1') {
+		candidates.push(path.join(root, 'dist', 'data', 'competition-catalog.json'));
+	}
+	candidates.push(path.join(root, 'public', 'data', 'competition-catalog.json'));
+	for (const candidate of candidates) {
+		let rows;
+		try {
+			rows = JSON.parse(await readFile(candidate, 'utf8'));
+		} catch {
+			continue;
+		}
+		if (!Array.isArray(rows)) continue;
+		const publishedGuides = new Map();
+		for (const row of rows) {
+			if (!row || typeof row !== 'object' || Array.isArray(row)) continue;
+			if (typeof row.slug !== 'string' || !row.slug.trim()) continue;
+			if (row.editorial_status !== 'published') continue;
+			if (typeof row.guide_slug !== 'string' || !row.guide_slug.trim()) continue;
+			publishedGuides.set(row.slug, row.guide_slug);
+		}
+		return publishedGuides;
+	}
+	return null;
+}
+
+const DOC_LINK_DIRECTORIES = ['docs', 'src/content/docs'];
+
+async function validateDocDeepLinks(errors, root) {
+	const publishedGuides = await loadPublishedGuideCatalog(root);
+	if (!publishedGuides || publishedGuides.size === 0) return;
+	const files = [];
+	for (const directory of DOC_LINK_DIRECTORIES) {
+		for (const file of await walk(path.join(root, directory))) {
+			if (/\.(?:md|mdx)$/i.test(file)) files.push(file);
+		}
+	}
+	for (const file of files.sort()) {
+		const relativeFile = path.relative(root, file).split(path.sep).join('/');
+		let source;
+		try {
+			source = await readFile(file, 'utf8');
+		} catch {
+			continue;
+		}
+		for (const slug of findCatalogDeepLinkQueries(source)) {
+			const guideSlug = publishedGuides.get(slug);
+			if (!guideSlug) continue;
+			errors.push(`${relativeFile}: stale archive deep-link for published guide "${slug}"; link the guide route /competitions/${guideSlug}/ instead of the archive search /competitions/?view=all&q=${slug}`);
+		}
+	}
+}
+
 export function findDeadAnchors(html) {
 	const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
 	const dead = [];
@@ -712,6 +790,7 @@ export async function checkContent(root = defaultRoot, { report = true } = {}) {
 	validateGuideClaimReferences(errors, entries, collections);
 	await validateClaimMarkers(errors, entries);
 	validatePublicationStates(errors, entries, collections, allById);
+	await validateDocDeepLinks(errors, root);
 	if (process.env.CHECK_BUILT_CONTENT === '1') {
 		await validateBuildOutput(root, entries, collections, allById.values(), errors);
 	}

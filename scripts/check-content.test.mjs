@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { satteri } from '@astrojs/markdown-satteri';
-import { checkContent, findDeadAnchors, validateBuildOutput, validateClaimMarkers } from './check-content.mjs';
+import { checkContent, findCatalogDeepLinkQueries, findDeadAnchors, validateBuildOutput, validateClaimMarkers } from './check-content.mjs';
 import {
 	filterPublicContent,
 	filterPublicGuides,
@@ -1032,6 +1032,85 @@ test('built-output validation fails when the build or catalog asset is missing',
 	} finally {
 		if (previous === undefined) delete process.env.CHECK_BUILT_CONTENT;
 		else process.env.CHECK_BUILT_CONTENT = previous;
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test('stale deep-link scanner reads archive-view queries only', () => {
+	assert.deepEqual(findCatalogDeepLinkQueries('[x](/competitions/?view=all&q=titanic)'), ['titanic']);
+	assert.deepEqual(findCatalogDeepLinkQueries('[x](/competitions/?q=humpback-whale-identification&view=all)'), ['humpback-whale-identification']);
+	// Percent-encoding is decoded before the catalog lookup.
+	assert.deepEqual(findCatalogDeepLinkQueries('[x](/competitions/?view=all&q=siim%2Dacr-pneumothorax)'), ['siim-acr-pneumothorax']);
+	assert.deepEqual(findCatalogDeepLinkQueries('<a href="/competitions/?view=all&amp;q=birdsong-recognition">x</a>'), ['birdsong-recognition']);
+	// Archive view without a query, a non-archive view, and an empty query stay allowed.
+	assert.deepEqual(findCatalogDeepLinkQueries('[x](/competitions/?view=all) [](/competitions/?view=grid&q=titanic) [x](/competitions/?view=all&q=)'), []);
+});
+
+test('docs deep-links to published guides fail the stale archive-link gate', async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'kaggle-bible-stale-deep-link-'));
+	try {
+		const publicData = path.join(root, 'public/data');
+		await mkdir(publicData, { recursive: true });
+		await writeFile(path.join(publicData, 'competition-catalog.json'), JSON.stringify([
+			{
+				...validCatalogRow(),
+				completeness_level: '2',
+				completeness_label: 'evidence-map',
+				editorial_status: 'published',
+				guide_slug: 'example-competition',
+				reviewed_by: 'GPT-6 Luna Max',
+				reviewed_at: '2026-09-23',
+			},
+			{ ...validCatalogRow(), id: '999', slug: 'future-competition', editorial_status: 'queued', guide_slug: '' },
+		]));
+		const docs = path.join(root, 'docs');
+		await mkdir(docs, { recursive: true });
+
+		// A fixture docs page carrying the stale archive deep-link must fail.
+		await writeFile(path.join(docs, 'stale-link.md'), [
+			'# Stale path page',
+			'',
+			'[Example](/competitions/?view=all&q=example-competition): imbalanced classification.',
+		].join('\n'));
+		const stale = await checkContent(root, { report: false });
+		assert.equal(stale.ok, false);
+		assert.ok(stale.errors.some((error) => error.includes('docs/stale-link.md')
+			&& error.includes('published guide "example-competition"')
+			&& error.includes('/competitions/example-competition/')), JSON.stringify(stale.errors));
+
+		// The corrected page linking the guide route must pass.
+		await writeFile(path.join(docs, 'stale-link.md'), [
+			'# Corrected path page',
+			'',
+			'[Example](/competitions/example-competition/): Level 2 evidence map for imbalanced classification.',
+		].join('\n'));
+		const corrected = await checkContent(root, { report: false });
+		assert.equal(corrected.ok, true, corrected.errors.join('\n'));
+
+		// The site docs collection is scanned too, in both parameter order.
+		const siteDocs = path.join(root, 'src/content/docs');
+		await mkdir(siteDocs, { recursive: true });
+		await writeFile(path.join(siteDocs, 'path.mdx'), [
+			'---',
+			'title: Path',
+			'---',
+			'',
+			'[Example](/competitions/?q=example-competition&view=all): imbalanced classification.',
+		].join('\n'));
+		const siteStale = await checkContent(root, { report: false });
+		assert.ok(siteStale.errors.some((error) => error.includes('src/content/docs/path.mdx')
+			&& error.includes('/competitions/example-competition/')), JSON.stringify(siteStale.errors));
+
+		// A deep-link for a competition without a published guide stays allowed.
+		await rm(path.join(siteDocs, 'path.mdx'), { force: true });
+		await writeFile(path.join(docs, 'stale-link.md'), [
+			'# Pending path page',
+			'',
+			'[Future](/competitions/?view=all&q=future-competition): guide pending.',
+		].join('\n'));
+		const pending = await checkContent(root, { report: false });
+		assert.equal(pending.ok, true, pending.errors.join('\n'));
+	} finally {
 		await rm(root, { recursive: true, force: true });
 	}
 });
