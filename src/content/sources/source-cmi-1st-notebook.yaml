@@ -1,0 +1,27 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-1st-notebook
+title: "shimacos/kaggle-smi-submission-final — first-place inference notebook"
+url: "https://www.kaggle.com/code/shimacos/kaggle-smi-submission-final"
+kind: code
+authors:
+  - "shimacos (team member, per the leaderboard API team membership)"
+published_at: "2023-12-19"
+accessed_at: "2026-12-07"
+revision: "redirects to /code/shimacos/cmi-1st-place-solution-submit?scriptVersionId=155682600 as rendered on 2026-12-07"
+locator_notes: >-
+  Rendered via the r.jina.ai proxy on 2026-12-07 (HTTP 200, 1,521 bytes —
+  notebook metadata render; code cells not rendered). Metadata used: title
+  "[CMI] 1st Place Solution (submit)"; published 2023-12-19T16:10:46Z; runtime
+  6m 25s on GPU P100; license Apache 2.0; inputs: the competition, datasets
+  "CMI-cv-model" and one entry rendered as "[Dataset no longer available]",
+  plus dependency notebooks (ex-library, sakami pip wheels, sakami 148 gru
+  scale factor, sakami 156 gru transformer residual). No best score displayed
+  in the render. Linked from the repository README as the inference step.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0 (per rendered notebook metadata)"
+notes: >-
+  Notebook metadata only; code cells and outputs were not inspected, and the
+  notebook was not executed. One listed input dataset no longer renders as
+  available, a reproducibility dependency recorded in the solution record.

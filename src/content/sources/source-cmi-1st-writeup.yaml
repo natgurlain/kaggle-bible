@@ -1,0 +1,47 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-1st-writeup
+title: "1st place solution — Child Mind Institute Detect Sleep States (shimacos vs. sakami vs. kami)"
+url: "https://www.kaggle.com/c/child-mind-institute-detect-sleep-states/discussion/459715"
+kind: author-writeup
+authors:
+  - "Team shimacos vs. sakami vs. kami (members shimacos, sakami, kami per the leaderboard API; the rendered page carries no author byline — attribution follows the leaderboard team membership, the linked GitHub repository owner sakami0000, and the linked inference notebook owner shimacos)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Rendered via the r.jina.ai proxy on 2026-12-07 (HTTP 200, 14,662 bytes, single
+  attempt; FULL render — matches the audit lead's 14.6 KB note). The discussion
+  URL resolves to the canonical write-up page
+  /competitions/child-mind-institute-detect-sleep-states/writeups/
+  shimacos-vs-sakami-vs-kami-1st-place-solution, which was also fetched the same
+  day (14,563 bytes, same body). Sections used: Single model (final scores CV
+  0.8206, public LB 0.768, private LB 0.829 "equivalent to 9th place"; model
+  structure CNN (down sample) → Residual GRU → CNN (up sample) based on
+  danielphalen's cmss-grunet-train notebook; SEScale input scaling from the SE
+  module, arXiv 1709.01507; Minute connection concatenating minute features in
+  the final layer because ground-truth events show a minute bias); Data
+  Preparation (daily chunks offset by 0.35 days, half of each chunk used per
+  training epoch, overlapping sections averaged at evaluation with 30-minute
+  edge trimming); Target (decaying targets by distance from ground-truth events
+  over tolerance steps 12..360, further decayed each epoch); Periodicity Filter
+  (rule-based device-removal prediction from daily periodicity, citing
+  discussion 456177, used to filter inputs and predictions); Input Features
+  (hour/minute/weekday/periodicity-flag categorical; anglez/45,
+  enmo.log1p().clip_max(1.0)/0.1, 12-step rolling mean/std/max, anglez_diff_abs
+  5-min rolling median); Change logs (baseline CV 0.7510/public 0.728 through
+  nine changes to CV 0.8206/public 0.768); Post Processing (second-level model
+  plus greedy per-point submission optimisation; public 0.768 → 0.790, private
+  0.829 → 0.852; data characteristic that the metric does not differentiate
+  predictions within the same minute; find_peaks height 0.001 distance 8;
+  8-minute chunks around peaks; LightGBM/CatBoost and CNN-RNN/CNN/Transformer
+  second-level models; calibrated predictions); GitHub code link
+  https://github.com/sakami0000/child-mind-institute-detect-sleep-states-1st-place.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary first-hand account of the winning pipeline and the audit lead's
+  designated source. The write-up states the post-processing score jumps
+  explicitly. Attachment images are referenced by URL in the render but were
+  not separately inspected. The write-up's publication date did not render.

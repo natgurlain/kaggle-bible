@@ -1,0 +1,36 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-farid-index
+title: "faridrashidi/kaggle-solutions — curated competitions.yml index entry for child-mind-institute-detect-sleep-states"
+url: "https://github.com/faridrashidi/kaggle-solutions/blob/main/data/competitions.yml"
+kind: discovery-index
+authors:
+  - "Farid Rashidi"
+published_at: null
+accessed_at: "2026-12-07"
+revision: "02be839f921395631a48d9d61dc0879073058c62 (data/competitions.yml last commit, 2026-12-06T00:30:56Z)"
+locator_notes: >-
+  Fetched live on 2026-12-07 via raw.githubusercontent.com
+  (faridrashidi/kaggle-solutions, main branch, data/competitions.yml; 959,290
+  bytes, HTTP 200). The child-mind-institute-detect-sleep-states entry lists
+  23 ranked solution links, all Kaggle discussion URLs: rank 1 discussion/
+  459715, rank 2 459627, rank 3 459599, rank 4 459637, rank 5 459766, rank 6
+  459604, rank 7 459598, rank 8 460617, rank 9 460372, rank 10 459894, rank 11
+  459596, rank 13 459703, rank 14 460274, rank 15 460177, rank 16 460371,
+  rank 26 459671, rank 27 459761, rank 29 460021, rank 33 459632, rank 34
+  459595, rank 39 459885, rank 40 459648, rank 41 461154. The entry metadata
+  (Featured, $50,000, 1,877 teams, Event Detection AP, year 2023) matches the
+  competition API. This index was used only to discover candidate write-up
+  links; the rank-1 link matches the audit lead's discussion/459715, and the
+  top-four links were verified by rendering the discussion pages directly
+  (source-cmi-1st-writeup, source-cmi-2nd-writeup, source-cmi-3rd-writeup,
+  source-cmi-4th-writeup).
+access_status: accessible
+content_reviewed: true
+license: "Repository LICENSE.md exists; per-entry license not stated"
+notes: >-
+  Aggregator discovery lead only: it does not establish ranks, gains, or
+  reproducibility, and it is not used as evidence for any solution claim. The
+  Kaggle writeups index page did not render a listing (source-cmi-writeups-
+  index), so this curated index carried the discovery step. The remaining 19
+  listed write-ups beyond the top four were not inspected and remain leads.

@@ -1,0 +1,33 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-official-rules
+title: "Child Mind Institute - Detect Sleep States — official rules"
+url: "https://www.kaggle.com/competitions/child-mind-institute-detect-sleep-states/rules"
+kind: official-competition
+authors:
+  - "Child Mind Institute (sponsor); Stavros Niarchos Foundation (SNF) Global Center for Child and Adolescent Mental Health"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Rendered via the r.jina.ai proxy on 2026-12-07 (HTTP 200, 31,058 bytes, single
+  attempt; FULL render). Sections used: competition-specific terms (One account
+  per participant; No private sharing outside teams; Team mergers; Team Limits
+  max size 5; Submission Limits 5 entries per day and up to 2 final submissions
+  for judging; Competition Sponsor SNF Global Center at CMI; TOTAL PRIZES
+  $50,000 split $15,000/$10,000/$8,000/$7,000/$5,000/$5,000; WINNER LICENSE
+  TYPE OPEN SOURCE - LGPL 2.1; DATA ACCESS AND USE CC BY-NC-SA 4.0); General
+  Rules section 5 Competition Entry ("Submissions may not use or incorporate
+  information from hand labeling or human prediction of the validation dataset
+  or test data records"); section 7.C External Data (external data must be
+  publicly available and equally accessible to all participants at no cost);
+  section 9 Determining Winners (potential winners determined solely by the
+  private leaderboard ranking; public leaderboard based on the public test set,
+  private leaderboard on the private test set; ties broken by earlier entry).
+access_status: accessible
+content_reviewed: true
+license: "Winner license LGPL 2.1; competition data CC BY-NC-SA 4.0 (as stated on the page)"
+notes: >-
+  Primary official rules page. The rules do not state the private-split share;
+  the approximately 75% figure is on the leaderboard page render
+  (source-cmi-official-leaderboard).

@@ -1,0 +1,29 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-official-leaderboard
+title: "Child Mind Institute - Detect Sleep States — official leaderboard page"
+url: "https://www.kaggle.com/competitions/child-mind-institute-detect-sleep-states/leaderboard"
+kind: official-competition
+authors:
+  - "Child Mind Institute (host)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Rendered via the r.jina.ai proxy on 2026-12-07 (HTTP 200, 1,619 bytes, single
+  attempt; SHELL ONLY — RENDER GAP). The render contains the page chrome, the
+  statement "The private leaderboard is calculated with approximately 75% of
+  the test data", the completion statement "This competition has completed.
+  This leaderboard reflects the final standings", and an empty "Prize Winners"
+  table header (Team Members / Score / Entries / Last Solution); the standings
+  rows themselves did not render. Final standings values were therefore taken
+  from the competitions.LeaderboardService API response registered as
+  source-cmi-leaderboard-api, not from this page render.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Access status is accessible (the page loaded) but the standings rows did not
+  render on 2026-12-07; content_reviewed refers to the rendered chrome and the
+  75% private-split statement. The render gap is recorded as a gap in the
+  competition guide and is not resolved without a fresh inspected render.

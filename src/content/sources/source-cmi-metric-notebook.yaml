@@ -1,0 +1,29 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-metric-notebook
+title: "Event Detection AP — official competition metric notebook"
+url: "https://www.kaggle.com/code/metric/event-detection-ap/notebook"
+kind: documentation
+authors:
+  - "Kaggle Competition Metrics (owner); editors Sohier Dane, Ryan Holbrook"
+published_at: "2023-11-20"
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Rendered via the r.jina.ai proxy on 2026-12-07 (HTTP 200, 1,911 bytes —
+  notebook metadata render; code cells not rendered). Metadata used: title
+  "Event Detection AP"; published 2023-11-20T22:16:48Z; runtime 16s
+  ("16.0 second run - successful"); Python; language tags Competition Metric
+  and Other; license Apache 2.0; 18,115 views; 10 comments; copied from the
+  Kaggle Competition Metrics metric template. This is the metric implementation
+  linked from the official overview's Evaluation section ("You may find Python
+  code for this metric here") and corresponds to kernelId 42595776 in the
+  competition API's evaluationAlgorithm.
+access_status: accessible
+content_reviewed: true
+license: "Apache 2.0 (per rendered notebook metadata)"
+notes: >-
+  Only the rendered metadata was inspected; the metric's code cells were not
+  read, so the metric description in the competition record rests on the
+  official overview's Evaluation prose (which rendered fully on 2026-12-07)
+  and the competition API, not on the metric implementation.
