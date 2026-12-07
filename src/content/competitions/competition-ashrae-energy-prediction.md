@@ -11,7 +11,7 @@
 schema_version: 1
 id: competition-ashrae-energy-prediction
 slug: ashrae-energy-prediction
-status: draft
+status: published
 title: "ASHRAE - Great Energy Predictor III: building-energy meter regression where cleaning, post-processing, and leak-era validation decided the podium"
 summary: >-
   An evidence map of the ASHRAE Great Energy Predictor III competition (2019):
@@ -41,12 +41,12 @@ learning_goals:
   - "Distinguish public-split progress from private-split standing when the public split is corrupted by external data."
   - "Compare cleaning-first versus features-first pipelines on the same validation before adding ensemble complexity."
   - "Understand how post-processing can correct a mean shift introduced by training-data cleaning, and when it backfires."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-ashrae-207 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
 meta_kaggle_id: "9994"
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: ashrae-energy-prediction
 competition_url: "https://www.kaggle.com/competitions/ashrae-energy-prediction"
 end_date: "2019-12-19"
@@ -417,7 +417,7 @@ Because the public split was corrupted by leaked external data (leak-01), public
 
 Compare the documented architecture and validation choices below. Ranks 1-3 are official-final-private; no shared numeric validation results exist.
 
-| Dimension | [First place](#solution-solution-ashrae-1st) Isamu & Matt (official rank 1, 1.231) | [Second place](#solution-solution-ashrae-2nd) cHa0s (official rank 2, 1.232) | [Third place](#solution-solution-ashrae-3rd) eagle4 (official rank 3, 1.234) |
+| Dimension | [First place](#solution-solution-ashrae-1st-title) Isamu & Matt (official rank 1, 1.231) | [Second place](#solution-solution-ashrae-2nd-title) cHa0s (official rank 2, 1.232) | [Third place](#solution-solution-ashrae-3rd-title) eagle4 (official rank 3, 1.234) |
 | --- | --- | --- | --- |
 | Cleaning | Anomaly classes validated across buildings at a site | Manual visual removal for all 1,449 buildings | Simultaneous-zero elimination (same site/period, across meters) |
 | Features | Selected + brute-force sets; ~28 features per the paper | Under 30 in the best single model; no lags | Count/lag features; solar-radiation feature for meter 1 |
