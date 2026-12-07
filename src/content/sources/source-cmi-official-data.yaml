@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-official-data
+title: "Child Mind Institute - Detect Sleep States — official data page"
+url: "https://www.kaggle.com/competitions/child-mind-institute-detect-sleep-states/data"
+kind: official-competition
+authors:
+  - "Child Mind Institute (host)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Rendered via the r.jina.ai proxy on 2026-12-07 (HTTP 200, 4,664 bytes, single
+  attempt; FULL render). Sections used: dataset description (about 500
+  multi-day recordings of wrist-worn accelerometer data annotated with two
+  event types, onset and wakeup; sleep defined as the longest single period of
+  inactivity while the watch is worn); rater instructions (a sleep period is at
+  least 30 minutes, may be interrupted by activity bouts not exceeding 30
+  consecutive minutes, requires the watch to be worn, only the longest night
+  window is recorded, no event pair recorded when no valid window is
+  identifiable, at most one window per night with events allowed to not
+  straddle the day-line, roughly as many nights as 24-hour periods per series);
+  device-removal periods (suspiciously little variation, unannotated, event
+  predictions there are scored false positives); code-competition note (hidden
+  test set, public sample data, full test set about 200 series); Files and
+  Field Descriptions (train_series.parquet with series_id, step, timestamp,
+  anglez and enmo as calculated per the GGIR package; test_series.parquet with
+  the same fields; train_events.csv with series_id, night, event, step,
+  timestamp; sample_submission.csv).
+access_status: accessible
+content_reviewed: true
+license: "CC BY-NC-SA 4.0 (per rules page and competition API)"
+notes: >-
+  Primary official page for data shape, annotation conventions, and the
+  device-removal false-positive rule. Files were not downloaded.
