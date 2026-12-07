@@ -639,6 +639,139 @@ function validateCatalogRows(catalog, errors) {
 	}
 }
 
+// Issue #141(b): the sparse editorial overlay (data/competition-editorial.csv)
+// and the guide records must tell the same story. The 20270 contradiction class
+// (overlay/catalog claiming "published" while the record still awaited review)
+// has to fail here, so every overlay row is compared field-by-field against the
+// guide record it names: editorial_status (and the record lifecycle status that
+// must back it), completeness_level, and reviewed_by. Overlay rows for work-queue
+// states (queued/unstarted/in-progress/blocked) may legitimately precede a guide
+// record; a published overlay row may not.
+const overlayEditorialStatuses = new Set(['unstarted', 'queued', 'in-progress', 'blocked', 'in-review', 'published']);
+const overlayRequiredColumns = ['id', 'completeness_level', 'editorial_status', 'guide_slug', 'reviewed_by'];
+
+function parseCsvTable(text) {
+	const rows = [];
+	let row = [];
+	let field = '';
+	let inQuotes = false;
+	for (let index = 0; index < text.length; index += 1) {
+		const char = text[index];
+		if (inQuotes) {
+			if (char === '"') {
+				if (text[index + 1] === '"') {
+					field += '"';
+					index += 1;
+				} else {
+					inQuotes = false;
+				}
+			} else {
+				field += char;
+			}
+		} else if (char === '"') {
+			inQuotes = true;
+		} else if (char === ',') {
+			row.push(field);
+			field = '';
+		} else if (char === '\n') {
+			row.push(field);
+			rows.push(row);
+			row = [];
+			field = '';
+		} else if (char !== '\r') {
+			field += char;
+		}
+	}
+	if (field !== '' || row.length > 0) {
+		row.push(field);
+		rows.push(row);
+	}
+	return rows;
+}
+
+function overlayValue(value) {
+	return value == null ? '' : String(value).trim();
+}
+
+export function validateOverlayRecordConsistency(errors, overlayText, competitionEntries) {
+	const label = 'data/competition-editorial.csv';
+	const rows = parseCsvTable(overlayText);
+	if (rows.length === 0) {
+		errors.push(`${label}: overlay must have a header row`);
+		return;
+	}
+	const [header, ...dataRows] = rows;
+	const columns = header.map((column) => column.trim());
+	const missingColumns = overlayRequiredColumns.filter((column) => !columns.includes(column));
+	if (missingColumns.length) {
+		errors.push(`${label}: overlay is missing required columns ${missingColumns.map((column) => `"${column}"`).join(', ')}`);
+		return;
+	}
+
+	const seenIds = new Set();
+	for (const [index, values] of dataRows.entries()) {
+		if (values.every((value) => overlayValue(value) === '')) continue;
+		const row = Object.fromEntries(columns.map((column, columnIndex) => [column, values[columnIndex] ?? '']));
+		const id = overlayValue(row.id);
+		const rowLabel = `${label}: row ${index + 2}${id ? ` (competition "${id}")` : ''}`;
+		if (!id) {
+			errors.push(`${rowLabel} is missing an "id"`);
+			continue;
+		}
+		if (seenIds.has(id)) {
+			errors.push(`${rowLabel} duplicates competition id "${id}" listed earlier in the overlay`);
+			continue;
+		}
+		seenIds.add(id);
+
+		const editorialStatus = overlayValue(row.editorial_status);
+		if (!overlayEditorialStatuses.has(editorialStatus)) {
+			errors.push(`${rowLabel} has an invalid "editorial_status" "${row.editorial_status}"`);
+			continue;
+		}
+
+		const guideSlug = overlayValue(row.guide_slug);
+		const guide = competitionEntries.find((entry) => overlayValue(entry.data?.meta_kaggle_id) === id)
+			?? (guideSlug
+				? competitionEntries.find((entry) => overlayValue(entry.data?.slug) === guideSlug)
+				: undefined);
+		if (!guide) {
+			if (editorialStatus === 'published') {
+				errors.push(`${rowLabel} is published but no guide record exists for it`);
+			}
+			continue;
+		}
+
+		const data = guide.data ?? {};
+		const recordEditorialStatus = overlayValue(data.editorial_status);
+		const recordStatus = overlayValue(data.status);
+		const recordLevel = overlayValue(data.kaggle_bible_completeness_level);
+		const recordReviewer = overlayValue(data.reviewed_by);
+		const overlayLevel = overlayValue(row.completeness_level);
+		const overlayReviewer = overlayValue(row.reviewed_by);
+		const guideLabel = `guide record "${data.id ?? guide.file}"`;
+
+		if (recordEditorialStatus !== editorialStatus) {
+			errors.push(`${rowLabel} editorial_status "${editorialStatus}" disagrees with ${guideLabel} editorial_status "${recordEditorialStatus || 'unset'}"`);
+		}
+		// Lifecycle status must back the overlay state: published only under a
+		// published overlay, in-review under in-review, work-queue states only
+		// under draft records.
+		const allowedRecordStatus = editorialStatus === 'published'
+			? ['published']
+			: editorialStatus === 'in-review' ? ['draft', 'in-review'] : ['draft'];
+		if (!allowedRecordStatus.includes(recordStatus)) {
+			errors.push(`${rowLabel} editorial_status "${editorialStatus}" disagrees with ${guideLabel} status "${recordStatus || 'unset'}" (expected "${allowedRecordStatus.join('" or "')}")`);
+		}
+		if (recordLevel !== overlayLevel) {
+			errors.push(`${rowLabel} completeness_level "${overlayLevel || 'unset'}" disagrees with ${guideLabel} kaggle_bible_completeness_level "${recordLevel || 'unset'}"`);
+		}
+		if (recordReviewer !== overlayReviewer) {
+			errors.push(`${rowLabel} reviewed_by "${overlayReviewer || 'unset'}" disagrees with ${guideLabel} reviewed_by "${recordReviewer || 'unset'}"`);
+		}
+	}
+}
+
 export async function validateBuildOutput(root, entries, collections, allEntries, errors) {
 	const dist = path.join(root, 'dist');
 	try {
@@ -719,6 +852,19 @@ export async function validateBuildOutput(root, entries, collections, allEntries
 		}
 	}
 
+	// Issue #141(a): mirror of the catalog->guide loop above. Catalog sync is
+	// manual, so a missing or mismatched row silently hides a published guide.
+	// Every guide passing filterPublicGuides must have a catalog row satisfying
+	// catalogGuideMatchesRecord, or the built-content gate fails naming the
+	// guide's slug and record identity.
+	for (const guide of entries.competitions) {
+		if (!publicGuideIds.has(guide.data.id)) continue;
+		const matchingRow = catalog.find((row) => catalogGuideMatchesRecord(row, guide.data));
+		if (!matchingRow) {
+			errors.push(`dist/data/competition-catalog.json: published guide "${guide.data.slug}" (${guide.data.id}, Meta Kaggle id ${guide.data.meta_kaggle_id ?? 'unknown'}) has no catalog row matching its Meta Kaggle identity`);
+		}
+	}
+
 	for (const entry of entries.competitions) {
 		if (publicGuideIds.has(entry.data.id)) continue;
 		for (const slug of [entry.data.slug, entry.data.kaggle_slug].filter(Boolean)) {
@@ -790,6 +936,22 @@ export async function checkContent(root = defaultRoot, { report = true } = {}) {
 	validateGuideClaimReferences(errors, entries, collections);
 	await validateClaimMarkers(errors, entries);
 	validatePublicationStates(errors, entries, collections, allById);
+
+	// Issue #141(b): overlay/record consistency runs on every check-content pass
+	// (the overlay is tracked repo data, not build output). A missing overlay
+	// file means no rows to check; a present one is compared against the guide
+	// records field by field.
+	let overlayText = null;
+	try {
+		overlayText = await readFile(path.join(root, 'data', 'competition-editorial.csv'), 'utf8');
+	} catch (error) {
+		if (error.code !== 'ENOENT') throw error;
+	}
+	if (overlayText !== null) {
+		validateOverlayRecordConsistency(errors, overlayText, entries.competitions);
+	}
+
+
 	await validateDocDeepLinks(errors, root);
 	if (process.env.CHECK_BUILT_CONTENT === '1') {
 		await validateBuildOutput(root, entries, collections, allById.values(), errors);
