@@ -14,7 +14,7 @@ locator_notes: >-
   (direct requests). LINK STATE: the second-place write-up's code link
   https://github.com/liaopeiyuan/TransferDet returned HTTP 404 (repo not found
   under that owner; the author's account now lists only "artbench"), so the
-  registered code source is the same-named repository pgsrv/TransferDet, whose
+  registered replacement repository is the same-named pgsrv/TransferDet, whose
   description self-identifies as "This is the repository containing team
   OverFeat's submission to CVPPP 2020's Wheat Detection Challenge (3/2245)" and
   whose README links the same discussion/175961 Solution Journal rendered in
