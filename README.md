@@ -85,7 +85,7 @@ The public website is static by design: checked-in content and generated catalog
 
 ## Run it locally
 
-Requirements: Node `22.12+` and pnpm `9+`.
+Requirements: Node `22.18+` and pnpm `9+`.
 
 ```bash
 pnpm install
