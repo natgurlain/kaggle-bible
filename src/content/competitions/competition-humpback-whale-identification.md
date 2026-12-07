@@ -234,7 +234,7 @@ claims:
     supports_claim_refs: []
     reproduction_ids: []
     conditions: "Historical 2019 competition; stage scores are author-reported LB pairs, not isolated ablations."
-    limitations: "README training-time table says 300 epochs while pinned configs set 500; the config loss field (cross_entropy) mismatches the ArcFace head implemented in code."
+    limitations: "README training-time table says 300 epochs while pinned configs set 500 (recorded, unresolved; outside the 2026-12-07 triage's structural set). The config loss field (cross_entropy) vs ArcFace head question is resolved (2026-12-07, contradiction triage #155): re-inspection of commit c975332a99bec9c2485fea17c831f52f9a77736f via raw.githubusercontent.com shows Identifier consumes the config's loss name through losses/loss_factory.py get_loss (torch.nn.CrossEntropyLoss) and applies it to the ArcFace head's additive-margin scaled-cosine outputs (tasks/identifier.py ArcNet.forward and Identifier.loss; train.py train_single_epoch lines 107-108), so the config field and the head compose rather than conflict."
   - id: flip-01
     statement: >-
       Both top teams exploited horizontal-flip asymmetry: the first place
