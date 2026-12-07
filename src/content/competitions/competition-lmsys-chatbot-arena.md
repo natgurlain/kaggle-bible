@@ -242,13 +242,13 @@ claims:
 
 # LMSYS Chatbot Arena Human Preference Predictions
 
-This Level 2 evidence map covers a 2024 LLM-era Kaggle competition: predict which of two chatbot responses a human preferred. It compares the first- and second-place solutions from their own write-ups and pinned code. It is not a reproduction, and it does not claim either system fits a small budget. [claim:task-01]
+This Level 3 full guide covers a 2024 LLM-era Kaggle competition: predict which of two chatbot responses a human preferred. It compares the first- and second-place solutions from their own write-ups and pinned code. It is not a reproduction, and it does not claim either system fits a small budget. [claim:task-01]
 
 ## At a glance
 
 Each row holds a prompt, two LLM responses and a three-way label: A wins, B wins, or tie. Kaggle scored log loss, where lower is better. [claim:task-01] [claim:metric-01] Both winning teams fine-tuned open LLMs as classifiers and added external preference data. They differ in how they spent compute: the winner distilled 70B-class teachers into a 9B student, while second place fully fine-tuned 8B–27B models and pseudo-labelled about 240k extra conversations. [claim:approach-01]
 
-**Coverage:** Level 2 / Evidence map. Registered sources: the official overview, data page, rules, final leaderboard and the host's leak post; the first- and second-place write-ups; and each team's pinned training repository. Both ranks match official final-leaderboard rows, which link to the write-ups and list the authors as team members. Neither pipeline was run.
+**Coverage:** Level 3 / Full guide. Registered sources: the official overview, data page, rules, final leaderboard and the host's leak post; the first- and second-place write-ups; and each team's pinned training repository. Both ranks match official final-leaderboard rows, which link to the write-ups and list the authors as team members. Neither pipeline was run.
 
 ## Problem, data, and evaluation
 
