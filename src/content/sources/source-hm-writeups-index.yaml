@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hm-writeups-index
+title: "H&M Personalized Fashion Recommendations — /writeups index route (render gap: no solution list returned)"
+url: "https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/writeups"
+kind: official-competition
+authors:
+  - "Kaggle / H&M Group (competition host page)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  ~1.5 KB rendered). The fetch returned only the page shell — cookie-banner
+  text, the H&M Group / "Featured Prediction Competition" header line, the
+  competition title and header image, the tab navigation (Overview/Data/Code/
+  Models/Discussion/Leaderboard/Rules) — followed by a "We can't find that
+  page." body. No solution/write-up list rendered. This matches the briefing
+  pattern that Kaggle /writeups index pages render only a cookie-banner shell;
+  solution-link discovery for this competition was therefore taken from the
+  curated index source-hm-discovery-farid and the individual write-up/discussion
+  pages were verified directly.
+access_status: accessible
+content_reviewed: false
+license: null
+notes: >-
+  Registered as a render-gap record, not as evidence: the relevant content (the
+  write-up index list) was not available for review through this route at
+  inspection time, so content_reviewed is false and no claim relies on it. The
+  gap is recorded in the guide's gaps claim rather than resolved.

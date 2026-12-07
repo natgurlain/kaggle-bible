@@ -446,6 +446,35 @@ export function validatePracticeEvidenceScope(errors, entries, collections) {
 	}
 }
 
+// Issue #185: source-access resilience warning (advisory, never an error).
+// A source whose notes record an access gate — a CAPTCHA/Cloudflare shell,
+// HTTP 403/404/410, or an unreachable/deleted page — without any recorded
+// fallback or mirror leaves readers and future reviews without an alternative
+// path to the evidence. docs/editorial-workflow.md: retain the bibliographic
+// record, label the access problem, and prefer an author-provided replacement
+// or a legitimately accessible archived revision. Negated fallback statements
+// ("no Wayback Machine snapshot was found") do not count as a fallback;
+// author-provided replacements ("the canonical repository is ...") do. The
+// warning prints but never fails the gate: a source whose gate genuinely has
+// no mirror yet is a recorded gap, not a broken build.
+const SOURCE_GATE_PATTERN = /(\b40[34]\b|\b410\b|cloudflare|captcha|recaptcha|hcaptcha|just a moment|bot[- ]?(?:verification|check|gate|block)|render-blocked|access[- ]?blocked|unreachable|deleted or made private)/i;
+const NEGATED_FALLBACK_PATTERN = /(no|without|never)\s+(?:[a-z-]+\s+){0,3}(?:wayback|archive|mirror|snapshot|fallback|proxy|replacement)\b[^.;]*\b(?:found|available|exists|created|located)\b/gi;
+const SOURCE_FALLBACK_PATTERN = /(web\.archive\.org|wayback|mirror|archived (?:snapshot|revision|copy)|r\.jina\.ai|rendering proxy|proxy|canonical (?:repository|repo|url|path)|author-provided replacement|replacement (?:repository|repo|url|link))/i;
+
+export function findSourceAccessWarnings(sources) {
+	const warnings = [];
+	for (const entry of sources) {
+		const text = [entry.data.access_note, entry.data.notes, entry.data.locator_notes]
+			.filter((value) => typeof value === 'string' && value.trim())
+			.join('\n');
+		if (!SOURCE_GATE_PATTERN.test(text)) continue;
+		const withoutNegations = text.replace(NEGATED_FALLBACK_PATTERN, ' ');
+		if (SOURCE_FALLBACK_PATTERN.test(withoutNegations)) continue;
+		warnings.push(`${entry.file} (${entry.data.id}): access notes record a gate (bot block/CAPTCHA/HTTP 40x/dead) without a fallback or mirror; register a Wayback mirror, a rendering-proxy path, or an author-provided replacement, or resolve the gate`);
+	}
+	return warnings;
+}
+
 function normalizeLeakText(value) {
 	return String(value ?? '')
 		.replace(/\[claim:[^\]]+\]/gi, ' ')
@@ -623,8 +652,12 @@ async function validateDocDeepLinks(errors, root) {
 	}
 }
 
+function htmlAnchorIds(html) {
+	return new Set([...String(html ?? '').matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
+}
+
 export function findDeadAnchors(html) {
-	const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
+	const ids = htmlAnchorIds(html);
 	const dead = [];
 	for (const match of html.matchAll(/href="#([^"]+)"/g)) {
 		// A bare href="#" is a top-of-page link, not an anchor target, so the
@@ -690,12 +723,64 @@ export function resolveInternalLink(root, pageFile, href) {
 		: path.resolve(path.dirname(pageFile), decoded);
 }
 
-async function internalLinkResolves(resolved) {
+// Resolve one internal href target to the built file that serves it, or null
+// when no built route exists. Targets with an extension must exist as files;
+// extensionless route targets serve their index.html or an extensionless
+// .html sibling.
+async function resolveBuiltPageFile(resolved) {
 	const hasExtension = /\.[A-Za-z0-9]+$/.test(path.basename(resolved));
-	if (hasExtension) return isFile(resolved);
-	if (await isFile(resolved)) return true;
-	if (await isFile(path.join(resolved, 'index.html'))) return true;
-	return isFile(`${resolved}.html`);
+	if (hasExtension) return (await isFile(resolved)) ? resolved : null;
+	if (await isFile(resolved)) return resolved;
+	const indexPath = path.join(resolved, 'index.html');
+	if (await isFile(indexPath)) return indexPath;
+	const siblingPage = `${resolved}.html`;
+	return (await isFile(siblingPage)) ? siblingPage : null;
+}
+
+async function internalLinkResolves(resolved) {
+	return (await resolveBuiltPageFile(resolved)) !== null;
+}
+
+// Issue #179(d): anchor-aware cross-route link gate. An internal href that
+// carries a fragment (/path/#lesson-titanic shape) must resolve not only to an
+// existing built route but to an id actually present on the target page, so
+// the start.md lesson deep-links fail when a path section is renamed or
+// removed. Returns { href, fragment, target } for every fragment naming a
+// missing id. Dead base routes stay owned by findDeadInternalLinks and
+// same-page "#..." hrefs stay owned by findDeadAnchors, so no link is ever
+// reported twice.
+export async function findDeadFragmentLinks(root, pageFile, html) {
+	const dist = path.join(root, 'dist');
+	const dead = [];
+	for (const href of findInternalLinkHrefs(html)) {
+		const separator = href.indexOf('#');
+		if (separator < 0) continue;
+		const fragment = href.slice(separator + 1);
+		if (!fragment) continue;
+		const resolved = resolveInternalLink(root, pageFile, href);
+		if (!resolved) continue;
+		const insideSite = resolved === dist || resolved.startsWith(dist + path.sep);
+		if (!insideSite) continue;
+		const targetFile = await resolveBuiltPageFile(resolved);
+		if (!targetFile || !/\.html$/i.test(targetFile)) continue;
+		let targetHtml;
+		try {
+			targetHtml = await readFile(targetFile, 'utf8');
+		} catch {
+			continue;
+		}
+		const ids = htmlAnchorIds(targetHtml);
+		const candidates = [fragment];
+		try {
+			const decoded = decodeURIComponent(fragment);
+			if (decoded !== fragment) candidates.push(decoded);
+		} catch {
+			// Keep the raw fragment when percent-decoding fails.
+		}
+		if (candidates.some((candidate) => ids.has(candidate))) continue;
+		dead.push({ href, fragment, target: path.relative(root, targetFile).split(path.sep).join('/') });
+	}
+	return dead;
 }
 
 // Dead internal links of one built page: { href, expected } for every internal
@@ -719,6 +804,47 @@ export async function findDeadInternalLinks(root, pageFile, html) {
 		dead.push({ href, expected: routeStyle ? `${relative}/index.html` : relative });
 	}
 	return dead;
+}
+
+// Issue #179(a): receipt grammar gate. A non-empty reviewed_by receipt must
+// be either the current grammar — review-<name> subagent <route>
+// (policy-named <model> unavailable) — or one of the allow-listed historical
+// routes enumerated from the receipts actually preserved in the tracked
+// overlay, inventory, catalog and record files on 2026-12-07:
+// "Claude Sonnet high-effort" and "GPT-6 Luna Max". The docs keep historical
+// deviation strings as history (docs/content-model.md), so the allow-list is
+// frozen: new reviews must use the current grammar, and extending the
+// allow-list is a deliberate, reviewed change. An empty receipt means
+// "not reviewed yet" and stays a publication-policy concern, not a grammar
+// failure.
+const CURRENT_RECEIPT_GRAMMAR = /^review-[a-z0-9]+(?:-[a-z0-9]+)* subagent [A-Za-z0-9][A-Za-z0-9._-]* \(policy-named [A-Za-z][A-Za-z0-9 ._/-]* unavailable\)$/;
+// Post-#164 receipts: the policy itself names qwen4-35b-a3b, so a review on
+// that route carries NO deviation parenthetical; that bare form is well-formed.
+const POST_POLICY_RECEIPT_GRAMMAR = /^review-[a-z0-9]+(?:-[a-z0-9]+)* subagent qwen4-35b-a3b$/;
+const HISTORICAL_RECEIPT_ROUTES = new Set(['Claude Sonnet high-effort', 'GPT-6 Luna Max']);
+
+export function reviewReceiptIsWellFormed(value) {
+	const receipt = typeof value === 'string' ? value.trim() : '';
+	if (!receipt) return true;
+	return CURRENT_RECEIPT_GRAMMAR.test(receipt) || POST_POLICY_RECEIPT_GRAMMAR.test(receipt) || HISTORICAL_RECEIPT_ROUTES.has(receipt);
+}
+
+function reviewedByReceiptError(label, value) {
+	return `${label}: reviewed_by "${value}" is not a valid review receipt; expected the current grammar "review-<name> subagent <route> (policy-named <model> unavailable)", the post-policy bare form "review-<name> subagent qwen4-35b-a3b", or an allow-listed historical route (${[...HISTORICAL_RECEIPT_ROUTES].join(', ')})`;
+}
+
+// Issue #179(a): every content record carrying a non-empty reviewed_by must
+// match the receipt grammar; the record file and ID name the failure.
+export function validateReviewReceipts(errors, entries) {
+	for (const collection of Object.values(entries)) {
+		for (const entry of collection) {
+			const value = entry.data?.reviewed_by;
+			if (typeof value !== 'string' || !value.trim()) continue;
+			if (!reviewReceiptIsWellFormed(value)) {
+				errors.push(reviewedByReceiptError(`${entry.file} (${entry.data?.id ?? 'unknown'})`, value));
+			}
+		}
+	}
 }
 
 function validateCatalogRows(catalog, errors) {
@@ -775,6 +901,7 @@ function validateCatalogRows(catalog, errors) {
 		}
 		if (typeof row.editorial_status === 'string' && !editorialStatuses.has(row.editorial_status)) errors.push(`${label} has an invalid "editorial_status"`);
 		if (typeof row.reviewed_by !== 'undefined' && typeof row.reviewed_by !== 'string') errors.push(`${label} has an invalid "reviewed_by"`);
+		if (typeof row.reviewed_by === 'string' && row.reviewed_by.trim() && !reviewReceiptIsWellFormed(row.reviewed_by)) errors.push(reviewedByReceiptError(label, row.reviewed_by));
 		if (typeof row.reviewed_at !== 'undefined' && typeof row.reviewed_at !== 'string') errors.push(`${label} has an invalid "reviewed_at"`);
 		if (typeof row.reviewed_at === 'string' && row.reviewed_at !== '' && !validReviewDate(row.reviewed_at)) errors.push(`${label} has an invalid "reviewed_at" date`);
 		if (row.editorial_status === 'published' && ['2', '3'].includes(row.completeness_level)) {
@@ -797,11 +924,36 @@ function validateCatalogRows(catalog, errors) {
 const overlayEditorialStatuses = new Set(['unstarted', 'queued', 'in-progress', 'blocked', 'in-review', 'published']);
 const overlayRequiredColumns = ['id', 'completeness_level', 'editorial_status', 'guide_slug', 'reviewed_by'];
 
+// Issue #179(b): overlay notes sanity. Notes are one-paragraph editorial
+// context, not a changelog. Surveyed all 20 overlay rows on 2026-12-07: the
+// longest notes field is 960 characters (competition 13836, Cassava) and the
+// next longest is 535; the cap is 1200 characters (~25% headroom over the
+// surveyed maximum) so ordinary edits pass while concatenated or runaway
+// fields fail. Quoting rule: notes carry plain prose; any double-quote
+// character in the parsed value is stray quoting (the 20270 stray-quote
+// class), and an odd number of quote characters on the physical row means
+// unbalanced quoting somewhere in it.
+const OVERLAY_NOTES_MAX_LENGTH = 1200;
+
+// Lenient CSV parser. Returns the parsed rows plus, for each row, the raw
+// source span [start, end) it was parsed from, so callers can inspect the
+// physical line (quote balance) behind a row. Issue #179(b) uses the spans to
+// detect unbalanced overlay quoting.
 function parseCsvTable(text) {
 	const rows = [];
+	const spans = [];
 	let row = [];
 	let field = '';
 	let inQuotes = false;
+	let rowStart = 0;
+	const endRow = (end) => {
+		row.push(field);
+		rows.push(row);
+		spans.push({ start: rowStart, end });
+		row = [];
+		field = '';
+		rowStart = end + 1;
+	};
 	for (let index = 0; index < text.length; index += 1) {
 		const char = text[index];
 		if (inQuotes) {
@@ -821,19 +973,15 @@ function parseCsvTable(text) {
 			row.push(field);
 			field = '';
 		} else if (char === '\n') {
-			row.push(field);
-			rows.push(row);
-			row = [];
-			field = '';
+			endRow(index);
 		} else if (char !== '\r') {
 			field += char;
 		}
 	}
 	if (field !== '' || row.length > 0) {
-		row.push(field);
-		rows.push(row);
+		endRow(text.length);
 	}
-	return rows;
+	return { rows, spans };
 }
 
 function overlayValue(value) {
@@ -842,12 +990,13 @@ function overlayValue(value) {
 
 export function validateOverlayRecordConsistency(errors, overlayText, competitionEntries) {
 	const label = 'data/competition-editorial.csv';
-	const rows = parseCsvTable(overlayText);
+	const { rows, spans } = parseCsvTable(overlayText);
 	if (rows.length === 0) {
 		errors.push(`${label}: overlay must have a header row`);
 		return;
 	}
 	const [header, ...dataRows] = rows;
+	const rowSpans = spans.slice(1);
 	const columns = header.map((column) => column.trim());
 	const missingColumns = overlayRequiredColumns.filter((column) => !columns.includes(column));
 	if (missingColumns.length) {
@@ -870,6 +1019,26 @@ export function validateOverlayRecordConsistency(errors, overlayText, competitio
 			continue;
 		}
 		seenIds.add(id);
+
+		// Issue #179(b): overlay notes quoting and length sanity, named by row.
+		const notes = overlayValue(row.notes);
+		if (notes.includes('"')) {
+			errors.push(`${rowLabel} notes field carries malformed quoting: a stray double-quote character in "${notes}"; keep notes as plain prose (single quotes or a rewrite)`);
+		}
+		const rawRow = overlayText.slice(rowSpans[index].start, rowSpans[index].end);
+		if ((rawRow.match(/"/g) ?? []).length % 2 === 1) {
+			errors.push(`${rowLabel} has unbalanced CSV quoting (an odd number of double-quote characters on the row); check the notes field for stray or unclosed quotes`);
+		}
+		if (notes.length > OVERLAY_NOTES_MAX_LENGTH) {
+			errors.push(`${rowLabel} notes field is ${notes.length} characters, exceeding the ${OVERLAY_NOTES_MAX_LENGTH}-character overlay notes cap (the surveyed maximum across all 20 rows was 960); keep notes to one short paragraph`);
+		}
+
+		// Issue #179(a): overlay receipts follow the same grammar gate as
+		// records and catalog rows; an empty reviewer stays valid here.
+		const overlayReviewer = overlayValue(row.reviewed_by);
+		if (overlayReviewer && !reviewReceiptIsWellFormed(overlayReviewer)) {
+			errors.push(reviewedByReceiptError(rowLabel, overlayReviewer));
+		}
 
 		const editorialStatus = overlayValue(row.editorial_status);
 		if (!overlayEditorialStatuses.has(editorialStatus)) {
@@ -895,7 +1064,6 @@ export function validateOverlayRecordConsistency(errors, overlayText, competitio
 		const recordLevel = overlayValue(data.kaggle_bible_completeness_level);
 		const recordReviewer = overlayValue(data.reviewed_by);
 		const overlayLevel = overlayValue(row.completeness_level);
-		const overlayReviewer = overlayValue(row.reviewed_by);
 		const guideLabel = `guide record "${data.id ?? guide.file}"`;
 
 		if (recordEditorialStatus !== editorialStatus) {
@@ -980,14 +1148,21 @@ export async function validateBuildOutput(root, entries, collections, allEntries
 	// relative links like the llm-detect ../solutions/... shape (PR #167) fail
 	// the acceptance gate instead of shipping. Same-page fragments stay owned
 	// by the dead-anchor gate above and are never reported twice.
+	// Anchor-aware extension (issue #179): a cross-route href carrying a
+	// fragment must additionally resolve to an id present on the target built
+	// page, so /path/#lesson-titanic-style deep-links fail when the target
+	// section is renamed or removed.
 	for (const { file, content } of outputContents) {
 		if (!/\.html$/i.test(file)) continue;
+		const route = path.relative(root, file).split(path.sep).join('/');
 		for (const { href, expected } of await findDeadInternalLinks(root, file, content)) {
-			const route = path.relative(root, file).split(path.sep).join('/');
 			const detail = expected
 				? `does not resolve to a built route; expected ${expected}`
 				: 'resolves outside the built site';
 			errors.push(`${route}: dead internal link "${href}" ${detail}`);
+		}
+		for (const { href, fragment, target } of await findDeadFragmentLinks(root, file, content)) {
+			errors.push(`${route}: internal link "${href}" points at fragment "#${fragment}" that is not an id on the target page ${target}`);
 		}
 	}
 
@@ -1094,6 +1269,7 @@ export function snapshotFreshnessWarning(snapshotDate, { maxAgeDays = DEFAULT_SN
 
 export async function checkContent(root = defaultRoot, { report = true } = {}) {
 	const errors = [];
+	const warnings = [];
 	const entries = Object.fromEntries(definitions.map(([name]) => [name, []]));
 	for (const [collection, directory, extension] of definitions) {
 		const files = (await walk(path.join(root, directory))).filter((file) => file.endsWith(extension)).sort();
@@ -1135,6 +1311,10 @@ export async function checkContent(root = defaultRoot, { report = true } = {}) {
 	await validateClaimMarkers(errors, entries);
 	validatePublicationStates(errors, entries, collections, allById);
 	validatePracticeEvidenceScope(errors, entries, collections);
+	// Issue #185: advisory warnings for gated sources without fallbacks; they
+	// never add to errors and never fail the gate.
+	warnings.push(...findSourceAccessWarnings(entries.sources));
+	validateReviewReceipts(errors, entries);
 
 	// Issue #141(b): overlay/record consistency runs on every check-content pass
 	// (the overlay is tracked repo data, not build output). A missing overlay
@@ -1156,6 +1336,9 @@ export async function checkContent(root = defaultRoot, { report = true } = {}) {
 		await validateBuildOutput(root, entries, collections, allById.values(), errors);
 	}
 
+	if (report) {
+		for (const warning of warnings) process.stderr.write(`warning: ${warning}\n`);
+	}
 	// Issue #187: snapshot freshness is a data-PR signal, so an aged snapshot
 	// prints a warning (never an error) with its current age. A missing manifest
 	// skips the check; other read failures propagate.
@@ -1169,12 +1352,12 @@ export async function checkContent(root = defaultRoot, { report = true } = {}) {
 
 	if (errors.length) {
 		if (report) for (const error of errors) process.stderr.write(`- ${error}\n`);
-		return { ok: false, errors };
+		return { ok: false, errors, warnings };
 	}
 	if (report) {
 		process.stdout.write(`Content checks passed: ${Object.values(entries).reduce((count, records) => count + records.length, 0)} editorial records checked.\n`);
 	}
-	return { ok: true, errors: [] };
+	return { ok: true, errors: [], warnings };
 }
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {

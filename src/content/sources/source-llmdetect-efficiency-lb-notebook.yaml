@@ -28,6 +28,13 @@ locator_notes: >-
   is still client-rendered and absent, and this render did not include the
   comment bodies (count only). The gap stands.
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 40
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 2540 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: "Apache 2.0"
 notes: >-

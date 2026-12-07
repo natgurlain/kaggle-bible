@@ -42,6 +42,13 @@ locator_notes: >-
   improvement 0.001-0.002; new_id is 11% of training, estimated 16% of test,
   so threshold search uses 0.15*True + 0.85*False).
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 54
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 7758 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: >-

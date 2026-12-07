@@ -11,6 +11,13 @@ accessed_at: '2026-10-26'
 revision: null
 locator_notes: Dataset Description; Files (train.csv, test.csv, sample_submission.csv); Metadata License.
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 59
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 2416 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: CC BY-NC 4.0 (competition data, as displayed on the data page)
 notes: Data description text read while signed out. File contents require rule acceptance and were not downloaded or inspected. Re-accessed on 2026-12-05 by plain HTTP, returning HTTP 200 with the title "LMSYS - Chatbot Arena Human Preference Predictions | Kaggle"; Kaggle renders the body client-side, so the page text was not re-verified on that date and the content basis remains the 2026-10-26 inspection.

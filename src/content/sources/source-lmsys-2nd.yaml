@@ -12,6 +12,13 @@ accessed_at: '2026-10-26'
 revision: null
 locator_notes: Solution (Baseline; Full Swap; Steps to Train the Final Model - Stage 1, Stage 2, Stage 3; Faster training; Faster inference); topic-author reply by tascj on the final inference models and token length.
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 27
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 5693 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: Participant-authored Kaggle write-up labelled "Solution Writeup · 2nd place · Aug 14, 2024". It links the training repository registered as source-lmsys-2nd-code and a Kaggle inference notebook that was not inspected. Re-accessed on 2026-12-05 by plain HTTP, returning HTTP 200 with the displayed title "2nd place solution | Kaggle"; the body is client-rendered and was not re-verified on that date, so the content basis remains the 2026-10-26 inspection.

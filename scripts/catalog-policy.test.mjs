@@ -202,7 +202,7 @@ test('the state filter is generated from the snapshot, never hard-coded dead opt
 async function catalogPageHarness(fetchRequest, initialSearch = '') {
  const { default: ts } = await import('typescript');
  const { runInNewContext } = await import('node:vm');
- const { compactCatalog, expandCatalog, paginateCatalog } = await import('../src/content/discovery-index.js');
+ const { bootstrapCovers, compactCatalog, expandCatalog, paginateCatalog } = await import('../src/content/discovery-index.js');
  const { createLatestTask } = await import('../src/content/loading-policy.js');
  const source = await readFile(new URL('../src/pages/competitions/index.astro', import.meta.url), 'utf8');
  const script = source.match(/<script>\s*([\s\S]*?)<\/script>/)[1].replace(/import[\s\S]*?from ['"][^'"]+['"];\s*/g, '');
@@ -222,7 +222,9 @@ async function catalogPageHarness(fetchRequest, initialSearch = '') {
   return card;
  });
  elements['#published-guides'].querySelectorAll = () => cards;
- elements['.catalog-shell'] = {dataset:{catalogAsset:'/data/competition-discovery.json'}};
+ // Issue #184: the built page ships the bootstrap asset, the full asset and
+ // the coverage facets; the harness mirrors that wiring.
+ elements['.catalog-shell'] = {dataset:{catalogAsset:'/data/competition-discovery.json',catalogFullAsset:'/data/competition-discovery-full.json',catalogBootstrapMeta:JSON.stringify({complete_states:['active'],complete_levels:['2']})}};
  const location = new URL(`http://local.test/competitions/${initialSearch}`);
  const entries = [location.href]; let cursor = 0;
  const listeners = {};
@@ -232,16 +234,21 @@ async function catalogPageHarness(fetchRequest, initialSearch = '') {
   replaceState(_state,_title,url) { setUrl(url); entries[cursor] = location.href; },
   go(delta) { cursor += delta; setUrl(entries[cursor]); listeners.popstate(); },
  };
- const timers = new Map(); let timerId = 0; let fetchCount = 0;
+ const timers = new Map(); let timerId = 0; let fetchCount = 0; const fetchedUrls = [];
+ // The bootstrap answer keeps only what the trim keeps (open rows plus guide
+ // rows) and reports schema 2; the full snapshot keeps every row at schema 1.
+ const bootstrapArchive = archive.filter(row=>row.record_state!=='closed' || getCatalogCardPresentation(row).guideHref!==null);
  runInNewContext(ts.transpileModule(script, {compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText, {
   document:{querySelector:selector=>elements[selector], documentElement:{dataset:{}}},
   window:{location,history,addEventListener:(event,callback)=>{listeners[event]=callback;}}, location,
   URLSearchParams, Intl, Date, setTimeout:callback=>{timers.set(++timerId,callback);return timerId;}, clearTimeout:id=>timers.delete(id),
-  fetch:async()=>{fetchCount++; if (fetchRequest) await fetchRequest(fetchCount); return {ok:true,json:async()=>compactCatalog(archive,'2026-10-02')};},
-  createLatestTask, expandCatalog, paginateCatalog, getCatalogCardPresentation, readCatalogFilters, serializeCatalogState, usesArchiveView, filterCatalog, levelFilterRequiresArchiveView, resolveCatalogView, renderGuideCardDetails,
+  fetch:async(url)=>{fetchCount++; fetchedUrls.push(String(url)); if (fetchRequest) await fetchRequest(fetchCount);
+   const payload = String(url).endsWith('-full.json') ? compactCatalog(archive,'2026-10-02') : {...compactCatalog(bootstrapArchive,'2026-10-02'),schema_version:2};
+   return {ok:true,json:async()=>payload};},
+  createLatestTask, bootstrapCovers, expandCatalog, paginateCatalog, getCatalogCardPresentation, readCatalogFilters, serializeCatalogState, usesArchiveView, filterCatalog, levelFilterRequiresArchiveView, resolveCatalogView, renderGuideCardDetails,
  });
  const flush = async()=>{ for(const callback of [...timers.values()]) {timers.clear();callback();} await new Promise(resolve=>setImmediate(resolve)); };
- return {elements,cards,entries,location,history,flush,fetchCount:()=>fetchCount};
+ return {elements,cards,entries,location,history,flush,fetchCount:()=>fetchCount,fetchedUrls};
 }
 
 test('page handlers group typing and restore guide query/filter/results through Back and Forward', async()=>{
@@ -395,4 +402,51 @@ test('a persisted Level 1 URL without the archive view resolves to the archive v
  assert.equal(h.fetchCount(),1);
  assert.equal(e['#summary'].textContent,'Showing 1–100 of 249 archive matches.');
  assert.equal(e['#archive-view'].attrs['aria-current'],'page');
+});
+
+// Issue #184: asset selection for the archive fetch. Covered filters take the
+// slim bootstrap at the canonical path; filters that reach past the trim load
+// the full snapshot, and a bootstrap load tops up lazily when filters deepen.
+test('covered archive filters fetch the slim bootstrap; uncovered filters load the full snapshot',async()=>{
+ const h=await catalogPageHarness(null,'?view=all&state=active');
+ await h.flush();
+ assert.equal(h.fetchCount(),1);
+ assert.deepEqual(h.fetchedUrls,['/data/competition-discovery.json']);
+ assert.equal(h.elements['#summary'].textContent,'Showing 1–100 of 251 archive matches.');
+ // Level 2 is covered too: every guide row survives the bootstrap trim.
+ const g=await catalogPageHarness(null,'?view=all&level=2');
+ await g.flush();
+ assert.equal(g.fetchCount(),1);
+ assert.deepEqual(g.fetchedUrls,['/data/competition-discovery.json']);
+ assert.equal(g.elements['#summary'].textContent,'Showing 1–2 of 2 archive matches.');
+ // Uncovered entries go straight to the full snapshot: no bootstrap round trip.
+ const i=await catalogPageHarness(null,'?view=all');
+ await i.flush();
+ assert.deepEqual(i.fetchedUrls,['/data/competition-discovery-full.json']);
+ const j=await catalogPageHarness(null,'?view=all&state=closed');
+ await j.flush();
+ assert.deepEqual(j.fetchedUrls,['/data/competition-discovery-full.json']);
+ assert.equal(j.elements['#summary'].textContent,'No archive competitions match these filters.');
+ // Query-only and category-only filters are never covered by the facets.
+ const k=await catalogPageHarness(null,'?view=all&q=Titanic');
+ await k.flush();
+ assert.deepEqual(k.fetchedUrls,['/data/competition-discovery-full.json']);
+ assert.equal(k.elements['#summary'].textContent,'Showing 1–100 of 250 archive matches.');
+});
+
+test('deepening filters after a bootstrap load lazily fetches the full snapshot',async()=>{
+ const h=await catalogPageHarness(null,'?view=all&state=active');
+ await h.flush();
+ assert.deepEqual(h.fetchedUrls,['/data/competition-discovery.json']);
+ assert.equal(h.elements['#summary'].textContent,'Showing 1–100 of 251 archive matches.');
+ // closed reaches past the trim: the bootstrap tops up with the full snapshot.
+ h.elements['#state'].value='closed';h.elements['#state'].emit('change');
+ await h.flush();
+ assert.deepEqual(h.fetchedUrls,['/data/competition-discovery.json','/data/competition-discovery-full.json']);
+ assert.equal(h.elements['#summary'].textContent,'No archive competitions match these filters.');
+ // Back to a covered filter: the loaded full snapshot answers it without a refetch.
+ h.elements['#state'].value='active';h.elements['#state'].emit('change');
+ await h.flush();
+ assert.equal(h.fetchCount(),2);
+ assert.equal(h.elements['#summary'].textContent,'Showing 1–100 of 251 archive matches.');
 });

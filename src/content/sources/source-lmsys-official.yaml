@@ -11,6 +11,14 @@ accessed_at: '2026-10-26'
 revision: null
 locator_notes: Description; Evaluation; Submission File; Timeline; Prizes; Code Requirements; header Start/Close dates.
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha,
+  59 chars visible) for non-browser clients. The r.jina.ai rendering-proxy
+  fallback returned a thin render during the sweep, but the post-sweep retry
+  the same day returned the full content (HTTP 200, 6,865 chars of rendered
+  content). Dual path per the #168 convention: access_status remains
+  accessible; the direct-fetch block is an access limitation, not
+  unavailability of the recorded content. Kaggle renders are intermittent.
 content_reviewed: true
 license: null
 notes: Rendered page text read in a browser on 2026-10-26 (a plain HTTP fetch timed out). The header shows Start May 2, 2024 and Close Aug 12, 2024; the Timeline lists the final submission deadline as August 5, 2024. No data was downloaded and no submission was made. Re-accessed on 2026-12-05 by plain HTTP, returning HTTP 200 with the title "LMSYS - Chatbot Arena Human Preference Predictions | Kaggle"; Kaggle renders the body client-side, so the page text was not re-verified on that date and the content basis remains the 2026-10-26 inspection.
