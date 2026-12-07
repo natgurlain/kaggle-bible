@@ -8,7 +8,12 @@
       "statusCode": 301
     },
     {
-      "source": "/docs/(.*)",
+      "source": "/docs/",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/docs/([^/].*)",
       "destination": "/$1",
       "statusCode": 301
     }
