@@ -8,7 +8,7 @@ summary: A conditional checklist for choosing folds or forecast origins that ref
 reviewed_by: GPT-6 Luna Max
 reviewed_at: '2026-09-24'
 topic: validation
-evidence_scope: single-case
+evidence_scope: recurring
 modalities:
   - tabular
 tasks:
@@ -93,4 +93,4 @@ On data you are authorized to use, evaluate one simple M5 baseline at several ro
 
 ## Sources and review notes
 
-Primary solution reports and the official horizon record are linked above. The claims do not establish a consensus split strategy. Treat this checklist as guidance for designing a validation plan, not evidence that any specific split is correct.
+Primary solution reports and the official horizon record are linked above. Evidence scope is recurring because the prediction-boundary pattern is grounded in two independent competitions: Home Credit's grouped application tables with stratified-CV reports that leave fold designs unstated, and M5's public/private 28-day horizons with dated holdouts whose scores varied over time and lacked a proper validation. The claims still do not establish a consensus split strategy. Treat this checklist as guidance for designing a validation plan, not evidence that any specific split is correct.

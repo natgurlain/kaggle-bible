@@ -8,7 +8,7 @@ summary: A cautious way to scope resource use when competition reports leave fin
 reviewed_by: GPT-6 Luna Max
 reviewed_at: '2026-09-24'
 topic: compute-efficiency
-evidence_scope: single-case
+evidence_scope: recurring
 modalities:
   - tabular
 tasks:
@@ -89,4 +89,4 @@ For the M5 task, use an authorized data copy and one simple 28-day baseline orig
 
 ## Sources and review notes
 
-The linked reports distinguish one failed experiment from final-system evidence and leave important resource fields unknown. This practice does not give hardware or cost recommendations; measure any proposed workflow on the actual intended hardware.
+The linked reports distinguish one failed experiment from final-system evidence and leave important resource fields unknown. Evidence scope is recurring because the missing-resource-profile pattern appears in both cited competitions' records: Home Credit's gap claim leaves hardware and runtime unknown, and M5's gap claim, the overnight 128 GB reconciliation episode, and the qualitative compute description likewise supply no final-system profile. This practice does not give hardware or cost recommendations; measure any proposed workflow on the actual intended hardware.

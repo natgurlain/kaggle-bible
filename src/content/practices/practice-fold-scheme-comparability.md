@@ -4,11 +4,11 @@ id: practice-fold-scheme-comparability
 slug: fold-scheme-comparability
 status: published
 title: "Compare solution scores only within a shared evaluation basis"
-summary: "How to decide which reported scores of two solutions or experiments can be ranked against each other when their fold schemes, aggregations and evaluation windows disagree, worked through the LMSYS Chatbot Arena top-two pair."
+summary: "How to decide which reported scores of two solutions or experiments can be ranked against each other when their fold schemes, aggregations and evaluation windows disagree, worked through the LMSYS Chatbot Arena top-two pair and the LLM Detect AI Generated Text track-and-split comparability record."
 reviewed_by: review-lmsys-practice subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
 reviewed_at: '2026-12-06'
 topic: validation
-evidence_scope: single-case
+evidence_scope: recurring
 modalities:
   - text
 tasks:
@@ -31,6 +31,9 @@ evidence_claim_refs:
   - "solution-lmsys-2nd#results-01"
   - "solution-lmsys-2nd#swap-01"
   - "solution-lmsys-2nd#resources-training-01"
+  - "competition-llm-detect-ai-generated-text#score-comparability-01"
+  - "competition-llm-detect-ai-generated-text#prompt-structure-01"
+  - "competition-llm-detect-ai-generated-text#gaps-01"
 source_ids:
   - source-lmsys-official
   - source-lmsys-data
@@ -40,6 +43,12 @@ source_ids:
   - source-lmsys-1st-code
   - source-lmsys-2nd
   - source-lmsys-2nd-code
+  - source-llmdetect-official-leaderboard
+  - source-llmdetect-2nd-writeup
+  - source-llmdetect-2nd-dataset
+  - source-llmdetect-efficiency-writeup
+  - source-llmdetect-persuade-thread
+  - source-llmdetect-official-data
 claims:
   - id: recommendation-01
     statement: "Recover each solution's or experiment's evaluation recipe before ranking its scores: fold scheme, grouping column, seed count, aggregation, dev-side filtering and evaluation window; rank scores only within one shared recipe and keep scores from other recipes as separately labelled rows."
@@ -50,9 +59,10 @@ claims:
       - "solution-lmsys-2nd#validation-01"
       - "competition-lmsys-chatbot-arena#validation-compare-01"
       - "competition-lmsys-chatbot-arena#gaps-01"
+      - "competition-llm-detect-ai-generated-text#score-comparability-01"
     reproduction_ids: []
     conditions: The sources document their fold assignment in code or write-up and state the metric for each reported score; the comparison is about solutions or experiments the reader may otherwise be tempted to rank.
-    limitations: The LMSYS pair shows two top solutions reporting validation on different fold schemes, but no cited source measures how much the scheme difference changes a model ranking, and prompt-repetition frequency in train.csv was not measured; the recipe audit does not say which scheme is correct for a given prediction boundary.
+    limitations: The LMSYS pair shows two top solutions reporting validation on different fold schemes, and the LLM Detect record shows scores comparable only within a track and split, but no cited source in either competition measures how much a basis difference changes a model ranking; prompt-repetition frequency in train.csv was not measured, and the recipe audit does not say which scheme is correct for a given prediction boundary.
   - id: recommendation-02
     statement: "Record the evaluation window and its timing label next to every score, and treat scores measured on different evaluation data, such as before and after an announced test-set replacement, as incomparable rather than as a trend."
     kind: editorial-inference
@@ -62,9 +72,11 @@ claims:
       - "competition-lmsys-chatbot-arena#score-context-01"
       - "solution-lmsys-1st#cv-lb-01"
       - "solution-lmsys-2nd#results-01"
+      - "competition-llm-detect-ai-generated-text#score-comparability-01"
+      - "competition-llm-detect-ai-generated-text#prompt-structure-01"
     reproduction_ids: []
-    conditions: The competition history states a test-set change, a score's measurement window is ambiguous, or the authors label their windows (for example "old LB").
-    limitations: The inspected sources do not confirm the announced replacement was completed, the first-place public score's timing relative to it is presumed rather than stated, and the cause of the public-to-private gap is unknown to the sources.
+    conditions: The competition history states a test-set change, a score's measurement window is ambiguous, the authors label their windows (for example "old LB"), or public and private evaluation data are split by prompt or track.
+    limitations: The inspected sources do not confirm the announced replacement was completed, the first-place public score's timing relative to it is presumed rather than stated, and the cause of the public-to-private gap is unknown to the sources; for LLM Detect the prompt-split public/private design is documented and public-LB positions mislead, but the full extent of public/private movement is not documented beyond the cited cases.
   - id: recommendation-03
     statement: "Compare resource scope by stage: record training hardware and inference hardware separately, and never read a submission-time inference limit as the solution's compute cost or total budget."
     kind: editorial-inference
@@ -83,18 +95,23 @@ claims:
 
 ## Decision
 
-Decide whether two solution write-ups, or two of your own experiments, can be ranked against each other before you rank them. The proposed recommendation: recover each side's evaluation basis first — fold scheme, grouping, aggregation and evaluation window — and treat scores as comparable only within one shared basis. Two headline LMSYS numbers can differ by protocol rather than by model quality, and a public-versus-private gap can reflect different test data rather than overfitting. [claim:recommendation-01] [claim:recommendation-02]
+Decide whether two solution write-ups, or two of your own experiments, can be ranked against each other before you rank them. The proposed recommendation: recover each side's evaluation basis first — fold scheme, grouping, aggregation and evaluation window — and treat scores as comparable only within one shared basis. Two headline LMSYS numbers can differ by protocol rather than by model quality, and a public-versus-private gap can reflect different test data rather than overfitting. The LLM Detect evidence map applies the same rule across tracks and prompt-split public/private data: scores are comparable only within a track and split, and public-LB positions mislead when the test data behind them differs. [claim:recommendation-01] [claim:recommendation-02]
 
 ## Use when
 
 - You are about to say "solution A beats solution B" from reported validation or leaderboard scores, and the two reports do not describe the same folds, aggregation or evaluation data.
 - The sources use different splitters — for example label-stratified folds versus folds grouped by a repeated prediction unit — or report a single holdout versus a fold average.
 - The competition changed its test data mid-run, or a score's measurement window is unlabeled, so scores may come from different evaluation sets.
+- You are reading scores across tracks or evaluation splits of the same competition — for example LLM Detect's runtime-weighted efficiency track versus its main track, or its prompt-split public versus private data — and a rank or score difference is being read as a model-quality difference.
 - You are about to compare compute budgets and one side's submission-time limit is being read as its training cost. [claim:recommendation-03]
 
 ## Avoid or adapt when
 
-Do not run this audit as an obstacle when all scores already come from one frozen recipe on one evaluation window; a direct comparison is then legitimate. Do not treat a nominal recipe match as a fair comparison when budgets differ qualitatively — the companion record `practice-model-comparison` covers that case, including its pretrained-versus-linear "one epoch" example. Grouped folds can shrink the effective sample when the grouping column is noisy, so a recipe audit may motivate redesign rather than comparison. And this practice does not choose the correct fold scheme for a prediction boundary; that is the job of the companion record `practice-validation-checks`, and comparability is downstream of that design decision. Mark all such redesign motives as hypotheses unless a source measures them.
+- If all scores already come from one frozen recipe on one evaluation window, a direct comparison is legitimate; do not run this audit as an obstacle.
+- In the LMSYS setting — two top solutions of one competition reporting validation on different fold schemes — the audit decides comparability, not correctness: it does not say which scheme is correct for a given prediction boundary; that is the job of the companion record `practice-validation-checks`, and comparability is downstream of that design decision. Grouped folds can shrink the effective sample when the grouping column is noisy, so a recipe audit may motivate redesign rather than comparison.
+- In the LLM Detect setting — scores spanning tracks and prompt-split public/private test data — do not rank across tracks or splits at all: the efficiency track is ranked by a separate minimized runtime-weighted metric, and public-LB positions mislead because the public and private test data are split by prompt; compare only within a track and split, and rely on private values with documented validation protocols. The documented cases are LLMLab's 1st-public-9th-private write-up, the 2nd-place author's tfidf blend being best on public but lower on private, and the efficiency team's public gain with private degradation. [Score comparability](/competitions/llm-detect-ai-generated-text/#evidence-score-comparability-01)
+- Do not treat a nominal recipe match as a fair comparison when budgets differ qualitatively — the companion record `practice-model-comparison` covers that case, including its pretrained-versus-linear "one epoch" example.
+- Mark all such redesign motives as hypotheses unless a source measures them.
 
 ## Procedure
 
@@ -124,6 +141,10 @@ The compute comparison has the same shape mismatch: both teams submitted 8B–9B
 
 The pair also shows the ceiling on what these sources can decide: no source isolates the gain of its headline technique (first-place distillation and adapter averaging, second-place pseudo-labelling and blending), and the one near-isolated comparison — the second team's paired-swap versus random-swap control, 0.003 log loss for gemma-2-9b on one model on presumably its 20% holdout with random swapping as baseline — still inherits the single-holdout aggregation limit and reports no run counts behind its "stable" claim. [Gaps](/competitions/lmsys-chatbot-arena/#evidence-gaps-01) [Paired-swap comparison](/competitions/lmsys-chatbot-arena/#evidence-solution-lmsys-2nd-swap-01) The guide's transfer limits state that the numbers transfer procedurally rather than numerically, including the audit of grouping validation folds by prediction unit. [Transfer limits](/competitions/lmsys-chatbot-arena/#evidence-limits-01)
 
+The LLM Detect AI Generated Text evidence map supplies the second competition. Its score-comparability record states that scores are comparable only within a track and split: the top main-track private scores are very tight (0.987824, 0.983412, 0.974994 — a ~0.013 podium spread), public-LB positions mislead because the public and private test data are split by prompt, and the efficiency track is ranked by a separate minimized runtime-weighted metric so its scores and ranks are not comparable to main-track ranks. Its prompt-structure record is source-reported: the hosts never revealed the test generative models, and the 2nd-place author's presentation states that the private and public test data are split by prompt. [Score comparability](/competitions/llm-detect-ai-generated-text/#evidence-score-comparability-01) [Prompt structure](/competitions/llm-detect-ai-generated-text/#evidence-prompt-structure-01)
+
+The two settings share one boundary rule but diverge in where the evaluation basis splits: LMSYS diverges within one competition's top solutions (fold scheme and a replacement evaluation window), while LLM Detect diverges across tracks and public/private splits of the same competition. No cited source in either competition measures how much a basis difference changes a model ranking. The LLM Detect gaps record additionally notes unreadable efficiency standings and pinned-notebook private scores that differ slightly from the leaderboard. [LLM Detect gaps](/competitions/llm-detect-ai-generated-text/#evidence-gaps-01)
+
 ## Cost and alternatives
 
 The recipe audit itself costs reading time on pinned code and write-ups; no training or leaderboard access is needed, and no runtime measurement is implied. Shared-basis recomputation is the expensive alternative: both teams trained 8B–27B-class models on A100 80GB hardware with unknown total hours, so reproducing either system is out of scope for most readers. A smaller proxy — one small classifier evaluated under both fold schemes — can quantify how much the scheme moves one model's estimate, but it justifies no claim about which team's system is better. The cheapest honest outcome, and the one the guide itself adopts, is to accept "not comparable from these sources" and use each score only inside its own recipe.
@@ -134,4 +155,4 @@ Bounded hypothesis: on data you are authorized to use and that contains repeated
 
 ## Sources and review notes
 
-Evidence is one competition's two primary write-ups, two pinned training repositories, the final leaderboard snapshot and the host leak follow-up post, all registered and reviewed in the [LMSYS evidence map](/competitions/lmsys-chatbot-arena/). No reproduction or measured scheme effect exists in the cited sources; the comparability judgment is editorial inference recorded in the guide, and the paired-swap number is an author report on one holdout. Evidence scope is single-case because all cited claims come from one competition; this is not a consensus across competitions. Reviewer and review date are recorded when the independent exact-head review completes.
+Evidence is the LMSYS Chatbot Arena record — two primary write-ups, two pinned training repositories, the final leaderboard snapshot and the host leak follow-up post — plus the LLM Detect AI Generated Text evidence map's score-comparability, prompt-structure and gaps records, all registered and reviewed in the [LMSYS evidence map](/competitions/lmsys-chatbot-arena/) and the [LLM Detect evidence map](/competitions/llm-detect-ai-generated-text/). No reproduction or measured scheme effect exists in the cited sources; the comparability judgment is editorial inference recorded in both guides, and the paired-swap number is an author report on one holdout. Evidence scope is recurring because the shared-evaluation-basis pattern is documented in two independent competitions: LMSYS's divergent fold schemes and replacement evaluation window, and LLM Detect's track-split leaderboards and prompt-split public/private test data. Reviewer and review date are recorded when the independent exact-head review completes.

@@ -384,6 +384,68 @@ function validatePublicationStates(errors, entries, collections, allById) {
 	}
 }
 
+// Issue #147: reconcile a practice's declared evidence_scope with the
+// competitions its evidence_claim_refs actually span. A claim reference
+// resolves to its owner record; a solution owner resolves further to its
+// competition. Only published competitions count, so a draft or missing
+// owner never inflates the span. content-model.md: recurring requires
+// evidence from at least two independent competitions; a multi-competition
+// single-case practice must instead carry an explicit single_case_rationale
+// naming every spanning competition, so the single-case status is a recorded
+// decision rather than an undeclared label mismatch.
+const SINGLE_CASE_RATIONALE_MIN_LENGTH = 40;
+
+function publishedCompetitionsSpannedBy(evidenceClaimRefs, collections) {
+	const spanned = new Map();
+	for (const claimRef of evidenceClaimRefs ?? []) {
+		if (typeof claimRef !== 'string' || !claimRef.trim()) continue;
+		const separator = claimRef.indexOf('#');
+		const ownerId = separator < 0 ? claimRef.trim() : claimRef.slice(0, separator);
+		const owner = collections.competitions.get(ownerId) ?? collections.solutions.get(ownerId);
+		if (!owner) continue;
+		const competitionId = owner.collection === 'competitions'
+			? owner.data.id
+			: referenceId(owner.data.competition_id);
+		const competition = competitionId ? collections.competitions.get(competitionId) : undefined;
+		if (competition && competition.data.status === 'published' && !spanned.has(competition.data.id)) {
+			spanned.set(competition.data.id, competition);
+		}
+	}
+	return [...spanned.values()];
+}
+
+export function validatePracticeEvidenceScope(errors, entries, collections) {
+	for (const entry of entries.practices) {
+		const { data } = entry;
+		const scope = data.evidence_scope;
+		const spanned = publishedCompetitionsSpannedBy(data.evidence_claim_refs, collections);
+		const names = spanned.map((competition) => competition.data.id);
+		if (scope === 'recurring') {
+			if (spanned.length < 2) {
+				errors.push(`${entry.file} (${data.id}): evidence_scope: recurring requires evidence from at least two independent competitions, but evidence_claim_refs span ${spanned.length === 0 ? 'no published competition' : `only one published competition ("${names[0]}")`}`);
+			}
+			if (data.single_case_rationale !== undefined) {
+				errors.push(`${entry.file} (${data.id}): single_case_rationale is not meaningful for evidence_scope: recurring; remove it or reconcile the scope with the spanned competitions`);
+			}
+			continue;
+		}
+		if (scope !== 'single-case') continue;
+		if (spanned.length < 2) continue;
+		const rationale = data.single_case_rationale;
+		if (typeof rationale !== 'string' || rationale.trim().length < SINGLE_CASE_RATIONALE_MIN_LENGTH) {
+			errors.push(`${entry.file} (${data.id}): evidence_claim_refs span ${spanned.length} published competitions (${names.join(', ')}) but evidence_scope is single-case without a single_case_rationale of at least ${SINGLE_CASE_RATIONALE_MIN_LENGTH} characters; declare evidence_scope: recurring or record why the evidence is not recurring`);
+			continue;
+		}
+		const normalizedRationale = rationale.toLowerCase();
+		for (const competition of spanned) {
+			const slug = typeof competition.data.slug === 'string' ? competition.data.slug.toLowerCase() : '';
+			if (!normalizedRationale.includes(competition.data.id.toLowerCase()) && !(slug && normalizedRationale.includes(slug))) {
+				errors.push(`${entry.file} (${data.id}): single_case_rationale must name every spanning competition; "${competition.data.id}" (slug "${competition.data.slug}") is not named in the rationale`);
+			}
+		}
+	}
+}
+
 function normalizeLeakText(value) {
 	return String(value ?? '')
 		.replace(/\[claim:[^\]]+\]/gi, ' ')
@@ -936,6 +998,7 @@ export async function checkContent(root = defaultRoot, { report = true } = {}) {
 	validateGuideClaimReferences(errors, entries, collections);
 	await validateClaimMarkers(errors, entries);
 	validatePublicationStates(errors, entries, collections, allById);
+	validatePracticeEvidenceScope(errors, entries, collections);
 
 	// Issue #141(b): overlay/record consistency runs on every check-content pass
 	// (the overlay is tracked repo data, not build output). A missing overlay
