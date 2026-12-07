@@ -1,13 +1,25 @@
 ---
 import LearningEvents from './LearningEvents.astro';
 const { skipTarget = 'main-content', showSkip = true } = Astro.props;
+const navLinks = [
+  { href: '/competitions/', label: 'Guides' },
+  { href: '/path/', label: 'Learning path' },
+  { href: '/exercises/', label: 'Learning projects' },
+  { href: '/practices/', label: 'Practices' },
+  { href: '/contribute/', label: 'Contribute' },
+  { href: '/search/', label: 'Search' },
+];
+// Exact-path matching so at most one link per navigation landmark is current.
+const normalizePath = (value: string) => value.replace(/\/{2,}/g, '/').replace(/\/$/, '') || '/';
+const currentPath = normalizePath(Astro.url.pathname);
 ---
 {showSkip && <a class="skip-link" href={`#${skipTarget}`}>Skip to content</a>}
 <header class="site-nav" data-pagefind-ignore>
   <a class="site-brand" href="/">Kaggle Bible</a>
   <nav aria-label="Main">
-    <a href="/competitions/">Guides</a><a href="/path/">Learning path</a>
-    <a href="/practices/">Practices</a><a href="/contribute/">Contribute</a><a href="/search/">Search</a>
+    {navLinks.map(({ href, label }) => (
+      <a href={href} aria-current={normalizePath(href) === currentPath ? 'page' : undefined}>{label}</a>
+    ))}
   </nav>
   <label>Theme <select id="site-theme"><option value="">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 </header>
@@ -38,6 +50,7 @@ const { skipTarget = 'main-content', showSkip = true } = Astro.props;
   .site-nav { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; padding:1rem max(1rem,calc((100% - 1120px)/2)); border-bottom:1px solid #d8d0e2; background:#fff; }
   .site-brand { font-weight:800; text-decoration:none; }
   .site-nav nav { display:flex; flex-wrap:wrap; gap:.9rem; }
+  .site-nav nav a[aria-current="page"] { font-weight:700; text-underline-offset:.2em; }
   .site-nav label { margin-left:auto; font-size:.85rem; }
   .site-nav select { min-height:2rem; width:auto; padding:.3rem; font:inherit; }
   :is(a,button,input,select,summary):focus-visible { outline:3px solid #8b5cf6; outline-offset:3px; }

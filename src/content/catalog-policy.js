@@ -80,6 +80,24 @@ export function serializeCatalogState(filters, archiveView, page = 1) {
  return params.toString();
 }
 
+/**
+ * Level 1 records carry no guide, so every row the guide view filters carries
+ * a Level 2/3 presentation: a Level 1 selection in the guide view can never
+ * match a row. It is only satisfiable in the archive view.
+ */
+export function levelFilterRequiresArchiveView(level, archiveView = false) {
+	return level === '1' && !archiveView;
+}
+
+/**
+ * Resolve the effective view for persisted state. A Level 1 filter outside the
+ * archive view would render an empty guide list, so it resolves to the archive
+ * view where those rows live instead of failing silently.
+ */
+export function resolveCatalogView(filters, archiveView = false) {
+	return archiveView || levelFilterRequiresArchiveView(filters?.level, archiveView);
+}
+
 export function filterCatalog(rows, filters, archiveView = false) {
  const needle = filters.query.trim().toLowerCase();
  return rows.filter(competition => {
