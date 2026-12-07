@@ -1,0 +1,235 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# DRAFT authored by the author-cmi-batch5 subagent on 2026-12-07 from live
+# source inspection; status stays draft per the project convention (see
+# docs/editorial-workflow.md) pending the lead's mechanical post-APPROVE flip.
+schema_version: 1
+id: solution-cmi-2nd
+status: published
+title: "Second-place CMI Detect Sleep States solution — 1D U-NET with LGBM rescoring for the two-events-per-day constraint"
+summary: >-
+  K_mat (solo) won the public leaderboard (0.799, rank 1) and finished private
+  rank 2 with 0.850 using a three-stage pipeline: a 1D CNN U-NET event
+  detector with peak-detection post-processing, an LGBM rescoring stage that
+  encodes the competition's at-most-two-events-per-day limitation and
+  long-term/day-level features, and a third stage that adds step-shifted
+  candidate predictions scored by LGBM; two CNN models each average 10
+  predictions (5 folds x 2 seeds) and are combined averaging + WBF-like before
+  the third stage. The write-up's CV ablation runs 0.826 (stage 1) → 0.832
+  (+stage 2) → 0.842 (+stage 3) → 0.844 (ensemble, final). The author documents
+  one failed adaptation: Chris Deotte's submission-ordering post-processing
+  "couldn't" be made to work for his model.
+reviewed_by: review-cmi-208 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-07'
+competition_id: competition-child-mind-institute-detect-sleep-states
+team: "K_mat"
+authors:
+  - "K_mat (kmat2019)"
+source_ids:
+  - source-cmi-2nd-writeup
+  - source-cmi-2nd-notebook-inference
+  - source-cmi-2nd-notebook-training
+  - source-cmi-leaderboard-api
+rank:
+  value: 2
+  basis: official-final-private
+  source_id: source-cmi-leaderboard-api
+scores:
+  - metric_id: event-detection-ap
+    value: 0.850
+    split: private-lb
+    configuration: "Final selected submission — the two-model ensemble (each averaging 10 = 5-fold x 2-seed predictions) with second- and third-stage LGBM rescoring; matches the private rank-2 leaderboard row and the inference notebook's displayed best score 0.850 (version V6)."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: event-detection-ap
+    value: 0.799
+    split: public-lb
+    configuration: "Public leaderboard rank 1 per the leaderboard API; the write-up does not state a public score, so this value is API-sourced."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: event-detection-ap
+    value: 0.844
+    split: local-cv
+    configuration: "Final two-model ensemble CV, described by the write-up as 'baseline. final submit'."
+    fold_summary: null
+    claim_id: ablation-01
+  - metric_id: event-detection-ap
+    value: 0.842
+    split: local-cv
+    configuration: "First-stage 1D CNN U-NET with peak-detection post-processing plus the second-stage LGBM rescoring plus the third-stage step-shift rescoring, before the model ensemble."
+    fold_summary: null
+    claim_id: ablation-01
+  - metric_id: event-detection-ap
+    value: 0.832
+    split: local-cv
+    configuration: "First stage plus the second-stage LGBM rescoring, before the third stage."
+    fold_summary: null
+    claim_id: ablation-01
+  - metric_id: event-detection-ap
+    value: 0.826
+    split: local-cv
+    configuration: "First stage only — 1D CNN U-NET event detection and sleep/awake classification with peak-detection post-processing."
+    fold_summary: null
+    claim_id: ablation-01
+validation:
+  strategy: null
+  details: >-
+    The write-up does not document the CV fold structure. The ensemble
+    averages 10 predictions per model (5 folds x 2 seeds) across two 1D CNN
+    models, but fold assignment and stratification are not described. The
+    author's comment states nights are split at approximately 2pm for the
+    second-stage model. CV values are reported for the stage ablation, but no
+    leakage-boundary or fold-construction details are documented in the
+    inspected sources.
+  source_ids:
+    - source-cmi-2nd-writeup
+techniques:
+  - convolutional-network
+  - gradient-boosting
+  - stacking
+  - blending
+resources:
+  - id: run-training-sample
+    scope: training
+    hardware_class: single-gpu
+    accelerator_model: NVIDIA P100
+    accelerator_count: 1
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: training-notebook-resource-01
+  - id: run-inference
+    scope: inference
+    hardware_class: single-gpu
+    accelerator_model: NVIDIA P100
+    accelerator_count: 1
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: inference-notebook-resource-01
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    No GitHub repository is linked by the write-up; the code artifacts are two
+    Apache 2.0 Kaggle notebooks inspected as rendered metadata on 2026-12-07:
+    the inference notebook kmat2019/cmi-sleep-2ndplace (displayed best score
+    0.850 V6, scriptVersionId 155070962) and the training sample
+    kmat2019/cmisleep-training-sample-2ndplace-kmat (table of contents:
+    dataset preparation, 1DCNN training, LightGBM second/third-stage
+    training). The training notebook is explicitly a sample: its rendered
+    runtime (2h 11m 54s, GPU P100) does not establish the cost of the full
+    two-model x 10-prediction pipeline. Code cells were not inspected and
+    nothing was executed.
+claims:
+  - id: pipeline-01
+    statement: "The pipeline has three stages plus an ensemble: first stage — preprocessing, feature engineering, event detection and sleep/awake classification by a 1D CNN U-NET with peak-detection post-processing; second stage — LGBM rescoring that replaces hard-to-adjust post-processing and considers the at-most-two-events-per-day limitation; third stage — adding events by shifting the base prediction steps and scoring them with LGBM; ensemble — averaging plus a WBF-like combination of two CNN models, then the third stage."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-2nd-writeup
+        locator: "Overview of my solution; Ensemble"
+        support_summary: "The write-up lists the three stages and the ensemble mechanics (2 CNN models, 10 = 5-fold x 2-seed averaged predictions per model, WBF-like ensemble, then third stage)."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported pipeline structure; the write-up marks the ablation study 'not yet', so stage contributions come from the CV list, not controlled ablations."
+    limitations: "The stage internals are image-based in the write-up and were not rendered as text; the exact 1D U-NET configuration is not documented beyond the comments."
+  - id: stage2-01
+    statement: "The second stage is an LGBM rescoring model motivated by two gaps: the first-stage NN cannot encode the competition limitation that at most two events occur per day (the author's example: a 0.20-confidence third candidate of the day versus a 0.19-confidence first candidate — the latter matters more), and NNs are weak on meta and long-term cyclic features. It predicts a daily accuracy curve over candidates from the first stage; per the author's comments, its target is 0/1 based on Top-N accuracy above 0.5 (0.3 and 0.7 variants were also tried and the final submission averages them), nights are split at approximately 2pm, and the most important feature is the sum of scores over the day."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-2nd-writeup
+        locator: "2nd Stage: Rescoring the confidence considering the limitation of 2 events/day; comments (author answers)"
+        support_summary: "The write-up states the two motivations and the 0.20-vs-0.19 example; the author's comment answers supply the TopN>0.5 target with 0.3/0.7 averaging, the approx. 2pm night split, and the score-sum feature."
+    supports_claim_refs:
+      - competition-child-mind-institute-detect-sleep-states#constraint-01
+      - competition-child-mind-institute-detect-sleep-states#lesson-01
+    reproduction_ids: []
+    conditions: "Second stage applied per model before the ensemble; the author reports +0.006 CV for the 2nd stage versus his former post-processing (which decreased other candidates' scores when the top-1 score was high enough)."
+    limitations: "The +0.006 figure compares against the author's own earlier post-processing, not against a no-rescoring baseline; Top-N parameter choices beyond the averaged 0.3/0.5/0.7 are not fully specified."
+  - id: stage3-01
+    statement: "The third stage adds as many events as possible by shifting base predictions (per the author's comments, offsets of -16, -8, -4, -2, +2, +4, +8, +16 minutes), labelling each added prediction positive if it improved the score, and scoring the generated predictions with LGBM; the author also added low-score 60-minute and 1-day offset predictions to cope with annotation errors."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-2nd-writeup
+        locator: "3rd Stage: Add as many events as possible; comments (author answers)"
+        support_summary: "The write-up describes the stage concept; the author's comment answers give the offset list, the score-improvement labelling, and the low-score 60-minute/1-day offset additions for annotation errors."
+    supports_claim_refs:
+      - competition-child-mind-institute-detect-sleep-states#minute-pattern-01
+    reproduction_ids: []
+    conditions: "Third stage runs after the ensemble; the author states he could not account for the 15-minute label pattern as explicitly as the first-place solution and relied on offsets instead."
+    limitations: "The labelling rule ('improved the score') is evaluated against the author's local metric; no isolation of the offset stage's contribution beyond the CV list."
+  - id: ablation-01
+    statement: "The write-up lists CV scores per stage: 0.826 for the first stage, 0.832 after adding the second stage, 0.842 after adding the third stage, and 0.844 after adding the two-model ensemble ('baseline. final submit'); the section is marked 'Ablation Study: not yet', and the parenthesised deltas in the write-up (e.g. -0.019 for the first stage) have no documented reference."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-2nd-writeup
+        locator: "Ablation Study (CV Scores list)"
+        support_summary: "The write-up lists the four CV values with the 'not yet' marker and the parenthesised deltas."
+    supports_claim_refs:
+      - competition-child-mind-institute-detect-sleep-states#lesson-01
+    reproduction_ids: []
+    conditions: "Sequential CV measurements on the author's own (undocumented) fold split; each value includes the stages added up to that point."
+    limitations: "Not controlled ablations; the deltas' reference point is undocumented; the final CV 0.844 is below the private leaderboard value 0.850 for the same final submission."
+  - id: final-result-01
+    statement: "The leaderboard API places K_mat at public rank 1 with 0.799 and private rank 2 with 0.850 across 1,878 ranked rows; the inference notebook displays best score 0.850 (version V6), matching the private row. The public leader finished second privately — behind the team that was third publicly."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-leaderboard-api
+        locator: "publicLeaderboard rank 1; privateLeaderboard rank 2"
+        support_summary: "The API response shows team 11008610 'K_mat' at public rank 1 with displayScore 0.799 and private rank 2 with 0.850."
+      - source_id: source-cmi-2nd-notebook-inference
+        locator: "Rendered notebook metadata (Best Score)"
+        support_summary: "The rendered notebook page displays 'Best Score 0.850 V6'."
+    supports_claim_refs:
+      - competition-child-mind-institute-detect-sleep-states#leaderboard-01
+    reproduction_ids: []
+    conditions: "Final verified standings (finalLeaderboardHasBeenVerified true in the competition API); scores truncated to 3 decimals."
+    limitations: "The write-up states no public/private scores itself; leaderboard rows do not reproduce the pipeline or attribute scores to stages."
+  - id: training-notebook-resource-01
+    statement: "The training sample notebook rendered a runtime of 2h 11m 54s on a GPU P100 (log: 7913.8-second successful run; published 2023-12-13; Apache 2.0)."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-2nd-notebook-training
+        locator: "Rendered notebook metadata (runtime, hardware, log)"
+        support_summary: "The rendered metadata shows '2h 11m 54s · GPU P100' and the successful 7913.8-second log line."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Kaggle notebook training sample under the competition's notebook-only rules."
+    limitations: "The notebook is a training sample; the runtime does not cover the full two-model x 10-prediction pipeline, and total experimentation cost is undocumented."
+  - id: inference-notebook-resource-01
+    statement: "The inference notebook rendered a runtime of 47m 41s on a GPU P100 (log: 2861.3-second successful run; published 2023-12-15; Apache 2.0; best score 0.850 V6)."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-2nd-notebook-inference
+        locator: "Rendered notebook metadata (runtime, hardware, log, best score)"
+        support_summary: "The rendered metadata shows '47m 41s · GPU P100', the successful 2861.3-second log line, and the best score 0.850 V6."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Kaggle notebook inference under the competition's notebook-only submission rules."
+    limitations: "Runtime is for the rendered notebook version; whether it covers the full two-model pipeline is not established in the inspected sources."
+  - id: failure-01
+    statement: "The author tested Chris Deotte's post-processing (ordering all top-1 predictions before top-2 before top-3 within the nightly candidate list) but 'couldn't make it work for my model'; he kept his own former post-processing, which decreases other candidates' scores when the top-1 score is high enough, and attributes +0.006 CV to the second-stage rescoring relative to it."
+    kind: source-reported
+    evidence:
+      - source_id: source-cmi-2nd-writeup
+        locator: "Comments (author reply to Chris Deotte)"
+        support_summary: "In the comment thread the author states he tested Deotte's post-processing but could not make it work for his model, and reports the +0.006 CV comparison against his former post-processing."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Comment-thread report; the comparison is against the author's own earlier post-processing, not an isolated ablation."
+    limitations: "No measured outcome for the Deotte variant is reported; the reason it failed for this model is not documented."
+unsuccessful_attempts:
+  - description: "Chris Deotte's submission-ordering post-processing (all top-1 predictions before top-2 before top-3 per night) was tested and could not be made to work for the author's model; the author retained his own top-1-dominance post-processing instead."
+    claim_id: failure-01
+    conditions: "Comment-thread report by the author in reply to Chris Deotte (11th place); no measured outcome for the variant is reported."
+transfer_limits:
+  - "The second stage encodes a competition-specific constraint (at most two events per day, per the data page's one-window-per-night convention); the rescoring idea transfers only to tasks with an explicit candidate-count or daily-limit structure."
+  - "The public rank 1 finish did not hold privately (0.799 public → rank 2 at 0.850 private, behind 0.852); public-LB leadership on this competition was not a reliable private predictor."
+  - "No GitHub repository exists; reproducibility rests on two Apache 2.0 notebooks, one explicitly a training sample, with code cells not inspected and nothing executed."
+  - "The CV fold structure is undocumented (5 folds x 2 seeds per model, stratification unknown), so the reported CV ablation values are not comparable to other teams' CV figures."
+  - "Full training compute is undocumented; the rendered 2h 11m runtime covers only the training sample notebook."

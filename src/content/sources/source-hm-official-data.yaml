@@ -1,0 +1,42 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hm-official-data
+title: "H&M Personalized Fashion Recommendations — official data page (live render: dataset description, files, Data Explorer)"
+url: "https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/data"
+kind: official-competition
+authors:
+  - "Kaggle / H&M Group (competition host pages)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  ~2.6 KB rendered). Host line renders "H&M Group · Featured Prediction
+  Competition". Dataset Description: purchase history of customers across
+  time with supporting metadata; predict what articles each customer will
+  purchase in the 7-day period immediately after the training data ends;
+  customers with no purchase during that time are excluded from scoring.
+  Files section lists images/ (subfolders starting with the first three digits
+  of the article_id; not all article_id values have a corresponding image),
+  articles.csv (detailed metadata for each article_id), customers.csv
+  (metadata for each customer_id), sample_submission.csv, and
+  transactions_train.csv (purchases each customer made on each date plus
+  additional information; duplicate rows correspond to multiple purchases of
+  the same item). NOTE: predictions required for all customer_id values in
+  the sample submission; all customers who purchased during the test period
+  are scored regardless of training history. articles.csv renders a 36.13 MB
+  size; the file-viewing gate ("To see this data you need to agree to the
+  competition rules... sign in or register") rendered. Data Explorer reports
+  34.56 GB with a 105k-file folder summary; the Summary line "39 columns" is
+  present but its per-file scope is not rendered. The Metadata/License section
+  rendered its heading without a visible value. Individual file sizes for
+  transactions_train.csv, customers.csv and sample_submission.csv were not
+  rendered. No dataset was downloaded for this guide.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official data-page source for the file inventory, the 7-day prediction
+  window framing, the rules-gated download, and the Data Explorer scale
+  figures. The license value did not render; the competition API instead
+  reports license "Subject to Competition Rules" (see source-hm-official-api).

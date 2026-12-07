@@ -15,6 +15,13 @@ accessed_at: '2026-10-26'
 revision: null
 locator_notes: Opening paragraph; Feature Engineer (Statistical Features, Model Features); Model Ensemble (Blending, Stacking); topic-author (zr) replies on feature selection and NN structure; write-up rank label.
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 21
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 3612 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: Participant report, re-inspected in rendered form on 2026-10-26. On that date the official final leaderboard row 12 linked to this write-up as its solution, so the placement is matched there; CV, public-score, and component descriptions remain author-reported. No code, hardware, or runtime is given.

@@ -12,6 +12,13 @@ accessed_at: '2026-12-04'
 revision: null
 locator_notes: "Header 'Solution Writeup · 2nd place · Nov 30, 2017'; numbered NN recipe; Update section with lightgbm/GitHub links; comment thread by Kele and qianqian describing their parts"
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 68
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 18104 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: "Fetched through the r.jina.ai rendering proxy on 2026-12-04. The leaderboard's rank-2 row links to this writeup. The topic author is the Kaggle user 'xiaozhouwang' (display name 'Little Boat', marked '2nd in this Competition'); qianqian and Kele contribute named comments describing the categorical-count features and the target-encoder/stacking experiments. The author notes the post covers 'just the NN part' and links to the released NN and lightgbm Kaggle kernels and to GitHub repo xiaozhouwang/kaggle-porto-seguro."

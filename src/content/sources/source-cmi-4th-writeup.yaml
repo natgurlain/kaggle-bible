@@ -1,0 +1,46 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cmi-4th-writeup
+title: "4th place solution — Child Mind Institute Detect Sleep States (NikhilMishra's part, with penguin46)"
+url: "https://www.kaggle.com/c/child-mind-institute-detect-sleep-states/discussion/459637"
+kind: author-writeup
+authors:
+  - "NikhilMishra (write-up author, presenting his part of the 4th-place solution; the leaderboard API lists the team members as NikhilMishra and penguin46; the write-up thanks teammate @ryotayoshinobu and links his part at discussion/459597 — whether ryotayoshinobu is penguin46 is not established in the inspected sources)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Rendered via the r.jina.ai proxy on 2026-12-07 (HTTP 200, 7,940 bytes, single
+  attempt; FULL render). The discussion URL resolves to the canonical write-up
+  page /competitions/child-mind-institute-detect-sleep-states/writeups/
+  penguin46-nikhilmishra-4th-place-solution-nikhil-s. Sections used: Solution
+  Summary (GroupKFold validation on series ids; 17280 x n_features sequences,
+  17280 = 12 steps/minute x 60 minutes x 24 hours; 17280 x 2 outputs for onset
+  and wakeup; regression model with cubic loss |y_true - y_pred|^3; remainder
+  padded to 17280; modified UNET averaged over 4 models — 2 LSTMs and 2 GRUs —
+  with normalized Gaussian targets credited to tolgadincer); Features (enmo,
+  anglez, hour, weekday, derived anglez/enmo differences and HDCZA features);
+  final 4-model ensemble results CV 0.828 / public 0.789 / private 0.841;
+  Model Architecture (patching with patch sizes 3/4/5/6 to shorten the
+  sequence; UNET encoder → bottleneck → Transformer → GRU or LSTM → UNET
+  decoder with encoder-layer concatenations to the first layer); Post
+  Processing (simple peak detection while solo; NMS then a WBF-style algorithm
+  giving 0.79–0.793 on the last day but "worse by 0.001 in our private LB";
+  full wbf_nikhil implementation shared); Final Ensemble
+  WBF(penguin predictions * 0.25 + Nikhil predictions * 0.75) with penguin's
+  predictions first scaled by ^0.7; ensemble CV 0.835 / public 0.793 / private
+  0.845; closing note that this was the author's first competition without
+  gradient boosting; GitHub code link
+  https://github.com/nikhilmishradevelop/kaggle-child-mind-institute-detect-sleep-states.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary account of the fourth-place team's NikhilMishra part; the teammate's
+  own part is a separate discussion (459597) that was not inspected, and the
+  teammate's identity versus the API's penguin46 member name is not resolved. The
+  write-up's public 0.793 / private 0.845 ensemble figures match the
+  leaderboard API rows for the team (public rank 2, private rank 4). The
+  WBF-hurts-private remark is the documented unsuccessful attempt used in the
+  competition record; it is not part of a registered solution record. The
+  write-up's publication date did not render.

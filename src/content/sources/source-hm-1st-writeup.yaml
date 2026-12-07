@@ -1,0 +1,52 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hm-1st-writeup
+title: "senkin13 & 30CrMnSiA — 1st place solution write-up (H&M Personalized Fashion Recommendations)"
+url: "https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/writeups/senkin13-30crmnsia-1st-place-solution"
+kind: author-writeup
+authors:
+  - "senkin13"
+  - "30CrMnSiA (Kaggle handle h4211819)"
+published_at: "2022-05-23"
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  ~23.9 KB full render) of discussion/324070, which redirects to
+  writeups/senkin13-30crmnsia-1st-place-solution. The render carries the
+  "Solution Writeup · 1st place · May 23, 2022" label, the body sections
+  Overview, Retrieval (aka candidate generation | recall) with the HitNum@100
+  weekly table, Ranking (Feature Engineering table, Downsampling code snippet,
+  Model), Optimization, Machine, the Authors block (senkin13, 30CrMnSiA/
+  h4211819), the citation block, and the comment thread (221 comments, 432
+  upvotes). Sections used: Overview (candidate generation as the key; various
+  retrieval strategies + feature engineering + GBDT; recent popular items
+  because fashion changes fast and has seasonality; cold-start items never
+  rank to top12 for lack of interaction information; ~50% of users have no
+  transactions in the recent 3 months; 6 weeks train / last week valid; 100
+  retrieved candidates; stable cv-lb correlation; single lightgbm cv 0.0430 /
+  lb 0.0362; rented GCP big-memory and vast.ai GPU servers in the last week);
+  Retrieval (HitNum@100: 2020-09-16 39142, 2020-09-09 38427, 2020-09-02
+  41019); Ranking (feature types Count/Time/Mean-Max-Min/Difference-Ratio/
+  Similarity incl. itemCF, word2vec and ProNE similarities; negative
+  downsampling 1-2M per week, code neg_samples=1000000 seed=42; best single
+  lightgbm cv 0.0441 / lb 0.0367; final 5 lightgbm + 7 catboost ensemble lb
+  0.0371; catboost lb much worse than lightgbm); Optimization (TreeLite 2X
+  faster lightgbm inference, catboost-gpu 30X faster than lightgbm-cpu
+  inference, label encoding + reduce_mem_usage, feature store to dictionary/
+  feather, users split into 28 groups for parallel multi-server inference);
+  Machine (128G RAM / 64 vcore / TITAN RTX desktop "enough to run most of our
+  models to win"; teammate 64G RAM; last week 300G RAM GCP instances). No
+  public code repository is linked; a comment thread asked for code, and the
+  ProNE question was answered with the general github.com/shenweichen/
+  GraphEmbedding library (not the team's code).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary author write-up for the first-place team. The write-up's "lb"
+  figures are live-competition numbers without an explicit split label; they
+  align closely with the team's official public-LB row (0.03716, see
+  source-hm-official-leaderboard-api) but must not be read as private scores.
+  The official final private score 0.03792 comes from the leaderboard API, not
+  this write-up.

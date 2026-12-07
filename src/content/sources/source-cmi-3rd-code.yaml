@@ -1,0 +1,29 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+# ORPHAN: registered to document the failed code-recovery attempt; deliberately
+# not listed in any record's source_ids because no content could be reviewed.
+schema_version: 1
+id: source-cmi-3rd-code
+title: "FNoaGut/child-mind-institute-detect-sleep-states-3rd-place-solution (GitHub repository — unavailable)"
+url: "https://github.com/FNoaGut/child-mind-institute-detect-sleep-states-3rd-place-solution"
+kind: code
+authors:
+  - "FNoaGut (third-place team member Fnoa, per the leaderboard API team membership)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Recovery attempts on 2026-12-07: the GitHub API repository endpoint returned
+  not-found; the FNoaGut user's repository listing (GitHub API) does not include
+  any sleep-states repository (listed repos: Dict-R-Python-, graphnet, M5,
+  Red-neuronal-desde-cero); the Wayback Machine availability API returned no
+  archived snapshot for the repository URL. The repository was linked from the
+  third-place write-up (source-cmi-3rd-writeup) and is therefore unavailable.
+access_status: unavailable
+content_reviewed: false
+license: null
+notes: >-
+  Recorded as a gap: the third-place code artifact cannot be inspected, so no
+  structured solution record was created for that team and no code-provenance
+  claims rest on it. Kept as a registered orphan source so the failed recovery
+  is documented; intentionally absent from competition source_ids so the later
+  publication flip is not blocked by an unavailable linked source.

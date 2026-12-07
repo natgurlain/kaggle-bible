@@ -1,0 +1,64 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hm-2nd-writeup
+title: "wht1996 & Paweł Jankiewicz (hello world) — 2nd place solution write-up (H&M Personalized Fashion Recommendations)"
+url: "https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/writeups/hello-world-2nd-place-solution"
+kind: author-writeup
+authors:
+  - "wht1996 (display name (⊙﹏⊙); topic author)"
+  - "Paweł Jankiewicz (Kaggle handle paweljankiewicz)"
+published_at: null
+accessed_at: "2026-12-07"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-07 through the r.jina.ai rendering proxy (HTTP 200,
+  ~26.9 KB full render) of discussion/324197, which redirects to
+  writeups/hello-world-2nd-place-solution. The render carries the "Solution
+  Writeup · 2nd place" label (no posting date rendered), the body sections
+  wht1996 solution, @paweljankiewicz solution (Candidate strategies, Features,
+  Modeling, What didn't work), How to improve competitions like this, How we
+  cooperated, the Authors block (wht1996/(⊙﹏⊙), Paweł Jankiewicz), the
+  citation block, and the comment thread (50 comments, 80 upvotes). Sections
+  used: wht1996 solution (itemCF recall underperformed direct popularity
+  selection; ~600 most popular products per user with simple history-based
+  strategies; a first lgb model selects 130 candidates per user plus all
+  historically purchased products; a second lgb model with richer feature
+  groups — user basic, product basic incl. FN/Active/club_member_status/
+  fashion_news_frequency/last purchase time/average purchase interval,
+  user-product combination, age-product combination, user-product repurchase,
+  higher-order combinatorial, itemCF; single-model LB 0.0355, +paweljankiewicz
+  candidates 0.0362, ensemble 0.0368); paweljankiewicz solution (diverse
+  recall strategies; popularity counters over customer-attribute combinations
+  incl. postal_code which "boosted my score significantly"; article-attribute
+  combinations intersected with customer history; recency windows 1/3/7/30/90
+  days; MobileNet image similarities; basket and basket-to-basket
+  cooccurrences; random graph walk over the item-user graph; streak features;
+  feature engineering written in Rust with a mini parallel-extraction
+  framework; 1000 candidates per customer "way too many"; plateau beyond
+  0.0340 improved to 0.0348 with wht1996 help; lambdarankmap objective for
+  LGBMRanker slightly better than lambdarank/NDCG; trained on 2-3 months of
+  transactions with the last week to validate; recbole deep learning models
+  "weren't so good"); How to improve (much of the competition was predicting
+  product availability per postal_code, "disguised as a recommendation system
+  competition to some extent"; suggestions to provide article availability
+  state and the list of customers transacting in the submission week); How we
+  cooperated (exchanged solutions and candidates with scores). Comments add:
+  recall stage uses a binary objective and sorting stage lambdarank with
+  multiple window sizes; higher-order feature computed as last purchase time +
+  average purchase interval; ~600 popular selection adds top sellers under the
+  user's historical section ids; postal-code popularity combinations reach
+  10-11% precision; image embeddings gave no significant boost; a list of
+  popular_postal_* / popular_global_dep_* feature scores; and that adopting
+  wht1996's fewer training weeks worsened paweljankiewicz's score. No public
+  code repository is linked.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary author write-up for the second-place team (hello world). The
+  write-up's "Leaderboard" figures are live-competition numbers without an
+  explicit split label; the ensemble figure 0.0368 aligns closely with the
+  team's official public-LB row (0.03683, see
+  source-hm-official-leaderboard-api) but must not be read as a private score.
+  The official final private score 0.03741 comes from the leaderboard API. No
+  posting date rendered, so published_at stays null.

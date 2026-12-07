@@ -11,6 +11,13 @@ accessed_at: '2026-12-04'
 revision: null
 locator_notes: "Section A (Team Limits, Submission Limits); Section B.7.C (Non-Kaggle Data); Section B.9 (Final Results)"
 access_status: accessible
+access_note: >-
+  2026-12-07 access sweep: direct fetch returns HTTP 200 shell (recaptcha, 53
+  chars visible) for non-browser clients, but the r.jina.ai rendering proxy
+  returns the full content (proxy 200, 24565 chars of rendered content). Dual
+  path per the #168 convention: access_status remains accessible; the
+  direct-fetch block is an access limitation, not unavailability of the
+  recorded content.
 content_reviewed: true
 license: null
 notes: "Fetched through the r.jina.ai rendering proxy on 2026-12-04. Specific rules: no team-size limit, maximum 5 submissions per day, up to 2 final submissions for judging, winner license grant. General rules used here: 7.C prohibits non-Kaggle data unless otherwise expressly stated, and 9 states final results are determined solely by private leaderboard ranking. This summary is not legal advice."

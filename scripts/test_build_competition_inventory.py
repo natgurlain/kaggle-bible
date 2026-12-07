@@ -216,9 +216,13 @@ class UnknownOverlayIdsTests(unittest.TestCase):
                 with self.assertRaises(ValueError) as caught:
                     main()
 
-        self.assertIn("unknown competition IDs", str(caught.exception))
-        self.assertIn("99999", str(caught.exception))
-        self.assertFalse((root / "regenerated.csv").exists())
+            self.assertIn("unknown competition IDs", str(caught.exception))
+            self.assertIn("99999", str(caught.exception))
+            # Issue #179(e): this existence assertion must run while the
+            # TemporaryDirectory still exists. Outside the context the
+            # directory is deleted, so exists() was vacuously False and the
+            # assertion proved nothing.
+            self.assertFalse((root / "regenerated.csv").exists())
 
 
 if __name__ == "__main__":
