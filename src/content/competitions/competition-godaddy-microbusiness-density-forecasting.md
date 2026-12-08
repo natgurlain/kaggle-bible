@@ -45,7 +45,8 @@ solution_ids:
   - solution-godaddy-2nd
   - solution-godaddy-3rd
   - solution-godaddy-4th
-practice_ids: []
+practice_ids:
+  - practice-metric-difference-anchoring
 source_ids:
   - source-godaddy-official-overview
   - source-godaddy-official-meta
@@ -529,6 +530,8 @@ The four validation accounts are asymmetric and none publishes numeric results. 
 
 Because no account shares a numeric result, the reports cannot be compared on validation; a later comparison would need identical forecast origins, the same SMAPE implementation, and a documented fold protocol before any CV value could be reused.
 
+The [metric difference anchoring practice](/practices/metric-difference-anchoring/) turns these cautions into a procedure: record what SMAPE rewards before comparing any scores, anchor every difference to reference points computed on the same frozen folds, and keep each anchor inside one split — the one-month public and three-month private horizons documented above make split-crossing anchors meaningless here.
+
 ## Top-solution comparison
 
 Compare the documented architecture and validation choices below; scores come from the official final standings, not from the write-ups.
@@ -596,7 +599,7 @@ Code availability is limited by a render gap: all three linked Kaggle notebooks 
 
 **Differentiation from M5 and ASHRAE.** This project's published [M5 Forecasting – Accuracy guide](/competitions/m5-forecasting-accuracy/) documents a hierarchical retail-sales task scored by the hierarchy-weighted WRMSSE with 28-day rolling horizons and 30,000+ bottom-level series; GoDaddy is the opposite pole — a single-level county panel (3,135 counties × 41 months) with a static three-month-ahead horizon, no hierarchy, and the relative SMAPE metric whose per-county sensitivity makes small counties and data-quality events decisive. This project's published [ASHRAE – Great Energy Predictor III guide](/competitions/ashrae-energy-prediction/) documents building-energy regression scored by RMSLE with the leak-handling and post-processing divergence lesson; GoDaddy shares the RMSLE regression family but differs in panel structure, horizon, and metric sensitivity. The M5 connection that is source-backed here is the third-place author's credited multiplier insight, drawn from M5 practice — a documented cross-competition transfer, not an equivalence. [claim:differentiation-01]
 
-**Canonical practices.** No practice page is linked for this competition yet (practice_ids: []); the validation and probing lessons above are single-competition observations and do not inherit from any published practice.
+**Canonical practices.** The published [metric difference anchoring practice](/practices/metric-difference-anchoring/) is linked to this guide (`practice_ids` includes `practice-metric-difference-anchoring`); its metric-shape reading and split-local anchors apply directly to the SMAPE definition, the dec/dec data dispute, and the one-month public versus three-month private horizons documented above. The practice's noise-anchor procedure remains grounded in its Porto Seguro case (single-case evidence scope), so the validation and probing lessons above remain single-competition observations.
 
 ## Sources, gaps, and corrections
 
