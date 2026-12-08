@@ -53,7 +53,6 @@ source_ids:
   - source-deeppast-official-data
   - source-deeppast-official-rules
   - source-deeppast-official-leaderboard
-  - source-deeppast-official-leaderboard-api
   - source-deeppast-1st-writeup
   - source-deeppast-9th-writeup
   - source-deeppast-9th-code
@@ -220,8 +219,8 @@ claims:
   - id: participation-01
     statement: >-
       The API records 2,674 teams, 3,314 competitors, 10,743 joined users, and 68,346
-      submissions; the ninth-place write-up and the curated discovery index both state 2,673
-      teams. The one-team discrepancy is recorded without reconciliation.
+      submissions; the ninth-place write-up states 2,673 teams. The one-team discrepancy is
+      recorded without reconciliation.
     kind: source-reported
     evidence:
       - source_id: source-deeppast-official-meta
@@ -230,20 +229,21 @@ claims:
       - source_id: source-deeppast-9th-writeup
         locator: "TL;DR header ('9th out of 2,673 teams (solo)')"
         support_summary: The author states 2,673 teams.
-      - source_id: source-deeppast-discovery-index
-        locator: "Entry 693 team field"
-        support_summary: The curated index lists team '2,673'.
     supports_claim_refs: []
     reproduction_ids: []
     conditions: Historical participation counts as displayed on 2026-12-08.
-    limitations: Counts are as displayed at close; the 2,673-vs-2,674 discrepancy is unreconciled.
+    limitations: >-
+      Counts are as displayed at close; the 2,673-vs-2,674 discrepancy is unreconciled. The
+      curated discovery index also lists 2,673 teams — a curation-level lead, not evidence for
+      this claim.
   - id: standings-01
     statement: >-
-      The rendered final standings list ranks 3 through 49 — rank 3 'How I Learned to Stop
-      Worrying' at 41.5091 down to rank 49 'deep pasta' at 37.3550 — with rank 9 'Eleftheria 14'
-      at 40.1770 (gold medal, 102 entries) linking the registered ninth-place write-up. The
-      rank-1 and rank-2 rows are absent from every render (a stable render gap), and the API
-      records finalLeaderboardHasBeenVerified true.
+      The 2026-12-08 rendered final standings carry the middle of the table — rank 3 'How I
+      Learned to Stop Worrying' at 41.5091 down toward rank 49 'deep pasta' at 37.3550 — with
+      rank 9 'Eleftheria 14' at 40.1770 (gold medal, 102 entries) linking the registered
+      ninth-place write-up. The rank-1 and rank-2 rows are absent from every render, and middle
+      rows can drop between renders (a 2026-12-09 re-fetch during review was missing ranks 11
+      and 20); the API records finalLeaderboardHasBeenVerified true.
     kind: source-reported
     evidence:
       - source_id: source-deeppast-official-leaderboard
@@ -255,7 +255,7 @@ claims:
     supports_claim_refs: []
     reproduction_ids: []
     conditions: Leaderboard render as of 2026-12-08 (three fetches, stable).
-    limitations: Rows 1–2 did not render; the rendered score column carries no explicit split label.
+    limitations: Rows 1–2 did not render and renders are not guaranteed complete; the rendered score column carries no explicit split label.
   - id: approach-1st-01
     statement: >-
       Datatech Club (first place, author-reported) discarded train.csv, extracted sentence-level
@@ -447,9 +447,6 @@ claims:
       unverified leads; and no system was reproduced.
     kind: editorial-inference
     evidence:
-      - source_id: source-deeppast-official-leaderboard-api
-        locator: "access_note (HTTP 403 on both attempts)"
-        support_summary: The leaderboard API record documents the permission-denied attempts on 2026-12-08.
       - source_id: source-deeppast-official-overview
         locator: "Render-state note"
         support_summary: The overview record documents that only the dataset-instructions block rendered.
@@ -493,7 +490,7 @@ The two fully inspected reports describe complementary design poles: an LLM-extr
 
 **Decision summary.** The documented top solutions converged on external-corpus extraction and repair as the decisive lever, conditioned model size on data quality, and treated public-leaderboard feedback cautiously because local validation diverged from it. [claim:convergence-01] [claim:lb-private-drift-01] The validation accounts are asymmetric — neither publishes a numeric CV benchmark tied to its final splits, so no shared validation benchmark can be reconstructed from them. [claim:validation-01]
 
-**Coverage:** Level 2 / Evidence map. The official data page, rules, competition API, rendered leaderboard (rows 3–49), both independently authored top-place write-ups, the ninth-place code repository and submission notebook, and the curated discovery index are registered. Rank 9 is matched to the official final leaderboard; rank 1 is author-reported and index-curated because the official rank-1 and rank-2 rows did not render (the leaderboard API is permission-denied). No system has been reproduced. Both write-ups and the official pages were inspected on 2026-12-08 through a rendering proxy; the render-state details are recorded in the source records and below. Gaps stay gaps: the overview's task/Evaluation/Timeline sections, the first-place write-up's code/models section, and the notebook's source cells remain render gaps.
+**Coverage:** Level 2 / Evidence map. The official data page, rules, competition API, rendered leaderboard (rank 9 and middle rows; rank 1–2 rows absent), both independently authored top-place write-ups, the ninth-place code repository and submission notebook, and the curated discovery index are registered. Rank 9 is matched to the official final leaderboard; rank 1 is author-reported and index-curated because the official rank-1 and rank-2 rows did not render (the leaderboard API is permission-denied). No system has been reproduced. Both write-ups and the official pages were inspected on 2026-12-08 through a rendering proxy; the render-state details are recorded in the source records and below. Gaps stay gaps: the overview's task/Evaluation/Timeline sections, the first-place write-up's code/models section, and the notebook's source cells remain render gaps.
 
 ## Problem, data, and evaluation
 
@@ -513,7 +510,7 @@ Datatech Club (first place, author-reported) discarded train.csv and built train
 
 Eleftheria14 (ninth place, solo; officially verified) extracted ~95K sentence-level pairs from publications.csv's ~950 OCR'd PDFs using the Gemini batch API (Gemini Vision for scanned pages — the only OCR method with high diacritic accuracy and zero false positives in the author's 10-method evaluation), repaired them through 30+ iterative cleaning passes gated by automated invariants (frequency-ratio diacritic recovery at ≥20× corpus ratios, Sumerogram/determinative repair, lexicon-based fixes, removal only as a last resort), and assembled ~163K real pairs across ten sources. Four deliberately diverse ByT5-base models were trained in FP32 with bidirectional training — checkpoint soup, two-stage gap fine-tune, joint gap training at higher LR, and an 80/20 real/augmented blend — and outputs were selected by source-grounded MBR over 16 candidates (chrF consensus + lexicon coverage + source-grounded feature scores with dynamic weights), backed by a translation-memory exact-match bypass (~5% of test sources), a 9-step post-processing pipeline, and 3-stage name repair. The author reports 39.2 public / 40.1 private; the official rank-9 row records 40.1770. [claim:approach-9th-01]
 
-The official rendered final standings list ranks 3 through 49 — rank 3 'How I Learned to Stop Worrying' at 41.5091 down to rank 49 'deep pasta' at 37.3550 — with rank 9 'Eleftheria 14' at 40.1770 linking the ninth-place write-up. The rank-1 and rank-2 rows did not render; the ninth-place write-up states second-hand '1st place: 42.90 private,' which does not exactly match the first-place authors' reported 42.8 (recorded without reconciliation). [claim:standings-01]
+The official rendered final standings carry the middle of the table — rank 3 at 41.5091 down toward rank 49 at 37.3550 across the 2026-12-08 fetches — with rank 9 'Eleftheria 14' at 40.1770 linking the ninth-place write-up; middle rows can drop between renders. The rank-1 and rank-2 rows did not render; the ninth-place write-up states second-hand '1st place: 42.90 private,' which does not exactly match the first-place authors' reported 42.8 (recorded without reconciliation). [claim:standings-01]
 
 **Evidence labels.** Source-reported attributes a statement to an inspected author or official source; editorial-inference marks this guide's synthesis; reproduced would mean this project executed the claim. No Deep Past claim in this guide is reproduced — no code was executed and no run was made.
 
@@ -596,7 +593,7 @@ The task, data files, rules, prizes, participation, lifecycle, and the rendered 
 
 Readable links: official data page <https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/data>, rules <https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/rules>, leaderboard <https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/leaderboard>, overview <https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/overview>, competition API <https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionName=deep-past-initiative-machine-translation>, first-place write-up <https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/writeups/dpc-1st-data-quality-dictates-everything>, ninth-place write-up <https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/writeups/9th-place-solution-for-the-deep-past-challenge-c>, ninth-place code repository <https://github.com/Eleftheria14/Deep_Past_Gold_Solution>, ninth-place notebook <https://www.kaggle.com/code/eleftheria14/3-model-source-grounded-mbr-chrf-35-10-55>, and the curated discovery index <https://kaggle.farid.one/> (raw <https://raw.githubusercontent.com/faridrashidi/kaggle-solutions/main/data/competitions.yml>).
 
-**Render-state note (2026-12-08).** Kaggle pages were inspected through the r.jina.ai rendering proxy with ~12s pacing: data page 9,517 bytes (full), rules 1,411-byte cookie shell on first attempt then 36,364 bytes on retry (full), leaderboard 9,934–9,938 bytes across three fetches (rows 3–49; rows 1–2 consistently absent — a stable render gap), overview 7,343 bytes and /overview/evaluation 7,354 bytes and root 7,334 bytes (all rendering only the dataset-instructions block; task/Evaluation/Timeline/Prizes sections absent), first-place write-up 18,973 bytes full body (18,984 on a second render; a cache-busted retry returned a 571-byte CAPTCHA shell; the promised code/models closing section absent in every render), ninth-place write-up 38,783 bytes (full), ninth-place notebook 5,828 bytes (metadata, runtime 2m 48s · GPU T4 x2, 16-cell table of contents; source cells absent). The leaderboard API returned HTTP 403 ('Permission competitions.get was denied') on both unauthenticated and token-authorized attempts. The farid competitions.yml index was fetched directly (959,290 bytes, file commit 02be839f, 2026-12-06). The ninth-place GitHub repository was fetched via the GitHub API and raw fetches (HEAD f9746a70; README 10,184 bytes; docs/solution_writeup.md mirror 37,644 bytes consistent with the Kaggle render). Reviewer: pending exact-head independent review; review date: pending. No material correction is recorded.
+**Render-state note (2026-12-08).** Kaggle pages were inspected through the r.jina.ai rendering proxy with ~12s pacing: data page 9,517 bytes (full), rules 1,411-byte cookie shell on first attempt then 36,364 bytes on retry (full), leaderboard 9,934–9,938 bytes across three fetches (rows 1–2 consistently absent; middle rows can drop between renders — a 2026-12-09 re-fetch during review was missing ranks 11 and 20), overview 7,343 bytes and /overview/evaluation 7,354 bytes and root 7,334 bytes (all rendering only the dataset-instructions block; task/Evaluation/Timeline/Prizes sections absent), first-place write-up 18,973 bytes full body (18,984 on a second render; a cache-busted retry returned a 571-byte CAPTCHA shell; the promised code/models closing section absent in every render), ninth-place write-up 38,783 bytes (full), ninth-place notebook 5,828 bytes (metadata, runtime 2m 48s · GPU T4 x2, 16-cell table of contents; source cells absent). The leaderboard API returned HTTP 403 ('Permission competitions.get was denied') on both unauthenticated and token-authorized attempts. The farid competitions.yml index was fetched directly (959,290 bytes, file commit 02be839f, 2026-12-06). The ninth-place GitHub repository was fetched via the GitHub API and raw fetches (HEAD f9746a70; README 10,184 bytes; docs/solution_writeup.md mirror 37,644 bytes consistent with the Kaggle render). Review history: review-deeppast-237 (qwen4-35b-a3b) returned REQUEST_CHANGES at 438fe1a on 2026-12-09; this corrected head awaits re-review at the exact head. Correction (2026-12-09): review-driven unlinking of source-deeppast-official-leaderboard-api from the guide's source_ids (the source stays registered with its dated access_note, godaddy precedent), removal of its gaps-01 evidence citation, removal of source-deeppast-discovery-index citations from participation-01 and solution-deeppast-1st rank-01 (the curation figures move to conditions/limitations), and softened leaderboard render-completeness wording; no factual claim changed.
 
 ## Unresolved questions
 

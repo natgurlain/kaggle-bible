@@ -309,24 +309,22 @@ claims:
     limitations: The GPU model behind 'T5' is not identified; no per-submission runtime is published.
   - id: rank-01
     statement: >-
-      The write-up carries the '[DPC 1st]' title label and the curated discovery index lists it at
-      rank 1; the official rank-1 leaderboard row did not render, and the 9th-place write-up states
-      '1st place: 42.90 private' (second-hand). This record treats the placement as
-      author-reported and index-curated, not officially row-verified.
+      The write-up carries the '[DPC 1st]' title label; the official rank-1 leaderboard row did
+      not render, and the 9th-place write-up states '1st place: 42.90 private' (second-hand).
+      This record treats the placement as author-reported, not officially row-verified.
     kind: source-reported
     evidence:
       - source_id: source-deeppast-1st-writeup
         locator: "Page title render '[DPC 1st] Data Quality Dictates Everything | Kaggle'"
         support_summary: The write-up title labels the solution first place.
-      - source_id: source-deeppast-discovery-index
-        locator: "Entry 693, solutions rank 1 link"
-        support_summary: The curated index lists this write-up at rank 1.
       - source_id: source-deeppast-official-leaderboard
-        locator: "Rendered final standings (rows 3–49; rows 1–2 absent)"
-        support_summary: The rendered leaderboard covers ranks 3 through 49 and does not include the rank-1 row.
+        locator: "Rendered final standings (rank 9 row present; rank-1 row absent)"
+        support_summary: The rendered leaderboard does not include the rank-1 row.
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: Placement evidence as of the 2026-12-08 renders.
+    conditions: >-
+      Placement evidence as of the 2026-12-08 renders; the curated discovery index lists this
+      write-up at rank 1 — a curation-level lead, not rank verification.
     limitations: No official rank-1 row or score was inspected; the second-hand 42.90 figure is from the 9th-place write-up, not an official row.
 unsuccessful_attempts:
   - description: Decoder-only models (Qwen, translate-gemma) were tried and abandoned; the authors cross-reference the 25th solution as proof fine-tuned Qwen can achieve great results.
