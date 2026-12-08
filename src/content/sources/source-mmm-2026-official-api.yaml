@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-official-api
+title: "March Machine Learning Mania 2026 — official competition API"
+url: "https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionId=130469"
+kind: official-competition
+authors:
+  - "Kaggle (competition API)"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Direct JSON GET on 2026-12-08 (2,661 bytes; Kaggle /api/i endpoints are
+  directly reachable and needed no proxy). Fields inspected: id 130469; title
+  "March Machine Learning Mania 2026"; competitionName
+  march-machine-learning-mania-2026; briefDescription "Forecast the 2026 NCAA
+  Basketball Tournaments"; hostName Kaggle; organization kaggle; categories
+  basketball, sports and mse; evaluationAlgorithm {id 291, name "Mean Squared
+  Error", isPublic true, state LEGACY}; dateEnabled 2026-02-19T21:05:09.250Z;
+  deadline 2026-04-07T16:00:00Z; dateCreated 2026-02-10T21:48:39Z; locked true;
+  finalLeaderboardHasBeenVerified true; reward {id USD, quantity 50000};
+  numPrizes 8; totalTeams 3462; totalCompetitors 3767; totalJoinedUsers 12252;
+  totalSubmissions 3464; totalSolutionRows 132133; maxTeamSize 5;
+  maxDailySubmissions 5; numScoredSubmissions 1; leaderboardPercentage 1;
+  clonedFromCompetitionId 91497; license {id 13, "Attribution 4.0 International
+  (CC BY 4.0)", agreementRequired false}; showPrivateLeaderboard true;
+  scoreTruncationNumDecimals 7; hasSolution true.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official machine-readable competition state. Every count matches the rendered
+  overview page (12,252 entrants / 3,767 participants / 3,462 teams / 3,464
+  submissions) and the meta-Kaggle inventory row, so the sources corroborate
+  each other. The API's competition license field records CC BY 4.0 for the
+  competition data. leaderboardPercentage 1 is the API anchor for the public
+  split; the rendered leaderboard page states the private leaderboard uses
+  approximately 99% of the test data (source-mmm-2026-official-leaderboard).

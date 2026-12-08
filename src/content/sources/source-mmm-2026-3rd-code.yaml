@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-3rd-code
+title: "kevin1000/march-mania-2026-3rd-place — 3rd-place solution repository"
+url: "https://github.com/kevin1000/march-mania-2026-3rd-place"
+kind: code
+authors:
+  - "Kevin E R MILLE (GitHub: kevin1000)"
+published_at: null
+accessed_at: "2026-12-08"
+revision: "63c10d4cb471eeb84d928de7d1fa29d5f7f6197f (master, inspected 2026-12-08)"
+locator_notes: >-
+  GitHub repository metadata via the public API on 2026-12-08 (created
+  2026-04-08T08:16:10Z, pushed 2026-04-08T08:54:46Z, size 2,808 KB, default
+  branch master, no license declared) plus the raw README (2,002 bytes): header
+  "Final Score: 0.1160374 (MSE/Brier, 126 games) | Rank: 3rd / 3,485 teams";
+  approach summary (logistic regression on team-level differential features +
+  triple-market probability blend of ESPN BPI, Vegas moneylines and Kalshi
+  prediction markets; separate men's/women's models; 52 rounds of iteration);
+  link to SOLUTION_WRITEUP.md for the full write-up; reproduction requirements
+  (Python 3.9+, numpy/pandas/scikit). The repository description field reads
+  "3rd place solution for Kaggle March Machine Learning Mania 2026 (0.1160374
+  Brier, 3rd/3485 teams). Logistic Regression + triple-market blend." GitHub is
+  directly reachable; no proxy needed. Code files beyond the README were not
+  read, and nothing was executed.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Linked explicitly from the 3rd-place write-up's Reproducibility section, which
+  names github.com/kevin1000/march-mania-2026-3rd-place and documents the
+  bundled external datasets (external/ directory: Barttorvik 2015-2026, KenPom,
+  EvanMiya, AP poll, Coach Results, Kalshi odds, WNCAA NET, team-ID mapping
+  files) and the seven-file incremental import chain. The Kaggle-handle-to-
+  GitHub-handle equivalence (kevinermille ↔ kevin1000) is established only by
+  the write-up's own repository link and the API rank-3 identity; it is not
+  independently confirmed elsewhere in the inspected sources. The repository
+  description repeats the write-up's unreconciled "3,485 teams" count.

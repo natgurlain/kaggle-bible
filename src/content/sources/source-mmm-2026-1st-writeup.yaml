@@ -1,0 +1,61 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-1st-writeup
+title: "March Machine Learning Mania 2026: 1st Place Solution — write-up"
+url: "https://www.kaggle.com/competitions/march-machine-learning-mania-2026/writeups/march-machine-learning-mania-2026-1st-place-solut"
+kind: author-writeup
+authors:
+  - "Harrison Horan"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  12,755 bytes, full render); direct fetch the same day returned the bot-gated
+  reCAPTCHA shell (6,310 bytes). Header line: "Final Score: 0.1097454 (MSE/
+  Brier Score) | Rank: 1st / 3,485 teams". Sections inspected: Context (renders
+  as a heading with no body — recorded render gap); Philosophy (trust the
+  selection committee's seeding differential, treat men's and women's as
+  separate entities, "Play the game to win" with an in-the-money-or-bust
+  mentality via edge sharpening); Approach (foundation: a blend of raddar's 2025
+  Kaggle model notebook and Rob Mulla's 2023 tutorial as a starting point);
+  Data Preparation (efficiency metrics feeding harry_Rating; rebound and free
+  throw rate not used; injury adjustments men's-only from rotowire statuses
+  prorated 1.0/0.75/0.5 with EvanMiya player-efficiency data hand-entered, plus
+  a 16-row named-player adjustment table; women's adjustments opted out);
+  Feature Engineering (seed differential; harry_Rating differential built from
+  2% trim-mean net efficiency, injury deductions and MinMaxScaler hand-tuning
+  via opponent-quality tiers 6/4/2/0.25, power-conference flag and a men-only
+  AP-poll week-6 top-12 indicator; quality-wins differential); Feature Selection
+  (men's: seed_diff r=-0.5937, opp_qlty_pts_won_diff r=0.4603, harry_diff
+  r=0.5971; women's adds avg_blk_diff r=0.4373); Modeling (XGBRegressor, rmse,
+  4,000 estimators, lr 0.003, early stopping 100, depth-2 configs);
+  Cross-Validation (Leave One Season Out 2003-2025); Isotonic Regression to
+  Calibrate (y_min 0.001/y_max 0.999 clip, fitted on OOF predictions "across all
+  games, so not specific to season"); Impact of Calibration (men's 0.1850→0.1822,
+  women's 0.1390→0.1357, total 0.1620→0.1590); Post-Processing (edge sharpening:
+  round predictions >= 97% and <= 3% to the extreme; 28 first-round games
+  sharpened, 35 total projected; P(at least one miss) 65.6% across 35 games;
+  "a negative expected value play but one way to gain an edge on the margins";
+  links sqlrockstar's discussion 684446); What Didn't Work Well (pretty much
+  every feature other than the used ones, e.g. rebound and free throw rate;
+  rewarding recent performance); Mistakes & Opportunities (Optuna still being
+  learned; coaching impact unexplored; betting/prediction-market odds not
+  incorporated — "I just didn't take the time"); Sources (competition data,
+  nishaanamin/march-madness-data AP poll, rotowire, EvanMiya, marksmath bracket
+  visualizer); Acknowledgements (addisonhoward hosting, raddar, robikscube
+  tutorial, mcmcclur visualizer, kevinermille "for the solid writeup"). The
+  author describes himself as being in his first term of a Data Science Master's
+  program. The rendered page carries no publication date or byline.
+access_status: accessible
+access_note: "Direct fetch bot-gated on 2026-12-08 (reCAPTCHA shell, 6,310 bytes); r.jina.ai rendering-proxy fallback returned the full 12,755-byte render at ~12s pacing."
+content_reviewed: true
+license: null
+notes: >-
+  Primary author report for the rank-1 solution. Authorship is established by
+  the leaderboard API rank-1 team record (team "harry", single member Harrison
+  Horan / userName harrisonhoran) and by the author's GitHub README linking this
+  exact write-up URL; the write-up itself does not link the GitHub repository.
+  The write-up's "3,485 teams" count conflicts with the API/inventory/overview
+  count of 3,462 — recorded unreconciled in the guide. The write-up does not
+  document training hardware, runtime or total compute.

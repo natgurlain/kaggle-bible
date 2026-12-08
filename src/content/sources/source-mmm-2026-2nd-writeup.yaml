@@ -1,0 +1,67 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-2nd-writeup
+title: "2nd Place Solution for the March Machine Learning Mania 2026 Competition — write-up"
+url: "https://www.kaggle.com/competitions/march-machine-learning-mania-2026/writeups/2nd-place-solution-for-the-march-machine-learning"
+kind: author-writeup
+authors:
+  - "Brendan Carlin"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  16,781 bytes, full render); direct fetch the same day returned the bot-gated
+  reCAPTCHA shell (6,746 bytes).
+  Header line: "Final result: 2nd place | Brier score: 0.1149886 | Rank:
+  2nd/3,485 teams". Sections inspected: Context (links to overview and data
+  pages); Overview of the Approach — Models and Algorithms (weighted ensemble
+  60% XGBoost + 40% logistic regression on one combined men's + women's
+  tournament-game training set, men's back to 2003 and women's to 2010; LR
+  fitted on StandardScaler-normalized features, XGBoost on raw features;
+  predictions clipped to [0.02, 0.98] with the Brier-tail cost argument — a
+  wrong 0.99 costs 0.9801 vs 0.9604 at 0.98, compounding across 63+ games;
+  missing-profile matchups default to 0.5); Data Preprocessing and Feature
+  Engineering (all 35 features Team1−Team2 differences with Team1 = lower
+  TeamID; all derived from Kaggle-provided datasets, no external data; season
+  stats and per-100-possessions efficiency with possessions = FGA − OR + TO +
+  0.475×FTA; Four Factors; Elo recomputed fresh each season with K=20, home
+  advantage 100, 75% mean reversion to 1500 and a margin-of-victory multiplier;
+  Massey ordinal consensus mean/median/min over the last two weeks of the
+  regular season — men's only, women's default 200; seed integers with unseeded
+  default 17; average-opponent win percentage SOS; last-10-game recent form);
+  Validation Strategy (10-fold cross_val_score on neg_brier_score over the
+  combined set; table: LR 0.1903±0.0159 men / 0.1425±0.0111 women, XGBoost
+  0.2009±0.0170 / 0.1552±0.0180, blended 0.1925±0.0162 / 0.1480±0.0151; LR
+  beats XGBoost standalone in both genders; the CV–competition-gap note
+  attributing the final 0.1149886 outperformance to small-sample variance
+  (~63 scored games per gender) and a "chalky" historically low-upset 2026,
+  with CV figures called the more reliable average-year estimate); Details of
+  the Submission (What Was Important: difference-vector framing, Massey
+  consensus as strongest non-seed men's signal, MOV Elo, per-model scaling,
+  clipping; What Didn't Work: max_depth 6/8 worse CV — overfitting on ~1,000
+  tournament games, 60/40 empirical not grid-searched, no women's Massey, no
+  upset-specific seed-matchup priors (12-over-5 ~35%, 11-seeds ~37%), single
+  combined model sacrificing per-tournament tuning); Key Hyperparameter
+  Decisions table; External Data (none); Open Source / Tooling (XGBoost,
+  scikit-learn, pandas/numpy); What I'd Try Next (women's composite rankings,
+  isotonic calibration post-blend, blend-weight grid search, seed×Massey
+  interactions, separate gender models, tournament-trajectory features); Steps
+  to Reproduce (repo github.com/BrendanCarlin/march-mania-2026-2nd-place,
+  Python 3.9+, ~4 GB RAM, ~5 minutes runtime, deterministic random_state=42,
+  output submission.csv of 132,133 rows, bit-for-bit identical re-run "verified
+  by diff"); Sources (XGBoost paper, FiveThirtyEight NFL Elo methodology,
+  Massey ratings, Brier 1950, Four Factors, scikit-learn docs). The rendered
+  page carries no publication date or byline.
+access_status: accessible
+access_note: "Direct fetch bot-gated on 2026-12-08 (reCAPTCHA shell, 6,746 bytes); r.jina.ai rendering-proxy fallback returned the full 16,781-byte render at ~12s pacing."
+content_reviewed: true
+license: null
+notes: >-
+  Primary author report for the rank-2 solution. Authorship is established by
+  the leaderboard API rank-2 team record (team "Brendan Carlin", single member
+  Brendan Carlin / userName brendancarlin) matching the write-up's first-person
+  account and linked repository. The write-up's "3,485 teams" count conflicts
+  with the API/inventory/overview count of 3,462 — recorded unreconciled in the
+  guide. Its 132,133-row submission count matches the competition API's
+  totalSolutionRows.
