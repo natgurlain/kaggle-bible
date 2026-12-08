@@ -32,3 +32,6 @@ node_modules
 .review-scratch/
 .inspect-*/
 .sweep*
+# wave evidence scratch dirs left at the repo root by review waves
+# (untracked/ignored per docs/delivery-workflow.md:66); never commit
+.scratch-*/
