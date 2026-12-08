@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-deeppast-official-data
+title: Deep Past Challenge - Translate Akkadian to English — official data page
+url: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/data
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "Rendered 2026-12-08 via r.jina.ai (9,517 bytes, full). Sections: competition-data framing (transliterations of over 8,000 Old Assyrian cuneiform texts with metadata; aligned English translations for a subset; unprocessed texts from almost 900 scholarly publications); Code Competition note (test.csv is dummy data replaced by the full test set at scoring); File and Field Information — train.csv (~1,500 transliterations with oare_id/transliteration/translation columns), test.csv (~4,000 sentences from about 400 unique documents; sentence-level alignment at test vs document-level alignment at training; id/text_id/line_start/line_end/transliteration columns, line numbers as str with apostrophe variants), sample_submission.csv; Supplemental Data — published_texts.csv (~8,000 transliterations with OARE/CDLI/museum metadata fields), publications.csv (raw text of about 880 scholarly publications, OCR with LLM postprocessing, pdf_name/page/page_text/has_akkadian columns), bibliography.csv, OA_Lexicon_eBL.csv, eBL_Dictionary.csv, resources.csv. Links to the Dataset Instructions and Evaluation pages."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Official data page inspected through a rendering proxy on 2026-12-08; the files were not downloaded. The page states the document-level training vs sentence-level test alignment difference and the ~950-publication supplemental corpus that both reviewed write-ups treat as the main training-data lever."

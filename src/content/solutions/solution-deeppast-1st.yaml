@@ -1,0 +1,349 @@
+schema_version: 1
+id: solution-deeppast-1st
+status: draft
+title: Author-reported first-place Deep Past solution — LLM-extracted OCR corpora feeding an 11-model ByT5-XL ensemble with weighted-MBR candidate selection
+summary: >-
+  Datatech Club (a ShanghaiTech University student club; teammates mutian, zhengru, and yueting
+  named in the write-up) discarded train.csv and built training corpora by LLM extraction from
+  host-provided scholarly PDFs (GLM-OCR layout analysis plus Gemini-3.0-pro-preview extraction,
+  with a vibe-coded frontend for unstructured books), LLM-labeled translations of OARE's
+  untranslated transliterations, and two LLM synthetic-data modules; they trained 11 ByT5-XL
+  models on dataset combinations (10 with the basic Seq2SeqTrainer at bs=64 for 3 epochs, 1 with
+  a data-quality-weighted custom loss at bs=48 for 4 epochs) and selected each final translation
+  by weighted MBR over chrF++, BLEU, Jaccard, and length rewards from 10 candidates per model
+  (beam search plus temperature sampling), quantized and pre-compiled with ctranslate2. The
+  authors report the selected submissions at 41.6 public / 42.8 private (ensemble plus repeated
+  n-gram cleaning) and 41.2 public / 42.4 private (conservative top-4 ensemble), with the best
+  unselected submission at 41.5 public / 43.2 private.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-deep-past-initiative-machine-translation
+team: Datatech Club
+authors:
+  - mutian
+  - zhengru
+  - yueting
+source_ids:
+  - source-deeppast-1st-writeup
+  - source-deeppast-official-leaderboard
+  - source-deeppast-discovery-index
+rank:
+  value: 1
+  basis: author-report
+  source_id: source-deeppast-1st-writeup
+scores:
+  - metric_id: dpi-bleu-chrfpp
+    value: 42.8
+    split: private-lb
+    configuration: >-
+      Selected final submission: 11-model ByT5-XL ensemble with weighted MBR plus a
+      repeated-n-gram (n=2–7) cleaning step, author-reported private score. The official
+      rank-1 leaderboard row did not render, so this score is author-reported, not
+      officially anchored.
+    fold_summary: null
+    claim_id: score-01
+  - metric_id: dpi-bleu-chrfpp
+    value: 41.6
+    split: public-lb
+    configuration: Public-LB score of the same selected submission (ensemble plus n-gram cleaning), author-reported.
+    fold_summary: null
+    claim_id: score-01
+  - metric_id: dpi-bleu-chrfpp
+    value: 43.2
+    split: private-lb
+    configuration: >-
+      Best-submission author-reported private score: the 11-model ensemble without the
+      cleaning step, which the authors did not select as a final submission.
+    fold_summary: null
+    claim_id: score-02
+  - metric_id: dpi-bleu-chrfpp
+    value: 41.5
+    split: public-lb
+    configuration: Public-LB score of the same best unselected submission, author-reported.
+    fold_summary: null
+    claim_id: score-02
+  - metric_id: dpi-bleu-chrfpp
+    value: 42.4
+    split: private-lb
+    configuration: >-
+      Second selected submission: conservative ensemble of the top-4 checkpoints on the
+      public LB without ctranslate2 or quantization, author-reported private score.
+    fold_summary: null
+    claim_id: score-03
+  - metric_id: dpi-bleu-chrfpp
+    value: 41.2
+    split: public-lb
+    configuration: Public-LB score of the same conservative top-4 ensemble, author-reported.
+    fold_summary: null
+    claim_id: score-03
+validation:
+  strategy: custom
+  details: >-
+    The authors ran 4-fold CV over data1 for error/hard-sample filtering: each fold's model
+    inferred on its respective fold, and samples whose cross-fold average geo_metric was below
+    20 flagged 740 tablets/chapters for LLM re-extraction plus manual verification; data3 used
+    a character-length-mismatch filter (difference > 100 with transliteration length > 500)
+    flagging 131 tablets. Models I, J, and K trained on 9:1 train/validation splits. Checkpoints
+    were chosen at 3 epochs by validation eval_loss because continued eval_bleu/chrf gains after
+    3 epochs were judged untrustworthy under the distribution and style mismatch between the
+    local validation set and the hidden test set. The final submission choice was partly
+    public-LB-driven: a day before the deadline the authors selected the n-gram-cleaning
+    submission for its higher public-LB rank. No numeric CV benchmark tied to the final splits
+    is published.
+  source_ids:
+    - source-deeppast-1st-writeup
+techniques:
+  - transformer
+  - pseudo-labeling
+resources:
+  - id: training-early-base
+    scope: training
+    hardware_class: single-gpu
+    accelerator_model: A100
+    accelerator_count: 1
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: compute-01
+  - id: training-later-xl
+    scope: training
+    hardware_class: multi-gpu
+    accelerator_model: H20
+    accelerator_count: 8
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: compute-01
+  - id: inference-ensemble
+    scope: inference
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: 2
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: compute-02
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    The write-up's TL;DR says 'You can find the code and models in the end of this article,'
+    but that closing section did not render through the inspected proxy — two full renders end
+    at the Computing Resources section — so no code or model link was recovered. No code source
+    is registered for this solution and no reproduction was attempted.
+claims:
+  - id: approach-01
+    statement: >-
+      The authors discarded train.csv and built training data by LLM extraction: well-structured
+      books (AKT series, ICK_4, Larsen_2002, Michel_2020, POAT) were processed in batches with
+      GLM-OCR layout analysis plus regex chapter extraction into a tablet-level chapter dict,
+      then Gemini-3.0-pro-preview extracted sentence-level transliteration-translation pairs from
+      page images (with English translations generated for German/Turkish originals);
+      poorly-structured internet texts used a vibe-coded screenshot-paste-query frontend. OARE's
+      untranslated transliterations were labeled by Gemini (llmlabel), and two synthetic modules
+      generated dictionary-gap-driven pairs (synth1: coverage-gap analysis, 100 examples plus
+      5 dictionary words → 5–10 pairs) and free pairs (synth2: 100 random sentences → 3–7 pairs).
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-1st-writeup
+        locator: "Data is the Most Important — sections 1–3 and the dataset-usage table"
+        support_summary: >-
+          The author describes the three data streams with completion dates and sizes: data1
+          29,908 pairs / 4,472 tablets (Mar 8), data2 30,931 / 4,476 (Mar 14, 4-fold-CV
+          geo_metric<20 filtering flagging 740 tablets), data3 34,146 / 4,837 (Mar 19,
+          length-mismatch filtering flagging 131 tablets), llmlabel 21,759 / 3,946 (Mar 20),
+          synth1 9,685 (Mar 8), synth2 4,972 (Mar 20); llmlabel-only training scored 35.0
+          public / 37.1 private.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' reported pipeline for this competition's host-provided PDFs and OARE data; extraction used external LLM services.
+    limitations: The prompts are summarized (the write-up renders Chinese prompts translated by LLM); extraction error rates are not quantified beyond the llmlabel-only baseline score.
+  - id: approach-02
+    statement: >-
+      The final ensemble combined 11 ByT5-XL models trained on different dataset combinations
+      (10 with the basic Seq2SeqTrainer at bs=64 for 3 epochs; 1 with a data-quality-weighted
+      custom loss at bs=48 for 4 epochs). At inference each model produced 10 candidates — beam
+      search (beam_size=8) selecting 4 plus sampling at temperatures [0.60, 0.80, 1.05] yielding
+      2 each — and a weighted MBR combining chrF++, BLEU, Jaccard, and length rewards selected
+      the final translation; models were pre-compiled and quantized to int8-float32 via
+      ctranslate2, with test rows sorted by character length descending, 4 CPU cores running MBR
+      in parallel, and pre-compilation saving 30 minutes without which the 11-model ensemble
+      would have timed out.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-1st-writeup
+        locator: "TL;DR; 'Regarding Model Training and Inference' sections 3–4; model A–K and float16 comparison tables"
+        support_summary: >-
+          The author describes the 11-model composition, the candidate-generation and weighted-MBR
+          scheme referencing a community MBR notebook, the ct2 int8-float32 quantization, the
+          inference details, and per-model public/private scores on ct2 (e.g. model D 40.3/41.3,
+          quality-weighted model K 39.1/40.0) plus float16 transformers comparisons.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' reported inference setup under a ~9-hour time limit; table scores are tested on ct2 int8_float32 models per the write-up's note.
+    limitations: The MBR reward weighting is not published numerically; the per-model table rows are not individually explained.
+  - id: approach-03
+    statement: >-
+      Checkpoints were selected by validation eval_loss at 3 epochs rather than eval_bleu/chrf
+      (post-3-epoch BLEU/chrF improvements judged untrustworthy under train/test distribution
+      mismatch); about 10 days before the end the authors switched from byt5-base to byt5-large
+      and then byt5-xl with significant public-LB gains, with the prerequisite that sufficient
+      clean training data keeps larger models from overfitting; the authors state single-model
+      inference can reach the gold-medal zone and the best checkpoint could have won first place
+      alone.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-1st-writeup
+        locator: "'Regarding Model Training and Inference' sections 1–2; TL;DR single-model statements"
+        support_summary: The author describes the eval_loss checkpoint rule, the base→large→xl progression and its clean-data prerequisite, and the single-model gold-medal claim.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' reported experience on this dataset; the model-size conclusion is tied to their data quality.
+    limitations: No numeric ablation isolates the model-size gain; eval_loss superiority is the authors' judgment.
+  - id: philosophy-01
+    statement: >-
+      The authors' stated philosophy is to pre-process training data as carefully as possible and
+      post-process model output as little as possible, because uniform transliteration format can
+      always be ensured while public-LB-dependent post-processing carries overfitting and
+      shake-up risk; they added a repeated-n-gram (n=2–7) cleaning step to one selected submission
+      only a day before the deadline for its higher public-LB rank, and note the submission did
+      not end up the best on private — which they cite as confirming their judgment.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-1st-writeup
+        locator: "TL;DR pre/post-processing paragraph and selected-submission paragraphs"
+        support_summary: The author states the philosophy, the deadline-day addition of n-gram cleaning for public-LB rank (41.6/42.8), and the private-score outcome comment.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' judgment within this competition's leaderboard dynamics.
+    limitations: The n-gram cleaning was not experimentally validated; the private-score outcome is a single observation.
+  - id: abandoned-01
+    statement: >-
+      The authors list approaches tried and abandoned: decoder-only models (Qwen, translate-gemma;
+      cross-referencing the 25th solution's fine-tuned-Qwen results), continual pre-training
+      (finding the pre-training corpus quality poor and hard to clean, cross-referencing the 10th
+      and 23rd solutions as feasible CPT paths), multilingual training with akka->en/de/tr
+      prefixes, using context (cross-referencing a community discussion), test-time augmentation
+      with byt5 outputs on the test set (cross-referencing the llm-online-learning write-up's
+      heterogeneous-model point), preprocessing standardization (Sumerian spelling, determinative
+      formats, stripping parenthesized supplementary text), and post-processing standardization
+      (onomasticon.csv names/places, repeated-n-gram cleaning).
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-1st-writeup
+        locator: "'Things we tried but eventually abandoned' list"
+        support_summary: The author lists each abandoned approach with brief reasons and community cross-references.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' qualitative account within this competition.
+    limitations: No numeric comparisons are published for the abandoned approaches; the list is a process-of-elimination account, not controlled ablations.
+  - id: score-01
+    statement: The authors report the selected ensemble-plus-n-gram-cleaning submission at 41.6 public and 42.8 private.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-1st-writeup
+        locator: "TL;DR selected-submission paragraph"
+        support_summary: The author states the cleaning submission's public 41.6 and private 42.8 scores.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported leaderboard scores; the official rank-1 row did not render.
+    limitations: The 9th-place write-up states first place at 42.90 private (second-hand), which does not exactly match 42.8; the discrepancy is recorded without reconciliation.
+  - id: score-02
+    statement: The authors report the best unselected submission (the 11-model ensemble without cleaning) at 41.5 public and 43.2 private.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-1st-writeup
+        locator: "TL;DR opening paragraphs"
+        support_summary: The author states the best submission's public 41.5 and private 43.2 and that it was not selected.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported scores for a submission the authors did not select as final.
+    limitations: Whether it was submitted as a final submission is not explicit; private scores are end-of-competition values.
+  - id: score-03
+    statement: The authors report the conservative top-4-checkpoint ensemble (no ctranslate2 or quantization) at 41.2 public and 42.4 private.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-1st-writeup
+        locator: "TL;DR conservative-ensemble paragraph"
+        support_summary: The author states the second selected submission's configuration and scores.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported scores for the second selected submission.
+    limitations: The top-4 checkpoint selection basis ('on the LB') is not detailed numerically.
+  - id: compute-01
+    statement: >-
+      The authors trained early byt5-base models on 1 × A100 and later byt5-xl models on 8 × H20;
+      the club received computing-resource support from ShanghaiTech's School of Information
+      Science and Technology.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-1st-writeup
+        locator: "Computing Resources Used section; Acknowledgments"
+        support_summary: The author states the two training hardware configurations and the university's compute support.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported hardware for the described stages; no wall-clock or accelerator-hour totals are published.
+    limitations: Durations per model or run are not quantified; the H20 configuration's VRAM is not stated.
+  - id: compute-02
+    statement: >-
+      Inference of the quantized ensemble ran data-parallel on '2*T5 GPUs' (the author's phrasing;
+      the GPU model is not otherwise identified) and almost used up the entire 9-hour time limit;
+      ctranslate2 pre-compilation saved 30 minutes, without which the 11-model ensemble would have
+      timed out, and 4 CPU cores ran MBR in parallel.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-1st-writeup
+        locator: "TL;DR quantization/inference paragraph; 'Regarding Model Training and Inference' section 4"
+        support_summary: The author describes the data-parallel inference, the ~9-hour limit nearly exhausted, the pre-compilation saving, and the parallel MBR.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported inference setup; '2*T5 GPUs' is quoted as written.
+    limitations: The GPU model behind 'T5' is not identified; no per-submission runtime is published.
+  - id: rank-01
+    statement: >-
+      The write-up carries the '[DPC 1st]' title label and the curated discovery index lists it at
+      rank 1; the official rank-1 leaderboard row did not render, and the 9th-place write-up states
+      '1st place: 42.90 private' (second-hand). This record treats the placement as
+      author-reported and index-curated, not officially row-verified.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-1st-writeup
+        locator: "Page title render '[DPC 1st] Data Quality Dictates Everything | Kaggle'"
+        support_summary: The write-up title labels the solution first place.
+      - source_id: source-deeppast-discovery-index
+        locator: "Entry 693, solutions rank 1 link"
+        support_summary: The curated index lists this write-up at rank 1.
+      - source_id: source-deeppast-official-leaderboard
+        locator: "Rendered final standings (rows 3–49; rows 1–2 absent)"
+        support_summary: The rendered leaderboard covers ranks 3 through 49 and does not include the rank-1 row.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Placement evidence as of the 2026-12-08 renders.
+    limitations: No official rank-1 row or score was inspected; the second-hand 42.90 figure is from the 9th-place write-up, not an official row.
+unsuccessful_attempts:
+  - description: Decoder-only models (Qwen, translate-gemma) were tried and abandoned; the authors cross-reference the 25th solution as proof fine-tuned Qwen can achieve great results.
+    claim_id: abandoned-01
+    conditions: The authors' qualitative account; no numeric comparison published.
+  - description: Continual pre-training (CPT) was abandoned after finding the pre-training corpus quality poor and hard to clean; the authors cross-reference the 10th and 23rd solutions as feasible CPT paths.
+    claim_id: abandoned-01
+    conditions: The authors' qualitative account within this competition.
+  - description: Multilingual training with akka->en/de/tr prefixes, using context, and test-time augmentation with byt5 outputs on the test set were listed among approaches tried but eventually abandoned.
+    claim_id: abandoned-01
+    conditions: The authors' qualitative account; community cross-references are pointers, not evaluations.
+  - description: Preprocessing standardization (Sumerian spelling, determinative formats, stripping parenthesized supplementary text) and post-processing name/place standardization were abandoned; repeated-n-gram cleaning was ultimately added to one selected submission only a day before the deadline for public-LB rank.
+    claim_id: philosophy-01
+    conditions: The authors' judgment; the deadline-day addition was not experimentally validated.
+transfer_limits:
+  - The pipeline depends on host-provided scholarly PDFs, external LLM extraction APIs (GLM-OCR, Gemini-3.0-pro-preview), and university compute (1 × A100 then 8 × H20); it does not transfer to competitions without comparable corpora or compute.
+  - The 11-model quantized ensemble consumed nearly the entire 9-hour inference limit and required ctranslate2 pre-compilation; the approach assumes a long inference budget and quantization tooling.
+  - "The 'pre-process carefully, post-process minimally' philosophy is the authors' judgment tied to this competition's public-LB shake-up risk; the n-gram-cleaning addition was a deadline-day choice, not a validated technique."
+  - The placement rests on the write-up label, index curation, and a second-hand leaderboard statement; the official rank-1 row did not render, so no official rank or score is verified for this solution.
+  - The model-size progression (base→large→xl) is conditioned by the authors' data quality; it does not establish that larger models win on noisier corpora.
