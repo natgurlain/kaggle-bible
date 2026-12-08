@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-nemotron-official-leaderboard
+title: "NVIDIA Nemotron Model Reasoning Challenge — official leaderboard page render"
+url: "https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/leaderboard"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  8,124 bytes; partial render). The rendered standings begin at rank 4
+  (/make-no-mistakes, 0.900) and run to rank 49; ranks 1-3 (NullSira 0.920,
+  vli 0.908, YS-L 0.900) and rank 9 (Fate, 0.884) are absent from this render,
+  mirroring the BirdCLEF 2026 leaderboard render's omission of its rank-1 row.
+  Every rank present in the render matches the leaderboard API's private
+  scores exactly: rank 4 /make-no-mistakes 0.900 (34 entries), rank 5 Domdolus
+  Tolus 0.896 (123 entries), rank 6 Alehandreus & Yurnero 0.896 (134 entries),
+  rank 7 Solved Bit Manipulation 0.888 (14 entries), rank 8 Researcher 7919
+  0.888 (141 entries), rank 10 kansai-kanto-kaggler 0.880 (124 entries), rank
+  11 Hello World 0.872, rank 12 Team 0.872, rank 13 Haraguchi-T 0.872, down
+  to rank 49 Omprakash Patra 0.864. Rendered rows carry write-up links for
+  ranks 4, 5, 6, 7, 10 and 13, matching the leaderboard API's
+  solutionWriteUpUrl values for those teams. The API
+  (source-nemotron-official-leaderboard-api) is the registered anchor for the
+  omitted top rows. One render was fetched; no same-day re-check was made.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Rendered official standings page. Registered to document the render gap for
+  ranks 1-3 and 9 and to corroborate the API's private scores for every rank
+  the render does expose.

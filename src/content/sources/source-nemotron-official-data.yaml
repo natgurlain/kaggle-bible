@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-nemotron-official-data
+title: "NVIDIA Nemotron Model Reasoning Challenge — official data page render"
+url: "https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/data"
+kind: official-competition
+authors:
+  - "NVIDIA (competition host)"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  2,226 bytes; partial render — the Dataset Description, File and Field
+  Information, the submission-note and the Data Explorer summary rendered,
+  while the file-preview table is behind the rules-agreement gate: "To see
+  this data you need to agree to the competition rules"). Sections inspected:
+  Dataset Description (a collection of logical reasoning puzzles requiring
+  the identification and application of underlying transformation rules,
+  covering domains such as bit manipulation and algebraic equations);
+  train.csv (id, prompt including input-output examples and the instance to
+  solve, answer); test.csv (id, prompt; a 1.46 kB sample that "will be
+  replaced by a test set of several hundred problems" at scoring time); the
+  note that submissions must be a submission.zip containing a LoRA adapter;
+  Data Explorer (3.07 MB, 2 files: test.csv, train.csv); 2 files, 5 columns.
+  No data files were downloaded for this record.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary official page for the data shape and the hidden-test replacement.
+  The render is gated at the file-preview level, so per-file row counts and
+  the test-set size beyond "several hundred problems" are not documented in
+  the inspected render; the 9,500-row train count is author-reported by all
+  three reviewed write-ups and by the 1st-place solver-coverage table.

@@ -1,0 +1,201 @@
+schema_version: 1
+id: solution-nemotron-3rd
+status: draft
+title: "Third-place Nemotron solution — multiplication-pattern lookup with anchor intersection, two-stage memorization/execution training, and augmentation-heavy SFT"
+summary: "YS-L (solo) built deterministic solver traces around a precomputed multiplication-pattern lookup table (3,678 signatures) whose candidate mappings are intersected across equations into anchor assignments before backtracking, then trained a LoRA adapter in two stages — first pure recall drills to memorize the lookup table, then the full task mix to learn execution — on a single NVIDIA RTX PRO 6000 Blackwell; the final adapter scored private 0.900 for rank 3 of 4,185 teams, with a post-competition ablation crediting the two-stage design with +0.012 private score over direct training."
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-nvidia-nemotron-model-reasoning-challenge
+team: YS-L
+authors:
+  - "YS-L"
+source_ids:
+  - source-nemotron-3rd-writeup
+  - source-nemotron-3rd-code
+  - source-nemotron-official-leaderboard-api
+rank:
+  value: 3
+  basis: official-final-private
+  source_id: source-nemotron-official-leaderboard-api
+scores:
+  - metric_id: nemotron-metric
+    value: 0.9
+    split: private-lb
+    configuration: "Final two-stage-trained LoRA adapter; matches the leaderboard API rank-3 private row (displayScore 0.900), the write-up's 'My final model scores 0.900 on the private leaderboard' and the repository README's 'The solution scores 0.900 on the private leaderboard'."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: nemotron-metric
+    value: 0.888
+    split: private-lb
+    configuration: "Post-competition ablation: same final dataset mix trained WITHOUT the stage-1 memorization initialization scored private LB 0.888 (solving 12/17 cryptarithm validation problems); the two-stage variant under the same ablation setup scored 0.900 (16/17)."
+    fold_summary: null
+    claim_id: two-stage-01
+  - metric_id: nemotron-metric
+    value: 0.9046
+    split: local-cv
+    configuration: "Final-model accuracy on the held-out 954-row stratified validation split (863 solved against an ideal 864 solvable by the deterministic solvers within token budget); per-category rows include bit manipulation 89.44%, cipher 98.73%, cryptarithm deduce 30.30%, equation numeric deduce 93.33%."
+    fold_summary: null
+    claim_id: validation-01
+validation:
+  strategy: custom
+  details: >-
+    A 10% stratified holdout of the original dataset (954 rows) served as the
+    validation split; rows derived from validation originals — including
+    augmented samples — were excluded from training to reduce subtle leakage.
+    The author reports validation tracked private LB scores well but not public
+    LB scores: a wall at 0.86 was visible on the public leaderboard, and one
+    0.85-public submission scored 0.90 private. Additional tracked metrics
+    included a perfect-trace rate (kept above 85% for bit manipulation and
+    above 95% for cipher/numeric) and cryptarithm recall self-consistency
+    metrics; new solver/trace variants were first tested in single-category
+    runs whose standalone validation score was treated as the ceiling before
+    being folded into the full mix.
+  source_ids:
+    - source-nemotron-3rd-writeup
+techniques:
+  - parameter-efficient-fine-tuning
+  - transformer
+  - training-augmentation
+resources:
+  - id: training
+    scope: training
+    hardware_class: single-gpu
+    accelerator_model: "NVIDIA RTX PRO 6000 Blackwell (Server Edition)"
+    accelerator_count: 1
+    vram_gb_per_device: 96
+    ram_gb: 88
+    wall_hours: 57.9
+    accelerator_hours: 57.9
+    basis: source-reported
+    claim_id: compute-01
+reproducibility:
+  code_url: https://github.com/YS-L/nvidia-nemotron-reasoning-3rd-place-solution
+  code_revision: null
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The author publishes end-to-end reproduction code (solvers, trace
+    generators, augmentation pipeline, two-stage training pipelines, local
+    validation, submission packaging) plus checked-in solver artifacts and the
+    validation split; the repository declares the MIT License (LICENSE file,
+    Copyright 2026 Yung Siang Liau). The README documents the exact training
+    platform: Ubuntu 24.04.4 LTS, Python 3.12.3, AMD EPYC 9555 (30 vCPUs),
+    88 GiB RAM, 1x RTX PRO 6000 Blackwell Server Edition (97,887 MiB), driver
+    580.126.09, CUDA 12.8 via torch 2.10.0+cu128. Only the README and LICENSE
+    header were inspected; source files were not read and no commit SHA was
+    pinned. The write-up also links the author's Kaggle model, submission
+    notebook and combined trace dataset, which were not inspected. Nothing was
+    downloaded or executed for this record.
+claims:
+  - id: final-result-01
+    statement: "Kaggle's final leaderboard API lists YS-L at rank 3 with private score 0.900 across 4,185 teams (GOLD, inTheMoney); the write-up and the repository README both state the solution scores 0.900 on the private leaderboard."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-official-leaderboard-api
+        locator: "privateLeaderboard rank 3; teams[15592025]"
+        support_summary: "The API records rank 3 YS-L at private 0.900, GOLD and inTheMoney, carrying the 3rd-place-solution write-up URL."
+      - source_id: source-nemotron-3rd-writeup
+        locator: "Overall scores (closing paragraph of Validation strategy)"
+        support_summary: "The write-up states the final model scores 0.900 on the private leaderboard alongside its 90.46% validation table."
+      - source_id: source-nemotron-3rd-code
+        locator: "README opening"
+        support_summary: "The repository README independently states the solution scores 0.900 on the private leaderboard."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Official final private standings; competition closed 2026-06-15 with a verified final leaderboard."
+    limitations: "Ranks 3 and 4 tie at displayScore 0.900 in the API (YS-L ahead on the recorded order); the API does not expose the tie-break rule."
+  - id: numeric-solver-01
+    statement: "The author rewrote the numeric-equation solver from scratch around two global per-problem structures — 'simple' f(a,b) = fmt(op(a,b)) and 'reverse' f(a,b) = fmt(rev(op(rev(a),rev(b)))) — and a 13-operation set argued to be complete (add/sub/abs-diff/negated-abs-diff/reversed-sub with +/-1 variants, three concatenations, max mod min); co-occurrence zero patterns in train.csv (e.g. a*b never co-occurs with a*b+1 or a*b-1) revealed per-family single-member sampling, used to guess unseen query operators from unmapped families; the solver's training-data ceiling was 93.79% on deduce cases, 38.97% on guess cases and 83.61% overall."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-3rd-writeup
+        locator: "Numeric equation (structures, operation list, co-occurrence analysis, solve-rate ceilings)"
+        support_summary: "The section gives the operation list verbatim, the family co-occurrence observation with its image reference, the guessing priority and the three ceiling figures."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported solver analysis on train.csv; subtraction-family ambiguities (a-b vs negated-abs-diff) are resolved by a deterministic preference order, not by evidence."
+    limitations: "The completeness argument for the 13-operation set is the author's reasoning ('I think this is the exact set'), not a proof over the hidden generator; ambiguity disambiguation is 'better than random guess' at best per the author."
+  - id: cryptarithm-csp-01
+    statement: "For cryptarithm the author precomputed a multiplication-pattern lookup table by enumerating all 100x100 two-digit operand pairs under both structures and the three multiplication-family operations, yielding 3,678 unique signatures and 11,334 non-empty (signature, structure, multiplication-type) triples; at inference the trace recalls per-symbol digit domains and candidate mapping rows for each multiplication example (capped at 48 candidates per signature), intersects domains and merges candidate mappings across examples into anchor mappings (at most 8 anchors), then runs a backtracking symbolic solver with at most 2 unknowns per equation, greedily trying reverse before simple structure; this CSP-like algorithm solved 27.8% of deduce and 9.8% of guess cryptarithm problems within the token budget (24.2% combined), and the author credits kemshim's discussion 703479 and youkinasa's discussion 701981 for the pattern-lookup and constraint-intersection ideas."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-3rd-writeup
+        locator: "Cryptarithm — Pattern lookup table (3,678/11,334 figures); Cryptarithm strategy (anchor intersection, caps, backtracking); Solve rate (27.8%/9.8%/24.2%)"
+        support_summary: "The sections give the enumeration basis, the intersection/anchor algorithm with its 48-candidate and 8-anchor caps, the worked trace with RECALL_DOMAINS/RECALL_ROWS tags, and the three solve-rate figures."
+    supports_claim_refs:
+      - solution-nemotron-3rd#two-stage-01
+    reproduction_ids: []
+    conditions: "Author-reported; the strategy is inspired by public discussion ideas (kemshim, youkinasa) that were not inspected for this record."
+    limitations: "The lookup table assumes the multiplication operator can be identified from 4-character answers; guess-case performance stays low (9.8% solver, 5.88% trained model on its validation split)."
+  - id: two-stage-01
+    statement: "Training was split into two stages: stage 1 trains purely on recall drills — 16 packed recall requests per sample with tags and signatures masked from loss — covering the lookup table (44,136 samples, 159,305,950 tokens, 27,585 steps, 25.2 hours; memorization validation on 1,000 signatures: 97.1% overall exact, 98.4% domain, 95.9% row-ordered, 98.0% row-set recall, 97.9% precision); stage 2 initializes from the stage-1 LoRA and trains the real 72,377-sample mix with 3K drills injected to retain memory (299,374,204 tokens, 18,095 steps, 32.7 hours). A 12K-sample cryptarithm experiment showed direct training solved 0/11 held-out problems versus 7/11 two-stage, and a post-competition ablation on the final mix gave direct 12/17 with private LB 0.888 versus two-stage 16/17 with private LB 0.900. The author also reports disabling MoE tie weights helped, effective batch size had to come down (16 -> 8 -> 4) to avoid under-training, and the training used huikang's loop with cut cross entropy."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-3rd-writeup
+        locator: "Modeling: Two-Stage Training (stage tables, memorization metrics, 12K experiment, Ablation, Training durations, parameter notes)"
+        support_summary: "The section carries both stage configurations, the memorization validation metrics, the two comparisons and the training-parameter notes quoted here."
+    supports_claim_refs:
+      - solution-nemotron-3rd#cryptarithm-csp-01
+    reproduction_ids: []
+    conditions: "Author-reported; the ablation ran post-competition under a different solver setting than the 12K experiment, so its denominators (17) differ from the earlier experiment's (11)."
+    limitations: "The +0.012 private-LB ablation difference is a single post-hoc comparison, not a controlled multi-seed study; the author notes stage-1 training 'doesn't seem to impair' downstream learning but does not ablate that separately."
+  - id: augmentation-01
+    statement: "Data augmentation covered every category except gravity, unit conversion and numeral: 3K uniform cipher samples over the 77-word vocabulary and 4 sentence structures; 3K swap-augmented and 3K formula-augmented bit-manipulation problems (each duplicated twice); 3K numeric samples re-instantiated from a pool of original numeric and decrypted cryptarithm problems (deliberately avoiding a new generator that could introduce artifacts); and 48K augmented cryptarithm samples including 4K concat-type, produced by encrypting fresh numeric problems — yielding a final 72,377-sample / 299,374,204-token mix in which cryptarithm is 59.63% of samples and 66.5% of tokens by the table's share arithmetic."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-3rd-writeup
+        locator: "Data augmentation and overall mix (per-category augmentation descriptions; Overall mix table)"
+        support_summary: "The section describes each augmentation method and gives the final mix table with per-category sample, token and percentage figures."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported dataset construction after a 10% validation holdout."
+    limitations: "The '66.5% of tokens' figure is this record's arithmetic (199,165,000 cryptarithm tokens over 299,374,204 total), not a stated write-up figure; the write-up's table gives sample shares and token counts, not a token-share column."
+  - id: validation-01
+    statement: "The author held out 10% of the original dataset stratified by category (954 rows), excluded validation-derived augmentations from training, and reports the split tracked private LB well but not public LB (a 0.86 public wall; one 0.85-public submission scored 0.90 private). The final model's validation accuracy was 90.46% (863/954) against an ideal 864, with per-category figures including bit manipulation 89.44% (144/161), cipher 98.73%, cryptarithm deduce 30.30% and guess 5.88%, equation numeric deduce 93.33% and guess 57.14%, and 100% for gravity, numeral and unit conversion. Supplementary metrics tracked perfect-trace rates (targets >85% bit, >95% cipher/numeric) and cryptarithm recall self-consistency; single-category runs served as per-variant ceilings before mix inclusion."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-3rd-writeup
+        locator: "Validation strategy (holdout, exclusion, public/private divergence, additional metrics, single-category iteration); Overall scores table"
+        support_summary: "The section and table carry the holdout design, the divergence observation, the metric targets and every per-category validation figure quoted."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported on the author's held-out split; the scatter-plot image referenced in the write-up was not separately inspected."
+    limitations: "'Tracks private well' is the author's observation across submissions; the private LB was not known during the competition, so the alignment could not have been exploited in real time beyond the 0.87-public motivation note."
+  - id: bit-notation-01
+    statement: "For bit manipulation the author compacted huikang-style traces with hex notation plus tail bits (about 25% token reduction), which enabled searching the majority (MAJ) operation under the token budget, and reordered solver rule candidates to try OR-NOT before plain OR and XOR for a slight (0.6%) solve-rate improvement; encoding the last two bits as a single hex character with left or right padding confused the model and performed worse on problems with 9-10 examples."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-3rd-writeup
+        locator: "Bit manipulation (hex tail-bit notation before/after example, rule ordering, padding failure)"
+        support_summary: "The section shows the before/after column encoding, states the ~25% reduction, the MAJ-enabling effect, the 0.6% ordering improvement and the padded-hex failure mode."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported; builds on huikang's trace style (discussion 690307, not inspected)."
+    limitations: "The 0.6% figure is a solve-rate delta on the author's solver evaluation, not a leaderboard measurement."
+  - id: compute-01
+    statement: "Both training stages ran on a single NVIDIA RTX PRO 6000 Blackwell (96 GB VRAM) on a remote Ubuntu 24.04 instance with PyTorch 2.10.0 and CUDA 12.8: stage 1 for 25.2 hours and stage 2 for 32.7 hours — about 58 GPU-hours total for the two reported training runs. The repository README documents the platform in detail (AMD EPYC 9555 with 30 vCPUs, 88 GiB RAM, 97,887 MiB GPU memory, driver 580.126.09)."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-3rd-writeup
+        locator: "Training durations (paragraph and table)"
+        support_summary: "The paragraph names the single-GPU remote instance and framework versions; the table gives per-stage example, token, step and duration figures (25.2 h + 32.7 h)."
+      - source_id: source-nemotron-3rd-code
+        locator: "Hardware and Platform section"
+        support_summary: "The README lists the same GPU class with 97,887 MiB, the OS, CPU, RAM, driver and CUDA/PyTorch versions."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported wall-clock on one GPU; covers the two final training runs, not the author's full experimentation history."
+    limitations: "GPU-hours are the sum of the two reported stage durations; experimentation, augmentation-generation and validation compute beyond the stages are not quantified."
+unsuccessful_attempts:
+  - description: "Direct single-stage training (no stage-1 memorization initialization) underperformed on cryptarithm: 0/11 held-out solvable problems in the 12K-sample experiment, and 12/17 with private LB 0.888 in the post-competition ablation on the final mix."
+    claim_id: two-stage-01
+    conditions: "Author-reported experiments with different solver settings (11 vs 17 denominators); the two comparisons are consistent in direction."
+  - description: "Encoding the last two output bits as one hex character with left or right padding confused the model and performed worse on problems with 9-10 examples; the tail-bits-after-hex form was kept instead."
+    claim_id: bit-notation-01
+    conditions: "Author-reported notation experiments; no scored ablation table is given."
+transfer_limits:
+  - "The two-stage design is the transferable core — separating memorization of an enumerable lookup table from execution learning — but its measured cost is still ~58 GPU-hours on a 96 GB Blackwell-class GPU; it is a sample-efficiency lever, not a small-compute recipe."
+  - "The pattern-lookup tables (3,678 signatures, 11,334 triples) are exhaustive enumerations of this competition's multiplication structure under two global equation forms; they do not transfer without an enumerable, structurally regular task space."
+  - "The memorization drills depend on the fixed RECALL_DOMAINS/RECALL_ROWS tag format and the signature normalization scheme; reuse requires re-deriving both."
+  - "The validation-tracks-private-not-public finding is edition-specific (the public 0.86 wall is a property of this competition's public split); do not assume the same divergence pattern elsewhere."
+  - "Reproduction code is published (MIT) with checked-in artifacts and validation split, but was not executed for this record; the author's Kaggle model, notebook and trace dataset links were not inspected."

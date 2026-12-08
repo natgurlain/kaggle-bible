@@ -1,0 +1,79 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-nemotron-2nd-writeup
+title: "2nd place solution — NVIDIA Nemotron Model Reasoning Challenge write-up (vli)"
+url: "https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/2nd-place-solution"
+kind: author-writeup
+authors:
+  - "vli"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  37,903 bytes, full render; first attempt). Sections inspected:
+  Acknowledgements (built on huikang's Open Progress Prize Publication
+  discussion 689915); Summary (code at github.com/livctr/nvidia-nemotron;
+  three key ingredients — rapid-iteration synthetic prompt/trace workflow,
+  discipline in uncovering the data-generation process, clean reasoning
+  traces; complex training schemes did not beat simple cross-entropy; biggest
+  gains in bit manipulation with synthetic 0.9906 and LoRA-emitted 0.9732
+  accuracy on train.csv; cryptarithm left largely untouched; "Public LB:
+  0.884. Private LB: 0.908." with a per-category train.csv table totaling
+  9,500 examples, synthetic 0.9107 vs LoRA-emitted 0.9074 overall); Trace
+  generation (Roman numeral/unit/gravity traces from base-model-correct
+  problems with exact 2-decimal rounding; text-cipher error-correction loop
+  scoring candidate words — 1 point for matching length, 10 per known letter,
+  1 per missing letter — improving text cipher from about 98.5% to about
+  99.5%; equation-numeric data-generation account with 24 rules, normal vs
+  reversed domains 39.1%/60.9% over 732 problems, sign-marker placement
+  gating, five filtering steps for unseen query operators and a fixed commit
+  priority that never abstains; bit-manipulation hypothesized generator —
+  21 atoms (ROTk/SHLk/SHRk for k in 1..7), six binary operations including
+  negated-second-operand variants, family shares no-op 9.1% / one-op 51.6% /
+  2-op Shape A-B 18.7% / Majority 12.4% / Choice 4.7% / 2-op Shape C 3.5%,
+  signature regions with at most 3 regions and at-most-2nd-order corner
+  regions justifying only 10 corner functions, shift-tagged operators,
+  length-error scoring, over-run and Shape C fallbacks, "this solution solves
+  99% of problems" versus huikang's 85%; equation-transform/symbol left
+  largely alone — brute force covers at most 6 distinct symbols (2 of 823
+  problems), concatenation handling per huikang, the non-ASCII delimiter
+  helping roughly 5-10 examples, and "The final answer is:" instead of
+  \boxed{} for the } symbol); Modeling and workflow (repo scripts
+  generate_traces.sh / train_sft.sh / analyze_adapter.sh; Claude wrote the
+  orchestration and 95% of the data-generation code; single-domain training
+  to save tokens; Tinker versus Megatron-Bridge — backend switch alone raised
+  bit-manipulation accuracy from 0.81 to 0.89 against a 0.91 category ceiling
+  because Tinker LoRA requires a lossy SVD-to-PEFT conversion while
+  Megatron-Bridge maps to PEFT exactly; the late-discovered fused-QKV
+  extraction bug that mixed Q/K/V rows, with internal validation staying high
+  and the fix moving public LB 0.884 -> 0.880 while private stayed 0.908;
+  Final training details table — 1 epoch, LR 2e-4 to 1e-5 cosine, seq_length
+  8192 with packing, global batch 12, expert_model_parallel_size 4, alltoall
+  dispatcher on A100, moe_grouped_gemm false (per-expert LoRA, about 888M
+  trainable), peft_dim/alpha 32/32 dropout 0.05, target modules incl.
+  linear_qkv and output_layer, 57,600 training examples, 159,336,343
+  training tokens, hardware 4x A100 80GB, throughput about 15M tokens/hr,
+  wall-clock 11 hr train and 4 hr validate on Kaggle; notes on LR robustness
+  1e-4..3e-4, the EP=4 tiling cutting distinct LoRA matrices to 32 for 128
+  experts (about 880M -> about 220M free parameters, believed small-impact),
+  diminishing returns after about 80M tokens with "I believe it would have
+  been possible to place second in this competition with a LoRA trained on
+  80M tokens", and training output_layer being extremely important);
+  Conclusion (adapter-as-computer framing: storage vs compute, positional
+  distance between input and consuming step; project links to the Kaggle
+  model, validation notebook and GitHub source). The rendered page carries no
+  publication date; published_at stays null. Authorship is established by the
+  leaderboard API's rank-2 teamName vli (single member vli) and the
+  write-up's first-person account with its own repository link.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary author report for the rank-2 solution, independently authored from
+  the 1st- and 3rd-place accounts (different team, different systems:
+  generator-grammar reverse-engineering plus trace discipline rather than
+  catalog memorization or two-stage training). huikang's upstream
+  discussions and tonghuikang/nemotron are credited but were not inspected;
+  they remain leads. All scores are author-reported; the leaderboard API
+  supplies the official rank and private-score anchor.
