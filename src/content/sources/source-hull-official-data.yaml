@@ -1,0 +1,48 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hull-official-data
+title: "Hull Tactical - Market Prediction — official data page (phases, columns, evaluation API)"
+url: "https://www.kaggle.com/competitions/hull-tactical-market-prediction/data"
+kind: official-competition
+authors:
+  - "Hull Tactical (competition host); Kaggle (platform)"
+published_at: null
+accessed_at: "2026-12-09"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-09 through the r.jina.ai rendering proxy (HTTP 200,
+  3,431 bytes, full render; first attempt). Sections inspected: the task
+  framing ("predict the daily returns of the S&P 500 index using a tailored set
+  of market data features"); Competition Phases and Data Updates — a model
+  training phase with a six-month historical test set where "leaderboard scores
+  during this phase are not meaningful", then a forecasting phase with a test
+  set collected after submissions close, during which "the evaluation API will
+  serve test data from the beginning of the public set to the end of the private
+  set" including trading days before the submission deadline that are not
+  scored, with the first date_id constant throughout; Files — train.csv
+  ("Historic market data. The coverage stretches back decades; expect to see
+  extensive missing values early on") with date_id, M* (Market
+  Dynamics/Technical), E* (Macro Economic), I* (Interest Rate), P*
+  (Price/Valuation), V* (Volatility), S* (Sentiment), MOM* (Momentum), D*
+  (Dummy/Binary) feature families plus train-only forward_returns ("The returns
+  from buying the S&P 500 and selling it a day later"), risk_free_rate (federal
+  funds rate) and market_forward_excess_returns ("Forward returns relative to
+  expectations. Computed by subtracting the rolling five-year mean forward
+  returns and winsorizing the result using a median absolute deviation (MAD)
+  with a criterion of 4"); test.csv as a mock set whose public-leaderboard copy
+  "is a copy of the last 180 date IDs in the train set. As a result, the public
+  leaderboard scores are not meaningful", with is_scored (true for the first
+  180 rows during the training phase) and lagged_forward_returns /
+  lagged_risk_free_rate / lagged_market_forward_excess_returns columns; and
+  kaggle_evaluation/ files for the evaluation API, with a demo-submission
+  notebook link (sohier) and the statement that after the competition ends the
+  organizers will periodically publish the data on their website.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The data page is the official anchor for the public-leaderboard-meaningless
+  statement, the two-phase design and the target-column construction. Row counts
+  and date ranges are not stated on the page; the ~8,000 training rows figure
+  comes from the Keith Tyser blog (author-reported). No data files were
+  downloaded for this record.

@@ -1,0 +1,75 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hull-4th-writeup
+title: "4th Place Solution — Hull Tactical Market Prediction write-up (YannFb: 'Technical Model, No Learning: Short Term Reversal')"
+url: "https://www.kaggle.com/competitions/hull-tactical-market-prediction/writeups/4th-place-technical-model-no-learning-short-te"
+kind: author-writeup
+authors:
+  - "YannFb (leaderboard API teamName; the write-up render exposed no separate byline)"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  9,870 bytes, full render; first attempt). Sections inspected: opening
+  (thanks to the organizers; "success depended as much on portfolio
+  construction and risk management as on prediction itself"; the solution is
+  "somewhat unusual compared to a typical Kaggle workflow" — no machine
+  learning model, only walk-forward validation and almost no hyperparameter
+  optimization; the final submission is a simple rule-based alpha combined with
+  a fairly sophisticated portfolio construction framework); High-level
+  philosophy (Portfolio = Alpha + Risk Management; "improving portfolio
+  construction often contributes more than marginal improvements in predictive
+  accuracy"; the question reframed from "can I predict tomorrow's return
+  better?" to "given the alpha I already have, what is the best possible
+  portfolio I can build?"); Starting point (the core signal was researched
+  before the competition as personal quantitative research, belongs to the
+  family of short-horizon mean-reversion indicators, was already validated
+  outside the Kaggle environment, and was deliberately not tuned for the
+  competition; "only a handful of complete experiments were run during the
+  entire competition"; additional optimization more likely to fit noise);
+  Portfolio construction — Inverse-volatility weighting (the primary alpha is
+  naturally sparse; combined with a few additional low-alpha signals as
+  portfolio stabilizers, not independent alpha sources; w_i = sigma_i^-1 /
+  sum sigma_j^-1 over rolling signal volatilities; properties: no optimization
+  problem, no covariance matrix estimation, automatic downweighting of unstable
+  signals, adaptive allocations across regimes; "the strongest alpha signal does
+  not necessarily receive the largest portfolio weight"); Volatility targeting
+  (L_t = sigma_target / sigma_hat_portfolio leverage multiplier; final
+  allocation clipped to [0,2]; volatility estimated over a relatively long
+  window and updated periodically; "this overlay contributed more to the final
+  leaderboard score than almost any modification to the alpha itself"); Why not
+  optimize weights (small signal count makes full optimization unnecessarily
+  complex; covariance estimation from short financial series introduces error
+  dominating theoretical gains; inverse-volatility weighting as robustness/
+  performance compromise); Feature engineering (same transformation pipeline
+  for all candidates; most engineered features discarded; survivors selected
+  for allocation stability rather than standalone returns; "A feature does not
+  need to predict returns to improve a trading strategy"); Simplicity over
+  optimization (no grid search, no Bayesian optimization, no cross-validation,
+  no ensembling — "Ensembling slight variations of the signal" retrospectively
+  "would have been a good idea"; deterministic pipeline with few parameters
+  inherited from prior research; reduced overfitting risk); Limitations (short-term
+  mean-reverting alpha underperforms in persistent low-volatility trending
+  markets, performs relatively better in volatile or range-bound environments;
+  inherent to the strategy class; "the strategy does not work very well in Bull
+  Markets"); Useful plots (drawdown profile, rolling Sharpe and volatility vs
+  competition limit — images captioned, not analyzed); Performance Summary table
+  (Stage A vanilla signal: 258.7% total return / 5.2% annualized / 7.7% vol /
+  Sharpe 0.68 / -13.6% max DD / 59.6% hit rate; Stage B competition signal +
+  volatility targeting: 776.9% / 9.4% / 14.3% / 0.66 / -25.8% / 59.6%; Buy &
+  Hold benchmark: 215.4% / 6.3% / 19.2% / 0.33 / -63.8% / 53.9%); Takeaways
+  (portfolio construction over forecasting improvements; simple interpretable
+  models harder to overfit; domain knowledge as regularizer; robust risk
+  management over predictive complexity). No code, notebook, model or dataset
+  links appear in the render.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Kaggle-hosted primary author report; the only top-10 team write-up the
+  leaderboard API lists (rank 4 anchor in source-hull-official-leaderboard-api;
+  the rendered leaderboard page omits rank 4). The write-up does not restate
+  the private score; its Performance Summary table is the author's own
+  backtest statistics, not leaderboard values. The alpha predates the
+  competition and its exact construction is deliberately not discussed.

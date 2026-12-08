@@ -1,0 +1,39 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hull-official-overview
+title: "Hull Tactical - Market Prediction — official competition overview page (Description section render)"
+url: "https://www.kaggle.com/competitions/hull-tactical-market-prediction"
+kind: official-competition
+authors:
+  - "Hull Tactical (competition host); Kaggle (platform)"
+published_at: null
+accessed_at: "2026-12-09"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-09 through the r.jina.ai rendering proxy (HTTP 200,
+  2,893 bytes) on two attempts (00:00 and 00:12 Europe/Warsaw) returning
+  identical content. The render captured the Description section only: the
+  Efficient Market Hypothesis framing ("everything knowable is already priced
+  in"; "Markets are noisy, messy, and full of behavioral quirks"); the host's
+  self-description ("Our current approach blends a handful of quantitative
+  models to adjust market exposure at the close of each trading day. It points
+  in the right direction, but with a blurry compass"); the task statement
+  ("build a model that predicts excess returns and includes a betting strategy
+  designed to outperform the S&P 500 while staying within a 120% volatility
+  constraint"); the data proposition (daily data combining public market
+  information with the host's proprietary dataset); and the applied-research
+  framing ("The models you build here could be valuable in live investment
+  strategies"). The Evaluation, Prizes and Timeline sections were NOT present
+  in either render — the official metric wording, prize breakdown and timeline
+  dates therefore rest on the competition API, the rules page render and the
+  data page render instead.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Partial render recorded honestly: the page rendered through the proxy but
+  only its Description section; the remaining sections were absent from both
+  attempts on 2026-12-09. The metric's official aggregation text is therefore
+  not captured in any official render for this record (see
+  source-hull-metric-kernel and source-hull-augustin690-code for the
+  author-reported formula sources).

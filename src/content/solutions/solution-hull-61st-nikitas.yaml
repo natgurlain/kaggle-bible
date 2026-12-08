@@ -1,0 +1,149 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-hull-61st-nikitas
+status: draft
+title: "61st-place Hull Tactical solution — single LightGBM tuned on Spearman rank correlation with a binary {0,1} allocation as regularisation"
+summary: "Nikitas Rafael Nikitas (rank 61 of 3,293 recorded teams, private 2.565, SILVER per the leaderboard API) submitted a single LightGBM regression over 14 selected features expanded into 224 temporal features (lags and rolling means/standard deviations), tuned by Optuna against the average Spearman rank correlation across four time-series cross-validation folds, and deliberately restricted the output allocation to the binary actions 0 (risk-free) or 1 (market exposure) as a form of regularisation. Multi-model ensembling (CatBoost/XGBoost alongside LightGBM) and dynamic 0-2 allocations both reported consistently lower scores; the competition was also the author's first whose leaderboard evolved through monthly batches of genuinely unseen live data."
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-hull-tactical-market-prediction
+team: "Nikitas Rafael Nikitas"
+authors:
+  - "Nikitas Rafael Nikitas (leaderboard API teamName; the write-up is first-person and exposes no separate byline in the render)"
+source_ids:
+  - source-hull-61st-writeup
+  - source-hull-official-leaderboard-api
+rank:
+  value: 61
+  basis: official-final-private
+  source_id: source-hull-official-leaderboard-api
+scores:
+  - metric_id: hull-sharpe
+    value: 2.565
+    split: private-lb
+    configuration: "Final private-leaderboard row per the leaderboard API: rank 61, displayScore 2.565, SILVER medal, inTheMoney not set, 2 submissions, last submission 2025-12-08T22:45:27Z. The write-up states this was the author's first Kaggle silver medal but does not restate the score."
+    fold_summary: null
+    claim_id: final-result-01
+validation:
+  strategy: custom
+  details: >-
+    Four-fold time-series cross-validation with chronological folds ("random
+    splits would not represent how the model would operate on future market
+    observations"); Optuna hyperparameter selection optimized the average
+    Spearman rank correlation across the folds rather than RMSE, with RMSE
+    used only for early stopping. During the forecasting phase the leaderboard
+    evolved through monthly batches of genuinely unseen live data, which the
+    author treated as the true deployment test; the author notes strong offline
+    validation cannot fully reproduce the uncertainty of future deployment.
+  source_ids:
+    - source-hull-61st-writeup
+techniques:
+  - gradient-boosting
+resources: []
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    The write-up publishes no code repository, notebook, model or dataset
+    link. The pipeline is described in sufficient detail to rebuild from the
+    write-up alone (14 selected features, lag set {1,3,5,7,14,20}, rolling
+    windows {2,5,10,20,60} for means and standard deviations, single LightGBM
+    regression, Optuna on mean Spearman over four time-series folds, binary
+    {0,1} allocation), but the selected feature names, hyperparameter values
+    and target-volatility/allocation thresholds are not documented. Nothing
+    was downloaded or executed for this record.
+claims:
+  - id: final-result-01
+    statement: "Kaggle's final leaderboard API lists Nikitas Rafael Nikitas at rank 61 with private score 2.565 (SILVER, inTheMoney not set, 2 submissions, last submission 2025-12-08) among 3,294 leaderboard rows; the write-up describes this as the author's first Kaggle silver medal, reached in a competition whose leaderboard evolved through monthly batches of genuinely unseen live data."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-official-leaderboard-api
+        locator: "privateLeaderboard rank 61 (teamId row, displayScore 2.565, medal SILVER); teams entry Nikitas Rafael Nikitas (submissionCount 2, lastSubmissionDate 2025-12-08T22:45:27Z, solutionWriteUpUrl single-model-simple-decision-61st-place-silver)"
+        support_summary: "The API records rank 61 Nikitas Rafael Nikitas at private 2.565 with the write-up URL and SILVER medal."
+      - source_id: source-hull-61st-writeup
+        locator: "Opening paragraphs"
+        support_summary: "The write-up states this was the author's first Kaggle silver medal and the first competition in which the leaderboard evolved through monthly batches of genuinely unseen live data."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Official final private standings as of the 2026-12-09 inspection; the competition closed 2026-06-25 and the leaderboard is API-verified."
+    limitations: "The public leaderboard's displayScore is 0.000 for every row (including this team's public rank 1641), so no public score can be anchored; the write-up does not restate the private score."
+  - id: temporal-features-01
+    statement: "Rather than transforming every column, the author selected 14 promising features and added lags of 1, 3, 5, 7, 14 and 20 periods plus rolling means and rolling standard deviations over 2, 5, 10, 20 and 60 periods, producing 224 additional temporal features; the rationale is that a feature's current value may be uninformative by itself and its meaning depends on whether it is rising, stable or unusually volatile relative to its recent history."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-61st-writeup
+        locator: "Section 1 'Adding temporal context'"
+        support_summary: "The write-up gives the 14-feature selection, the exact lag and rolling-window sets, the 224-feature count and the stated rationale."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report; the 14 selected feature names are not enumerated in the write-up."
+    limitations: "No ablation isolates the temporal expansion's contribution; the feature-selection criterion is not documented."
+  - id: single-model-01
+    statement: "The modeling used a single LightGBM regression model; the author experimented with an ensemble of CatBoost, XGBoost and LightGBM but found test scores consistently lower than the simpler single-model version, reading this as Occam's Razor applying to an uncertain problem; single-model complexity was handled through feature engineering and hyperparameter tuning."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-61st-writeup
+        locator: "Section 2 'Using one LightGBM model'"
+        support_summary: "The write-up states the single-model choice, the ensemble experiment and its consistently lower test scores, and the Occam's Razor reading."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report; no numerical scores are given for the ensemble comparison."
+    limitations: "The ensemble's configuration and the magnitude of the score gap are undocumented."
+  - id: rank-tuning-01
+    statement: "Hyperparameter tuning used Optuna selecting against the average Spearman rank correlation across the time-series folds rather than RMSE (RMSE served only for early stopping), intentionally optimizing consistent ranking of strong versus weak future-return opportunities instead of exact return prediction; the cross-validation was four-fold time-series with chronological folds."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-61st-writeup
+        locator: "Sections 2-3 (time-series cross-validation; 'Optimising ranking rather than exact return magnitude')"
+        support_summary: "The write-up documents the four-fold chronological CV, the Optuna Spearman objective and the RMSE early-stopping role, plus the ranking-over-magnitude rationale."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report; the Spearman-objective values and search space are not documented."
+    limitations: "No ablation compares Spearman-objective tuning against RMSE-objective tuning on the final leaderboard."
+  - id: binary-allocation-01
+    statement: "Although the competition allowed allocations between 0 and 2, the author restricted the strategy to two actions — 0 (move to the risk-free asset) and 1 (maintain normal market exposure) — as a form of regularisation that avoids treating small differences between uncertain predictions as meaningful, removes the need to calibrate leverage and limits the impact of large forecasting errors; dynamic allocations between 0 and 2 were experimented with and scored consistently lower on the leaderboard."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-61st-writeup
+        locator: "Section 4 'The unexpected simplicity of the final allocation'"
+        support_summary: "The write-up states the binary policy, its three cited regularisation properties, and the consistently lower leaderboard scores for dynamic 0-2 allocations."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report; the decision threshold separating action 0 from action 1 is not documented."
+    limitations: "No numerical score gap is given for the dynamic-allocation comparison; the threshold choice is undocumented."
+  - id: live-deployment-01
+    statement: "The competition was the author's first in which the leaderboard evolved through monthly batches of genuinely unseen live data: the model was not evaluated only on a hidden historical split but had to operate while markets moved through a challenging and uncertain period; the author's lessons are that strong offline validation is necessary but cannot fully reproduce the uncertainty of future deployment, and that in noisy financial problems robustness can be more valuable than complexity because large ensembles and sensitive allocation functions amplify errors when the future behaves differently from the past."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-61st-writeup
+        locator: "Opening paragraphs; Section 5 'Lessons learned'"
+        support_summary: "The write-up documents the monthly live-data batches, the deployment-uncertainty caveat and the robustness-over-complexity lesson."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report; the monthly-batch mechanics are consistent with the official data page's forecasting-phase description but were not separately confirmed in an official render."
+    limitations: "The batch schedule and scoring interaction are author-described; the official data page describes the forecasting phase without monthly detail."
+  - id: robustness-lesson-01
+    statement: "The author frames the competition's takeaway as cumulative improvement ('each notebook studied, low scoring submission and shared community insight contributes to the next solution') and thanks the organizers for challenging assumptions about uncertainty, risk and generalization in a live forecasting problem."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-61st-writeup
+        locator: "Section 5 'Lessons learned' (closing paragraphs)"
+        support_summary: "The write-up states the cumulative-improvement framing and the organizer thanks."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report."
+    limitations: "Editorial in character; no verifiable content beyond the author's stated experience."
+unsuccessful_attempts:
+  - description: "Ensemble modeling with CatBoost and XGBoost combined with LightGBM produced test scores consistently lower than the single LightGBM version and was abandoned."
+    claim_id: single-model-01
+    conditions: "Author report; no numerical scores documented for the comparison."
+  - description: "Dynamic allocations between 0 and 2 scored consistently lower on the leaderboard than the binary {0,1} policy and were abandoned."
+    claim_id: binary-allocation-01
+    conditions: "Author report; no numerical score gap documented."
+transfer_limits:
+  - "Rank-correlation (Spearman) tuning as an objective for noisy financial targets is documented here but without a controlled comparison against RMSE tuning; treat it as a hypothesis, not a proven lever."
+  - "The binary {0,1} allocation is documented as beating dynamic 0-2 allocations in this competition's metric environment; the threshold choice is undocumented, so the transferable part is the regularisation idea, not the exact policy."
+  - "The 224-feature temporal expansion is not ablated; its contribution cannot be isolated from the single-model choice."
+  - "Single-account evidence from one mid-table rank; the top three teams published nothing, so this is not a podium-comparable result."

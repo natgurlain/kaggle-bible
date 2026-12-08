@@ -1,0 +1,44 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hull-official-rules
+title: "Hull Tactical - Market Prediction — official competition rules page (complete render)"
+url: "https://www.kaggle.com/competitions/hull-tactical-market-prediction/rules"
+kind: official-competition
+authors:
+  - "Hull Tactical (competition sponsor); Kaggle (platform)"
+published_at: null
+accessed_at: "2026-12-09"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-09 through the r.jina.ai rendering proxy (HTTP 200,
+  36,077 bytes, complete render; first attempt). Competition-Specific Terms:
+  total prizes $100,000 broken down as 1st $50,000, 2nd $25,000, 3rd $10,000,
+  4th-6th $5,000 each; winner license type Non-exclusive; data access and use
+  Competition only, with external data allowed if publicly available and the
+  participant willing to share its source and transformations. Competition-
+  Specific Rules: max team size 5 with team-merger conditions; 5 submissions
+  per day with up to 2 final submissions for judging; timeline dates deferred
+  to the Overview > Timeline page; competition-data access restriction to the
+  competition and Kaggle forums; winner license granting the sponsor a
+  worldwide, non-exclusive, sub-licensable, transferable, perpetual, irrevocable
+  right to the winning submission and its source code, with a detailed-reproduction
+  description obligation; external data and tools under the Reasonableness
+  Standard (publicly available and equally accessible at no cost, or minimal
+  cost and reasonably accessible; example given: a proprietary dataset license
+  exceeding a prize's cost would not be reasonable); AMLT (automated machine
+  learning tools) permitted under proper licensing; eligibility exclusions for
+  Competition Entity employees; winner's obligations including delivering the
+  final model's software code with documentation capable of generating the
+  winning submission; New York governing law. General Competition Rules sections
+  1-18 rendered in full.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The rendered rules page does not require a public write-up or notebook for
+  prize eligibility (unlike some recent competitions); the winner's obligations
+  are code delivery plus the license grant. The rules defer timeline dates to
+  the overview page, whose Timeline section was not captured in the overview
+  renders — the entry-deadline-adjacent API fields (teamMergerExplicitDeadline
+  and prohibitNewEntrantsExplicitDeadline, both 2025-12-08) are recorded in
+  source-hull-official-api instead.

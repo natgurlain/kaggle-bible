@@ -1,0 +1,40 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hull-discovery-index
+title: "Farid Rashidi Kaggle Solutions — curated competition index (lead source only)"
+url: "https://kaggle.farid.one/"
+kind: discovery-index
+authors:
+  - "Farid Rashidi"
+published_at: null
+accessed_at: "2026-12-09"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 via the curated index's GitHub source
+  (https://raw.githubusercontent.com/faridrashidi/kaggle-solutions/main/data/competitions.yml,
+  959,290 bytes). The hull-tactical-market-prediction block (competition link
+  kaggle.com/c/hull-tactical-market-prediction, logo 111543, year 2026, done
+  true, kind Featured, prize $100,000, team 3,677, metric "Hull Competition
+  Sharpe") lists exactly ONE solution link: rank 4,
+  /competitions/hull-tactical-market-prediction/writeups/4th-place-technical-model-no-learning-short-te
+  (kind description) — verified through the rendering proxy on 2026-12-08 and
+  matching the leaderboard API's solutionWriteUpUrl for YannFb. The
+  competition's own /writeups index route was also fetched on 2026-12-09
+  through the proxy (HTTP 200, 1,419 bytes) and rendered only the page shell
+  with a "We can't find that page" notice and zero write-up links — consistent
+  with the batch-6 audit brief's finding that the index renders as a shell —
+  so the curated GitHub index is the discovery path of record. An earlier
+  fetch attempt on 2026-12-08 used a wrong path (root competitions.yml, 14-byte
+  404 body) and was corrected to data/competitions.yml the same evening.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Discovery lead only. Not treated as authoritative for ranks, scores or
+  solution content; official pages, the competition/leaderboard APIs and the
+  write-ups themselves are the registered evidence. The index lists only the
+  4th-place write-up while the leaderboard API confirms 5 write-up-bearing
+  teams (ranks 4, 61, 100, 163, 225); the 100th-, 163rd- and 225th-place
+  accounts were not inspected and stay leads, not evidence. The index's team
+  figure (3,677) matches the competition API's totalTeams, not the inventory
+  row's 3,293.
