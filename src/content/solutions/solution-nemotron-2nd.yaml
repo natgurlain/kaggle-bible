@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-nemotron-2nd
-status: draft
+status: published
 title: "Second-place Nemotron solution — generator-grammar reverse-engineering, disciplined synthetic traces, and plain cross-entropy LoRA SFT"
 summary: "vli (solo) reverse-engineered the competition's data-generation process — a 21-atom bit-manipulation grammar, a 24-rule equation-numeric family with domain constraints, and a 77-word/4-template cipher space — generated fully synthetic prompts with code-produced traces, and SFT a LoRA adapter onto Nemotron-3-Nano-30B with plain cross-entropy on 4x A100 80GB; the adapter scored private 0.908 for rank 2 of 4,185 teams, with bit-manipulation synthetic-trace accuracy of 0.9906 on train.csv."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-nemotron-241 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-nvidia-nemotron-model-reasoning-challenge
 team: vli
 authors:

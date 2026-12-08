@@ -3,11 +3,11 @@ schema_version: 1
 id: competition-nvidia-nemotron-model-reasoning-challenge
 meta_kaggle_id: '129716'
 slug: nvidia-nemotron-model-reasoning-challenge
-status: draft
+status: published
 title: "NVIDIA Nemotron Model Reasoning Challenge: solver-generated synthetic traces, memorized rule catalogs, and two-stage training under an accuracy metric"
 summary: "An evidence map of the 2026 LLM-reasoning competition in which all three reviewed podium teams SFT a LoRA adapter onto Nemotron-3-Nano-30B on synthetic problems with solver-generated reasoning traces, diverging on where the memorization/compute boundary sits: 1st place memorized a 4,205-signature cryptarithm catalog and a 5,238-sequence bit-manipulation catalog and ran DFS and catalog repair inside the trace, 2nd place reverse-engineered the data generator's grammar into disciplined traces trained with plain cross-entropy, and 3rd place split training into memorization drills and execution learning — all under an accuracy metric that grades boxed answers exactly or within a 1e-2 relative tolerance."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-nemotron-241 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 learning_card:
   outcome: "Explain how the three reviewed Nemotron podium solutions placed the memorization/compute boundary in solver-generated trace SFT, how their validation regimes diverged under a 50/50 public/private split, and why the measured systems are heavy-compute despite transferable low-compute ideas."
   prerequisites:
@@ -21,7 +21,7 @@ learning_goals:
   - "Evaluate when a precomputed rule catalog should be memorized by the model versus executed by a program at inference time."
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: nvidia-nemotron-model-reasoning-challenge
 competition_url: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge
 end_date: '2026-06-15'

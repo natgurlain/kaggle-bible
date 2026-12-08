@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-nemotron-1st
-status: draft
+status: published
 title: "First-place Nemotron solution — solver-generated synthetic traces, memorized signature and rule-sequence catalogs, and in-trace DFS/repair SFT"
 summary: "The NullSira team (GoodMeatDay, re, reopon) generated ~360,000 synthetic problems with solver-attached reasoning traces and SFT a LoRA rank-32 adapter onto Nemotron-3-Nano-30B, splitting work into what the model memorizes (a 4,205-signature cryptarithm catalog and a 5,238-sequence bit-manipulation catalog) and what it computes inside the trace (DFS consistency checks and nearest-neighbor catalog repair); the final adapter scored private 0.920 for rank 1 of 4,185 teams, with the author's best unselected submission reaching 0.932."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-nemotron-241 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-nvidia-nemotron-model-reasoning-challenge
 team: NullSira
 authors:

@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-nemotron-3rd
-status: draft
+status: published
 title: "Third-place Nemotron solution — multiplication-pattern lookup with anchor intersection, two-stage memorization/execution training, and augmentation-heavy SFT"
 summary: "YS-L (solo) built deterministic solver traces around a precomputed multiplication-pattern lookup table (3,678 signatures) whose candidate mappings are intersected across equations into anchor assignments before backtracking, then trained a LoRA adapter in two stages — first pure recall drills to memorize the lookup table, then the full task mix to learn execution — on a single NVIDIA RTX PRO 6000 Blackwell; the final adapter scored private 0.900 for rank 3 of 4,185 teams, with a post-competition ablation crediting the two-stage design with +0.012 private score over direct training."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-nemotron-241 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-nvidia-nemotron-model-reasoning-challenge
 team: YS-L
 authors:
