@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-deeppast-official-leaderboard
+title: Deep Past Challenge - Translate Akkadian to English — official leaderboard (rendered rows 3–49; rows 1–2 absent)
+url: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/leaderboard
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "Rendered 2026-12-08 via r.jina.ai (three fetches, stable at 9,934–9,938 bytes). The 2026-12-08 renders carry the middle of the table: rank 3 'How I Learned to Stop Worrying' 41.5091 gold (173 entries, write-up link 3rd-synthetic-data-to-teach-oa-fundamentals); rank 4 'Wisdom and Vitaly' 40.8899 gold (140); rank 5 'ebi & okumura' 40.8077 gold (175); rank 6 'M & J & M' 40.7360 gold (381); rank 7 'Yurnero' 40.4372 gold (323); rank 8 'Hrithik Reddy' 40.2797 gold (262); rank 9 'Eleftheria 14' 40.1770 gold (102 entries, write-up link 9th-place-solution-for-the-deep-past-challenge-c); rank 10 'Kelvin' 39.9717 gold (134); ranks 12–15 gold (39.7225 / 39.6175 / 39.5518 / 39.2971); ranks 16–49 silver (39.2743 down to 37.3550). Rows 1 and 2 are absent from every render; the table carries a '#change_history' header; no split-label line rendered. Completeness caveat: renders are not guaranteed complete — rows 1–2 were consistently absent and middle rows can drop between fetches (a re-fetch during the 2026-12-09 review was missing ranks 11 and 20)."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Rendered final standings for the completed competition (the API records finalLeaderboardHasBeenVerified true). The rank-9 row names Eleftheria 14 at 40.1770 and links the registered 9th-place write-up, matching that write-up's self-reported placement; the rank-1 and rank-2 rows did not render, so first- and second-place official rows are a recorded render gap, and renders are not guaranteed complete (middle rows can drop between fetches). The leaderboard API is permission-denied (see source-deeppast-official-leaderboard-api, registered but not linked from the guide); write-up labels and the farid index provide author/curation-level evidence for ranks 1–2, labeled as such in the solution records."

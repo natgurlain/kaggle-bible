@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-deeppast-official-rules
+title: Deep Past Challenge - Translate Akkadian to English — official rules
+url: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/rules
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "Competition-Specific Terms and General Rules references. The first rendering-proxy fetch returned a 1,411-byte cookie-banner shell carrying the nav marker 'Featured Code Competition · 8 months ago'; a retry on 2026-12-08 rendered the full rules text (36,364 bytes): TOTAL PRIZES $50,000 with the six-tier breakdown (First $15,000, Second $10,000, Third $8,000, Fourth $7,000, Fifth $5,000, Sixth $5,000); winner license (CC-BY 4.0 open source for the winning submission and its source code, no commercial-use limits); team size five with team mergers; five submissions per day; up to two final submissions for judging; timeline dates on Overview > Timeline; External Data must be publicly available and equally accessible at no cost or meet the Reasonableness Standard (excessive-cost exclusion criteria; small subscriptions acceptable, licenses exceeding prize cost not reasonable); AMLT permitted with license obligations; Competition Entities ineligible to win; Winner's Obligations (Section 2.8) including a methodology description and code repository."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "The first rendering-proxy fetch returned only the cookie-banner shell (1,411 bytes); a retry on 2026-12-08 rendered the full rules text. Historical contest terms, not current legal advice."
