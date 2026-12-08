@@ -1,0 +1,178 @@
+schema_version: 1
+id: solution-mmm-2026-2nd
+status: draft
+title: "Second-place March Machine Learning Mania 2026 solution — 60/40 XGBoost + logistic-regression blend with [0.02, 0.98] probability clipping on a combined men's + women's training set"
+summary: "Brendan Carlin trained XGBoost (raw features) and logistic regression (standardized features) on one combined men's + women's NCAA tournament-game training set (men's back to 2003, women's to 2010), blended them 60/40 and clipped predictions to [0.02, 0.98] as a Brier-tail-risk decision, using 35 Team1−Team2 difference features built exclusively from competition-provided data (Elo with margin-of-victory updates, men-only Massey ordinal consensus, seeds, SOS, recent form); the final submission scored private 0.1149886 for rank 2 of 3,462 API-recorded teams, with the author attributing the gap versus his ~0.19/~0.15 CV estimates to small-sample variance and a 'chalky' 2026 tournament."
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-march-machine-learning-mania-2026
+team: Brendan Carlin
+authors:
+  - "Brendan Carlin"
+source_ids:
+  - source-mmm-2026-2nd-writeup
+  - source-mmm-2026-2nd-code
+  - source-mmm-2026-official-leaderboard-api
+  - source-mmm-2026-official-data
+rank:
+  value: 2
+  basis: official-final-private
+  source_id: source-mmm-2026-official-leaderboard-api
+scores:
+  - metric_id: mse
+    value: 0.1149886
+    split: private-lb
+    configuration: "Final weighted ensemble — 60% XGBoost (raw features) + 40% logistic regression (StandardScaler-normalized features), predictions clipped to [0.02, 0.98]; matches the leaderboard API rank-2 private row and the write-up header."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: mse
+    value: 0.1925
+    split: local-cv
+    configuration: "10-fold CV neg_brier_score on the men's rows of the combined training set, blended model (±0.0162); component models: logistic regression 0.1903 ± 0.0159, XGBoost 0.2009 ± 0.0170."
+    fold_summary: null
+    claim_id: validation-01
+  - metric_id: mse
+    value: 0.1480
+    split: local-cv
+    configuration: "10-fold CV neg_brier_score on the women's rows of the combined training set, blended model (±0.0151); component models: logistic regression 0.1425 ± 0.0111, XGBoost 0.1552 ± 0.0180."
+    fold_summary: null
+    claim_id: validation-01
+validation:
+  strategy: random-kfold
+  details: >-
+    10-fold cross-validation on neg_brier_score, run on the combined men's +
+    women's tournament-game training set before the final full-data fit. The
+    write-up shows plain sklearn cross_val_score(cv=10) with no season grouping,
+    so fold composition by season is undocumented; games from different seasons
+    can therefore fall into the same fold. The author reports per-gender CV
+    means with standard deviations but no fold-level scores and no
+    CV-to-leaderboard correlation measurement.
+  source_ids:
+    - source-mmm-2026-2nd-writeup
+techniques:
+  - gradient-boosting
+  - logistic-regression
+  - blending
+  - prediction-clipping
+resources:
+  - id: pipeline-run
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: 4
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: reproducibility-01
+reproducibility:
+  code_url: https://github.com/BrendanCarlin/march-mania-2026-2nd-place
+  code_revision: 401bcf8fb0cdfa62b9b9de6786ecf10803ef8ea7
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The author's repository (no license declared; inspected at 401bcf8 on main,
+    2026-12-08) bundles the full pipeline (march-mania-2026.py), requirements.txt
+    and the exact 2nd-place submission (output/submission.csv); competition data
+    must be downloaded separately (12 files listed). Stated requirements: Python
+    3.9+, ~4 GB RAM, ~5 minutes runtime. The author states the pipeline is fully
+    deterministic (random_state=42 on XGBoost; no stochastic elements in logistic
+    regression) and that re-running produces a bit-for-bit identical submission
+    to the one that placed 2nd, 'verified by diff' — author-reported; nothing was
+    executed for this record. Access detail recorded: the README's clone command
+    names github.com/BrendanCarlin/march-mania-2026.git, which returned 404 on
+    2026-12-08, while the write-up-linked repository (march-mania-2026-2nd-place)
+    is the verified one.
+claims:
+  - id: final-result-01
+    statement: "Kaggle's final leaderboard API lists Brendan Carlin at rank 2 with private score 0.1149886 across 3,462 teams (GOLD, in the money); the write-up header reports 'Final result: 2nd place | Brier score: 0.1149886 | Rank: 2nd/3,485 teams', and the author's GitHub README reports '2nd place | Brier score: 0.1149886'. The write-up's reproduction section states the generated submission contains 132,133 rows of win-probability predictions for all possible 2026 matchups, matching the competition API's totalSolutionRows."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-official-leaderboard-api
+        locator: "privateLeaderboard rank 2 row; teams[teamId 15426749]"
+        support_summary: "The API returns rank 2, team 'Brendan Carlin', 0.1149886, GOLD, inTheMoney, one member (userName brendancarlin)."
+      - source_id: source-mmm-2026-2nd-writeup
+        locator: "Header line; Steps to Reproduce"
+        support_summary: "The write-up header states 2nd place / 0.1149886 / 2nd-of-3,485-teams; the reproduction section states the 132,133-row output."
+      - source_id: source-mmm-2026-2nd-code
+        locator: "README header"
+        support_summary: "The README states 'Final result: 2nd place | Brier score: 0.1149886'."
+    supports_claim_refs:
+      - competition-march-machine-learning-mania-2026#standings-01
+    reproduction_ids: []
+    conditions: "Final private leaderboard of a closed, locked, host-verified competition; inspected 2026-12-08. The rendered leaderboard page omits ranks 1-7 in the inspected fetch, so the API row is the registered anchor."
+    limitations: "The write-up's team count (3,485) conflicts with the API/overview/inventory count (3,462) — recorded unreconciled; a leaderboard row does not attribute the score to any component."
+  - id: ensemble-01
+    statement: "The final submission is a weighted ensemble of XGBoost (weight 0.6) and logistic regression (weight 0.4) trained on one combined men's + women's tournament-game training set (men's back to 2003, women's to 2010), with logistic regression fitted on StandardScaler-normalized features (C=1.0, lbfgs, max_iter 1000) and XGBoost on raw features (300 estimators, max_depth 4, lr 0.05, subsample/colsample 0.8, min_child_weight 3, reg_alpha 0.1, reg_lambda 1.0, random_state 42); blended predictions are clipped to [0.02, 0.98] — a decision the author frames as Brier-score-aware (a wrong 0.99 costs 0.9801 versus 0.9604 at 0.98, compounding across 63+ games) — and any matchup with a missing team profile defaults to 0.5."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-2nd-writeup
+        locator: "Overview of the Approach — Models and Algorithms"
+        support_summary: "The write-up gives the blend weights, the clip arithmetic, the separate scaling pipelines, both model configurations and the 0.5 default for missing profiles."
+    supports_claim_refs:
+      - competition-march-machine-learning-mania-2026#lesson-01
+    reproduction_ids: []
+    conditions: "Combined single training set across genders; the author states doubling the effective training set 'meaningfully helps calibration on rare events'."
+    limitations: "The 60/40 ratio is empirical, not grid-searched (author-stated); no ablation isolates the clip's contribution to the final score."
+  - id: features-01
+    statement: "All 35 features are Team1−Team2 differences (Team1 = lower TeamID) computed exclusively from the competition-provided datasets — no external data: win percentage, point differential and average points from season stats; offensive/defensive/net efficiency per 100 possessions with possessions = FGA − OR + TO + 0.475×FTA; Four Factors (EFG%, turnover rate, offensive-rebounding percentage, free-throw rate); shooting splits; per-game counting stats and tempo; Elo recomputed fresh each season (K=20, home advantage 100, 75% mean reversion to 1500) with a margin-of-victory multiplier log(MOV+1) scaled against the rating gap; Massey ordinal consensus (mean/median/min across systems over the last two weeks of the regular season) that the competition data provides for men's teams only — women's teams receive a fixed default of 200; seed integers with unseeded default 17; average-opponent win percentage as strength of schedule; and last-10-game win percentage as recent form."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-2nd-writeup
+        locator: "Data Preprocessing and Feature Engineering; External Data; feature-group table"
+        support_summary: "The write-up states the difference-vector framing, the no-external-data position, the Elo/Massey/seed/SOS/recent-form constructions and the men-only Massey coverage with the 200 default."
+      - source_id: source-mmm-2026-official-data
+        locator: "Data Section 4 - Public Rankings"
+        support_summary: "The official data page describes MMasseyOrdinals as 'weekly team rankings (men's teams only)... since the 2003 season', corroborating the men-only coverage the author relies on."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Season convention: the year the season ends in; regular-season games are DayNum ≤ 132 (Selection Sunday)."
+    limitations: "The women's Massey default is an information gap the author flags as meaningful; no feature-ablation table is given; the margin-of-victory Elo design is adapted from FiveThirtyEight's NFL methodology (cited, not inspected here)."
+  - id: validation-01
+    statement: "10-fold cross-validation on neg_brier_score over the combined training set estimated blended Brier of 0.1925 ± 0.0162 (men's) and 0.1480 ± 0.0151 (women's), with logistic regression beating XGBoost standalone in both genders (men's 0.1903 ± 0.0159 vs 0.2009 ± 0.0170; women's 0.1425 ± 0.0111 vs 0.1552 ± 0.0180); the author notes the final competition score 0.1149886 'outperformed these estimates considerably' and attributes the gap to (1) small-sample variance — only ~63 scored games per gender — and (2) a 'chalky' 2026 that 'appears to have been a historically low-upset tournament' rewarding conservative models, stating the CV figures remain the more reliable estimate of an average tournament year."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-2nd-writeup
+        locator: "Validation Strategy; 'A note on the CV–competition gap'"
+        support_summary: "The write-up gives the CV code, the three-row model×gender table and the two-part gap explanation quoted here."
+    supports_claim_refs:
+      - competition-march-machine-learning-mania-2026#lesson-01
+    reproduction_ids: []
+    conditions: "Plain 10-fold KFold via cross_val_score; no season grouping documented, so folds can mix seasons; CV population is historical tournament games, matching the scored population's game type but not the 2026 sample."
+    limitations: "No CV-to-leaderboard correlation is measured; the 'chalky year' characterization is the author's interpretation of a single tournament; the ~63-games-per-gender count is author-reported (the 3rd-place write-up and the 1st-place README state 126 scored games total)."
+  - id: failures-01
+    statement: "Documented negative results and gaps: XGBoost with max_depth 6 or 8 produced worse CV Brier scores — 'clear overfitting on ~1,000 total tournament games', with max_depth 4 the ceiling before degradation; the 60/40 blend ratio was empirical rather than grid-searched; women's teams lack Massey ordinals (fixed default 200) as 'a meaningful information gap'; no upset-specific seed-matchup prior is included although historical upset rates by seed pairing (12-seeds vs 5-seeds ~35%, 11-seeds ~37%) are 'stable signals'; and a single combined men's + women's model 'sacrifices the ability to tune each tournament's dynamics independently'."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-2nd-writeup
+        locator: "Details of the Submission — What Didn't Work"
+        support_summary: "The write-up's five bullets state the depth degradation, the empirical blend ratio, the women's-Massey gap, the missing upset-prior features and the combined-model tradeoff as summarized."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported; the depth comparison is CV-based on the combined training set."
+    limitations: "No numeric table quantifies the depth degradation; the seed-pairing upset rates are historical figures cited by the author, not recomputed here."
+  - id: reproducibility-01
+    statement: "The author's repository (no declared license) bundles the full pipeline, requirements.txt and the exact 2nd-place submission CSV; stated requirements are Python 3.9+, ~4 GB RAM and ~5 minutes runtime; the author states the pipeline is fully deterministic (random_state=42 on XGBoost; no stochastic elements in logistic regression) and that re-running produces a bit-for-bit identical submission to the one that placed 2nd, 'verified by diff'. The README's clone command names a repository path that returned 404 on 2026-12-08; the write-up-linked repository is the verified one."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-2nd-writeup
+        locator: "Steps to Reproduce — Requirements; determinism statement"
+        support_summary: "The write-up states the requirements, the determinism mechanism and the bit-for-bit claim."
+      - source_id: source-mmm-2026-2nd-code
+        locator: "README (repo structure, Steps to Reproduce, clone command); API repository metadata"
+        support_summary: "The README bundles output/submission.csv as 'The exact submission that placed 2nd' and its clone command names github.com/BrendanCarlin/march-mania-2026.git; the GitHub API returns 404 for that path on 2026-12-08 while march-mania-2026-2nd-place exists at 401bcf8."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Nothing was executed for this record; the bit-for-bit claim is author-reported."
+    limitations: "No hardware class or accelerator is documented (CPU-only is not claimed); the ~5-minute runtime is the author's stated requirement for the final pipeline run, not a measured receipt."
+unsuccessful_attempts:
+  - description: "XGBoost with max_depth 6 or 8 showed worse CV Brier scores (overfitting on ~1,000 total tournament games); max_depth 4 was the ceiling before degradation."
+    claim_id: failures-01
+    conditions: "Author-reported CV comparison on the combined training set; no numeric table given."
+transfer_limits:
+  - "The 0.1149886 result comes from a 60/40 XGB+LR blend with [0.02, 0.98] clipping on a combined men+women training set; the author's own CV estimates (0.1925 men / 0.1480 women) sit far above the final score, which he attributes to small-sample variance and a chalky 2026 — do not read the final score as a typical-year expectation."
+  - "The 3rd-place reviewed account reports the opposite conclusion for blending: 'Ensembling LR + XGB — Worsened both CV and LB' on his separate-gender ~650-row training sets; the reviewed evidence does not resolve whether XGB+LR blending transfers across training-set size, feature count and post-processing choices."
+  - "The blend ratio is empirical, not tuned; the author names nested-CV weight search as his own cleaner alternative."
+  - "Women's Massey features are a constant default (200), so the women's side of the model is structurally information-poorer than the men's; the author lists women's composite rankings as the biggest addressable gap."
+  - "Deterministic re-run and bit-for-bit submission claims are author-reported; no independent execution was performed for this record, and no hardware class beyond ~4 GB RAM is documented."

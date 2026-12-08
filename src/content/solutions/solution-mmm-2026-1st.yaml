@@ -1,0 +1,174 @@
+schema_version: 1
+id: solution-mmm-2026-1st
+status: draft
+title: "First-place March Machine Learning Mania 2026 solution — hand-tuned custom rating, shallow XGBoost regressor, isotonic calibration, and a documented negative-EV edge-sharpening gamble"
+summary: "Harrison Horan (team 'harry') built a custom harry_Rating from trimmed season net efficiency with manual rotowire/EvanMiya injury deductions and hand-tuned multipliers, trained a depth-2 XGBoost regressor on three men's / four women's differential features under Leave-One-Season-Out CV (2003-2025), isotonic-calibrated the out-of-fold predictions across all games, and then sharpened prediction edges (>= 97% / <= 3% rounded to the extreme) as an explicitly negative-expected-value gamble; the final submission scored private 0.1097454 for rank 1 of 3,462 API-recorded teams."
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-march-machine-learning-mania-2026
+team: harry
+authors:
+  - "Harrison Horan"
+source_ids:
+  - source-mmm-2026-1st-writeup
+  - source-mmm-2026-1st-code
+  - source-mmm-2026-sharpening-discussion
+  - source-mmm-2026-official-leaderboard-api
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-mmm-2026-official-leaderboard-api
+scores:
+  - metric_id: mse
+    value: 0.1097454
+    split: private-lb
+    configuration: "Final submission — depth-2 XGBoost regressor per gender on differential features (seed differential, harry_Rating differential, quality-wins differential; women's adds average-blocks differential), isotonic-calibrated across all games, with edge-sharpening post-processing; matches the leaderboard API rank-1 private row and the write-up header. The API records the team's single submission (submissionCount 1, last made 2026-03-18T23:50:11Z)."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: mse
+    value: 0.1590
+    split: local-cv
+    configuration: "Total calibrated LOSO CV Brier over the 2003-2025 seasons (raw total 0.1620; men's 0.1850 → 0.1822, women's 0.1390 → 0.1357 per the write-up's calibration-impact table). Scope note: this CV covers historical games across both tournaments, not the 126 scored 2026 tournament games, so it is not directly comparable to the leaderboard score."
+    fold_summary: null
+    claim_id: calibration-01
+validation:
+  strategy: group-kfold
+  details: >-
+    Leave-One-Season-Out cross-validation over the 2003-2025 seasons (one
+    season held out per fold, grouped by season). The isotonic calibrator was
+    fitted on the out-of-fold XGBoost predictions "across all games, so not
+    specific to season" — a fit-scope detail the 3rd-place author's account
+    treats as the reason isotonic calibration failed in his pipeline. The
+    write-up does not document fold counts beyond the leave-one-season-out
+    scheme or per-fold score variance.
+  source_ids:
+    - source-mmm-2026-1st-writeup
+techniques:
+  - gradient-boosting
+  - out-of-fold
+  - probability-calibration
+resources:
+  - id: training
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: https://github.com/harrisonhoran/kaggle-march-mania-2026-1st-place
+  code_revision: c4db013f88cf14a036ed4881bbffb05845f5bcd1
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The author's MIT-licensed GitHub repository (inspected at c4db013 on main,
+    2026-12-08) bundles the full pipeline (march-mania-2026.py), a copy of the
+    write-up (kagglewriteup.md), requirements.txt, the exact winning submission
+    (output/submission_harry_2026.csv) and three external CSVs (2026-03-18
+    college-basketball injury report, EvanMiya player BPR, top women's college
+    basketball players); competition data is not bundled and must be downloaded
+    from Kaggle (15 files listed). The README states the pipeline output
+    "matches the winning submission" — an author claim; nothing was downloaded
+    or executed for this record. The Kaggle write-up does not link the
+    repository; attribution rests on the leaderboard API rank-1 member
+    (userName harrisonhoran) and the README's link to the same write-up URL.
+    No runtime, hardware or environment documentation appears in either artifact.
+claims:
+  - id: final-result-01
+    statement: "Kaggle's final leaderboard API lists the team 'harry' (single member Harrison Horan, userName harrisonhoran, EXPERT tier) at rank 1 with private score 0.1097454 across 3,462 teams (GOLD, in the money), from a single submission last made 2026-03-18; the write-up header reports the same score as 'Final Score: 0.1097454 (MSE/Brier Score) | Rank: 1st / 3,485 teams', and the author's GitHub README reports '0.1097454 (MSE/Brier, 126 games) | Rank: 1st / 3,485 teams' beside a participation table of 3,462 teams."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-official-leaderboard-api
+        locator: "privateLeaderboard rank 1 row; teams[teamId 15298855]"
+        support_summary: "The API returns rank 1, team 'harry', 0.1097454, GOLD, inTheMoney, one member (Harrison Horan / harrisonhoran), submissionCount 1 and lastSubmissionDate 2026-03-18."
+      - source_id: source-mmm-2026-1st-writeup
+        locator: "Header line"
+        support_summary: "The write-up opens with 'Final Score: 0.1097454 (MSE/Brier Score) | Rank: 1st / 3,485 teams'."
+      - source_id: source-mmm-2026-1st-code
+        locator: "README header and participation table"
+        support_summary: "The README repeats the score line with '126 games' and lists 12,252 entrants / 3,767 participants / 3,462 teams / 3,464 submissions."
+    supports_claim_refs:
+      - competition-march-machine-learning-mania-2026#standings-01
+    reproduction_ids: []
+    conditions: "Final private leaderboard of a closed, locked, host-verified competition; inspected 2026-12-08. The rendered leaderboard page omits ranks 1-7 in the inspected fetch, so the API row is the registered anchor."
+    limitations: "The write-up and README header team count (3,485) conflicts with the API/overview/inventory count (3,462) — recorded unreconciled; a leaderboard row does not attribute the score to any component."
+  - id: rating-01
+    statement: "The author built a custom rating (harry_Rating) in three steps — a 2% trim-mean season-average net efficiency, subtraction of manual injury deductions for 16 named men's-player injuries (rotowire statuses prorated 1.0 for Out For Season, 0.75 for Out, 0.5 for Game Time Decision; player-efficiency data hand-entered from EvanMiya), and hand-tuned MinMaxScaler multipliers for opponent-quality points (four tiers: 4-seed-or-better this year 6, any tournament seed 4, secondary-tournament participant 2, otherwise 0.25), a power-conference flag, and a men-only AP-poll week-6 top-12 indicator — then fed the rating differential, the seed differential and a quality-wins differential into the model (men's feature correlations r = 0.5971, -0.5937, 0.4603; women's adds average-blocks differential r = 0.4373); women's injury adjustments were opted out, and rebound and free-throw-rate features were dropped."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-1st-writeup
+        locator: "Data Preparation — Efficiency Metrics; Injury Adjustments (Men's Only); Feature Engineering — Custom Rating (harry_Rating) Differential; Feature Selection tables"
+        support_summary: "The write-up gives the efficiency-metric code, the injury status-weight dict and the 16-row named adjustment table, the three-step rating calculation with the tier table and scaler configs, and the men's/women's feature-selection correlation tables."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Men's injuries only; the author 'opted out of adjusting for early season injuries' for women's; the adjustment table is author-curated from rotowire and hand-entered EvanMiya data bundled as CSVs in the repository."
+    limitations: "The hand-tuned scalers are the author's own framing ('I'm in my first term of a Data Science Master's program... this felt like a way I could inject my own opinion'); the correlation values are feature-target correlations, not controlled ablations; the injury data sources' redistribution terms were not re-verified."
+  - id: calibration-01
+    statement: "Isotonic regression (y_min 0.001, y_max 0.999, out-of-bounds clip) fitted on the out-of-fold XGBoost predictions 'across all games, so not specific to season' improved the author's Leave-One-Season-Out CV Brier (2003-2025) from 0.1850 to 0.1822 for men's, 0.1390 to 0.1357 for women's, and 0.1620 to 0.1590 in total."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-1st-writeup
+        locator: "Cross-Validation; Isotonic Regression to Calibrate; Impact of Calibration"
+        support_summary: "The write-up states the LOSO scheme (2003-2025), gives the calibrator parameters and the all-games fit scope, and tabulates the six raw-vs-calibrated CV Brier values quoted here."
+    supports_claim_refs:
+      - competition-march-machine-learning-mania-2026#lesson-01
+    reproduction_ids: []
+    conditions: "Calibrator fitted on OOF predictions pooled across all games and both genders separately (men and women calibrators); CV population is historical games 2003-2025, not the 126 scored tournament games."
+    limitations: "No per-fold variance is reported; the raw-vs-calibrated comparison is a single author measurement; the 3rd-place reviewed account reports isotonic calibration failing in his pipeline, so the technique's transfer is contested within this evidence map (see the guide's lesson claim)."
+  - id: sharpening-01
+    statement: "In post-processing the author 'sharpened the edges': predictions >= 97% and <= 3% were rounded to the extreme, applied to 28 first-round games with 35 total games projected; across 35 sharpened games P(at least one miss) is 65.6%, which the author explicitly calls 'a negative expected value play but one way to gain an edge on the margins' under an in-the-money-or-bust prize mentality; the same account appears verbatim in discussion thread 684446 — posted by the same badged rank-1 account — within a thread opened by SQLRockstar (21st) deriving that any adjustment to a calibrated prediction raises the expected Brier by (p − p̂)²/N, and the thread post adds that the author's bracket visualizer showed the strategy 'so far... improved my score by .00011'."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-1st-writeup
+        locator: "Philosophy; Post-Processing"
+        support_summary: "The write-up states the in-the-money-or-bust framing, the sharpening rule, the 28/35 game counts, the 65.6% miss probability and the negative-expected-value characterization, linking sqlrockstar's discussion 684446."
+      - source_id: source-mmm-2026-sharpening-discussion
+        locator: "Harrison Horan comment (badge '1st in this Competition'); SQLRockstar topic-author derivation and replies"
+        support_summary: "The thread carries the identical sharpening text under the verified rank-1 badge, the expected-Brier derivation E[B_p] = p(1−p)/N with the (p − p̂)²/N adjustment penalty, a commenter's variance/leverage argument for top-8 chances, and the '.00011 so far' visualizer detail absent from the write-up."
+    supports_claim_refs:
+      - competition-march-machine-learning-mania-2026#lesson-01
+    reproduction_ids: []
+    conditions: "No specific teams hard-coded; the gamble rationale is that no outcome with a 1-in-33.33 chance occurred; the .00011 figure is a mid-competition observation via the author's marksmath.org bracket visualizer, not a final ablation."
+    limitations: "The expected-Brier penalty is SQLRockstar's derivation; the author's posted reply accepts the negative-EV framing; whether sharpening helped the final private score is not documented anywhere in the inspected sources."
+  - id: failures-01
+    statement: "The author reports 'pretty much every feature other than the ones I used' made the model worse during tinkering (examples given: rebound rate and free-throw rate) and that rewarding recent performance did not work; he lists three mistakes and missed opportunities — Optuna auto-tuning ('I was just learning how to use it'), the impact of coaching (unexplored; 'my hunch is it matters sometimes'), and incorporating betting/prediction-market odds ('This makes a ton of sense, but I just didn't take the time to do it')."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-1st-writeup
+        locator: "What Didn't Work Well; Mistakes & Opportunities"
+        support_summary: "The write-up's two sections state the dropped-feature and recent-performance findings and the three listed opportunities verbatim as summarized."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported tinkering across training runs; no controlled ablation table is given."
+    limitations: "'Pretty much every feature' is not enumerated; the market-odds omission is notable because the 3rd-place reviewed account won with a market-probability blend — that comparison lives in the guide's lesson claim, not in this solution's evidence."
+  - id: reproducibility-01
+    statement: "The author's MIT-licensed repository bundles the full pipeline, the write-up copy, requirements.txt, the exact winning submission CSV and three external injury/rating CSVs, and states the pipeline output 'matches the winning submission'; 15 competition data files must be downloaded separately. The Kaggle write-up does not link the repository; attribution is established through the leaderboard API rank-1 member identity and the README's link to the same write-up URL."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-1st-code
+        locator: "README (repo structure, Steps to Reproduce, output claim); API repository metadata"
+        support_summary: "The README lists the bundled artifacts and the 15 required data files and claims the output matches the winning submission; the API metadata gives the MIT license, creation/push dates and self-description."
+      - source_id: source-mmm-2026-official-leaderboard-api
+        locator: "teams[teamId 15298855].teamMembers"
+        support_summary: "The rank-1 team's single member is Harrison Horan (userName harrisonhoran), matching the GitHub account that owns the repository."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Nothing was downloaded or executed for this record; the output claim is author-reported."
+    limitations: "No runtime, hardware or environment documentation appears in the write-up or README; the external CSVs' terms of use were not re-verified."
+unsuccessful_attempts:
+  - description: "Rebound rate and free-throw rate features — and 'pretty much every feature other than the ones I used' — made the model worse and were dropped."
+    claim_id: failures-01
+    conditions: "Author-reported across training runs; no controlled ablation table."
+  - description: "Rewarding recent performance did not work in this setup."
+    claim_id: failures-01
+    conditions: "Author-reported; no numeric comparison given."
+transfer_limits:
+  - "The rank-1 score rides on a hand-tuned custom rating, manual injury deductions and a deliberate negative-EV edge-sharpening gamble; the author documents the sharpening as worsening expected Brier (P(at least one miss) 65.6% across 35 sharpened games), so the post-processing is prize-structure-specific risk-taking, not an expected-value improvement — and SQLRockstar's thread derivation in the same evidence shows any calibrated-prediction adjustment raises expected Brier."
+  - "The calibration gain is measured on LOSO CV over historical games (total 0.1620 → 0.1590), not on the 126 scored tournament games; no CV-to-leaderboard relationship is reported, and the 3rd-place account reports isotonic calibration failing in his pipeline — fit scope (OOF vs full-model predictions) is the documented candidate difference, not a proven mechanism."
+  - "Injury adjustments are men's-only and depend on external rotowire/EvanMiya inputs with no redistribution terms stated in the inspected sources; women's modeling lacks the injury and AP-poll treatments."
+  - "Training hardware, runtime and total compute are undocumented in every inspected artifact, so no budget claim can be made."
+  - "The 3-4 feature selection is the author's correlation screen plus tinkering, not a controlled feature-ablation study; the minimalist feature set is author preference, not a demonstrated general optimum."

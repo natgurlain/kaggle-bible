@@ -1,0 +1,46 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-official-rules
+title: "March Machine Learning Mania 2026 — official competition rules"
+url: "https://www.kaggle.com/competitions/march-machine-learning-mania-2026/rules"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  33,098 bytes, full render including the competition-specific sections —
+  unlike the BirdCLEF 2026 rules render, which exposed only the Foundational
+  Rules); direct fetch the same day returned the bot-gated reCAPTCHA shell
+  (5,879 bytes). Sections inspected: Section 1 Competition-Specific Terms
+  (competition title, sponsor, website, "TOTAL PRIZES AVAILABLE: $50,000",
+  winner license type, data access and use); Section 2 Competition-Specific
+  Rules (team limit five with merger conditions; "You may submit a maximum of
+  five (5) Submissions per day" and "You may select one (1) Final Submission
+  for judging"; timeline per the Overview page; winner license and Winner's
+  Obligations — a detailed methodology description with a code repository link
+  sufficient to reproduce the approach; External Data and Tools — external data
+  allowed if publicly available and equally accessible at no cost, or meeting
+  the "reasonably accessible to all" / "minimal cost" reasonableness criteria,
+  with automated machine-learning tools allowed under an appropriate license);
+  Section 3 General Competition Rules (eligibility; competition period from
+  Start Date to Final Submission Deadline; entry terms — including 4.b
+  "Submissions may use or incorporate information from hand labeling or human
+  prediction of the validation dataset or test data records"; individuals and
+  teams — one account per individual, no private sharing outside teams;
+  submission code requirements — public sharing on the competition forum or
+  notebooks deemed an OSI-approved license that does not limit commercial use).
+access_status: accessible
+access_note: "Direct fetch bot-gated on 2026-12-08 (reCAPTCHA shell, 5,879 bytes); r.jina.ai rendering-proxy fallback returned the full 33,098-byte render at ~12s pacing."
+content_reviewed: true
+license: null
+notes: >-
+  The rendered rules document the external-data conditions the 1st- and 3rd-
+  place solutions rely on (rotowire/EvanMiya injuries and player ratings;
+  Barttorvik, ESPN BPI, Vegas moneylines and Kalshi odds) and the winner's
+  obligation to publish a reproducible methodology. The hand-labeling clause
+  (4.b) is recorded as rendered; no competition-specific prohibition on it
+  appeared in the render. The API's maxDailySubmissions 5 and
+  numScoredSubmissions 1 corroborate the page's submission limits.

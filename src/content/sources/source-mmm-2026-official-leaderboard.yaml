@@ -1,0 +1,36 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-official-leaderboard
+title: "March Machine Learning Mania 2026 — official leaderboard page"
+url: "https://www.kaggle.com/competitions/march-machine-learning-mania-2026/leaderboard"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  5,985 bytes); direct fetch the same day returned the bot-gated reCAPTCHA
+  shell (5,879 bytes). The render states "The private leaderboard is calculated
+  with approximately 99% of the test data." and "This competition has
+  completed. This leaderboard reflects the final standings." The Prize Winners
+  header and table rendered, but this single fetch shows a partial window:
+  ranks 8, 9, 11-18, 20, 22-27, 29-32, 34-48 (ranks 1-7, 10, 19, 21, 28 and 33
+  absent from this render), ending with the pagination summary "50 - 3462".
+  Every rendered row spot-checked against the leaderboard API on 2026-12-08
+  (ranks 8, 9, 11-18, 20, 22) matched the API displayScore exactly, including
+  team names and medals (gold through rank 16, silver from rank 17).
+access_status: accessible
+access_note: "Direct fetch bot-gated on 2026-12-08 (reCAPTCHA shell, 5,879 bytes); r.jina.ai rendering-proxy fallback returned the 5,985-byte render at ~12s pacing. One page render was fetched; the leaderboard API fully covers the standings, so the render's missing top rows are an observation, not a standings gap."
+content_reviewed: true
+license: null
+notes: >-
+  The rendered private-split statement (~99% of test data) is the page-side
+  anchor for the split claim, alongside the API's leaderboardPercentage 1. The
+  omission of ranks 1-7 from this render mirrors the BirdCLEF 2026 render gap
+  (rank 1 omitted there); the leaderboard API is the registered standings
+  anchor for the top rows. The medal boundary visible in the render (gold to
+  rank 16, silver from rank 17) matches the API's medal fields (gold ranks
+  1-16, silver ranks 17-173, bronze ranks 174-346), and the API marks exactly
+  8 teams in the money (ranks 1-8), matching the 8-prize structure.

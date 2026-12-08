@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-official-leaderboard-api
+title: "March Machine Learning Mania 2026 — official leaderboard API"
+url: "https://www.kaggle.com/api/i/competitions.LeaderboardService/GetLeaderboard?competitionId=130469"
+kind: official-competition
+authors:
+  - "Kaggle (leaderboard API)"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Direct JSON GET on 2026-12-08 (2,357,043 bytes; directly reachable, no proxy).
+  privateLeaderboard and publicLeaderboard each contain 3,462 rows; a
+  per-teamId comparison on 2026-12-08 found displayScore identical on every
+  row (0 differing rows). Private top rows: rank 1 teamId 15298855 "harry"
+  0.1097454 GOLD inTheMoney; rank 2 teamId 15426749 "Brendan Carlin"
+  0.1149886; rank 3 teamId 15300135 "Kevin E R MILLE" 0.1160374 (submissionId
+  51062131); rank 4 teamId 15372984 "Yi Zhang (Xroxa)" 0.1172646; rank 5
+  teamId 15414658 "alphawave9" 0.1174602. Teams array: 3,462 entries, 17 with
+  solutionWriteUpUrl and writeUpForumTopicId. Rank-1 team record: teamName
+  "harry", single member Harrison Horan (userName harrisonhoran, EXPERT tier),
+  submissionCount 1, lastSubmissionDate 2026-03-18T23:50:11Z,
+  writeUpForumTopicId 689528. Rank-2 member: Brendan Carlin (brendancarlin,
+  EXPERT), topicId 689537. Rank-3 member: Kevin E R MILLE (kevinermille,
+  EXPERT), topicId 689321.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Registered anchor for ranks, scores, team identities and write-up URLs. The
+  public/private score identity across all 3,462 rows is recorded as observed;
+  the inspected sources do not document why the two leaderboards agree (the
+  competition API records leaderboardPercentage 1 and the rendered leaderboard
+  page states private ~99% — the interaction is a recorded gap, not explained
+  here). The write-up URL slugs returned by this API match the farid discovery
+  index and the URLs that rendered through the proxy, so they are the canonical
+  routes.

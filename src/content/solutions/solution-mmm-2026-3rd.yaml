@@ -1,0 +1,221 @@
+schema_version: 1
+id: solution-mmm-2026-3rd
+status: draft
+title: "Third-place March Machine Learning Mania 2026 solution — separate-gender logistic regression with backward-eliminated differential features, fused with ESPN BPI, Vegas and Kalshi market probabilities in a tiered blend"
+summary: "Kevin E R MILLE trained separate men's and women's logistic-regression pipelines (median-imputed, standardized, backward-eliminated differential features: 25 men's / 11 women's) on tournament games from 2015-2025 excluding 2020 (~669 men's / ~646 women's games), validated by leave-one-season-out GroupKFold, clipped predictions ([0.03, 0.97] men / [0.005, 0.995] women), and fused Round 1 probabilities with a market consensus of 60% Vegas no-vig moneylines + 40% ESPN BPI game-specific predictions (90% market weight men, 75% women), with Bradley-Terry tiers from ESPN BPI and Kalshi championship odds for later rounds; the final submission scored private 0.1160374 for rank 3 of 3,462 API-recorded teams, with the author crediting a Michigan championship call above Vegas as the move from ~5th to 3rd."
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-march-machine-learning-mania-2026
+team: Kevin E R MILLE
+authors:
+  - "Kevin E R MILLE"
+source_ids:
+  - source-mmm-2026-3rd-writeup
+  - source-mmm-2026-3rd-code
+  - source-mmm-2026-official-leaderboard-api
+rank:
+  value: 3
+  basis: official-final-private
+  source_id: source-mmm-2026-official-leaderboard-api
+scores:
+  - metric_id: mse
+    value: 0.1160374
+    split: private-lb
+    configuration: "Final submission — separate men's/women's logistic-regression pipelines with tiered market-probability blend and clipped predictions; matches the leaderboard API rank-3 private row (submissionId 51062131), the write-up header and the author's GitHub README/repository description."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: mse
+    value: 0.12352
+    split: local-cv
+    configuration: "Combined final LOSO CV Brier (GroupKFold by season over tournament games 2015-2025 excluding 2020); per-gender values 0.11199 (men's) and 0.13506 (women's) per the write-up. Scope note: CV population is historical tournament games, not the 126 scored 2026 games."
+    fold_summary: null
+    claim_id: validation-01
+validation:
+  strategy: group-kfold
+  details: >-
+    Leave-One-Season-Out cross-validation using sklearn GroupKFold(n_splits=10)
+    grouped by season over tournament games from 2015-2025 (excluding 2020 — no
+    tournament played), roughly 669 men's and 646 women's games. Logistic
+    regression optimizes log loss natively and is evaluated on Brier score to
+    match the competition metric. Pre-2015 data is excluded because Barttorvik
+    features are NaN before 2015, creating distributional shift; no recency
+    weighting is applied (ablation-confirmed: it hurts LR by reducing effective
+    sample size). The write-up does not report a CV-to-leaderboard correlation.
+  source_ids:
+    - source-mmm-2026-3rd-writeup
+techniques:
+  - logistic-regression
+  - blending
+  - prediction-clipping
+resources:
+  - id: pipeline-run
+    scope: full-pipeline
+    hardware_class: cpu-only
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: reproducibility-01
+reproducibility:
+  code_url: https://github.com/kevin1000/march-mania-2026-3rd-place
+  code_revision: 63c10d4cb471eeb84d928de7d1fa29d5f7f6197f
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The author's repository (no license declared; inspected at 63c10d4 on master,
+    2026-12-08) bundles the seven-file incremental pipeline (import chain
+    round27 → round45 → round46 → round49 → round50 → round51 → round52, all
+    seven required), SOLUTION_WRITEUP.md and the external datasets in an
+    external/ directory (Barttorvik 2015-2026, KenPom, EvanMiya, AP poll, Coach
+    Results, Kalshi odds, WNCAA NET, team-ID mapping files); competition data is
+    downloaded via the Kaggle CLI. The write-up documents a winning-submission
+    regeneration command (round52_final with ALPHA_M_R1 = 0.90 and
+    ALPHA_W_R1 = 0.75). Stated requirements: Python 3.9+, numpy/pandas/
+    scikit-learn, no GPU, full pipeline under 30 seconds on any modern machine.
+    Exact-submission reproduction depends on the bundled 2026-03-15 (Kalshi) and
+    2026-03-19 (ESPN BPI, Vegas) market-data snapshots; nothing was executed for
+    this record.
+claims:
+  - id: final-result-01
+    statement: "Kaggle's final leaderboard API lists Kevin E R MILLE (userName kevinermille, EXPERT tier) at rank 3 with private score 0.1160374 and submissionId 51062131 across 3,462 teams (GOLD, in the money); the write-up header reports 'Final Score: 0.1160374 (MSE/Brier, 126 games) | Rank: 3rd / 3,485 teams | Submission ID: 51062131', and the author's GitHub repository description and README report the same score as '3rd/3485 teams'."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-official-leaderboard-api
+        locator: "privateLeaderboard rank 3 row; teams[teamId 15300135]"
+        support_summary: "The API returns rank 3, team 'Kevin E R MILLE', 0.1160374, submissionId 51062131, GOLD, inTheMoney, one member (userName kevinermille)."
+      - source_id: source-mmm-2026-3rd-writeup
+        locator: "Header line"
+        support_summary: "The write-up header states the score, the 126-game scoring population, the rank and the matching submission ID."
+      - source_id: source-mmm-2026-3rd-code
+        locator: "README header; repository description"
+        support_summary: "The README repeats '0.1160374 (MSE/Brier, 126 games) | Rank: 3rd / 3,485 teams'; the repository description reads '3rd place solution ... (0.1160374 Brier, 3rd/3485 teams)'."
+    supports_claim_refs:
+      - competition-march-machine-learning-mania-2026#standings-01
+    reproduction_ids: []
+    conditions: "Final private leaderboard of a closed, locked, host-verified competition; inspected 2026-12-08. The rendered leaderboard page omits ranks 1-7 in the inspected fetch, so the API row is the registered anchor."
+    limitations: "The write-up's team count (3,485) conflicts with the API/overview/inventory count (3,462) — recorded unreconciled; the Kaggle-handle-to-GitHub-handle equivalence (kevinermille ↔ kevin1000) rests on the write-up's own repository link; a leaderboard row does not attribute the score to any component."
+  - id: lr-vs-xgb-01
+    statement: "The author reports logistic regression dramatically outperforming gradient-boosted trees for Stage 2 (unseen 2026 games) — LR CV Brier 0.124 versus XGBoost 0.157 — because with ~650 training rows and differential features 'the true relationship is approximately logistic' and LR has lower variance; XGBoost won Stage 1 by 'memoriz[ing] ~536 known training games' (the 2022-2025 matchup submissions whose outcomes were already known). The author states ensembling LR with XGBoost 'Worsened both CV and LB' and advises 'Don't blend fundamentally different model types on small data'; his progression table puts the LR switch (rounds 23-24) at CV 0.145 → 0.142, 'LR dominates XGB for Stage 2 by -0.013'."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-3rd-writeup
+        locator: "Summary; What Worked item 1; What Didn't Work items 1-2; Progression Summary"
+        support_summary: "The write-up states the Stage 1/Stage 2 split, the 0.124-vs-0.157 CV comparison, the memorization explanation, the LR+XGB blending failure and the progression-table rows quoted here."
+    supports_claim_refs:
+      - competition-march-machine-learning-mania-2026#lesson-01
+    reproduction_ids: []
+    conditions: "Separate men's and women's models; Stage 1 vs Stage 2 is the author's framing of the competition's two sample-submission stages (Stage 1 covering 2022-2025 matchups, Stage 2 the current season, per the official data page)."
+    limitations: "The 0.124/0.157 figures are mid-iteration CV values from the author's progression, not final controlled ablations; the ~536-known-games memorization account is the author's interpretation of XGBoost's Stage 1 behavior."
+  - id: pruning-01
+    statement: "Backward elimination from 33 to 23 men's features and 19 to 11 women's features was 'the single biggest CV improvement' — −0.007 Brier in one round (round 27 of the author's 52-round progression) — because many 'intuitively good' basketball features (talent, experience, height, coaching) 'added multicollinearity noise'; the final feature tables list 25 men's and 11 women's differential features after later rounds added interactions (SeedNum × massey, ncsos × massey, close-win% × point differential, srs × AP rank, Colley rank, SRS, non-conference SOS, GLM quality, coach PASE)."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-3rd-writeup
+        locator: "What Worked item 2; Progression Summary (round 27 row); men's/women's feature tables"
+        support_summary: "The write-up states the pruning magnitudes and the multicollinearity rationale, the round-27 progression entry, and the final 25/11 feature tables."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Small-data regime (~650 rows per gender); pruning is backward elimination over the author's iteration rounds."
+    limitations: "Internal count inconsistency recorded unreconciled: 'What Worked' describes pruning 33→23 men / 19→11 women while the round-27 progression row describes 33→18 men / 19→8 women, and the final tables list 25 men / 11 women; the write-up does not explain the difference (plausibly later interaction re-additions, but that is inference, not documented)."
+  - id: market-blend-01
+    statement: "Round 1 probabilities are fused with prediction-market information in a four-tier scheme: Tier 1 (R1 games with market coverage) blends LR with a market consensus of 60% Vegas no-vig moneylines + 40% ESPN BPI game-specific probabilities, weighted 90% market / 10% LR for men's and 75% / 25% for women's; Tier 2 blends LR with Bradley-Terry strengths converted from ESPN BPI championship odds (75/25 men, 85/15 women); Tier 3 does the same from Kalshi championship futures (KXMARMAD-26, KXNCAWBB-26-CHAMP; 85/15 both genders); Tier 4 falls back to pure LR where no market data exists. Market coverage: 30 men's R1 games with both BPI and Vegas (plus 2 BPI-only) and 28 women's R1 games. The author's rationale: 'markets aggregate millions of dollars of analysis including real-time injury/lineup information that no pre-tournament statistical model can capture,' trusted most where most informative (game-specific R1) and least where thin."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-3rd-writeup
+        locator: "Market Probability Blend (Post-Processing); Data Sources table"
+        support_summary: "The write-up gives the tier structure, all blend weights, the coverage counts, the no-vig conversion formulas, the Bradley-Terry conversions, the scrape dates (ESPN BPI and Vegas March 19, 2026; Kalshi March 15, 2026) and the rationale quoted here."
+    supports_claim_refs:
+      - competition-march-machine-learning-mania-2026#lesson-01
+    reproduction_ids: []
+    conditions: "External market data used under the rendered rules' external-data clause (publicly available and equally accessible); the 1st-place author lists incorporating betting/predictive-market odds as a missed opportunity he 'didn't take the time' to pursue."
+    limitations: "Market weights are author-chosen per tier without a documented sweep; the handling of the 2 BPI-only men's games is not detailed; the market snapshots are edition-specific and were not independently re-verified."
+  - id: contrarian-01
+    statement: "The author credits two contrarian calls that paid off: UConn at 70% over Michigan State in the Sweet 16 ('Model was high on UConn despite them being lower-seeded. Correct.') and Michigan at 79% for the championship — higher than Vegas (~70%) — stating 'Michigan won. This call alone likely moved us from ~5th to 3rd.'"
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-3rd-writeup
+        locator: "Key Contrarian Calls That Paid Off"
+        support_summary: "The write-up states both calls, the outcomes as the author reports them, and the ~5th-to-3rd attribution for the Michigan call."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Single-tournament outcomes (n = 1 per call); the Michigan championship outcome is stated by the author, not tied to an inspected official results source in this record."
+    limitations: "The '~5th to 3rd' attribution is the author's estimate without counterfactual analysis; no leaderboard-position simulation is documented."
+  - id: calibration-conflict-01
+    statement: "The author reports isotonic calibration did not work in his pipeline because the calibrator was 'trained on OOF distributions which differ from full-model predictions', and that using an MSE objective for XGBoost produced worse-calibrated probabilities than binary:logistic 'even when scored on Brier/MSE'; he lists both among the approaches that failed after 10+ rounds of ablation. His final LR pipeline uses native log loss with no post-hoc calibration."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-3rd-writeup
+        locator: "What Didn't Work (isotonic calibration; MSE objective items); Model Architecture"
+        support_summary: "The write-up states the OOF-vs-full-model distribution mismatch as the calibration failure reason, the objective-function comparison, and the no-post-hoc-calibration final pipeline."
+    supports_claim_refs:
+      - competition-march-machine-learning-mania-2026#lesson-01
+    reproduction_ids: []
+    conditions: "The author's LR pipeline trains on 2015-2025 tournament games with standardized differential features; the isotonic attempt was on his XGBoost route."
+    limitations: "No numeric ablation quantifies the calibration failure; the 1st-place reviewed account reports isotonic calibration improving his CV Brier (total 0.1620 → 0.1590) with the calibrator fitted on OOF predictions pooled across all games — the two accounts disagree on the technique, and the fit-scope difference is the candidate explanation offered by neither author explicitly."
+  - id: validation-01
+    statement: "Training used tournament games from 2015-2025 excluding 2020 (no tournament played), roughly 669 men's and 646 women's games; validation was Leave-One-Season-Out cross-validation via GroupKFold(n_splits=10) grouped by season, with logistic regression optimizing log loss natively and evaluated on Brier to match the competition metric; the final LOSO CV Brier was 0.11199 (men's), 0.13506 (women's) and 0.12352 (combined), and the author confirms through ablation that recency weighting hurts LR by reducing effective sample size."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-3rd-writeup
+        locator: "Training / Validation; final CV values"
+        support_summary: "The write-up states the training window and exclusions, the GroupKFold-by-season scheme, the native-log-loss/Brier evaluation pairing, the three final CV values and the recency-weighting ablation result."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Pre-2015 data excluded due to Barttorvik NaN distributional shift; CV population is historical tournament games of the type scored in 2026."
+    limitations: "The write-up does not compare the final leaderboard score (0.1160374) against the combined CV estimate (0.12352); no CV-to-leaderboard correlation is measured."
+  - id: failures-01
+    statement: "Documented failures across 52 rounds and 100+ tested ideas: XGBoost/LightGBM for Stage 2 ('Great for Stage 1 memorization, terrible for generalization on 650 rows'); ensembling LR + XGB (worsened both CV and LB); stacking individually-helpful features (multicollinearity in the small-data regime); recency weighting for LR (helped XGB, hurt LR); extended training data pre-2015 (Barttorvik NaN distributional shift); isotonic calibration (OOF-vs-full-model distribution mismatch); MSE objective for XGBoost (worse calibration than binary:logistic); and polynomial features, ElasticNet, bagging, a KNN blend and tier-split-by-seed — 'All noise or worse after 10+ rounds of ablation'."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-3rd-writeup
+        locator: "What Didn't Work (all eight items)"
+        support_summary: "The write-up's bulleted list states each failure with the author's stated reason, as summarized."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported across the author's iteration history; the progression table gives phase-level CV values only."
+    limitations: "No per-item numeric ablation table; 'terrible' and 'worse' characterizations are the author's qualitative summaries."
+  - id: reproducibility-01
+    statement: "The author's repository bundles the seven-file incremental pipeline (round27 → round45 → round46 → round49 → round50 → round51 → round52), the write-up copy and the external datasets (Barttorvik 2015-2026, KenPom, EvanMiya, AP poll, Coach Results, Kalshi odds, WNCAA NET, team-ID mappings) in an external/ directory; stated requirements are Python 3.9+, numpy/pandas/scikit-learn, no GPU and a full pipeline run under 30 seconds on any modern machine; a documented command regenerates the winning submission via round52_final with ALPHA_M_R1 = 0.90 and ALPHA_W_R1 = 0.75."
+    kind: source-reported
+    evidence:
+      - source_id: source-mmm-2026-3rd-writeup
+        locator: "Reproducibility; Code structure"
+        support_summary: "The write-up states the environment requirements, the under-30-second runtime claim, the bundled external datasets, the import chain and the winning-submission regeneration command."
+      - source_id: source-mmm-2026-3rd-code
+        locator: "README; API repository metadata"
+        support_summary: "The README links SOLUTION_WRITEUP.md and states the same requirements; the API metadata gives the creation/push dates, size and no-license status."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Nothing was executed for this record; the runtime claim is author-stated; exact-submission reproduction depends on the bundled market-data snapshots."
+    limitations: "No hardware detail beyond 'no GPU required' is given; the external sources' terms of use (Barttorvik, ESPN BPI scrape, Kalshi) were not re-verified."
+unsuccessful_attempts:
+  - description: "XGBoost/LightGBM for Stage 2 predictions — great for Stage 1 memorization of known 2022-2025 outcomes, terrible for generalization on ~650 rows."
+    claim_id: failures-01
+    conditions: "Author-reported across rounds 1-11 and the LR switch at rounds 23-24."
+  - description: "Ensembling logistic regression with XGBoost worsened both CV and the leaderboard."
+    claim_id: lr-vs-xgb-01
+    conditions: "Author-reported on separate-gender small-data training sets; contrast with the 2nd-place account's successful 60/40 blend on a combined training set."
+  - description: "Isotonic calibration trained on OOF distributions."
+    claim_id: calibration-conflict-01
+    conditions: "Author-reported failure; OOF-vs-full-model distribution mismatch given as the reason."
+  - description: "Recency weighting for logistic regression."
+    claim_id: failures-01
+    conditions: "Ablation-confirmed by the author: helps XGB, hurts LR via reduced effective sample size."
+  - description: "Extended training data pre-2015."
+    claim_id: failures-01
+    conditions: "Barttorvik features are NaN before 2015, creating distributional shift."
+  - description: "MSE objective for XGBoost."
+    claim_id: failures-01
+    conditions: "binary:logistic produced better-calibrated probabilities even when scored on Brier/MSE."
+  - description: "Polynomial features, ElasticNet, bagging, KNN blend and tier-split-by-seed."
+    claim_id: failures-01
+    conditions: "'All noise or worse after 10+ rounds of ablation' — author-reported."
+transfer_limits:
+  - "The market blend depends on scraped ESPN BPI/Vegas moneylines (2026-03-19) and Kalshi championship futures (2026-03-15) bundled as snapshots in the repository; those inputs are edition-specific, were not independently re-verified, and their availability for future editions is unknown."
+  - "The LR-over-XGBoost conclusion is scoped to ~650-row separate-gender training sets with heavy backward-eliminated feature pruning; the 2nd-place reviewed account reports a successful XGB+LR blend on a combined, larger training set — the reviewed evidence does not resolve which model class wins in general."
+  - "Isotonic calibration is reported as a failure here but as a CV improvement (0.1620 → 0.1590) by the 1st-place author; the fit-scope difference (OOF pooled across all games versus the 3rd author's OOF-vs-full-model mismatch) is the documented candidate explanation, not a proven mechanism."
+  - "The contrarian-call attribution ('likely moved us from ~5th to 3rd') is a single-tournament author estimate without counterfactual analysis; one championship outcome cannot establish a post-processing policy."
+  - "Training compute is minimal by the author's account (<30 seconds, no GPU) but no hardware detail beyond 'no GPU required' is given, and the external-data dependencies make reproduction snapshot-dependent."
