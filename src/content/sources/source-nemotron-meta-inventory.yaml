@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-nemotron-meta-inventory
+title: "Kaggle meta-Kaggle competition inventory — NVIDIA Nemotron Model Reasoning Challenge row"
+url: "https://www.kaggle.com/datasets/kaggle/meta-kaggle"
+kind: official-competition
+authors:
+  - "Kaggle (meta-Kaggle dataset)"
+published_at: null
+accessed_at: "2026-12-08"
+revision: "dataset version 2322 (inventory snapshot 2026-09-22)"
+locator_notes: >-
+  data/competition-inventory.csv row id=129716 in this repository, backed by
+  data/competition-inventory.manifest.json (meta-Kaggle Competitions.csv
+  version 2322, snapshot 2026-09-22, sha256
+  9114892193ed4038c93df5a0c09969877e062c20dbb2e6b8f16c9a3335f53623; the
+  current file's sha256 was re-verified against the manifest on 2026-12-08).
+  The Kaggle dataset page itself was not re-fetched during this pass; the
+  repository inventory is the registered artifact. The snapshot postdates the
+  2026-06-15 deadline, so the row reflects the closed final state: record_state
+  closed, final_leaderboard_verified true, metric abbreviation 109982711
+  (the evaluation-kernel id recorded by the competition API), metric name
+  "NVIDIA Nemotron Metric", direction maximize, reward USD 106388, num_prizes
+  3, max_team_size 5, total_teams 4185, total_competitors 5234, total
+  submissions 71952, deadline 2026-06-15T23:59:00Z, enabled
+  2026-03-16T22:51:41Z, category Featured, completeness_level 1 (catalog,
+  unstarted) at snapshot time.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Machine-imported official catalog row. Corroborates the competition API on
+  lifecycle, prizes, team counts and metric identity; the farid discovery
+  index lists 4,182 teams for this competition, a minor discrepancy against
+  the API/inventory 4,185 that is recorded but not resolved here.

@@ -1,0 +1,49 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-nemotron-official-overview
+title: "NVIDIA Nemotron Model Reasoning Challenge — official overview page render"
+url: "https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/overview"
+kind: official-competition
+authors:
+  - "NVIDIA (competition host)"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  12,527 bytes, full render — unlike the BirdCLEF 2026 overview, whose
+  Description and Evaluation sections never rendered, this page rendered
+  completely on the first fetch). Sections inspected: Overview intro;
+  Description (shared Nemotron 3 Nano baseline, novel NVIDIA Research
+  reasoning benchmark, permitted experimentation areas, LoRA-adapter
+  requirement); Evaluation (Accuracy = proportion of correctly answered
+  questions; NVIDIA Nemotron-3-Nano-30B loaded with the submitted LoRA
+  adapter via vLLM; final answer extracted from \boxed{} with heuristic
+  fallbacks; correct = exact string match or relative numerical tolerance
+  1e-2; metric implementation link "NVIDIA Nemotron Metric"; evaluation
+  parameters table max_lora_rank 32, max_tokens 7680, top_p 1.0,
+  temperature 0.0, max_num_seqs 64, gpu_memory_utilization 0.85,
+  max_model_len 8192); Submitting (LoRA adapter of rank at most 32 packaged
+  into submission.zip); Timeline (Mar 16 start, Apr 9 midpoint cut-off, Jun 8
+  entry and team-merger deadlines, Jun 15 end, Jun 22 open-contribution
+  award submissions); Prizes (1st $25,000 + 5 DGX Sparks, 2nd $15,000 + 2,
+  3rd $5,000 + 1; eight DGX Sparks total at approximately $4,699 per system;
+  public notebook and write-up required for prize eligibility; Open Progress
+  Prize $5,000 + 1 DGX Spark at the Apr 9 cutoff; three Open Contribution
+  Awards — Best Data/Synthetic Data Method, Best RL Method, Best Fine-tuning
+  Method — limited to the top 10% of the final leaderboard); "Compute Powered
+  by NVIDIA Blackwell on Google Cloud" (G4 VMs with NVIDIA RTX PRO 6000
+  Blackwell Server Edition GPUs as the challenge compute backbone); Citation
+  (Semaan, Puget, Henkel, Dong, Howard, Oldacre, Holbrook, Alexiuk, Kao);
+  participation stats (17,445 entrants, 5,234 participants, 4,185 teams,
+  71,952 submissions); tags (Reasoning, Deep Learning, Pre-Trained Model,
+  Custom Metric). The rendered page does not state the public/private split
+  percentage; the competition API supplies leaderboardPercentage 50.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary official page for the task framing, metric definition, evaluation
+  parameters, submission format, timeline and prize structure. The Evaluation
+  section is the only inspected source that documents the metric's aggregation
+  wording (accuracy, \boxed{} extraction, 1e-2 numeric tolerance).

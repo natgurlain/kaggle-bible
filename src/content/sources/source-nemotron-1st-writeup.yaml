@@ -1,0 +1,86 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-nemotron-1st-writeup
+title: "1st Place Solution — NVIDIA Nemotron Model Reasoning Challenge write-up (NullSira)"
+url: "https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/1st-place-solution"
+kind: author-writeup
+authors:
+  - "NullSira team members (GoodMeatDay, re, reopon per the leaderboard API)"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  47,454 bytes, full render; first attempt). Sections inspected:
+  Acknowledgements (thanks; "very happy to finish 1st on both Public LB and
+  Private LB"; cites huikang's Open Progress Prize Publication discussion
+  689915 and huikang's bit-manipulation discussion 690307 as the direct
+  starting point); Summary (deciding what the model memorizes through
+  synthetic traces versus what it computes inside the trace; generate
+  synthetic problems, attach solver-generated traces, train with SFT;
+  cryptarithm candidate digit assignments memorized and consistency checked
+  with DFS; bit manipulation from huikang's solver with HEX compression and
+  rule-sequence-catalog repair); Competition Overview (Nemotron-3-Nano-30B
+  reasoning; 9,500 labeled train.csv problems across bit manipulation,
+  equation numeric, cryptarithm, text cipher, numeral system, unit conversion
+  and gravity; LoRA rank <= 32; vLLM evaluation; \boxed{} matching;
+  temperature 0.0, top_p 1.0, max_tokens 7680; no program may run at
+  evaluation time); Pipeline (Synthetic Data table: 220,000 main samples /
+  890.1M tokens plus 140,000 extra / 590.7M, 15% validation split of
+  train.csv, 1,424 validation samples; extra training 6,500 steps at
+  effective batch 16 = 104,000 processed samples; SFT table: LoRA rank/alpha
+  32, LR 2.0e-4 main / 1.0e-5 extra, cosine, adamw_bnb_8bit, effective batch
+  16, 1.0 main epoch, training time main about 119h and extra about 51h,
+  Unsloth, target modules incl. lm_head); Trace Design (Equation Numeric:
+  24-rule inventory covering all train.csv operator transformations, mode
+  and group observations, operator priors; Cryptarithm: join/join_swap
+  recovery of about 5% of problems, DFS, signature viewpoint credited to
+  youkinasa's discussion 701981, signature catalog of 4,205 unique
+  signatures from exhaustive 00..99 x 00..99 enumeration under 22 non-join
+  rules, candidate rows memorized, anchor selection by minimum candidate
+  count with the sig8 max(30, 2*min_count) rule, "reached Public LB 0.89 /
+  Private LB 0.908" at that stage, kemshim discussion 703479 and MAJ0RT0M
+  comments as parallel direction; full trace excerpt with eq0 ABCCCDD rows
+  15 and Loc 3/15 branches; Bit Manipulation: huikang baseline described,
+  three improvements — HEX compression of 4+ bit columns (median generated
+  tokens 6771 -> 4888, 27.8% reduction), added rule families (majority,
+  3-input parity, conditional selection, 3-input compositions), and catalog
+  repair over 5,238 valid 8-rule sequences under Hamming distance with up to
+  32 retrieved candidates, the accidental ground-truth-final-answer trace
+  that taught the repair format, "Even before adding this repair, we reached
+  Public LB 0.89. With repair and extra training, the final system reached
+  Public LB 0.91 / Private LB 0.920. The best unselected submission scored
+  0.932 on Private LB."; Text Cipher (77-word vocabulary from train.csv
+  plaintext side, procedure nearly identical to huikang's); Numeral System,
+  Unit Conversion, Gravity (huikang procedures used as-is); Leaderboard
+  Variance and Checkpoint Selection (limited GPU capacity, Public LB as noisy
+  external signal, later local validation aligned with the Public LB trend,
+  repeated-submission averaging, temperature-0 nondeterminism, two
+  extra-training adapters selected); Solver Coverage and Model Validation
+  (table over the 9,500 train.csv rows within the 7680-token budget: solver
+  8,850 correct = 93.16% vs model 8,740 = 92.00%, per-category rows, and the
+  explicit caveat "The solver design and rule extraction were done after
+  looking at the full train.csv, so this table essentially includes
+  leakage."); Compute and Implementation ("Almost all experiments and
+  training runs were done on our own workstation with one NVIDIA RTX PRO
+  6000 Blackwell GPU." and "All code was written with Codex. We did not
+  write a single line of code directly. However, the ideas, analysis
+  direction, and trace design decisions that improved the score almost never
+  came from Codex."). The rendered page carries no publication date;
+  published_at stays null. Authorship is established by the leaderboard
+  API's rank-1 teamName NullSira and its members, and by the write-up's
+  first-person account matching the API-anchored ranks and scores. No code
+  repository, notebook, model or dataset link appears anywhere in the
+  rendered write-up.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary author report for the rank-1 solution. The author explicitly frames
+  the work as built on huikang's Open Progress Prize material (discussions
+  689915 and 690307) and credits youkinasa's discussion 701981 and kemshim's
+  discussion 703479; none of those upstream resources were inspected for this
+  record and they remain leads. The solver-coverage table carries the
+  author's own leakage caveat and is recorded as such. All scores in the
+  write-up are author-reported leaderboard results during the competition;
+  the API supplies the official anchors.

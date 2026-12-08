@@ -1,8 +1,7 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# DRAFT: pending exact-head independent review; status moves draft → in-review →
-# published per docs/editorial-workflow.md, and reviewer receipts are filled at
-# the publication flip.
+# Published after exact-head independent review per docs/editorial-workflow.md;
+# reviewer identity and date are recorded in the frontmatter below.
 schema_version: 1
 id: competition-godaddy-microbusiness-density-forecasting
 slug: godaddy-microbusiness-density-forecasting
@@ -45,7 +44,8 @@ solution_ids:
   - solution-godaddy-2nd
   - solution-godaddy-3rd
   - solution-godaddy-4th
-practice_ids: []
+practice_ids:
+  - practice-metric-difference-anchoring
 source_ids:
   - source-godaddy-official-overview
   - source-godaddy-official-meta
@@ -529,6 +529,8 @@ The four validation accounts are asymmetric and none publishes numeric results. 
 
 Because no account shares a numeric result, the reports cannot be compared on validation; a later comparison would need identical forecast origins, the same SMAPE implementation, and a documented fold protocol before any CV value could be reused.
 
+The [metric difference anchoring practice](/practices/metric-difference-anchoring/) turns these cautions into a procedure: record what SMAPE rewards before comparing any scores, anchor every difference to reference points computed on the same frozen folds, and keep each anchor inside one split — the one-month public and three-month private horizons documented above make split-crossing anchors meaningless here.
+
 ## Top-solution comparison
 
 Compare the documented architecture and validation choices below; scores come from the official final standings, not from the write-ups.
@@ -596,7 +598,7 @@ Code availability is limited by a render gap: all three linked Kaggle notebooks 
 
 **Differentiation from M5 and ASHRAE.** This project's published [M5 Forecasting – Accuracy guide](/competitions/m5-forecasting-accuracy/) documents a hierarchical retail-sales task scored by the hierarchy-weighted WRMSSE with 28-day rolling horizons and 30,000+ bottom-level series; GoDaddy is the opposite pole — a single-level county panel (3,135 counties × 41 months) with a static three-month-ahead horizon, no hierarchy, and the relative SMAPE metric whose per-county sensitivity makes small counties and data-quality events decisive. This project's published [ASHRAE – Great Energy Predictor III guide](/competitions/ashrae-energy-prediction/) documents building-energy regression scored by RMSLE with the leak-handling and post-processing divergence lesson; GoDaddy shares the RMSLE regression family but differs in panel structure, horizon, and metric sensitivity. The M5 connection that is source-backed here is the third-place author's credited multiplier insight, drawn from M5 practice — a documented cross-competition transfer, not an equivalence. [claim:differentiation-01]
 
-**Canonical practices.** No practice page is linked for this competition yet (practice_ids: []); the validation and probing lessons above are single-competition observations and do not inherit from any published practice.
+**Canonical practices.** The published [metric difference anchoring practice](/practices/metric-difference-anchoring/) is linked to this guide (`practice_ids` includes `practice-metric-difference-anchoring`); its metric-shape reading and split-local anchors apply directly to the SMAPE definition, the dec/dec data dispute, and the one-month public versus three-month private horizons documented above. The practice's noise-anchor procedure remains grounded in its Porto Seguro case (single-case evidence scope), so the validation and probing lessons above remain single-competition observations.
 
 ## Sources, gaps, and corrections
 
@@ -604,7 +606,7 @@ The task, metric, data files, scoring windows, rules, prizes, participation, and
 
 Readable links: official overview <https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/overview>, data page <https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/data>, rules <https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/rules>, leaderboard <https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/leaderboard>, competition API <https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionName=godaddy-microbusiness-density-forecasting>, first-place write-up <https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/discussion/395131>, first-place code notebook <https://www.kaggle.com/code/kaggleqrdl/first-place-code>, prize-submission post <https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/discussion/425000>, snafu thread <https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/discussion/413974>, second-place write-up <https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/discussion/395264>, second-place code notebook <https://www.kaggle.com/code/danielphalen/godaddy-microbusiness-final>, third-place write-up <https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/discussion/418287>, third-place code notebook <https://www.kaggle.com/code/cdeotte/gru-model-3rd-place-gold>, fourth-place write-up <https://www.kaggle.com/competitions/godaddy-microbusiness-density-forecasting/discussion/394821>, and the curated discovery index <https://kaggle.farid.one/> (raw <https://raw.githubusercontent.com/faridrashidi/kaggle-solutions/main/data/competitions.yml>).
 
-**Render-state note (2026-12-07).** Kaggle pages were inspected through the r.jina.ai rendering proxy with ~12s pacing: overview 8,667 bytes (full), data 7,953 bytes (full), rules 2,622-byte shell on first attempt then 38,379 bytes on retry (full), leaderboard 14,087 bytes (full final standings), first-place discussion 33,754 bytes (full; the batch-5 audit lead anticipated ~14.4 KB), second place 14,581 bytes (full), third place 18,634 bytes (full), fourth place 6,504 bytes (full), snafu thread 27,073 bytes (full), prize-submission post 7,254 bytes (full). The three code notebooks rendered shell-only (4,214 / 7,432 / 6,252 bytes — title, author, published time only; no source cells), which is recorded as a render gap, not a resolved access. The leaderboard API returned HTTP 403 (permission `competitions.get` denied) with both unauthenticated and token-authorized attempts. The farid competitions.yml index was fetched directly (959,290 bytes, file commit 02be839f, 2026-12-06). Reviewer: pending exact-head independent review; review date: pending. No material correction is recorded.
+**Render-state note (2026-12-07).** Kaggle pages were inspected through the r.jina.ai rendering proxy with ~12s pacing: overview 8,667 bytes (full), data 7,953 bytes (full), rules 2,622-byte shell on first attempt then 38,379 bytes on retry (full), leaderboard 14,087 bytes (full final standings), first-place discussion 33,754 bytes (full; the batch-5 audit lead anticipated ~14.4 KB), second place 14,581 bytes (full), third place 18,634 bytes (full), fourth place 6,504 bytes (full), snafu thread 27,073 bytes (full), prize-submission post 7,254 bytes (full). The three code notebooks rendered shell-only (4,214 / 7,432 / 6,252 bytes — title, author, published time only; no source cells), which is recorded as a render gap, not a resolved access. The leaderboard API returned HTTP 403 (permission `competitions.get` denied) with both unauthenticated and token-authorized attempts. The farid competitions.yml index was fetched directly (959,290 bytes, file commit 02be839f, 2026-12-06). Reviewer: review-godaddy-213 subagent qwen4-35b-a3b; review date: 2026-12-07 (both recorded in the frontmatter). No material correction is recorded.
 
 ## Unresolved questions
 

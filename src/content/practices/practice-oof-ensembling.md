@@ -33,6 +33,15 @@ evidence_claim_refs:
   - "solution-house-thinkrunner#approach-01"
   - "solution-m5-2nd#approach-01"
   - "solution-m5-2nd#failed-reconciliation-01"
+  - "solution-ashrae-1st#ensemble-01"
+  - "solution-ashrae-1st#validation-01"
+  - "solution-ashrae-2nd#site-meter-models-01"
+  - "solution-ashrae-3rd#ensemble-01"
+  - "solution-ashrae-3rd#models-01"
+  - "competition-tgs-salt-identification-challenge#approach-01"
+  - "solution-tgs-salt-4th#ensemble-postproc-01"
+  - "solution-tgs-salt-4th#pseudo-01"
+  - "solution-tgs-salt-11th#ensemble-01"
 source_ids:
   - source-home-credit-8th
   - source-home-credit-12th
@@ -50,6 +59,11 @@ claims:
       - "solution-house-massquantity#validation-01"
       - "solution-house-thinkrunner#approach-01"
       - "competition-home-credit-default-risk#lesson-01"
+      - "solution-ashrae-1st#ensemble-01"
+      - "solution-ashrae-3rd#ensemble-01"
+      - "solution-tgs-salt-4th#ensemble-postproc-01"
+      - "solution-tgs-salt-11th#ensemble-01"
+      - "competition-tgs-salt-identification-challenge#approach-01"
     reproduction_ids: []
     conditions: Each component can produce predictions for every training row from a model that did not see that row, using one shared fold assignment.
     limitations: No cited source reports the best single component on the same folds, so none isolates the gain from ensembling; the twelfth-place local-CV score describes the final system only.
@@ -61,9 +75,12 @@ claims:
       - "competition-home-credit-default-risk#approach-8th-01"
       - "solution-m5-2nd#approach-01"
       - "solution-m5-2nd#failed-reconciliation-01"
+      - "solution-ashrae-2nd#site-meter-models-01"
+      - "solution-ashrae-3rd#models-01"
+      - "solution-tgs-salt-4th#pseudo-01"
     reproduction_ids: []
     conditions: The reader has a fixed compute or time budget and per-row out-of-fold predictions for each candidate component.
-    limitations: The sources report diverse components and one unsuccessful reconciliation attempt, but no error-correlation measurements or component costs.
+    limitations: The sources report diverse components and one unsuccessful reconciliation attempt, but no quantitative error-correlation measurements or component costs; the ASHRAE third place notes uncorrelated NN predictions only as a qualitative diversity argument.
 ---
 
 # Ensemble only from aligned out-of-fold predictions
@@ -101,7 +118,11 @@ In House Prices, massquantity builds shuffled five-fold out-of-fold stacking pre
 
 In M5, the second-place author aligns a top-level N-BEATS stream with bottom-level LightGBM forecasts and ensembles them, and separately reports an unsuccessful MinT/OLS/WLS reconciliation attempt that involved renting a 128 GB AWS instance overnight. [M5 streams](/competitions/m5-forecasting-accuracy/#evidence-solution-m5-2nd-approach-01) [M5 failed attempt](/competitions/m5-forecasting-accuracy/#evidence-solution-m5-2nd-failed-reconciliation-01)
 
-The recurring lesson is precise: in Home Credit, House Prices and M5, reported final systems combine several models, and in none of them do the inspected sources compare the combination with its best single component on the same split. Only the House Prices notebook shows out-of-fold stacking predictions explicitly, so the out-of-fold alignment procedure itself rests on that single case plus general reasoning. Every cited score belongs to the whole system. The evidence supports testing ensembles carefully, not the claim that ensembling caused any rank. [Home Credit lesson](/competitions/home-credit-default-risk/#evidence-lesson-01)
+In ASHRAE, all three reviewed top systems combine models over cleaned meter data. First place trained CatBoost, LightGBM and MLP models on different subsets under different validation schemes for diversity, averaged log-space predictions, tuned a generalized weighted mean with Optuna using cleaned leak data as a holdout for the second-stage model, and submitted a plain average of the top-4 public-LB submissions; the record reports no ensemble weights, per-component contributions or validation scores for the ensemble selection. [1st ensemble](/competitions/ashrae-energy-prediction/#evidence-solution-ashrae-1st-ensemble-01) [1st validation](/competitions/ashrae-energy-prediction/#evidence-solution-ashrae-1st-validation-01) Second place bagged XGBoost, LightGBM and CatBoost at site+meter, building+meter, building-type+meter and whole-train levels, and reports that seed-only bagging did not help much. [2nd bagging](/competitions/ashrae-energy-prediction/#evidence-solution-ashrae-2nd-site-meter-models-01) Third place combined over 30 experiments by simple average after pearson-correlation selection, and kept a LightGBM stacker trained on leaky rows whose ~+0.025 public-LB hit was judged overfitting; the author separately notes the NN's predictions were uncorrelated with the trees, which was useful for diversity. [3rd ensemble](/competitions/ashrae-energy-prediction/#evidence-solution-ashrae-3rd-ensemble-01) [3rd model diversity](/competitions/ashrae-energy-prediction/#evidence-solution-ashrae-3rd-models-01) None of the three reports compares its combination with its best single component on a shared split.
+
+In TGS Salt, both reviewed systems ensemble. Fourth place combined snapshot cycles by majority voting (reported +0.001 public / +0.001 private) and finished with 34+50+101 pseudo-trained models voted after test-set data distillation (reported +0.002 / +0.002), with the author's own caveat that pseudo-labeling risks overfitting. [4th ensemble and post-processing](/competitions/tgs-salt-identification-challenge/#evidence-solution-tgs-salt-4th-ensemble-postproc-01) [4th pseudo-labeling](/competitions/tgs-salt-identification-challenge/#evidence-solution-tgs-salt-4th-pseudo-01) Eleventh place produced 5 folds × 2 best-cycle predictions per pipeline, averaged and thresholded per fold, then range-aligned the two pipelines' prediction ranges and averaged again — the closest cited case to this practice's alignment habit, though it ensembles test-fold predictions rather than fitting a combiner on out-of-fold rows, and no numeric comparison of its thresholding choices is reported. [11th ensembling](/competitions/tgs-salt-identification-challenge/#evidence-solution-tgs-salt-11th-ensemble-01) The guide records that neither team isolates a component's gain on a shared local split and that the two teams' fold protocols differ and should not be ranked against each other. [approach comparison](/competitions/tgs-salt-identification-challenge/#evidence-approach-01)
+
+The recurring lesson is precise: in Home Credit, House Prices, M5, ASHRAE and TGS Salt, reported final systems combine several models, and in none of them do the inspected sources compare the combination with its best single component on the same split. Only the House Prices notebook shows out-of-fold stacking predictions explicitly, so the out-of-fold alignment procedure itself rests on that single case plus general reasoning; the TGS Salt eleventh place shows per-fold averaging and range-aligned re-averaging at test time, which is the alignment habit without an out-of-fold combiner. Every cited score belongs to the whole system. The evidence supports testing ensembles carefully, not the claim that ensembling caused any rank. [Home Credit lesson](/competitions/home-credit-default-risk/#evidence-lesson-01)
 
 ## Cost and alternatives
 
@@ -113,4 +134,4 @@ On authorized Home Credit data, train a gradient-boosting model and a regularize
 
 ## Sources and review notes
 
-Evidence is participant write-ups and author notebooks linked above. No ensemble gain is isolated or reproduced, and no primary technical reference is cited. Evidence scope is recurring only for the lesson that reported ensembles in three competitions lack an isolated ensemble gain; the procedure's out-of-fold mechanics are editorial.
+Evidence is participant write-ups and author notebooks linked above. No ensemble gain is isolated or reproduced, and no primary technical reference is cited. Evidence scope is recurring for the lesson that reported ensembles in five competitions (Home Credit, House Prices, M5, ASHRAE, TGS Salt) lack an isolated ensemble gain; the procedure's out-of-fold mechanics are editorial. Extension 2026-12-08 (issue #229): added the ASHRAE and TGS Salt evidence references, claim supports and body links; this extension goes through exact-head review on its pull request, and the reviewer receipt above is historical and unchanged.

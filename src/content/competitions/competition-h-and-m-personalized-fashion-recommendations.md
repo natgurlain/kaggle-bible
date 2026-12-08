@@ -1,11 +1,9 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# DRAFT: authored by the author-hm-batch5 subagent on 2026-12-07 from live
-# source inspection. Status stays draft until the lead's mechanical post-APPROVE
-# flip (status/editorial_status -> published, reviewer fields filled, solutions
-# -> published) per docs/editorial-workflow.md; validateLevel2Readiness runs
-# whenever status != draft and requires a named independent reviewer, so an
-# "in-review" record with null receipts would fail the content gates.
+# Authored by the author-hm-batch5 subagent on 2026-12-07 from live
+# source inspection. Published after exact-head independent review per
+# docs/editorial-workflow.md; reviewer identity and date are recorded in the
+# frontmatter below.
 schema_version: 1
 id: competition-h-and-m-personalized-fashion-recommendations
 slug: h-and-m-personalized-fashion-recommendations
@@ -703,7 +701,7 @@ BPR similarity gain is specific to this interaction structure. A disconfirming
 experiment: run the same ranker with and without recall-strategy features on a
 fixed temporal split — if the gain does not replicate, the recall-coverage lesson
 does not transfer. Canonical practice pages are not linked yet (`practice_ids`
-is empty for this draft).
+is empty for this record).
 
 ## Sources, gaps, and corrections
 
@@ -730,5 +728,5 @@ Contradictions and open questions: the public/private order swap for sirius and
 Hongwei Zhang is retained as a leaderboard fact; the postal-code popularity gain
 is retained with its non-reproduction note; the deep-learning/multimodal record
 is retained as a team-specific disagreement [claim:dl-01]. The public/private
-test split percentage remains unknown. Reviewer/date: pending (this is a draft;
-`reviewed_by`/`reviewed_at` are null until the independent exact-head review).
+test split percentage remains unknown. Reviewer/date: recorded in the frontmatter (`reviewed_by`/`reviewed_at`)
+following the independent exact-head review.

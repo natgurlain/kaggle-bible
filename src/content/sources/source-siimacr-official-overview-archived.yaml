@@ -39,6 +39,16 @@ access_note: >-
   re-probe the same day returned HTTP 200 with the full snapshot content
   (443,725 bytes), so the mirror is directly reachable; archive.org rate
   limiting is transient and access_status remains accessible.
+  2026-12-08 re-probe (#227): direct fetch returned HTTP 200 with the full
+  443,722-byte snapshot; every content marker recorded for this source
+  (Dice coefficient, pneumothorax, SIIM, Cloud Healthcare, C-MIMI,
+  run-length encoding) is present in the body and no rate-limit status was
+  observed. The r.jina.ai proxy still refuses archive.org (HTTP 403). The
+  mirror is directly reachable; the sweep's render-blocked label for this URL
+  was a classifier artifact — the archived page's visible text is title and
+  footer only (host posts are embedded in the page data payloads) and the body
+  contains a cdnjs.cloudflare.com MathJax CDN URL that trips the shell
+  heuristic. access_status remains accessible.
 content_reviewed: true
 license: null
 notes: >-

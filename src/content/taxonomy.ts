@@ -80,6 +80,8 @@ export const taxonomy = {
 		{ id: 'knowledge-distillation', label: 'Knowledge distillation', aliases: ['distillation'], definition: 'Train a student model to match a teacher model\'s output distribution, alone or alongside the true labels; which rows the teacher saw during training affects validation.' },
 		{ id: 'parameter-efficient-fine-tuning', label: 'Parameter-efficient fine-tuning', aliases: ['PEFT', 'LoRA', 'QLoRA'], definition: 'Fine-tune a pretrained model by training small added or low-rank parameters while most base weights stay frozen.' },
 		{ id: 'pseudo-labeling', label: 'Pseudo-labeling', aliases: ['pseudo labels'], definition: 'Train on unlabeled or external examples labeled by an earlier model\'s predictions; that model\'s errors and any overlap with validation data limit interpretation.' },
+		{ id: 'probability-calibration', label: 'Probability calibration', aliases: ['calibration', 'isotonic calibration'], definition: 'Remap model scores into probabilities with a post-hoc calibrator (isotonic or Platt-style); the predictions the calibrator was fitted on — out-of-fold versus full-model — determine what the calibration validates.' },
+		{ id: 'prediction-clipping', label: 'Prediction clipping', aliases: ['probability clipping'], definition: 'Constrain predicted probabilities to a bounded range so worst-case per-event loss under squared-error-style scoring is capped; the chosen bounds are metric-specific author decisions.' },
 	],
 } as const;
 

@@ -1,13 +1,7 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# DRAFT: top-level status stays draft while the guide awaits exact-head review;
-# editorial_status is in-review. The publication flip (status/editorial_status
-# → published, reviewed_by/reviewed_at filled, solution statuses, the overlay
-# row in data/competition-editorial.csv, and the guide-card published count) is
-# the lead's mechanical post-APPROVE commit. check-content.mjs runs
-# validateLevel2Readiness for any non-draft Level 2 record, which would reject
-# the null reviewer fields required until review completes (TGS Salt / SIIM-ISIC
-# draft precedent).
+# Published after exact-head independent review per docs/editorial-workflow.md;
+# reviewer identity and date are recorded in the frontmatter below.
 schema_version: 1
 id: competition-siim-acr-pneumothorax-segmentation
 meta_kaggle_id: '14652'
@@ -476,4 +470,4 @@ This guide deliberately overlaps with, and differentiates from, the published [T
 
 ## Sources, gaps, and corrections
 
-Sources registered for this record: the official overview (live render and 2019-11-30 archived snapshot), the competition metadata API, the leaderboard API, the rendered leaderboard page, the SIIM host summary, the repository inventory row, and the first-/third-/fourth-place write-ups and code repositories (pinned at c96af5b, 2553b1f and 24b91a9 respectively). All were inspected live on 2026-12-06 (rendering proxy for Kaggle and SIIM pages, direct GET for the two Kaggle API endpoints and raw.githubusercontent.com for repository files; the Wayback snapshot via direct curl); access status and locator notes are recorded per source, including the limitations above. Known gaps are collected in [claim:gaps-01]. Contradictions retained without resolution: the third-place predictor's 0.858 (write-up) vs 0.8740 (readme) public figure; EMA "after 6 epoch" (write-up) vs --ema_start 7 (readme); totalTeams 1475 (API) vs 350 (leaderboard/inventory). third-place "Epochs: 15" (write-up) vs --epochs 20 (readme, same final model). This record is a pre-publication draft in editorial review; the publication flip — status, reviewer receipt, solution statuses, the overlay row in data/competition-editorial.csv and the guide-card published count — is applied by the editorial lead as a mechanical post-approval commit.
+Sources registered for this record: the official overview (live render and 2019-11-30 archived snapshot), the competition metadata API, the leaderboard API, the rendered leaderboard page, the SIIM host summary, the repository inventory row, and the first-/third-/fourth-place write-ups and code repositories (pinned at c96af5b, 2553b1f and 24b91a9 respectively). All were inspected live on 2026-12-06 (rendering proxy for Kaggle and SIIM pages, direct GET for the two Kaggle API endpoints and raw.githubusercontent.com for repository files; the Wayback snapshot via direct curl); access status and locator notes are recorded per source, including the limitations above. Known gaps are collected in [claim:gaps-01]. Contradictions retained without resolution: the third-place predictor's 0.858 (write-up) vs 0.8740 (readme) public figure; EMA "after 6 epoch" (write-up) vs --ema_start 7 (readme); totalTeams 1475 (API) vs 350 (leaderboard/inventory). third-place "Epochs: 15" (write-up) vs --epochs 20 (readme, same final model). This record was published after exact-head independent review (reviewer receipt in the frontmatter).

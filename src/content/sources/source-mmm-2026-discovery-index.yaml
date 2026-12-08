@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-discovery-index
+title: "Farid Rashidi Kaggle Solutions — curated competition index (lead source only)"
+url: "https://kaggle.farid.one/"
+kind: discovery-index
+authors:
+  - "Farid Rashidi"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 via the curated index's GitHub source
+  (https://raw.githubusercontent.com/faridrashidi/kaggle-solutions/main/data/competitions.yml,
+  959,290 bytes), per the audit brief's guidance that the site's /writeups
+  index renders only a cookie-banner shell. The march-machine-learning-mania-2026
+  block (number "696": title "March Machine Learning Mania 2026", desc "Forecast
+  the 2026 NCAA Basketball Tournaments", kind Featured, prize "$50,000", team
+  "3,462", metric "Mean Squared Error", link kaggle.com/c/march-machine-learning-
+  mania-2026, logo 130469.webp, year 2026, done true) lists 14 solution links:
+  ranks 1-8, 10, 19, 21, 28, 33 and 49, each a /competitions/march-machine-
+  learning-mania-2026/writeups/... URL (several slugs truncated in the index).
+  The rank 1, 2 and 3 entries match the write-up URLs verified through the
+  leaderboard API and the rendering proxy. Used only to discover official
+  write-up URLs for this competition.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Discovery lead only. Not treated as authoritative for ranks, scores or
+  solution content; official pages, the competition/leaderboard APIs and the
+  write-ups themselves are the registered evidence. The index's team count
+  ("3,462") matches the API and inventory. The remaining 11 listed write-ups
+  were not inspected and stay leads, not evidence; the leaderboard API records
+  17 teams with write-up URLs, so the index is not exhaustive.

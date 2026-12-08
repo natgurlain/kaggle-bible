@@ -1,0 +1,40 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-nemotron-official-api
+title: "Kaggle competition API — NVIDIA Nemotron Model Reasoning Challenge metadata (competitionId 129716)"
+url: "https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionId=129716"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 via a direct GET request (HTTP 200, JSON, 2,990
+  bytes). Official competition metadata used here: evaluationAlgorithm {id
+  6150, name "NVIDIA Nemotron Metric", isMax true, kernelId 109982711,
+  latestCompetitionMetricVersionId 66336, state AVAILABLE}; a "custom metric"
+  category stating "This competition's metric is defined under the
+  'Evaluation' tab"; leaderboardPercentage 50 (the public leaderboard uses
+  50% of the test data); maxDailySubmissions 5; numScoredSubmissions 2;
+  numPrizes 3; reward {id USD, quantity 106388, clarification "$50,000 in
+  cash + $56,388 in NVIDIA DGX Spark GPUs"}; maxTeamSize 5; totalTeams 4,185;
+  totalCompetitors 5,234; totalSubmissions 71,952; totalJoinedUsers 17,445;
+  deadline 2026-06-15T23:59:00Z; dateEnabled 2026-03-16T22:51:41Z; locked
+  true; finalLeaderboardHasBeenVerified true; showPrivateLeaderboard true;
+  hostName NVIDIA (organization slug nvidia); license Attribution 4.0
+  International (CC BY 4.0), agreementRequired false; categories include
+  general-knowledge-and-reasoning (Reasoning), deep learning and
+  pre-trained-model; rowIdColumnName id; requiredSubmissionFilename
+  submission.zip; fileBasedSubmissions true; scoreTruncationNumDecimals 3.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Kaggle's own competition-metadata endpoint for this competition. Corroborates
+  the machine-imported inventory row (prizes, team counts, lifecycle, metric
+  identity) and supplies the metric catalog identity (algorithm id 6150,
+  evaluation kernel id 109982711) plus the 50/50 public/private leaderboard
+  split. The metric's exact aggregation formula is not reproduced in the API
+  response; the official overview's rendered Evaluation section documents it
+  (source-nemotron-official-overview).
