@@ -1,7 +1,8 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# Drafted 2026-12-06 by the author-rfcx subagent for independent review; the
-# reviewer identity and date are recorded in the frontmatter at publication.
+# Drafted 2026-12-06 by the author-rfcx subagent; published after exact-head
+# independent review per docs/editorial-workflow.md, with reviewer identity
+# and date recorded in the frontmatter below.
 schema_version: 1
 id: competition-rfcx-species-audio-detection
 meta_kaggle_id: '21669'

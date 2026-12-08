@@ -1,7 +1,8 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# Drafted 2026-12-06 by the author-eedi subagent for independent review; the
-# reviewer identity and date are recorded in the frontmatter at publication.
+# Drafted 2026-12-06 by the author-eedi subagent; published after exact-head
+# independent review per docs/editorial-workflow.md, with reviewer identity
+# and date recorded in the frontmatter below.
 schema_version: 1
 id: competition-eedi-mining-misconceptions-in-mathematics
 slug: eedi-mining-misconceptions-in-mathematics
@@ -590,4 +591,4 @@ Registered sources (all inspected 2026-12-06): the official [overview](https://w
 - All ablation deltas (0.495 -> 0.638 private chain; 0.305 -> 0.330 public merge gain) are author-reported; nothing in this guide reproduces them.
 - The official efficiency formula is quoted as printed; the sources do not explain the denominator's sign convention.
 
-This record is a draft awaiting independent review per docs/editorial-workflow.md; the reviewer identity and date are recorded in the frontmatter at publication. No material corrections are known at drafting time.
+This record was published after exact-head independent review per docs/editorial-workflow.md; the reviewer identity and date are recorded in the frontmatter. No material corrections are known.
