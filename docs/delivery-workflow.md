@@ -79,14 +79,15 @@ Receipts recorded before this amendment keep their historical deviation strings 
 
 ## Review-disposition audit
 
-`scripts/audit-review-dispositions.mjs` is a **manual audit step, not a CI gate**. On demand it lists every merged PR (`gh pr list --state merged --limit 200`), fetches each PR's comments and head SHA via the gh API, parses the review-disposition comments, and classifies each PR:
+`scripts/audit-review-dispositions.mjs` is a **manual audit step, not a CI gate**. On demand it lists every merged PR (`gh pr list --state merged --limit 200`), fetches each PR's comments, head SHA, and merge date via the gh API, parses the review-disposition comments, and classifies each PR:
 
-- **(a) exact-head** — a recorded `APPROVE at exact head <sha>` (or `APPROVE at <sha>`) matches the merged `headRefOid`.
-- **(b) post-approve** — a comment records a disposition for a mechanical commit made after the APPROVE head (mechanical rebase, publish flip, record commit, hotfix).
-- **(c) FLAGGED** — no parseable review disposition.
+- **(a) exact-head** — a recorded `APPROVE/PASS at [exact head] <sha>` (or `APPROVE-approved head <sha>`, `content verified at <sha>`) matches the merged `headRefOid`.
+- **(b) post-approve** — a comment records a disposition for a mechanical commit made after the APPROVE head (mechanical rebase, publish flip, record commit, hotfix), or records content verified at a sha whose head was mechanically merged onto it.
+- **(c) pre-convention** — merged before the disposition convention landed and carries no parseable current-format disposition. The convention landed with PR #159, merged 2026-12-07T09:17:43Z — the first merged PR of the post-gap sequence (#140–#158 are issues, not PRs) — so the pre-convention merged PRs are exactly #12–#139: 85 PRs with no current-format record. That is historical record, not a violation.
+- **(d) FLAGGED** — a post-convention PR with no parseable review disposition: a genuine violation to investigate.
 
 ```bash
 node scripts/audit-review-dispositions.mjs
 ```
 
-The script prints a table (PR number, title, head sha, verdict class, reviewed sha) and exits non-zero when any PR is FLAGGED. That exit code is a signal for the manual audit, never a merge blocker: PRs merged before the disposition convention carry no current-format record and are expected to be FLAGGED. Bot comments are ignored, and an exact-head match always wins over a post-APPROVE signal. The parser is covered by the fixture test in `scripts/audit-review-dispositions.test.mjs` (canned gh-API-shaped comments), which runs under `pnpm test:content`.
+The script prints a table (PR number, title, head sha, verdict class, reviewed sha) and exits non-zero only when a PR is FLAGGED — a post-convention violation. That exit code is a signal for the manual audit, never a merge blocker. On the current state the run classifies every merged PR with 0 FLAGGED: the 85 pre-convention PRs (#12–#139) are classified pre-convention, and every PR merged from #159 onward carries an exact-head or post-approve record. Older-format review records (such as `APPROVE final integration head <sha>` or `Decision: APPROVE` with a separate `Exact head: <sha>` line) are not current-format dispositions: pre-cutoff merges carrying them stay pre-convention, post-cutoff merges carrying them are FLAGGED. Bot comments are ignored, and an exact-head match always wins over a post-APPROVE signal. The parser is covered by the fixture test in `scripts/audit-review-dispositions.test.mjs` (canned gh-API-shaped comments, including the pre-convention class, the PASS/verified-at wordings, and the cutoff boundary), which runs under `pnpm test:content`.
