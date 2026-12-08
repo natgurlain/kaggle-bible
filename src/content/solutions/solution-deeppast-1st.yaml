@@ -1,6 +1,6 @@
 schema_version: 1
 id: solution-deeppast-1st
-status: draft
+status: published
 title: Author-reported first-place Deep Past solution — LLM-extracted OCR corpora feeding an 11-model ByT5-XL ensemble with weighted-MBR candidate selection
 summary: >-
   Datatech Club (a ShanghaiTech University student club; teammates mutian, zhengru, and yueting
@@ -15,8 +15,8 @@ summary: >-
   authors report the selected submissions at 41.6 public / 42.8 private (ensemble plus repeated
   n-gram cleaning) and 41.2 public / 42.4 private (conservative top-4 ensemble), with the best
   unselected submission at 41.5 public / 43.2 private.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-deeppast-237 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-deep-past-initiative-machine-translation
 team: Datatech Club
 authors:

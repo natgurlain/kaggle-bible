@@ -1,6 +1,6 @@
 schema_version: 1
 id: solution-deeppast-9th
-status: draft
+status: published
 title: Author-reported ninth-place Deep Past solution — cleaned Gemini-extracted data, four diverse ByT5-base FP32 models, source-grounded MBR
 summary: >-
   Eleftheria14 (solo) extracted roughly 95K sentence-level transliteration-translation pairs from
@@ -14,8 +14,8 @@ summary: >-
   plus source-grounded feature scores with dynamic weights), backed by a translation-memory
   exact-match bypass, a 9-step post-processing pipeline, and 3-stage name repair. The author
   reports 39.2 public / 40.1 private; the official final leaderboard row 9 records 40.1770.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-deeppast-237 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-deep-past-initiative-machine-translation
 team: Eleftheria 14
 authors:

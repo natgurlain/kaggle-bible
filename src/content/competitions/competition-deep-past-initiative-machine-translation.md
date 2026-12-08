@@ -6,7 +6,7 @@
 schema_version: 1
 id: competition-deep-past-initiative-machine-translation
 slug: deep-past-initiative-machine-translation
-status: draft
+status: published
 title: Deep Past Challenge - Translate Akkadian to English
 summary: >-
   A Level 2 evidence map of the two fully inspected top solutions for translating Old Assyrian
@@ -15,12 +15,12 @@ summary: >-
   data with four diverse ByT5-base FP32 models under source-grounded MBR (ninth place,
   Eleftheria14) — converging on data extraction and cleaning as the decisive lever and on
   MBR-family candidate selection, with the official rank-1 leaderboard row a recorded render gap.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-deeppast-237 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 meta_kaggle_id: '121150'
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: deep-past-initiative-machine-translation
 competition_url: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation
 end_date: '2026-03-23'
