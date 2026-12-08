@@ -3,11 +3,11 @@ schema_version: 1
 id: competition-march-machine-learning-mania-2026
 meta_kaggle_id: '130469'
 slug: march-machine-learning-mania-2026
-status: draft
+status: published
 title: "March Machine Learning Mania 2026: three bracket-forecasting philosophies under a Brier/MSE metric — a calibrated custom-rating XGBoost plus a negative-EV edge-sharpening gamble, a clipped 60/40 XGB+logistic blend, and logistic regression fused with prediction markets"
 summary: "An evidence map of the twelfth annual March Machine Learning Mania competition: the 1st-place team fed a hand-tuned custom rating into a shallow XGBoost regressor, isotonic-calibrated it across all games and then sharpened prediction edges as an explicitly negative-expected-value gamble; the 2nd-place team blended XGBoost and logistic regression 60/40 with [0.02, 0.98] probability clipping on a combined men's + women's training set; and the 3rd-place team ran separate logistic-regression pipelines fused with ESPN BPI, Vegas and Kalshi market probabilities — all under a Brier/MSE metric scored on 126 tournament games, with the reviewed accounts documenting direct disagreements on calibration and XGB+LR blending."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-mmm-238 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-08'
 learning_card:
   outcome: "Explain how the three reviewed March Machine Learning Mania 2026 podium accounts handled probability calibration, small-data model choice and post-processing risk under a Brier/MSE metric — and why their documented disagreements (isotonic calibration helping the 1st place but failing the 3rd; XGB+LR blending working for the 2nd but worsening the 3rd) stay unresolved on a 126-game scoring population."
   prerequisites:
@@ -22,7 +22,7 @@ learning_goals:
   - "Read CV-to-leaderboard gaps on small-sample, single-tournament scoring populations without over-reading one season's results."
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: march-machine-learning-mania-2026
 competition_url: https://www.kaggle.com/competitions/march-machine-learning-mania-2026
 end_date: '2026-04-07'

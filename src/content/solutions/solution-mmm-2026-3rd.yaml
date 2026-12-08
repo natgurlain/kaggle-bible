@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-mmm-2026-3rd
-status: draft
+status: published
 title: "Third-place March Machine Learning Mania 2026 solution — separate-gender logistic regression with backward-eliminated differential features, fused with ESPN BPI, Vegas and Kalshi market probabilities in a tiered blend"
 summary: "Kevin E R MILLE trained separate men's and women's logistic-regression pipelines (median-imputed, standardized, backward-eliminated differential features: 25 men's / 11 women's) on tournament games from 2015-2025 excluding 2020 (~669 men's / ~646 women's games), validated by leave-one-season-out GroupKFold, clipped predictions ([0.03, 0.97] men / [0.005, 0.995] women), and fused Round 1 probabilities with a market consensus of 60% Vegas no-vig moneylines + 40% ESPN BPI game-specific predictions (90% market weight men, 75% women), with Bradley-Terry tiers from ESPN BPI and Kalshi championship odds for later rounds; the final submission scored private 0.1160374 for rank 3 of 3,462 API-recorded teams, with the author crediting a Michigan championship call above Vegas as the move from ~5th to 3rd."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-mmm-238 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-08'
 competition_id: competition-march-machine-learning-mania-2026
 team: Kevin E R MILLE
 authors:

@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-mmm-2026-2nd
-status: draft
+status: published
 title: "Second-place March Machine Learning Mania 2026 solution — 60/40 XGBoost + logistic-regression blend with [0.02, 0.98] probability clipping on a combined men's + women's training set"
 summary: "Brendan Carlin trained XGBoost (raw features) and logistic regression (standardized features) on one combined men's + women's NCAA tournament-game training set (men's back to 2003, women's to 2010), blended them 60/40 and clipped predictions to [0.02, 0.98] as a Brier-tail-risk decision, using 35 Team1−Team2 difference features built exclusively from competition-provided data (Elo with margin-of-victory updates, men-only Massey ordinal consensus, seeds, SOS, recent form); the final submission scored private 0.1149886 for rank 2 of 3,462 API-recorded teams, with the author attributing the gap versus his ~0.19/~0.15 CV estimates to small-sample variance and a 'chalky' 2026 tournament."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-mmm-238 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-08'
 competition_id: competition-march-machine-learning-mania-2026
 team: Brendan Carlin
 authors:

@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-mmm-2026-1st
-status: draft
+status: published
 title: "First-place March Machine Learning Mania 2026 solution — hand-tuned custom rating, shallow XGBoost regressor, isotonic calibration, and a documented negative-EV edge-sharpening gamble"
 summary: "Harrison Horan (team 'harry') built a custom harry_Rating from trimmed season net efficiency with manual rotowire/EvanMiya injury deductions and hand-tuned multipliers, trained a depth-2 XGBoost regressor on three men's / four women's differential features under Leave-One-Season-Out CV (2003-2025), isotonic-calibrated the out-of-fold predictions across all games, and then sharpened prediction edges (>= 97% / <= 3% rounded to the extreme) as an explicitly negative-expected-value gamble; the final submission scored private 0.1097454 for rank 1 of 3,462 API-recorded teams."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-mmm-238 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-08'
 competition_id: competition-march-machine-learning-mania-2026
 team: harry
 authors:
