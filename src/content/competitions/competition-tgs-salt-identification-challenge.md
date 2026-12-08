@@ -1,12 +1,7 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# DRAFT: top-level status stays draft while the guide awaits exact-head review;
-# editorial_status is in-review. The publication flip (status/editorial_status
-# → published, reviewed_by/reviewed_at filled, solution records published) is
-# the lead's mechanical post-APPROVE commit. check-content.mjs runs
-# validateLevel2Readiness for any non-draft Level 2 record, which would reject
-# the null reviewer fields required until review completes (SIIM-ISIC draft
-# precedent).
+# Published after exact-head independent review per docs/editorial-workflow.md;
+# reviewer identity and date are recorded in the frontmatter below.
 schema_version: 1
 id: competition-tgs-salt-identification-challenge
 meta_kaggle_id: '10151'
@@ -384,4 +379,4 @@ Registered sources (all inspected 2026-12-06; render-gap re-fetch 2026-12-07): `
 - What hardware did either team use, and what was the total training cost?
 - How do the ten unreviewed linked write-ups treat the same post-processing divergence?
 
-Review state: draft awaiting exact-head review; `reviewed_by`/`reviewed_at` are null until the review completes, and the publication flip is the lead's mechanical post-APPROVE commit.
+Review state: published after exact-head independent review; `reviewed_by`/`reviewed_at` are recorded in the frontmatter.

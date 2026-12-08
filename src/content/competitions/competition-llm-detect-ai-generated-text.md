@@ -1,7 +1,8 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# Drafted 2026-12-06 by the author-llmdetect subagent for independent review; the
-# reviewer identity and date are recorded in the frontmatter at publication.
+# Drafted 2026-12-06 by the author-llmdetect subagent; published after exact-head
+# independent review per docs/editorial-workflow.md, with reviewer identity
+# and date recorded in the frontmatter below.
 schema_version: 1
 id: competition-llm-detect-ai-generated-text
 slug: llm-detect-ai-generated-text
@@ -746,4 +747,4 @@ Registered sources (all inspected 2026-12-06): the official [overview](https://w
 - Ranks 4+ on the main leaderboard are unregistered (the 2026-12-06 snapshot also dropped ranks 13 and 29; the author-observed 2026-12-07 re-fetch rendered them), and the 2nd- and 3rd-place teams have guide-level claims only, not solution records; discussion 453410 (test-prompt identification) was not separately fetched.
 - All ablation deltas and per-model scores are author-reported; nothing in this guide reproduces them.
 
-This record is a draft pending the independent review required by docs/editorial-workflow.md; reviewer identity and date are recorded in the frontmatter at publication. No material corrections are known as of drafting.
+This record was published after exact-head independent review required by docs/editorial-workflow.md; reviewer identity and date are recorded in the frontmatter. No material corrections are known.
