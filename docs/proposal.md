@@ -121,7 +121,7 @@ A documentation theme is a reasonable shortcut if implementation capacity is ver
 
 ## MVP and delivery gates
 
-Target six reviewed competition guides across tabular, forecasting, NLP, and vision; at least twelve documented solution records; eight practice guides; and the short starting path. The shortlist is provisional until source eligibility checks pass. Keep a separate discovery queue so the ambition of broad coverage does not turn into thousands of thin published pages.
+The initial-release target (six reviewed competition guides across tabular, forecasting, NLP, and vision; at least twelve documented solution records; eight practice guides; and the short starting path) has been met and exceeded: the current state is 26 published competition guides, 62 documented solution records, and 13 practice guides. The shortlist is provisional until source eligibility checks pass. Keep a separate discovery queue so the ambition of broad coverage does not turn into thousands of thin published pages.
 
 The complete competition inventory is maintained separately from editorial guides. Every imported competition begins at Level 1 (Catalog), which records identity and basic source metadata without claiming that the page or solutions were reviewed. Level 2 (Evidence map) adds a reviewed official source and documented solution evidence. Level 3 (Full guide) adds comparative, reviewed guidance for a next experiment. See [the exact completeness definitions](coverage-levels.md) and the [inventory boundary](competition-inventory.md). This lets us work through competitions one by one while keeping the full backlog visible.
 
