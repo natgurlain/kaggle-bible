@@ -161,6 +161,32 @@ test('Level 3 requires a linked practice that is publicly publishable', () => {
 	assert.equal(isPubliclyPublishable(fixture.record, fixture), false);
 });
 
+// Issue #222: templates/competition.md uses "Compute and reproducibility" while
+// the legacy guides and the policy alias used "Compute and reproduction". Both
+// wordings must satisfy L3 readiness; any other heading must still fail.
+test('Level 3 accepts both compute-section headings and rejects other headings', () => {
+	const legacyHeading = level3Fixture();
+	assert.deepEqual(validateLevel3Readiness(legacyHeading.record, legacyHeading), []);
+
+	const templateHeading = level3Fixture();
+	templateHeading.record.body = templateHeading.record.body.replace(
+		'## Compute and reproduction',
+		'## Compute and reproducibility',
+	);
+	assert.deepEqual(validateLevel3Readiness(templateHeading.record, templateHeading), []);
+
+	const wrongHeading = level3Fixture();
+	wrongHeading.record.body = wrongHeading.record.body.replace(
+		'## Compute and reproduction',
+		'## Compute notes',
+	);
+	const errors = validateLevel3Readiness(wrongHeading.record, wrongHeading);
+	assert.ok(
+		errors.some((error) => error.includes('Compute and reproduction')),
+		`a non-alias compute heading must fail, got: ${JSON.stringify(errors)}`,
+	);
+});
+
 test('only reviewed Level 2+ content receives public guide routes', () => {
 	const fixture = level2Fixture();
 	fixture.record.data.status = 'published';

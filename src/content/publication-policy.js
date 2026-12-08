@@ -131,7 +131,9 @@ export function validateLevel3Readiness(record, { solutions, practices, sources 
 	const requiredSections = [
 		[['Top-solution comparison'], 'Top-solution comparison'],
 		[['Validation and results', 'Validation strategy'], 'Validation and results'],
-		[['Compute and reproduction'], 'Compute and reproduction'],
+		// Issue #222: templates/competition.md uses "Compute and reproducibility";
+		// accept both wordings so template-built guides are not blocked from L3.
+		[['Compute and reproduction', 'Compute and reproducibility'], 'Compute and reproduction'],
 		[['Transfer limits', 'Transferable lessons and limits'], 'Transfer limits'],
 		[['Next experiment', 'Suggested first experiment'], 'Suggested first experiment'],
 		[['Techniques', 'Decisive techniques and evidence'], 'technique analysis'],
