@@ -46,7 +46,7 @@ python3 scripts/build_competition_inventory.py \
 
 ## Fields
 
-`id` and `slug` identify the Kaggle record. If the source snapshot has no title, the inventory and built catalog use the stable slug as its display title rather than leaving a blank card. `record_state` is derived from enabled/deadline dates at the snapshot date. `metric_direction` is derived from Kaggle’s evaluation metadata. Counts and reward fields are source metadata and may be blank or platform-specific. `completeness_level`, `completeness_label`, `editorial_status`, `priority`, `work_order`, `learning_path_stage`, `guide_slug`, evidence-review fields, and `notes` are Kaggle Bible fields. `work_order` is an editorial sequence, not a ranking of competitions.
+`id` and `slug` identify the Kaggle record. If the source snapshot has no title, the inventory and built catalog use the stable slug as its display title rather than leaving a blank card. `record_state` is derived from enabled/deadline dates at the snapshot date. `metric_direction` is derived from Kaggle’s evaluation metadata. Counts and reward fields are source metadata and may be blank or platform-specific. `completeness_level`, `completeness_label`, `editorial_status`, `priority`, `work_order`, `learning_path_stage`, `guide_slug`, evidence-review fields, and `notes` are Kaggle Bible fields. `work_order` is an editorial sequence, not a ranking of competitions. Work order 22 was never used: the sequence runs 1-21 and then 23-27, so 22 is a historical gap rather than a reserved slot.
 
 ## Field decision records
 
