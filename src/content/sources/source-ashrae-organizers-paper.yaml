@@ -26,7 +26,7 @@ locator_notes: >-
   (over 20 million training points from 2,380 energy meters collected for 1,448
   buildings from 16 sources; over 41 million private and public test data
   points; 4,370 participants across 3,614 teams from 94 countries submitting
-  39,403 predictions; 415 reproducible notebooks plus over 40 additional full
+  39403 predictions; 415 reproducible notebooks plus over 40 additional full
   solutions; most popular/accurate workflows were large ensembles of mostly
   gradient boosting tree models such as LightGBM; preprocessing emerged as a
   key differentiator), dataset/leak account ("one of the sites that were

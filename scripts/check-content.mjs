@@ -457,6 +457,12 @@ export function validatePracticeEvidenceScope(errors, entries, collections) {
 // author-provided replacements ("the canonical repository is ...") do. The
 // warning prints but never fails the gate: a source whose gate genuinely has
 // no mirror yet is a recorded gap, not a broken build.
+// Note when writing source notes: \b40[34]\b/\b410\b match bare tokens, and a
+// comma is a non-word character, so comma'd numbers such as "39,403" or
+// "1,404" contain a standalone "403"/"404" and trip the pattern even when no
+// HTTP status is meant (issue #236: source-ashrae-organizers-paper's
+// "39,403 predictions" was such a false positive). In access notes, write such
+// figures uncomma'd ("39403") or rounded ("approximately 39.4k").
 const SOURCE_GATE_PATTERN = /(\b40[34]\b|\b410\b|cloudflare|captcha|recaptcha|hcaptcha|just a moment|bot[- ]?(?:verification|check|gate|block)|render-blocked|access[- ]?blocked|unreachable|deleted or made private)/i;
 const NEGATED_FALLBACK_PATTERN = /(no|without|never)\s+(?:[a-z-]+\s+){0,3}(?:wayback|archive|mirror|snapshot|fallback|proxy|replacement)\b[^.;]*\b(?:found|available|exists|created|located)\b/gi;
 const SOURCE_FALLBACK_PATTERN = /(web\.archive\.org|wayback|mirror|archived (?:snapshot|revision|copy)|r\.jina\.ai|rendering proxy|proxy|canonical (?:repository|repo|url|path)|author-provided replacement|replacement (?:repository|repo|url|link))/i;
