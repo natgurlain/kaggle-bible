@@ -1,0 +1,191 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# DRAFT: pending exact-head independent review; statuses move with the guide's publication flip.
+schema_version: 1
+id: solution-cafa6-1st
+status: draft
+title: Author-reported first-place CAFA 6 solution — GOAlpha learning-to-rank over seven evidence sources
+summary: The Fudan ZhuLab team GOAlpha combined sequence (BLAST-KNN, SVM-ESM2), structure
+  (FoldSeek-KNN), network (Net-KNN), domain (LR-InterPro), and literature (GOXML, GORetriever)
+  evidence with GO term frequency and a 21-dimensional species encoding under an XGBoost-based
+  Learning-to-Rank integration; the author reports sequence-based components as the strongest
+  standalone performers and documents a public/private leaderboard divergence that motivated
+  heterogeneous integration over picking one best component.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-cafa-6-protein-function-prediction
+team: GOAlpha
+authors:
+  - Hancheng Liu
+  - Tianyang Huang
+  - Huiying Yan
+source_ids:
+  - source-cafa6-1st-writeup
+  - source-cafa6-leaderboard-api
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-cafa6-leaderboard-api
+scores:
+  - metric_id: cafa6-wfmax
+    value: 0.52430
+    split: private-lb
+    configuration: Final official standing for team GOAlpha; the write-up self-reports the same private-leaderboard score and first place for the full GOAlpha system.
+    fold_summary: null
+    claim_id: score-01
+validation:
+  strategy: custom
+  details: >-
+    The author built a validation benchmark of 1,000 experimentally annotated proteins sampled
+    according to the species distribution of the CAFA6 test set, excluded from model training and
+    used exclusively for validation and model selection; Figure 2 compares components on it. No
+    numeric benchmark scores, fold counts, or selection thresholds are published in the write-up.
+  source_ids:
+    - source-cafa6-1st-writeup
+techniques:
+  - support-vector-machine
+  - logistic-regression
+  - gradient-boosting
+  - stacking
+resources:
+  - id: full-pipeline
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: runtime-01
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    The write-up links no code repository or notebook. Component methods are described in prose
+    with references to the authors' prior published work (GOLabeler, NetGO family, NetGO 3.0,
+    GORetriever); no reproduction was attempted and no artifacts were downloaded.
+claims:
+  - id: approach-01
+    statement: >-
+      GOAlpha integrates seven component methods — BLAST-KNN (sequence homolog voting), Net-KNN
+      (PPI neighbors), FoldSeek-KNN (structure similarity), SVM-ESM2 (per-GO-term SVM on ESM2
+      representations), LR-InterPro (logistic regression over an 118,677-dimensional binary
+      InterProScan feature vector), GOXML (extreme multi-label text mining over
+      protein–literature evidence), and GORetriever (retrieval + reranking of GO candidates from
+      textual evidence) — plus GO term frequency and a 21-dimensional species encoding, combined
+      through an XGBoost-based Learning-to-Rank framework.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-1st-writeup
+        locator: A3 Summary section; component list and integration paragraph
+        support_summary: The write-up lists the seven components and states that prediction scores from all component methods, GO term frequency, and the 21-dimensional species encoding are integrated using an XGBoost-based Learning-to-Rank framework.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' reported full system for the CAFA6 test superset; training annotation collection from SwissProt, GOA, and GO per CAFA6 evidence codes.
+    limitations: Component hyperparameters, fold structure, and LTR training details are not published; the kNN label-transfer and text-retrieval components have no exact algorithm specification beyond the cited prior work.
+  - id: validation-01
+    statement: >-
+      The authors constructed a validation benchmark of 1,000 experimentally annotated proteins
+      sampled to mimic the species distribution of the CAFA6 test set, excluded these proteins
+      from training, and used the benchmark for validation and model selection; on it, sequence-
+      based components (BLAST-KNN, SVM-ESM2) were the strongest standalone performers and
+      FoldSeek-KNN contributed complementary information despite slightly lower standalone score.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-1st-writeup
+        locator: A4 Feature Selections / Engineering; Figure 2 discussion
+        support_summary: The write-up describes the species-matched 1,000-protein benchmark and reports that sequence-based methods achieved the strongest standalone performance while structure and literature sources contributed complementary signals.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' internal benchmark; no numeric scores are published for it.
+    limitations: The benchmark is not comparable to any other team's validation (different size, sampling, and metric reporting); no per-component numbers are available.
+  - id: divergence-01
+    statement: >-
+      The authors report that component methods ranked differently on the public and private
+      leaderboards: most components scored higher on private, BLAST-KNN, FoldSeek-KNN, and
+      SVM-ESM2 showed noticeable private gains, while literature-based GOXML and GORetriever were
+      strongest on public but decreased on private; they attribute this to leaderboard composition
+      dependence and cite it as a main reason for using Learning-to-Rank instead of selecting a
+      single best component.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-1st-writeup
+        locator: A6 Interesting findings; Figure 3 discussion
+        support_summary: The write-up states that public and private scores differ across components, describes the direction of each change, and links the divergence to the integration choice and to benchmark-time evidence-restriction advice.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "The authors' observed public/private comparison on this competition's 50% public split over a small non-representative protein sample (official disclaimer: distribution shift expected)."
+    limitations: No numeric per-component public/private scores are published (Figure 3 is an image); the mechanism (which proteins entered each leaderboard sample) is not documented in the write-up.
+  - id: simple-01
+    statement: >-
+      The authors estimate that protein language model-based methods show the most robust
+      standalone performance, that a combination of homology search and protein language models
+      can recover a substantial fraction of the final performance, and that additional evidence
+      sources mainly contribute complementary signals for difficult proteins.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-1st-writeup
+        locator: A7 Simple Features and Methods section
+        support_summary: The write-up states the PLM robustness estimate and the homology-plus-PLM fraction estimate, explicitly as an estimate.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' assessment on this dataset; "substantial fraction" is not quantified.
+    limitations: An estimate, not a measured ablation; no numbers accompany the claim.
+  - id: runtime-01
+    statement: >-
+      The authors report that most component methods train independently and in parallel, that
+      generating embeddings, InterPro annotations, structural searches, and literature features
+      consumes most resources, that training all components typically takes less than one day on
+      modern GPU servers, that CAFA6-scale inference completes within one day, and that the final
+      Learning-to-Rank integration requires only a few hours.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-1st-writeup
+        locator: A8 Model Execution Time section
+        support_summary: The write-up gives the qualitative runtime account quoted in the statement; no GPU models, counts, or hour figures are specified.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' reported execution experience for the full system.
+    limitations: No hardware specification, memory figures, or measured hours; "modern GPU servers" is not a resource budget.
+  - id: rank-01
+    statement: >-
+      The write-up displays first place with private score 0.52430, and the official leaderboard
+      API's rank-1 row names team GOAlpha at 0.52430 with this write-up URL; the placement is
+      matched to the official final leaderboard.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-1st-writeup
+        locator: A.1 Background header (Private Leaderboard Score 0.52430; Private Leaderboard Place 1)
+        support_summary: The write-up self-reports first place and the 0.52430 private score.
+      - source_id: source-cafa6-leaderboard-api
+        locator: publicLeaderboard rank-1 row and teams[14545868]
+        support_summary: The API returns rank 1, teamName GOAlpha, displayScore 0.52430, medal GOLD, inTheMoney true, with solutionWriteUpUrl pointing to this write-up and members mirrandax, whitneyyan, liuhc98.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final standings of the closed competition (final leaderboard verified; private release 2026-06-02).
+    limitations: The rendered leaderboard page omits rows 1–6, so the API is the only inspected origin for this row.
+  - id: score-01
+    statement: >-
+      The official final cafa6_metric_final score recorded for GOAlpha is 0.52430 (rank 1, gold
+      medal, prize-eligible); the author's write-up reports the identical value.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-leaderboard-api
+        locator: publicLeaderboard/privateLeaderboard rank-1 displayScore "0.52430"
+        support_summary: The API records 0.52430 for the rank-1 team in both leaderboard arrays.
+      - source_id: source-cafa6-1st-writeup
+        locator: A.1 Background header
+        support_summary: The author reports the same 0.52430 private-leaderboard score.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final verified standings; the metric aggregates per-subontology weighted F-max values (see the guide's metric-01 claim).
+    limitations: The score is a single aggregate; per-subontology and per-knowledge-type decompositions are not published for any team in the inspected sources.
+unsuccessful_attempts: []
+transfer_limits:
+  - The species-matched 1,000-protein validation benchmark assumes the target species distribution is known at validation-design time; it is not shown to transfer to competitions without that property.
+  - The literature-based components (GOXML, GORetriever) showed public-to-private degradation on this competition; transferring them requires independent validation against the final evaluation distribution.
+  - No code was published with the write-up, so the exact LTR feature set and training configuration cannot be independently checked from the inspected sources.
+  - The heterogeneity argument (rank divergence across components) is one competition's observation with two leaderboards; it does not establish that learning-to-rank beats simpler integrations in general.

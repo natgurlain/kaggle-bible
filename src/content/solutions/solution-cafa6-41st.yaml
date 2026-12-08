@@ -1,0 +1,193 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# DRAFT: pending exact-head independent review; statuses move with the guide's publication flip.
+schema_version: 1
+id: solution-cafa6-41st
+status: draft
+title: Author-reported 41st-place CAFA 6 solution — tri-head Conv1D on ESM2 + taxon embeddings with True Path Rule propagation and a three-source ensemble
+summary: Syed Muhammad Aun Abbas combined a shared-backbone Conv1D network with BP/MF/CC heads
+  over ESM2 + learned taxon embeddings, trained with Information-Accretion-weighted BCE and
+  positive class weights, applied GO True Path Rule propagation, and blended neural, BLAST, and
+  GOA-propagation predictions by weighted averaging; he reports hierarchical post-processing and
+  multi-source evidence integration as the largest gains, with GOA the biggest external boost.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-cafa-6-protein-function-prediction
+team: Syed Muhammad Aun Abbas
+authors:
+  - Syed Muhammad Aun Abbas
+source_ids:
+  - source-cafa6-41st-writeup
+  - source-cafa6-leaderboard-api
+  - source-cafa6-official-leaderboard
+rank:
+  value: 41
+  basis: official-final-private
+  source_id: source-cafa6-leaderboard-api
+scores:
+  - metric_id: cafa6-wfmax
+    value: 0.39632
+    split: private-lb
+    configuration: Final official standing for team Syed Muhammad Aun Abbas (silver medal); the write-up reports no numeric score, so this value is anchored to the leaderboard API and the rendered leaderboard row.
+    fold_summary: null
+    claim_id: score-01
+validation:
+  strategy: custom
+  details: >-
+    A single train–test split of the training data with Micro-F1 as the validation metric;
+    hyperparameters and ensemble weights were selected on that validation before generating final
+    submissions. The author lists more robust cross-validation as future work, so no fold structure
+    is documented. No numeric validation scores are published.
+  source_ids:
+    - source-cafa6-41st-writeup
+techniques:
+  - dense-neural-network
+resources:
+  - id: full-pipeline
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    The write-up links no own code repository. It links three community resources it built on —
+    the kaitonmh/cafa-6-embeddings Kaggle dataset, redberry's BLAST notebook, and
+    yongsukprasertsuk's GOA-propagation notebook — none of which were fetched or inspected for
+    this draft. No reproduction was attempted.
+claims:
+  - id: approach-01
+    statement: >-
+      The final solution combines three sources by weighted averaging: a neural network over ESM2
+      embeddings concatenated with learned species-identifier embeddings (lightweight convolutional
+      shared backbone, three independent BP/MF/CC heads), BLAST-based annotation transfer from
+      sequence-similar proteins, and GOA-derived predictions after the same hierarchical
+      propagation; the author states the combination consistently outperformed any individual
+      component.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-41st-writeup
+        locator: "\"Overview of the Approach\", \"Data Representation\", \"Model Architecture\", and \"Multi-Source Ensembling\" sections"
+        support_summary: The write-up describes the two input representations, the shared-backbone tri-head design, and the weighted-average ensemble of NN, BLAST, and GOA-propagation predictions.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported individual solution; BLAST and GOA components use community notebooks/datasets he links.
+    limitations: Ensemble weights, BLAST parameters, and GOA propagation details are not published; "consistently outperformed" carries no numbers.
+  - id: loss-01
+    statement: >-
+      Training used positive-weighted binary cross-entropy with per-term weights from
+      min-max-normalized Information Accretion values scaled to the 0.5–1.0 gradient range plus a
+      static per-aspect positive class weight; the author states that aligning the training
+      objective with the competition metric (which rewards informative predictions) was beneficial
+      and that IA scaling and positive weights strongly influenced training stability.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-41st-writeup
+        locator: "\"Training Strategy\" section (loss formula and weight definitions); \"What Was Important\""
+        support_summary: The write-up gives the loss formula, the IA normalization range, the positive-weight rationale, and the stability observation.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported loss design; IA values are competition-provided (IA.tsv).
+    limitations: No ablation isolating the IA weighting or positive weights is published; the exact normalization endpoints beyond 0.5–1.0 are not given.
+  - id: hierarchy-01
+    statement: >-
+      GO True Path Rule propagation was applied after prediction — scores propagated upward so
+      every ancestor receives at least the confidence of any descendant — producing biologically
+      consistent predictions and, per the author, a noticeable improvement; hierarchical
+      post-processing and multi-source integration are reported as the most significant performance
+      gains, with GOA the largest external boost followed by BLAST.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-41st-writeup
+        locator: "\"Hierarchical Post-Processing\" and \"What Was Important\" sections"
+        support_summary: The write-up states the True Path Rule propagation, its noticeable improvement, and the gain ranking across post-processing, integration, GOA, and BLAST.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's validation-based assessment; no numeric deltas are published.
+    limitations: "\"Noticeable improvement\" and the gain ranking are qualitative; the propagation is applied to all three components' outputs per the write-up's ensemble description."
+  - id: model-search-01
+    statement: >-
+      The author compared ESM2 variants (650M, 3B, 15B) and ProtT5, finding ESM2-3B best overall;
+      the tri-head Conv1D architecture consistently outperformed simpler MLPs and alternative
+      designs; performance analysis showed Molecular Function handled best, then Cellular
+      Component, with Biological Process the most challenging.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-41st-writeup
+        locator: "\"What Was Important\" section"
+        support_summary: The write-up states the embedding comparison outcome, the architecture preference, and the per-subontology difficulty ordering.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's validation-based model search; validation metric is Micro-F1 on a single split.
+    limitations: No numeric comparison table is published; the per-subontology ordering is qualitative.
+  - id: unsuccessful-01
+    statement: >-
+      More complex architectural variations generally did not improve validation performance, and
+      alternative predictors such as tree-based models underperformed the neural architecture on
+      validation.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-41st-writeup
+        locator: "\"What I Tried That Didn't Help\" section"
+        support_summary: The write-up reports complex variations yielding marginal or inconsistent gains and tree-based models underperforming on validation.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's validation comparisons on this dataset; no numbers published.
+    limitations: A process-of-elimination account, not a controlled ablation; note the CAFA6 second- and fourth-place teams report strong gradient-boosting results — the sources do not reconcile the difference (different feature/stacking setups).
+  - id: rank-01
+    statement: >-
+      The write-up is titled as the 41st-place solution and describes the author's first silver
+      medal; the official leaderboard API's rank-41 row names Syed Muhammad Aun Abbas at 0.39632
+      (SILVER) with this write-up URL, and the rendered leaderboard page shows the same row with
+      the same link; the placement is matched to the official final leaderboard.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-41st-writeup
+        locator: title and opening paragraph ("41st Place Solution...", "first Silver Medal")
+        support_summary: The write-up self-reports the placement and medal.
+      - source_id: source-cafa6-leaderboard-api
+        locator: publicLeaderboard rank-41 row and teams[14602757]
+        support_summary: The API returns rank 41, teamName Syed Muhammad Aun Abbas, displayScore 0.39632, medal SILVER, with solutionWriteUpUrl pointing to this write-up and member syedmuhammadaunabbas.
+      - source_id: source-cafa6-official-leaderboard
+        locator: rendered row 41 with silver medal and description link
+        support_summary: The rendered leaderboard page shows rank 41 with the same team name, 0.39632, silver medal, and the write-up link.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final standings of the closed competition.
+    limitations: The API row carries no inTheMoney flag for rank 41 (prizes cover the top six only).
+  - id: score-01
+    statement: >-
+      The official final cafa6_metric_final score recorded for Syed Muhammad Aun Abbas is 0.39632
+      (rank 41, silver medal).
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-leaderboard-api
+        locator: publicLeaderboard rank-41 displayScore "0.39632"
+        support_summary: The API records 0.39632 for the rank-41 team.
+      - source_id: source-cafa6-official-leaderboard
+        locator: rendered row 41 score column
+        support_summary: The rendered page shows the same 0.39632 for rank 41.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final verified standings.
+    limitations: Single aggregate; the write-up publishes no numeric score of its own.
+unsuccessful_attempts:
+  - description: More complex architectural variations gave marginal or inconsistent gains versus the simpler tri-head Conv1D backbone.
+    claim_id: unsuccessful-01
+    conditions: The author's validation comparisons; no numbers published.
+  - description: Tree-based alternative predictors underperformed the neural architecture on validation.
+    claim_id: unsuccessful-01
+    conditions: The author's validation comparisons on this dataset.
+transfer_limits:
+  - The single train–test split with Micro-F1 is a lightweight validation recipe the author himself flags as a variance risk; it should not be read as endorsement over k-fold or temporal protocols.
+  - The GOA-propagation and BLAST components rely on external annotation sources and community notebooks; their contribution depends on those sources' currency and accessibility under the competition's external-data rules.
+  - The IA-weighted BCE recipe is tied to this competition's provided IA values and weighted-F-max metric; transfer requires a comparable information-content weighting in the target metric.
+  - The negative tree-model result is one author's validation experience and conflicts in direction with the gradient-boosting successes of the second- and fourth-place teams; no source reconciles them.

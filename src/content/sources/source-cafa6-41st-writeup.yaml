@@ -1,0 +1,49 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-41st-writeup
+title: "41st Place Solution for the CAFA 6 Protein Function Prediction Competition (Syed Muhammad Aun Abbas)"
+url: https://www.kaggle.com/competitions/cafa-6-protein-function-prediction/writeups/41st-place-solution-for-the-cafa-6-protein-functio
+kind: author-writeup
+authors:
+  - Syed Muhammad Aun Abbas
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: >-
+  Rendered 2026-12-08 via r.jina.ai (9,204 bytes; full body). Opening: first Silver Medal,
+  gratitude to organizers and community discussions/notebooks. Overview of the Approach (three
+  complementary sources: a deep learning model on protein language model embeddings + taxonomic
+  information; GO hierarchical post-processing; an ensemble blending NN predictions with
+  sequence homology and existing annotation evidence). Data Representation (ESM2 embeddings +
+  learned species-identifier embeddings concatenated). Model Architecture (lightweight
+  convolutional shared backbone; three independent heads for BP/MF/CC). Training Strategy
+  (positive-weighted BCE weighted by min-max-normalized Information Accretion values in 0.5–1.0
+  plus a static per-aspect positive class weight; alignment of the training objective with the
+  competition metric). Validation Strategy (train–test split of the training data; Micro-F1
+  metric; hyperparameters and ensemble weights selected on validation before final submission).
+  Hierarchical Post-Processing (True Path Rule GO propagation upward; "noticeable improvement").
+  Multi-Source Ensembling (NN + BLAST annotation transfer + GOA propagation predictions,
+  combined by weighted averaging; "consistently outperformed any individual component"). What
+  Was Important (hierarchical post-processing and multi-source integration the largest gains;
+  GOA the largest external boost, then BLAST; ESM2 variants 650M/3B/15B and ProtT5 compared —
+  ESM2-3B best overall; tri-head Conv1D outperformed simpler MLPs; MF handled best, CC next, BP
+  most challenging; IA scaling and positive weights drove training stability). What I Tried
+  That Didn't Help (more complex architectural variations; tree-based predictors underperformed
+  the NN on validation). Future Work (multi-task losses over sub-ontologies; hierarchical
+  modeling inside the network; robust cross-validation beyond a single split). Sources (community
+  embeddings dataset kaitonmh/cafa-6-embeddings; redberry BLAST notebook; yongsukprasertsuk
+  GOA-propagation notebook).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Author-reported 41st place (title states it; the author describes it as his first silver
+  medal). The leaderboard API's rank-41 row is Syed Muhammad Aun Abbas 0.39632 SILVER with this
+  write-up URL, and the rendered leaderboard page shows the same row with the same write-up link,
+  so the placement is matched to the official final standings (source-cafa6-leaderboard-api;
+  source-cafa6-official-leaderboard); the API lists team member syedmuhammadaunabbas. This is the
+  2026-12-08 audit lead write-up ("41st-place write-up exists per search — lead, verify"); the
+  fresh render verifies it exists, is readable, and is an independent single-author account. The
+  write-up reports no numeric score. The three linked community resources (Kaggle dataset and two
+  Kaggle notebooks) were not fetched; the author links no own code repository. The publication
+  date is not rendered on the page.

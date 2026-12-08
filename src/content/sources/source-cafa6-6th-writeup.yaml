@@ -1,0 +1,48 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-6th-writeup
+title: "6th Place Solution for the CAFA 6 Protein Function Prediction (Stefan Stefanov)"
+url: https://www.kaggle.com/competitions/cafa-6-protein-function-prediction/writeups/6th-place-solution-for-the-cafa-6-protein-function
+kind: author-writeup
+authors:
+  - Stefan Stefanov
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: >-
+  Rendered 2026-12-08 via r.jina.ai (9,938 bytes; full body). Sections: Overview (ensemble of
+  four same-architecture NN models with heterogeneous inputs; code and reproduction
+  instructions at github.com/stefanistefanov/CAFA6-Solution); Model Inputs (esm2_t36_3B_UR50D
+  sequence embeddings; Rostlab/ProstT5_fp16 sequence embeddings and 3Di-structure embeddings
+  from AlphaFoldDB via foldseek; NeuML/pubmedbert-base-embeddings of title+abstract+chemicals+
+  MeSH from the 5 most recent PubMed articles (mean+max concatenated); GO terms with
+  non-experimental evidence codes (13 codes listed) from test_terms_evidence.tsv; taxon lineage
+  via ete3.NCBITaxa per @mtinti's post; normalized sequence length); Model Architecture
+  (TermEvidenceEncoder 2-layer Conv1D — idea from the CAFA5 3rd-place solution;
+  TermEvidenceEmbeddingEncoder and TaxonEmbeddingEncoder single-layer transformers, 512-dim
+  mean-pooled; per-input feedforward reduction to 1024; three per-subontology heads with hidden
+  dims 3072/1024/1536, GELU + Dropout 0.5; logits gate controlled by TermEvidenceEncoder);
+  Training (four models differ in input combinations and GOA releases — goa_uniprot_all.gaf
+  release 229 Dec 2025 for submission models, release 226 May 2025 plus a larger Swiss-Prot+
+  TrEMBL protein set from January 2026 for model 2; 15 epochs, last-epoch checkpoint, AdamW
+  weight decay 0.01, OneCycleLR, batch 128, BCEWithLogitsLoss with label weights sqrt(IA) capped
+  at 0.5; development/tuning on release 226 with release 229 validation — temporal validation
+  simulating future annotations across no-/limited-/partial-knowledge targets; sparse-matrix CAFA
+  metric implementation); Data Augmentations (random dropping of evidence terms, specific taxons,
+  and whole feature types); Ensembling (average of 35 predictions across seeds and
+  augmentations; 10 per model for models 1–3, 5 for model 4; trained models published as a
+  Kaggle dataset); References (ProstT5, AlphaFold, Foldseek, ESM2, PubMedBERT, mtinti taxonomy
+  post, CAFA5 3rd-place write-up).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Author-reported sixth place; the leaderboard API's rank-6 team is named Stefan Stefanov
+  (0.43424 GOLD inTheMoney) with this write-up URL, matching the placement
+  (source-cafa6-leaderboard-api); the API lists team member stefanstefanov. The write-up links
+  the solution repository (github.com/stefanistefanov/CAFA6-Solution), three author-hosted
+  Kaggle datasets (3Di, PubMed, embeddings) and a models dataset; none of those were fetched for
+  this draft. The write-up reports no numeric final or CV score. Not elevated to a structured
+  solution record in this draft; registered as an inspected primary source backing the guide's
+  convergence, hierarchy, and temporal-validation claims. The publication date is not rendered
+  on the page.

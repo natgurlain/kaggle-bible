@@ -1,0 +1,44 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-3rd-writeup
+title: "3rd place solution | Kaggle — 'what happened' (yuanllo153)"
+url: https://www.kaggle.com/competitions/cafa-6-protein-function-prediction/writeups/what-happened
+kind: author-writeup
+authors:
+  - yuanllo153
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: >-
+  Rendered 2026-12-08 via r.jina.ai (22,854 bytes; full body). Header: team yuanllo153, final
+  score 0.44640, 3rd place; local validation scores BP 0.3980027260171876, MF
+  0.7122192560267626, CC 0.6098138808955816. Background: junior undergraduate; best rank ~300s
+  five months earlier; solution "largely a reproduction of the results from the U 900 team's
+  CAFA5-2nd codebase, with only some small modifications". Feature engineering: esm2_t33_650M_
+  UR50D + prot_t5_xl_uniref50 final-layer mean-pooled embeddings; ESM-IF did not work; rented
+  GPU for from-scratch encoding before discovering community-shared encodings; final training
+  set 145,382 proteins merged with the CAFA5 training set; test set 224,309 proteins; Kaggle
+  encoding/merge notebooks and datasets linked. create_helpers.py: label matrix with 1/0/NaN;
+  propagate parameter (True propagates positives upward through the GO hierarchy; False leaves
+  ancestors 0) with significant local-score impact; NaN = uncertain label masked from loss.
+  Model: Py-Boost (pb-t54500-cond/raw, pb-t5esm4500-cond/raw; 1056/2336-dim inputs; 4,500 GO
+  terms), logistic regression (lin-t5-cond/raw; 13,500 terms), nn-serg side model; GCN stacking
+  over 5 models × 4 channels + 1 GOA channel = 21 channels; strict (C×A×B) and relaxed
+  (C×[1−(1−A)(1−B)]) propagation channels; 4-configuration TTA inference. Interesting Finding:
+  ESM-IF feature expansion (CC +0.0054, MF −0.0028) and ESM-IF inference substitution (overall
+  CAFA score 0.5733 → 0.5705, BP −0.0035, MF −0.0041, CC −0.0008); mentor quote on sequence →
+  structure → function. Code and Resources: github.com/yuanlao153/CAFA5-protein-function-
+  prediction-2nd-place/tree/cafa6-adapt; weights/data on a Quark pan link.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Author-reported third place; the leaderboard API's rank-3 team is named yuanllo153 with the
+  same 0.44640 score and this write-up URL, so the placement is matched to the official final
+  leaderboard (source-cafa6-leaderboard-api). Method-lineage caveat recorded honestly: the
+  author states the solution is largely a reproduction of the CAFA5 second-place team's
+  open-source codebase (btbpanda, also the CAFA6 second-place team), with the author's own
+  experiments (ESM-IF substitutions, propagate-parameter observations) documented as the
+  modifications. The GitHub link in the write-up now redirects to the renamed repository
+  yuanlao153/CAFA6-protein-function-prediction-3rd-place (verified 2026-12-08 via the GitHub
+  API); see source-cafa6-3rd-code. The publication date is not rendered on the page.

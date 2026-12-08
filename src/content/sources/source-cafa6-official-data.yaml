@@ -1,0 +1,33 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-official-data
+title: CAFA 6 Protein Function Prediction — official data page
+url: https://www.kaggle.com/competitions/cafa-6-protein-function-prediction/data
+kind: official-competition
+authors:
+  - Kaggle
+  - CAFA organizers (Critical Assessment of Functional Annotation)
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: >-
+  Rendered 2026-12-08 via r.jina.ai (7,276 bytes; full body). Sections: Dataset Description
+  (GO as directed acyclic graph with MF/BP/CC subontologies rooted GO:0003674/GO:0008150/
+  GO:0005575; experimental vs non-experimental evidence codes; absence of an annotation does
+  not mean absence of function); Training Set (annotations validated by experimental or
+  high-throughput evidence, traceable author statement (TAS), or inferred by curator (IC);
+  UniProtKB release of 18 June 2025; eukaryotes plus 13 bacteria and 1 archaea; participants
+  may use other data); Test Superset and Test Set (test set unknown at competition start; test
+  superset proteins gaining experimental annotations between deadline and evaluation); File
+  Descriptions (go-basic.obo 2025-06-01 release; train_sequences.fasta from Swiss-Prot 2025_03
+  release of 18 June 2025, labeled proteins only; train_terms.tsv; train_taxonomy.tsv; IA.tsv
+  information-accretion weights; testsuperset.fasta with accession + taxon ID headers;
+  testsuperset-taxon-list.tsv; sample_submission.tsv).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official data page for competition 116062, inspected through a rendering proxy. Declared
+  uses: data inventory, GO structure, evidence-code framing of labels, release provenance of
+  the training annotations and ontology graph, and the prospective test-set design. The page
+  does not state row counts or file sizes; no data files were downloaded for this evidence map.

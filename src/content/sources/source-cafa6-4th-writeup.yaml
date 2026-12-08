@@ -1,0 +1,55 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-4th-writeup
+title: "4th Place Solution for the CAFA 6 Protein Function Prediction (FrOzen777 — Wenbo Dai)"
+url: https://www.kaggle.com/competitions/cafa-6-protein-function-prediction/writeups/4st-place-solution-for-the-cafa-6-protein-function
+kind: author-writeup
+authors:
+  - Wenbo Dai
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: >-
+  Rendered 2026-12-08 via r.jina.ai (10,181 bytes; full body; note the URL slug typo "4st").
+  Sections: A.1 (private leaderboard score 0.43883 wFmax, rank 4th; team FrOzen777; Wenbo Dai,
+  Wuhan University of Technology); A.2 (individual entry; work done during internships at USTC
+  Laboratory of Structural Biochemistry and HiDimension Biotechnology; parts adopted for the
+  undergraduate graduation project); A.3 Solution Overview (FoldSeek-KNN — public 0.233, modeled
+  on the CAFA5 1st-place team's solution, long sequences without AFDB entries excluded for
+  compute reasons; Sprof-GO — inference only, public 0.248; Py-Boost — adapted from the CAFA5
+  2nd-place team's open-source solution, public 0.295–0.335, ESM2-650M replaced with ESM3-3B,
+  training expanded to 150,000+ sequences per official data-acquisition rules, go-basic.obo
+  duplicate-edge/self-loop revisions; TRGO — self-developed attention model inspired by
+  DeepGO-SE, public 0.308–0.334; GOA — predictions shared in the competition forum; ensemble
+  strategies max/min/median/mean/learned weights → public 0.404, 25th place; two final
+  submissions, 0.404 public and 0.335 public; the awarded submission was the 0.335 pure
+  Py-Boost run; "the ensemble strategies caused overfitting to public leaderboard data and
+  degraded performance on the private leaderboard"); A.4 (ESM2-650M, ESM2-3B, ProtT5 sequence
+  features — ESM2-3B selected after multiple public-LB validation runs; esm3-sm-open-v1
+  structural features with Pfam-A domain fusion for ultra-long chains — domain features slightly
+  worse than pure sequence features); A.5 (SwissProt/GOA/GO annotation collection per CAFA5
+  acceptance rules → 150,000+ core sequences; extensions 550,000 SwissProt-only, 1.88M
+  SwissProt+TrEMBL, original 80,000+ competition set; TRGO trained on 550k, Py-Boost on 150k;
+  TRGO frequency-based weighted loss, log-smoothed weights 0.25–16; 5-fold CV on latest
+  annotation data instead of time-split holdout); A.6 (data quality outweighs data quantity —
+  expanded datasets nearly identical or slightly worse on public LB; GO label frequency
+  post-processing boosted public scores; loss comparison — only frequency weighting helped, IA
+  weighting and confidence adjustment impaired); A.7 (standalone TRGO with ESM2-3B achieved
+  85–90% of full-ensemble performance); A.8 Runtime (structure prediction for 220,000 test +
+  550,000 training sequences 1–2 weeks; feature extraction 1–2 days on three RTX 5090 GPUs;
+  training on the 80,000-sequence dataset 2–3 hours with three GPUs parallel over BP/CC/MF;
+  ensemble and inference within dozens of minutes); A.10 references (Foldseek, AFDB, Sprof-GO,
+  CAFA5 2nd-place Py-Boost write-up, DeepGO-SE).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Author-reported fourth place; the leaderboard API's rank-4 team is named FrOzen777 with the
+  same 0.43883 score and this write-up URL, so the placement is matched to the official final
+  leaderboard (source-cafa6-leaderboard-api). The leaderboard API lists team member frozen777.
+  This is the 2026-12-08 audit lead write-up; the fresh render confirms every audited detail
+  (wFmax 0.43883, four-method ensemble, 3× RTX 5090 runtime section, and the awarded-submission
+  story in which the prize went to the weaker 0.335 public Py-Boost run after ensemble
+  overfitting). No own code repository is linked; the write-up cites the CAFA5 2nd-place
+  open-source Py-Boost framework and the CAFA5 1st-place FoldSeek-KNN approach. The publication
+  date is not rendered on the page.

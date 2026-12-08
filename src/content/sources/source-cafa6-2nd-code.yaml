@@ -1,0 +1,31 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-2nd-code
+title: "Second-place solution code — btbpanda/CAFA6-updates (GitHub)"
+url: https://github.com/btbpanda/CAFA6-updates
+kind: code
+authors:
+  - btbpanda
+published_at: null
+accessed_at: '2026-12-08'
+revision: 'main @ 0ee85d2f07f724be1721ea39211f1b364535f976 (pushed 2026-08-11)'
+locator_notes: >-
+  Repository metadata verified 2026-12-08 via the GitHub API (default branch main, head commit
+  0ee85d2f07f724be1721ea39211f1b364535f976, pushed 2026-08-11, Apache-2.0 license). README.md
+  (2,299 bytes) read via raw.githubusercontent.com at the pinned commit: reproduction
+  instructions for the CAFA6 2nd solution; directory layout (embeddings, protlib, protnn,
+  articles, configs, data_scripts, model_scripts, config.yaml, setup-env.sh, get_data.sh,
+  get_models.sh, run.sh, CAFA6docs.pdf); HARDWARE section states the training setup used was
+  48 CPUs, 1T RAM, 8 × Tesla A100 48 GB, that lower hardware is possible but takes a lot of
+  time, and at least 1 NVIDIA GPU is required; data setup uses the Kaggle API for competition
+  data and the previous CAFA5 competition; run.sh executes all steps.
+access_status: accessible
+content_reviewed: true
+license: Apache-2.0
+notes: >-
+  Linked by the second-place write-up as the open-source CAFA6 solution code. Declared uses:
+  the code-availability statement and the README's documented training hardware setup in the
+  second-place solution record. Only the repository metadata and README were inspected; the code
+  itself was not read line-by-line, not executed, and no competition data or model artifacts were
+  downloaded. The README notes CAFA5 data is also used for training, corroborating the
+  write-up's Train + Old train description.

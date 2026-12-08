@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-official-overview
+title: CAFA 6 Protein Function Prediction — official competition overview
+url: https://www.kaggle.com/competitions/cafa-6-protein-function-prediction/overview
+kind: official-competition
+authors:
+  - Kaggle
+  - CAFA organizers (Critical Assessment of Functional Annotation)
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: >-
+  Rendered 2026-12-08 via r.jina.ai (13,764 bytes; full body). Sections: Important Note
+  (prospective/future-data competition; final leaderboard scores calculated after the curation
+  phase); Background (test superset; per-subontology test sets from proteins accumulating
+  experimental annotations between deadline and evaluation; training set may also appear in the
+  test superset); Evaluation Metrics (maximum F1 from information-accretion-weighted precision
+  and recall per subontology test set per Jiang et al. 2016 full evaluation mode; arithmetic
+  mean over MF/BP/CC; then arithmetic mean over no-knowledge, limited-knowledge, and
+  partial-knowledge subtypes; organizer-provided ia(f) weights; evaluation code
+  github.com/claradepaolis/CAFA-evaluator-PK); Leaderboard (small selection of non-public
+  proteins from the test superset; expected distribution shift; leaderboard as rough indicator);
+  Submission File (tab-separated protein/GO-term/score triples; score in (0, 1.000] with up to
+  3 significant figures; max 1,500 terms per target across MF/BP/CC; recursive max-propagation
+  of unpropagated predictions; invalid GO terms excluded; unlisted proteins assumed 0); Optional
+  Free Text Prediction and Evaluation of Textual Predictions (optional, unscored during the
+  competition, evaluated 9–12 months later, not prize-relevant, two-phase LLM-then-human
+  evaluation).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official overview page for competition 116062, inspected through a rendering proxy. Declared
+  uses: task design (prospective test sets), metric definition and aggregation, leaderboard
+  distribution-shift caveat, submission format constraints, and the optional text task. The
+  overview does not state participation counts or the prize breakdown; those come from the
+  competition API and rules sources.
