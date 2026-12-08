@@ -1,0 +1,39 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-nemotron-2nd-code
+title: "github.com/livctr/nvidia-nemotron — 2nd-place solution repository (README)"
+url: "https://github.com/livctr/nvidia-nemotron"
+kind: code
+authors:
+  - "vli (repository owner livctr)"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 via the raw README fetch
+  (https://raw.githubusercontent.com/livctr/nvidia-nemotron/main/README.md,
+  HTTP 200, 2,123 bytes). The README self-identifies as "the Github
+  repository for the 2nd place submission in the 2026 NVIDIA Nemotron Model
+  Reasoning Challenge", links the write-up, and credits tonghuikang's
+  tonghuikang/nemotron repository as inspiration. Documented workflow:
+  uv sync for setup; SETUP.md covering .env, Kaggle credentials, NeMo 25.11 /
+  vLLM SIF containers and the base-model tokenizer; generate_traces.sh with
+  --config/--inspect/--category/--id for synthetic trace generation;
+  train_sft.sh with --backend [mbridge|tinker] and auto-chained
+  upload_adapter.sh publishing Kaggle model versions and pinning kernel
+  model_sources; analyze_adapter.sh --pull-kaggle for pulling adapter
+  predictions and a stdlib-server analysis UI. The write-up's file references
+  (nemotron/data/main, configs/final.yaml, nemotron/submit/mbridge_peft_extract.py,
+  nemotron/data/docs/bit_manipulation_bit_formulas.md) were not individually
+  inspected; only the README was read. No commit SHA was pinned for this pass.
+access_status: accessible
+content_reviewed: true
+license: "MIT License (GitHub repository license field, checked 2026-12-08)"
+notes: >-
+  Author-published code repository for the rank-2 solution, linked from the
+  write-up by the same author. Registered as code-available evidence of
+  publication, not as inspected implementation; repository contents beyond
+  the README were not read. The repository declares the MIT License per
+  GitHub's license field (default branch main, last push 2026-06-22); a
+  public repository license is not automatically permission to copy code
+  into this project.

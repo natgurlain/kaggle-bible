@@ -1,0 +1,213 @@
+schema_version: 1
+id: solution-nemotron-1st
+status: published
+title: "First-place Nemotron solution — solver-generated synthetic traces, memorized signature and rule-sequence catalogs, and in-trace DFS/repair SFT"
+summary: "The NullSira team (GoodMeatDay, re, reopon) generated ~360,000 synthetic problems with solver-attached reasoning traces and SFT a LoRA rank-32 adapter onto Nemotron-3-Nano-30B, splitting work into what the model memorizes (a 4,205-signature cryptarithm catalog and a 5,238-sequence bit-manipulation catalog) and what it computes inside the trace (DFS consistency checks and nearest-neighbor catalog repair); the final adapter scored private 0.920 for rank 1 of 4,185 teams, with the author's best unselected submission reaching 0.932."
+reviewed_by: review-nemotron-241 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
+competition_id: competition-nvidia-nemotron-model-reasoning-challenge
+team: NullSira
+authors:
+  - "GoodMeatDay"
+  - "re"
+  - "reopon"
+source_ids:
+  - source-nemotron-1st-writeup
+  - source-nemotron-official-leaderboard-api
+rank:
+  value: 1
+  basis: official-final-private
+  source_id: source-nemotron-official-leaderboard-api
+scores:
+  - metric_id: nemotron-metric
+    value: 0.92
+    split: private-lb
+    configuration: "Final selected adapter (submitted twice after extra training); matches the leaderboard API rank-1 private row (displayScore 0.920) and the write-up's 'Private LB 0.920'."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: nemotron-metric
+    value: 0.912
+    split: public-lb
+    configuration: "The same final submission on the public leaderboard (API public rank-1 row, displayScore 0.912); the write-up rounds this to 'Public LB 0.91' and reports finishing 1st on both leaderboards."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: nemotron-metric
+    value: 0.932
+    split: private-lb
+    configuration: "The author's best unselected submission — a checkpoint that scored higher than the selected final adapter but was not chosen; recorded because it shows checkpoint selection, not only pipeline quality, decided part of the gap to 0.920."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: nemotron-metric
+    value: 0.908
+    split: private-lb
+    configuration: "Stage score after the signature-catalog cryptarithm work and before the bit-manipulation repair: 'With this method, we reached Public LB 0.89 / Private LB 0.908.'"
+    fold_summary: null
+    claim_id: signature-catalog-01
+  - metric_id: nemotron-metric
+    value: 0.89
+    split: public-lb
+    configuration: "The same stage on the public leaderboard; the author also reports 'Even before adding this repair, we reached Public LB 0.89' for the bit-manipulation route."
+    fold_summary: null
+    claim_id: signature-catalog-01
+  - metric_id: nemotron-metric
+    value: 0.92
+    split: local-cv
+    configuration: "SFT-model accuracy over all 9,500 train.csv rows within the 7680-token budget (8,740 correct), per the write-up's solver-coverage table; the author states the table 'essentially includes leakage' because solver design and rule extraction followed a full look at train.csv. The solver column reads 8,850 correct (93.16%)."
+    fold_summary: null
+    claim_id: solver-coverage-01
+validation:
+  strategy: custom
+  details: >-
+    Validation samples were a 15% split of train.csv (1,424 rows across the
+    seven categories). Because GPU capacity was too limited to evaluate many
+    checkpoints locally while training ran, the team submitted checkpoints
+    periodically and used the Public LB as a noisy external signal; repeated
+    submissions of the same checkpoint were averaged in their plotted curve.
+    Later local validation of the submitted checkpoints tracked the Public LB
+    trend reasonably, giving a stable basis for checkpoint selection despite
+    temperature-0 generation still being nondeterministic and the private LB
+    fluctuating heavily across nearby checkpoints. The final choice was the
+    adapter after extra training, submitted twice.
+  source_ids:
+    - source-nemotron-1st-writeup
+techniques:
+  - parameter-efficient-fine-tuning
+  - transformer
+  - training-augmentation
+resources:
+  - id: training
+    scope: training
+    hardware_class: single-gpu
+    accelerator_model: "NVIDIA RTX PRO 6000 Blackwell"
+    accelerator_count: 1
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: 170
+    accelerator_hours: 170
+    basis: source-reported
+    claim_id: compute-01
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    No code repository, notebook, model or dataset link appears anywhere in
+    the rendered write-up; the author states "All code was written with
+    Codex. We did not write a single line of code directly," so
+    implementation provenance cannot be audited from a published repository.
+    Training settings (LoRA rank/alpha 32, LR 2.0e-4 then 1.0e-5, cosine,
+    adamw_bnb_8bit, effective batch 16, Unsloth) are fully documented in the
+    write-up tables, but nothing was downloaded or executed for this record.
+claims:
+  - id: final-result-01
+    statement: "Kaggle's final leaderboard API lists NullSira (members GoodMeatDay, re, reopon) at rank 1 with private score 0.920 and public score 0.912 across 4,185 teams (GOLD, inTheMoney); the write-up reports finishing 1st on both leaderboards with the final system at Public LB 0.91 / Private LB 0.920, and states the best unselected submission scored 0.932 on Private LB."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-official-leaderboard-api
+        locator: "privateLeaderboard rank 1; publicLeaderboard rank 1; teams[15452647]"
+        support_summary: "The API records rank 1 NullSira at private 0.920 and public 0.912, GOLD and inTheMoney, with the three named members and the 1st-place-solution write-up URL."
+      - source_id: source-nemotron-1st-writeup
+        locator: "Acknowledgements; Bit Manipulation — Solution (closing paragraph)"
+        support_summary: "The authors report being 'very happy to finish 1st on both Public LB and Private LB' and state the final system reached Public LB 0.91 / Private LB 0.920 with the best unselected submission at 0.932 private."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Official final private standings; the competition closed 2026-06-15 and the leaderboard is API-verified (finalLeaderboardHasBeenVerified true)."
+    limitations: "The 0.932 unselected submission shows selection variance the author does not quantify further; temperature-0 evaluation was still nondeterministic per the write-up."
+  - id: pipeline-01
+    statement: "The pipeline generated synthetic problems programmatically per category — extracting statistics from train.csv, sampling prompt structures, instantiating hidden rules and values, rendering prompts with competition-format templates, and attaching rule-based-solver traces — for 220,000 main-training samples (890.1M tokens) plus 140,000 extra samples (590.7M tokens) with a higher bit-manipulation proportion, and SFT a LoRA rank-32/alpha-32 adapter onto Nemotron-3-Nano-30B with Unsloth (LR 2.0e-4 main then 1.0e-5 extra, cosine, adamw_bnb_8bit, effective batch 16, 1.0 main epoch, 6,500 extra steps at effective batch 16 = 104,000 processed samples)."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-1st-writeup
+        locator: "Pipeline — Synthetic Data (per-category sample/token table); SFT (settings table)"
+        support_summary: "The tables give per-category main/extra/validation sample and token counts (totals 220,000/890.1M and 140,000/590.7M, 1,424 validation samples from a 15% train.csv split) and the full SFT configuration including the ~119h/~51h training durations."
+    supports_claim_refs:
+      - solution-nemotron-1st#signature-catalog-01
+      - solution-nemotron-1st#bit-repair-01
+    reproduction_ids: []
+    conditions: "Author-reported pipeline; synthetic problems were generated programmatically, 'not by asking an LLM to freely write puzzles'."
+    limitations: "The exact generator code is unpublished; per-category token counts are author figures not independently recomputed."
+  - id: signature-catalog-01
+    statement: "For cryptarithm the team turned the signature viewpoint into a memorized catalog: exhaustively enumerating both 2-digit operands (00..99 x 00..99) under the 22 non-join rules produced 4,205 unique signatures, each mapping to candidate rows of (operator rule, slot digit strings, candidate count) that the model memorizes through repeated SFT traces; at inference the trace retrieves candidates from the catalog, anchors DFS on the smallest-candidate equation (with a length-8 signature anchor when its count is at most max(30, 2*min_count)), and prunes with the mode and group constraints; join/join_swap checks alone recovered about 5% of cryptarithm problems, and this stage reached Public LB 0.89 / Private LB 0.908 before bit-manipulation repair."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-1st-writeup
+        locator: "Cryptarithm — Solution (signature catalog, anchor rules, 0.89/0.908 stage score); Trace Example (eq0 ABCCCDD rows 15, Loc 3/15 branches)"
+        support_summary: "The write-up documents the 4,205-signature enumeration, the candidate-row format with the ABCCCDD worked example, the anchor-selection rule, the mode/group pruning observations, and the stage leaderboard scores."
+    supports_claim_refs:
+      - solution-nemotron-1st#pipeline-01
+    reproduction_ids: []
+    conditions: "Author-reported; the signature viewpoint was credited to youkinasa's discussion 701981 (precomputed operation table keyed by signature), with the team's addition being memorization through SFT rather than a program at inference."
+    limitations: "Catalog sizes and candidate counts are author figures; the ~5% join recovery is an author estimate; operator priors for +, -, * helped equation numeric but 'did not transfer well enough' to cryptarithm and were not used there."
+  - id: bit-repair-01
+    statement: "For bit manipulation the team started from huikang's solver — cited in the Acknowledgements as 'Strategy to solve 85% of bit manipulation' (discussion 690307), the direct starting point — which searches per-output-bit rules and selects consistent left/right sequences; the team made three improvements: HEX compression of bit columns of length 4+ (median generated tokens 6,771 -> 4,888, a 27.8% reduction), added rule families the baseline lacked (majority, 3-input parity, conditional selection, 3-input compositions), and a repair step that replaces the heuristically selected 8-rule sequence with the nearest valid sequence from a precomputed catalog of 5,238 unique 8-rule sequences under Hamming distance, checking up to 32 retrieved candidates against the examples in-trace; the repair format was learned partly from an accidental training sample where the solver trace ended with the ground-truth boxed answer, after which the model sometimes corrected only the final answer; with repair and extra training the system reached Public LB 0.91 / Private LB 0.920."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-1st-writeup
+        locator: "Acknowledgements (huikang discussion 690307 'Strategy to solve 85% of bit manipulation' as direct starting point); Bit Manipulation — Solution (three improvements, token figures, 5,238 sequences, repair trace example); Trace Example (v1/v2/v3 catalog checks)"
+        support_summary: "The write-up names the huikang baseline and its 85% title, then gives the HEX compression figures, the added rule families, the 5,238-sequence catalog construction, the Hamming-distance repair with the 32-candidate practical limit, the accidental-trace origin story, and the v1-rejected/v3-passed worked example."
+    supports_claim_refs:
+      - solution-nemotron-1st#pipeline-01
+    reproduction_ids: []
+    conditions: "Author-reported; the 32-candidate limit is described as a practical choice from trace token budget and learning-signal density, 'not a theoretical value'."
+    limitations: "Early HEX traces lowered accuracy before the synthetic-data increase recovered it; the 27.8% token reduction is a median over the author's sample set, not a scored ablation."
+  - id: validation-01
+    statement: "Validation used a 15% split of train.csv (1,424 samples); with insufficient GPU capacity to evaluate many checkpoints locally during training, the team used periodic Public LB submissions as a noisy external signal (averaging repeated submissions of the same checkpoint), and later found local validation reasonably aligned with the Public LB trend, which anchored checkpoint selection; the final submission was the post-extra-training adapter, submitted twice."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-1st-writeup
+        locator: "Leaderboard Variance and Checkpoint Selection"
+        support_summary: "The section documents the GPU-capacity constraint, the Public LB as external signal, submission averaging, the validation/LB alignment, the temperature-0 nondeterminism and the final two-submission choice."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported workflow; the write-up includes a score-curve image that was not separately inspected."
+    limitations: "No documented quantitative correlation between validation and LB; 'reasonably aligned' is the author's characterization."
+  - id: solver-coverage-01
+    statement: "The team measured solver and model correctness over all 9,500 train.csv rows within the 7680-token budget: solvers produced 8,850 correct traces (93.16%) while the SFT model answered 8,740 correctly (92.00%), with per-category rows (e.g. bit manipulation 97.50% solver vs 93.45% model; text cipher 100.00% vs 99.49%; cryptarithm deduce 42.94% vs 38.09%); the author explicitly flags that 'the solver design and rule extraction were done after looking at the full train.csv, so this table essentially includes leakage' and calls it 'not an unbiased evaluation'."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-1st-writeup
+        locator: "Solver Coverage and Model Validation (table and caveat)"
+        support_summary: "The table and its surrounding paragraph give the totals, the per-category breakdown and the explicit leakage caveat quoted here."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-measured on train.csv; 'correct within token budget' counts a trace whose first 7680 tokens yield the correct answer even if the full trace exceeds the budget."
+    limitations: "The author's own leakage caveat applies to the whole table; the model column's 92.00% is close to the private LB 0.920 but the two are different measurements (train.csv vs hidden test)."
+  - id: compute-01
+    statement: "Almost all experiments and training runs were done on the team's own workstation with one NVIDIA RTX PRO 6000 Blackwell GPU; the write-up's SFT table reports training time of about 119h for the main run and about 51h for the extra continuation run — roughly 170 GPU-hours of reported training — with per-device batch size 1 for main and 2 for extra."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-1st-writeup
+        locator: "Compute and Implementation; SFT table (training time row)"
+        support_summary: "The compute section names the single-GPU workstation and the SFT table gives the ~119h/~51h durations."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported wall-clock on one GPU; the figures cover the two reported training runs, not the author's full experimentation history ('almost all experiments')."
+    limitations: "GPU-hours are approximate ('about'); VRAM, RAM and total experimentation cost are not documented; the competition's own compute partner offered RTX PRO 6000 Blackwell G4 VMs, so this class was host-provided compute."
+  - id: codex-01
+    statement: "The authors state 'All code was written with Codex. We did not write a single line of code directly. However, the ideas, analysis direction, and trace design decisions that improved the score almost never came from Codex.'"
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-1st-writeup
+        locator: "Compute and Implementation (final paragraph)"
+        support_summary: "The closing paragraph carries the Codex statement verbatim, including the caveat that score-improving ideas and trace-design decisions came from the authors, not the coding agent."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author's own characterization of the workflow as of the write-up date."
+    limitations: "No repository or artifact exists to audit which code Codex wrote; the statement is recorded as an author report, not a verified tooling claim."
+unsuccessful_attempts:
+  - description: "Early HEX-compressed traces lowered accuracy; the team recovered much of it only by increasing synthetic data with HEX traces while keeping the shorter output length."
+    claim_id: bit-repair-01
+    conditions: "Author-reported sequence of observations; no scored ablation table is given."
+  - description: "Modular-arithmetic and inequality filters for cryptarithm candidate generation were difficult to pack into a short trace and 'did not produce a large score gain' on their own."
+    claim_id: signature-catalog-01
+    conditions: "Author-reported; the filters were tried inside the DFS candidate-generation step."
+  - description: "Operator priors for +, -, and * were useful in equation numeric but did not transfer well enough to cryptarithm, so they were not used there."
+    claim_id: signature-catalog-01
+    conditions: "Author-reported cross-category transfer observation."
+transfer_limits:
+  - "The 0.920 result is a single LoRA adapter SFT on roughly 360,000 synthetic samples (~1.48B tokens) over about 170 reported GPU-hours on one workstation-class GPU; it is not a modest-compute recipe, and the competition itself offered RTX PRO 6000 Blackwell compute."
+  - "The signature catalog (4,205 signatures) and rule-sequence catalog (5,238 sequences) are exhaustive enumerations of this competition's fixed 2-digit-operator and 8-bit-transformation rule spaces; they do not transfer to open-ended reasoning tasks without an enumerable rule space."
+  - "The memorization/compute split depends on the competition's hard constraints: no program may run at evaluation time, and generation is capped at 7680 tokens with temperature 0."
+  - "The solver-coverage table carries the author's explicit leakage caveat; its 92.00%/93.16% figures should not be read as held-out estimates."
+  - "No code or artifacts were published, so the pipeline cannot be independently re-run; the Codex statement means implementation provenance is unauditable."
