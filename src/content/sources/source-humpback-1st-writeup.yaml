@@ -47,6 +47,13 @@ access_note: >-
   content). Dual path per the #168 convention: access_status remains
   accessible; the direct-fetch block is an access limitation, not
   unavailability of the recorded content. Kaggle renders are intermittent.
+  2026-12-08 re-probe (#227): direct fetch again returned the recaptcha shell
+  (HTTP 200, 53 chars visible); the r.jina.ai fallback returned HTTP 200 with
+  1,589 chars of rendered content covering the recorded sections — all four
+  recorded content markers present (senet154, class balance, 0.973,
+  pseudo-labels) — shallower than the 2026-12-07 retry's 18,051 chars but
+  every recorded section covered. Dual path re-confirmed; access_status
+  unchanged.
 content_reviewed: true
 license: null
 notes: >-
