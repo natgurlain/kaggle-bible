@@ -69,7 +69,8 @@ A non-empty `reviewed_by` receipt must be one of:
 - an allow-listed historical route: `Claude Sonnet high-effort`, `GPT-6 Luna Max`.
 
 `pnpm check-content` enforces the grammar on records, editorial overlay rows,
-and catalog rows, and names any malformed receipt. Never rewrite historical
+and catalog rows (catalog-row receipt validation runs under `CHECK_BUILT_CONTENT=1`),
+and names any malformed receipt. Never rewrite historical
 receipts or deviation strings; they stay as history.
 
 ### Gate set
@@ -93,9 +94,10 @@ review affected pages at 1280px desktop and 390px narrow width.
 
 Regenerate `data/competition-inventory.csv` and the competition catalog ONLY
 via the documented command in `docs/competition-inventory.md`:
-`python3 scripts/build_competition_inventory.py` with its documented flags
+`python3 scripts/build_competition_inventory.py` among its documented flags
 (`--source` or `--existing-inventory`, `--output`, `--snapshot-date`,
-`--editorial-overlay`). Never hand-edit generated inventory or catalog output.
+`--editorial-overlay`, plus the CI freshness gate's `--source-version`,
+`--source-updated-at`, `--manifest`, `--catalog-json-output`). Never hand-edit generated inventory or catalog output.
 
 ### Ticket references: Closes vs Refs
 
