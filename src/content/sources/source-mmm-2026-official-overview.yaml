@@ -1,0 +1,47 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-official-overview
+title: "March Machine Learning Mania 2026 — official competition overview"
+url: "https://www.kaggle.com/competitions/march-machine-learning-mania-2026"
+kind: official-competition
+authors:
+  - "Kaggle (competition hosts: Jeff Sonas, Martyna Plomecka, Yao Yan, Addison Howard per the page citation)"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Kaggle pages are JS-rendered; inspected on 2026-12-08 through the r.jina.ai
+  rendering proxy (HTTP 200, 8,205 bytes, full render). Direct fetch the same
+  day returned the bot-gated reCAPTCHA shell (5,879 bytes). Sections inspected:
+  Overview intro ("forecasting the outcomes of both the men's and women's 2026
+  collegiate basketball tournaments, by submitting predictions for every
+  possible tournament matchup"); Start Feb 19, 2026 / Close Apr 7, 2026;
+  Description ("twelfth annual March Machine Learning Mania competition";
+  combined men's + women's format continued from the 2025 edition; "Prior to
+  the start of the tournaments, the leaderboard of this competition will reflect
+  scores from 2021-2025 only. Kaggle will periodically fill in the outcomes and
+  rescore once the 2026 games begin."); Evaluation ("Submissions are evaluated
+  on the Brier score between the predicted probabilities and the actual game
+  outcomes (this is equivalent to mean squared error in this context)");
+  Submission File (combined single competition; predict every possible team
+  matchup, not just selected teams; ID = season + lower TeamId + higher TeamId;
+  select the one submission to count; "Your 2026 submissions will score 0.0 if
+  you have submitted predictions in the right format"); Timeline (February 19,
+  2026 start; March 19, 2026 4PM UTC final submission deadline with updated data
+  released at least once in advance; March 19 - April 6 results play out with
+  leaderboard refreshes); Prizes (1st $10,000; 2nd $8,000; 3rd $7,000; 4th-8th
+  $5,000); Citation (Sonas, Plomecka, Yan, Howard); Competition Host Kaggle;
+  Prizes & Awards $50,000; Participation (12,252 Entrants; 3,767 Participants;
+  3,462 Teams; 3,464 Submissions); Tags Basketball, Sports.
+access_status: accessible
+access_note: "Direct fetch bot-gated on 2026-12-08 (reCAPTCHA shell, 5,879 bytes, matching the #185 sweep classification for Kaggle page routes); r.jina.ai rendering-proxy fallback returned the full 8,205-byte render at ~12s pacing."
+content_reviewed: true
+license: null
+notes: >-
+  The rendered overview carries the official task framing, the Brier/MSE
+  evaluation wording, the submission-format and rescore dynamics, the final
+  submission deadline (March 19, 2026 4PM UTC — distinct from the API's
+  April 7 competition deadline) and the prize split. Participation counts match
+  the competition API exactly, so page and API corroborate each other. The page
+  states 3,462 teams; the three reviewed write-ups state 3,485 — the conflict is
+  recorded unreconciled in the guide's gaps claim.

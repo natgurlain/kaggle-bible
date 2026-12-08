@@ -1,0 +1,35 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-meta-inventory
+title: "Kaggle meta-Kaggle competition inventory — March Machine Learning Mania 2026 row"
+url: "https://www.kaggle.com/datasets/kaggle/meta-kaggle"
+kind: official-competition
+authors:
+  - "Kaggle (meta-Kaggle dataset)"
+published_at: null
+accessed_at: "2026-12-08"
+revision: "dataset version 2322 (inventory snapshot 2026-09-22)"
+locator_notes: >-
+  data/competition-inventory.csv row id=130469 (line 10996) in this repository,
+  backed by data/competition-inventory.manifest.json (meta-Kaggle
+  Competitions.csv version 2322, updated 2026-09-22T07:59:00.503Z, snapshot
+  2026-09-22, sha256 e1f96fdbfc1dce4e3a047440f8b30e42e9b76170d770897b44bd05af6bb7389c,
+  12,296 rows). The Kaggle dataset page itself was not re-fetched during this
+  pass; the repository inventory is the registered artifact, following the
+  birdsong and BirdCLEF meta-inventory precedent. The snapshot postdates the
+  2026-04-07 deadline, so the row reflects the closed final state.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Inventory facts used here: title "March Machine Learning Mania 2026";
+  subtitle "Forecast the 2026 NCAA Basketball Tournaments"; category Featured;
+  enabled 2026-02-19T21:05:09Z; deadline 2026-04-07T16:00:00Z; record state
+  closed; metric abbreviation MSE, name "Mean Squared Error", direction
+  minimize; has_leaderboard, has_public_notebooks and final_leaderboard_verified
+  all True; USD 50,000 across 8 prizes; maximum team size 5; 3,462 teams;
+  3,767 competitors; 3,464 submissions. Every value matches the competition API
+  (source-mmm-2026-official-api) and the rendered overview page
+  (source-mmm-2026-official-overview), so the three sources corroborate each
+  other; the inventory row is registered following the birdsong, SIIM and
+  BirdCLEF meta-inventory precedent.

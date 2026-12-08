@@ -1,0 +1,44 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-1st-code
+title: "harrisonhoran/kaggle-march-mania-2026-1st-place — 1st-place solution repository"
+url: "https://github.com/harrisonhoran/kaggle-march-mania-2026-1st-place"
+kind: code
+authors:
+  - "Harrison Horan"
+published_at: null
+accessed_at: "2026-12-08"
+revision: "c4db013f88cf14a036ed4881bbffb05845f5bcd1 (main, inspected 2026-12-08)"
+locator_notes: >-
+  GitHub repository metadata via the public API on 2026-12-08 (created
+  2026-04-05T23:47:52Z, pushed 2026-04-09T19:37:53Z, size 528 KB, default branch
+  main, license MIT, description "Winning solution for the Kaggle March Machine
+  Learning Mania 2026 data science competition.") plus the raw README (2,984
+  bytes): header "Final Score: 0.1097454 (MSE/Brier, 126 games) | Rank: 1st /
+  3,485 teams"; prize table (1st $10,000; 2nd $8,000; 3rd $7,000; 4th-8th
+  $5,000); participation table (12,252 Entrants; 3,767 Participants; 3,462
+  Teams; 3,464 Submissions); links to kagglewriteup.md and to the same Kaggle
+  write-up URL registered as source-mmm-2026-1st-writeup; repo structure
+  (march-mania-2026.py full pipeline — feature engineering, training,
+  submission; kagglewriteup.md; requirements.txt; output/submission_harry_2026.csv
+  described as "The exact submission that won"; data/external/ with
+  college-basketball-injury-report_20260318_all.csv, miya_player_bpr_v2.csv and
+  top_wcbb_players_2025_26.csv; competition data not included — download from
+  Kaggle); Steps to Reproduce listing 15 required competition files (MTeams,
+  MRegularSeasonDetailedResults, MNCAATourneyDetailedResults, MNCAATourneySeeds,
+  MTeamSpellings, MSecondaryTourneyTeams, MTeamConferences and women's
+  equivalents, SampleSubmissionStage2); output claim "matches the winning
+  submission". GitHub is directly reachable; no proxy needed. Code files beyond
+  the README were not read, and nothing was executed.
+access_status: accessible
+content_reviewed: true
+license: "MIT"
+notes: >-
+  Attribution chain: the Kaggle write-up does not link this repository; the
+  link is established through the leaderboard API rank-1 team member
+  (userName harrisonhoran), the repository's self-description as the winning
+  solution, and the README's link to the same write-up URL. The README header
+  repeats the write-up's "3,485 teams" count while its participation table says
+  3,462 — the same unreconciled discrepancy as the write-up. The "matches the
+  winning submission" reproducibility claim is author-reported; no runtime,
+  hardware or environment documentation appears in the README.

@@ -73,7 +73,8 @@ solution_ids:
   - solution-ashrae-1st
   - solution-ashrae-2nd
   - solution-ashrae-3rd
-practice_ids: []
+practice_ids:
+  - practice-oof-ensembling
 source_ids:
   - source-ashrae-official-overview
   - source-ashrae-official-data
@@ -400,6 +401,8 @@ The standings show the episode's practical effect: the public leaderboard's top 
 **Third place — eagle4 (chabir; Xavier Capdepon per the organizers' paper).** Ran many experiments and attributed most of the performance to cleaning: a multi-hour script eliminated zero readings occurring in the same period at the same site across all meters — "the trick that gave me an advantage" — and the author states "most of the performance was due to the cleaning more than my feature engineering". Models were Keras CNN (aerdem4 style), LightGBM and CatBoost on diverse cleaned-data versions; none beat the best leak-free public kernel; meter-level decision trees were better on local CV than one multimeter model. The final best submission combined a small sample of leak-free (~10) experiment predictions through a LightGBM stacker (with the original meter feature to reduce overfitting) trained on leaky rows; it was kept as the second final submission after its public-LB hit of about +0.025 was judged overfitting, and became the best on the final private LB. A GitHub directory with the notebooks and a reproduction README is registered. [claim:approach-3rd-01]
 
 The organizers' paper summarizes the same winners at a high level: gradient boosting trees appeared in all winning solutions (LightGBM most common, with CatBoost, XGBoost and others), ensembles of models trained on subsets (building type, meter) dominated, and preprocessing emerged as the key differentiator. [claim:winners-01]
+
+The [out-of-fold ensembling practice](/practices/ensemble-from-oof/) gives the procedure for deciding whether such blends earn their cost: align components to one fold assignment before fitting blend weights, and compare the combination with its best single component on the same folds. None of the three reports does either — the first place used cleaned leak data as a holdout for tuning its second-stage blend and varied validation schemes across model subsets for diversity, and no report isolates an ensemble gain on a shared split.
 
 ## Validation strategy
 
