@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-orbitwars-official-meta
+title: Orbit Wars — official competition metadata (Kaggle API)
+url: https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionName=orbit-wars
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "JSON fields: id (138420), title 'Orbit Wars', briefDescription ('Conquer planets rotating around a sun in continuous 2D space. A real-time strategy game for 2 or 4 players.'), dateEnabled (2026-04-16T19:01:30.503Z), deadline (2026-07-07T23:59:00Z), disableSubmissions (true), finalLeaderboardHasBeenVerified (true), hasLeaderboard (true), leaderboardPercentage (30), showPrivateLeaderboard (true), maxDailySubmissions (5), numScoredSubmissions (2), numPrizes (10), maxTeamSize (5), totalTeams (4729), totalCompetitors (5196), totalSubmissions (9047), totalJoinedUsers (10196), evaluationAlgorithm (name 'orbit_wars', isMax true, isEnvironment true, environmentRenderType HTML, state ENVIRONMENT), categories (games; artificial intelligence; reinforcement learning; simulations; 'custom metric' note: defined under the Evaluation tab), reward (USD 50000), scoreTruncationNumDecimals (1), license (Apache 2.0, agreementRequired false), simulation (true), fileBasedSubmissions (true), clonedFromCompetitionId (86411), organization (Kaggle), hostName (Kaggle), rulesRequired (true), requiresIdentityVerification (true), submissionSizeLimitMb (20480). Fetched directly with curl on 2026-12-08 (not via a rendering proxy); this endpoint backs the official competition page."
+access_status: accessible
+content_reviewed: true
+license: 'Apache 2.0'
+notes: "Kaggle's official competition service endpoint for id 138420. Declared uses: lifecycle dates and closed state, prize total and count, metric identity (orbit_wars, maximize, environment-based), participation totals, the verified-final-leaderboard flag, 1-decimal score truncation, the Apache 2.0 data license, and the simulation flag. Tension recorded: leaderboardPercentage 30 and showPrivateLeaderboard true coexist with the competition-specific rules' statement that simulation competitions have no Private Leaderboard; this guide uses the rules statement (§2.10) for split labeling and records the API fields as platform metadata."

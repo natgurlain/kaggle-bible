@@ -1,0 +1,215 @@
+schema_version: 1
+id: solution-orbitwars-1st
+status: draft
+title: Author-reported first-place Orbit Wars solution — scaling self-play reinforcement learning to a 200M-parameter transformer
+summary: Isaiah Pressman (Isaiah @ Tufa Labs) trained a single 200-million-parameter transformer for 15 billion steps of pure self-play PPO across both game modes, scaling the model until submission constraints (1s/turn plus 60s overage on a slow CPU, 100MiB file cap) forced int8 and 4-bit NormalFloat quantization plus a 5M-parameter fallback; the author reports the Bitter Lesson hypothesis held and open-sourced the RL library.
+reviewed_by: null
+reviewed_at: null
+competition_id: competition-orbit-wars
+team: Isaiah @ Tufa Labs
+authors:
+  - Isaiah Pressman
+source_ids:
+  - source-orbitwars-1st-writeup
+  - source-orbitwars-1st-author-page
+  - source-orbitwars-1st-code
+  - source-orbitwars-official-leaderboard
+rank:
+  value: 1
+  basis: official-final
+  source_id: source-orbitwars-official-leaderboard
+scores:
+  - metric_id: orbit-wars-score
+    value: 1865.1
+    split: final-leaderboard
+    configuration: Final leaderboard score for team Isaiah @ Tufa Labs; the competition API truncates scores to one decimal. Simulation competitions have no public/private split (rules §2.10), so this is the single aggregate leaderboard's final standing score, not a private-split result.
+    fold_summary: null
+    claim_id: score-01
+validation:
+  strategy: custom
+  details: The author evaluated progress by periodic head-to-head games (1v1 and 2v2) against the previous best checkpoint, replacing the best checkpoint once the model won more than 70% of evaluation games; the quantized submission model was compared head-to-head against the non-quantized model (~40% wins for the quantized model), and the learned critic indicated the 5M-parameter fallback converted 100% of its winning positions. No cross-validation or fixed holdout concept applies to self-play RL; these are author-reported evaluation gates, not reproduced results.
+  source_ids:
+    - source-orbitwars-1st-writeup
+techniques:
+  - reinforcement-learning
+  - transformer
+  - weight-quantization
+resources:
+  - id: training-final
+    scope: training
+    hardware_class: multi-gpu
+    accelerator_model: B200
+    accelerator_count: 32
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: 2400
+    basis: source-reported
+    claim_id: compute-01
+  - id: inference-submission
+    scope: inference
+    hardware_class: cpu-only
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: inference-01
+reproducibility:
+  code_url: https://github.com/IsaiahPressman/kaggle-orbit-wars
+  code_revision: 32b3ec900ad406eedd965f53a1a0f4490d31c589
+  status: code-available
+  reproduction_ids: []
+  notes: The write-up links this repository as its open-sourced code (OWL — Orbit Wars (reinforcement) Learning, MIT license, Rust + uv + just toolchain, PPO training configs, replay parity tests). The README was inspected at the pinned 2026-12-08 HEAD; source code and training configs were not executed and no reproduction was attempted. The author describes fully agentic development with Codex (no hand-written code, minimal manual review).
+claims:
+  - id: approach-01
+    statement: The author trained a single 200-million-parameter transformer for 15 billion steps of self-play reinforcement learning (PPO) to play both the two-player and four-player modes, using pure self-play with no imitation-learning initialization, and open-sourced the code.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-1st-writeup
+        locator: Summary section
+        support_summary: The author states the single 200M-parameter transformer, 15 billion self-play steps, both modes, and the open-source link.
+      - source_id: source-orbitwars-1st-author-page
+        locator: Summary section
+        support_summary: The author's research page repeats the 200M-parameter, 15-billion-step self-play description.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's reported final system for this competition.
+    limitations: The write-up reports no final numeric evaluation of the submitted policy beyond the leaderboard standing; training was not reproduced.
+  - id: architecture-01
+    statement: The model projects entity features (planets, comets, fleets) plus seventeen special tokens (four player summary, one global summary, four actor plan, four value, four scratch) into a shared 768-dimensional space, processes them through a 38-block residual self-attention transformer (16 heads, MLP hidden 1536), and produces per-player actions — a Bernoulli launch logit per eligible source, target selection via Q(source)·K(target)/sqrt(d), and fleet size from a truncated discretized logistic mixture with 8 components over [3, num_ships]; a critic head outputs win probabilities via softmax over remaining players, and one forward pass computes actions for all players, saving 2-4x compute.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-1st-writeup
+        locator: Implementation details — Model architecture section
+        support_summary: The author describes the token set, 768-dim projection, 38-block/16-head transformer, actor and critic heads, launch/target/fleet-size distributions, and the single-forward-pass compute saving.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's described architecture; the write-up's architecture diagram is pinned to repository revision eef32d1ba96c69f021d49e230b313b61decc0371.
+    limitations: Hyperparameters beyond those stated are not reported; the diagram was not separately inspected.
+  - id: scaling-01
+    statement: The author hypothesized Sutton's Bitter Lesson would hold — a sufficiently expressive large model trained long enough would outperform a better-engineered small one — and reports scaling the model until two constraints bound it — 1 second per turn plus 60 seconds of overage on a relatively slow CPU, and a 100MiB submission file cap; each parameter increase reportedly improved performance dramatically until those limits.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-1st-writeup
+        locator: Motivation section; Implementation details — Scaling the model and Navigating submission constraints
+        support_summary: The author states the Bitter Lesson hypothesis, the goal of pushing model size within submission constraints, the two binding limits, and the report that performance increased dramatically with each scale-up.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's single-competition experience; the hypothesis is tested against this environment and these constraints only.
+    limitations: No controlled comparison against a smaller engineered baseline is published; 'performance increased dramatically' is qualitative.
+  - id: quantization-01
+    statement: To meet the time and size limits, the author used int8 quantization for linear layers, capped visible fleets (largest first), switched to a much faster 5M-parameter model when 1 second of overage remained in about 8% of 4p games on slow CPUs (the learned critic indicated most games were already decided, and the 5M model converted 100% of its winning positions), and fit the 200M model into 100MiB with 4-bit NormalFloat codebook quantization (group size 128, one fp16 scale per group), which kept ~40% head-to-head wins against the non-quantized model; 3-bit encodings were tried but the performance loss outweighed fitting a larger model.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-1st-writeup
+        locator: Implementation details — Navigating submission constraints
+        support_summary: The author describes the int8 linear quantization, fleet cap, the ~8% slow-CPU 4p switch to the 5M fallback with 100% win-position conversion, the 4-bit NFloat encoding with ~40% head-to-head retention, and the abandoned 3-bit attempts.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's reported engineering for this competition's evaluation constraints; the ~40% and ~8% figures are author measurements not reproduced here.
+    limitations: The head-to-head quantization evaluation is the author's; no independent verification.
+  - id: environment-01
+    statement: The author rewrote the included Python environment in Rust for RL throughput, verifying simulation parity with extensive tests against actual replays, computing launch angles in Rust (avoiding the sun and other planets where possible), and using preallocated pinned memory buffers with multithreaded parallel environments.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-1st-writeup
+        locator: Implementation details — Environment rewrite
+        support_summary: The author describes the Rust rewrite, replay parity tests, angle computation, pinned buffers, and multithreaded parallel environments.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's reported environment work; the repository's replay-parity sections were not executed.
+    limitations: Parity testing is author-reported; no parity receipt is published.
+  - id: rl-01
+    statement: The author used PPO (chosen over IMPALA for simplicity and because scaling PPO meant requesting more GPUs), distributed data parallel with linear throughput scaling, trained 2p and 4p games simultaneously (winner +1, losers -1) in pure self-play, evaluated periodically against the previous best checkpoint in 1v1 and 2v2 replacing it at >70% evaluation wins, stabilized training with policy KL and cross-entropy value loss against the previous best checkpoint plus GAE-lambda, clipped policy-gradient loss with advantage normalization, and an entropy bonus, and used frequent checkpointing with occasional warm restarts; an action mask preventing obviously silly launches made the trained model worse (hypothesized to force the model to internally model more physics) and was reintroduced only for late fine-tuning and test time.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-1st-writeup
+        locator: Implementation details — Reinforcement learning with Proximal Policy Optimization
+        support_summary: The author describes the PPO choice, DDP scaling, reward structure, self-play, evaluation-gated checkpoint replacement, stabilization terms, and the action-mask experiment with its hypothesis.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's reported training recipe; the action-mask result is the author's surprising finding with a hypothesized cause.
+    limitations: The mask finding is not a controlled ablation; no numeric comparison is published.
+  - id: compute-01
+    statement: The author ran >=25M-parameter experiments on an 8xB200 machine with 2048 parallel environments and 64-step rollouts, and in the final days trained across four 8xB200 nodes with 8192 parallel environments; the 200M-parameter model ran at ~6.3M steps per GPU-hour (~110K tokens per GPU-second), so training the final model took ~2400 B200-hours.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-1st-writeup
+        locator: Implementation details — Hardware and performance
+        support_summary: The author reports the hardware, parallel-environment counts, throughput, and the ~2400 B200-hour total.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported compute for the final system; the ~2400 B200-hours figure is the author's accounting.
+    limitations: Not reproduced; no cost or wall-clock total is stated.
+  - id: inference-01
+    statement: The submission must decide within 1 second per turn plus 60 seconds of overage on a relatively slow CPU; the author's inference stack therefore combines quantization, fleet capping, and the late-game 5M-parameter fallback switch.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-1st-writeup
+        locator: Implementation details — Navigating submission constraints
+        support_summary: The author states the per-turn budget, the slow-CPU condition, and the fallback mechanism used to stay within budget.
+      - source_id: source-orbitwars-1st-author-page
+        locator: Description of Orbit Wars section
+        support_summary: The author's page states the 1-second-per-turn reply requirement plus a 60-second overage budget for the whole game and the 100MiB submission cap.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Competition evaluation constraints as described by the author; the overage-budget reading is the author's.
+    limitations: The exact Kaggle-side evaluation hardware is not specified beyond 'relatively slow CPU'.
+  - id: regret-01
+    statement: The author reports two things they would do differently — keeping gamma at 1.0 (no discounting) so the win-probability value head stayed well-defined in 4p produced a stall play-style that wasted training compute on already-decided games (they would add early truncation or surrender), and prioritizing 90% two-player training in the second half because top players clustered in 2p matches during the competition — while after the submission deadline the 4p:2p ratio inverted; they would have kept rates balanced and added league play against past checkpoints.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-1st-writeup
+        locator: Things I would do differently — Stalling and Balancing two-player and four-player modes
+        support_summary: The author describes the gamma=1.0 stall behavior and its training cost, and the matchmaking inversion between the competition phase and after the deadline.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's retrospective; the matchmaking-inversion observation concerns leaderboard composition around the deadline.
+    limitations: The inversion is the author's observation from watching agents play; no official matchmaking documentation is cited.
+  - id: rank-01
+    statement: The Kaggle write-up is titled as the first-place solution; the official final leaderboard's rank-1 row names Isaiah @ Tufa Labs with a link to this write-up, and the author's own research page states '1st place out of 4,729 teams'; this record treats the placement as verified against the official final leaderboard.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-1st-writeup
+        locator: Write-up title '1st Place Solution - Scaling Reinforcement Learning to the Stars'
+        support_summary: The write-up is titled as the first-place solution.
+      - source_id: source-orbitwars-official-leaderboard
+        locator: Final standings row 1 (Isaiah @ Tufa Labs, 1865.1, gold medal image, write-up link)
+        support_summary: The leaderboard lists Isaiah @ Tufa Labs at rank 1 with a link to this write-up.
+      - source_id: source-orbitwars-1st-author-page
+        locator: Summary section
+        support_summary: The author's research page states 1st place out of 4,729 teams.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The leaderboard render presents final standings; simulation competitions have no public/private split (rules §2.10), so the standing is a single aggregate leaderboard result. The match is team-level (Isaiah @ Tufa Labs) rather than roster-verified; the rendered text carries no byline, and author identity rests on the author's own pages and repository.
+    limitations: The leaderboard API was permission-denied (registered separately), so rows come from the rendered page; the write-up's rendered text carries no rank label.
+  - id: score-01
+    statement: The final leaderboard lists a 1865.1 orbit_wars score for rank 1 (Isaiah @ Tufa Labs).
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-official-leaderboard
+        locator: Final standings row 1 score column
+        support_summary: The rendered leaderboard shows 1865.1 for the rank-1 team.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Single aggregate leaderboard score on the completed competition (no private split; rules §2.10); the API truncates scores to one decimal.
+    limitations: The author does not restate this value; the orbit_wars metric formula is not published in the inspected sources.
+unsuccessful_attempts:
+  - description: The author reports that an action mask preventing obviously silly launches (e.g., into the sun) made the trained model worse, hypothesizing that excluding the mask forced the model to internally model more of the physics; the mask was brought back only for fine-tuning near the end of training and for test time.
+    claim_id: rl-01
+    conditions: The author's surprising finding within one training setup; not a controlled ablation.
+  - description: The author reports trying 3-bit weight encodings to fit an even larger model, but the performance loss outweighed the benefit, so the system stopped at 200M parameters.
+    claim_id: quantization-01
+    conditions: Author's encoding experiments under the 100MiB cap; no numeric comparison published.
+  - description: The author reports gamma=1.0 produced a stall play-style that wasted training compute on already-decided games, and that prioritizing 90% two-player training in the second half was a mistake once the post-deadline leaderboard inverted toward 4p; they would add early truncation/surrender and league play instead.
+    claim_id: regret-01
+    conditions: The author's retrospective assessment; no numeric cost of the stall behavior is published.
+transfer_limits:
+  - The ~2400 B200-hour training budget does not transfer to modest-compute settings; the author explicitly framed the approach around having the requisite compute.
+  - Quantization and fallback engineering are scoped to this competition's 1s/turn + 60s overage and 100MiB constraints; other environments have different budgets.
+  - The Bitter Lesson outcome is one author's single-competition experience against this environment; it does not establish that scaling beats engineered alternatives generally.
+  - The evaluation-gated checkpoint replacement (>70% head-to-head wins) is a self-play stability device whose transfer to other RL competitions is untested here.
+  - The code was not executed; no implementation or reproduction claim follows from the linked repository.

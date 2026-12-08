@@ -1,0 +1,16 @@
+schema_version: 1
+id: source-orbitwars-official-leaderboard-api
+title: Orbit Wars — Kaggle leaderboard API (access denied)
+url: https://www.kaggle.com/api/i/competitions.LeaderboardService/GetLeaderboard?competitionName=orbit-wars
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "Attempted 2026-12-08 with curl, unauthenticated; the endpoint returned HTTP 403 with 'Permission competitions.get was denied' (PERMISSION_DENIED), matching the GoDaddy precedent of 2026-12-07."
+access_status: unavailable
+access_note: '2026-12-08 access gate: unauthenticated attempt returned HTTP 403 (Permission "competitions.get" was denied). Fallback: the rendered leaderboard page (r.jina.ai rendering proxy) carries the final-standings evidence used for this guide''s ranks and scores instead.'
+content_reviewed: false
+license: null
+notes: "Registered to record the structured-data attempt: the leaderboard API is permission-gated for the available credentials, so leaderboard evidence comes from the rendered leaderboard page instead. No leaderboard rows were obtained from this endpoint."

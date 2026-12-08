@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-orbitwars-official-overview
+title: Orbit Wars — official overview (Getting Started)
+url: https://www.kaggle.com/competitions/orbit-wars/overview
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "Rendered 2026-12-08 via r.jina.ai (6,610 bytes). Header: 'Featured Simulation Competition'. Game Overview: real-time strategy game on a 100x100 board with a sun at the center; planets produce ships each turn proportional to their radius; inner planets rotate around the sun and outer planets are static; fleets fly in straight lines; fleet speed scales with fleet size (1 ship = 1/turn, larger fleets up to 6/turn); combat subtracts arriving fleet ships from the garrison and ownership flips when the garrison drops below 0; fleets that hit the sun are destroyed; comets are temporary planets on elliptical paths; win condition is highest ship count (planets + fleets) when time runs out or last player standing. Your Agent: observation fields player, planets [id, owner, x, y, radius, ships, production], fleets [id, owner, x, y, angle, from_planet_id, ships], angular_velocity; each move is [from_planet_id, angle_in_radians, num_ships]; a Nearest Planet Sniper example agent. Test locally with kaggle-environments>=1.28.0. CLI setup, submission formats (single-file main.py, tar.gz bundle, notebook), and monitor/episodes/replays/logs/leaderboard commands."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "The overview route serves a 'Getting Started' guide; this render exposes no separate metric formula, prize section, or participation counts. The /overview/evaluation route returned the same content (registered separately as source-orbitwars-official-evaluation). 'Featured Simulation Competition' in the render header corroborates the Featured designation."
