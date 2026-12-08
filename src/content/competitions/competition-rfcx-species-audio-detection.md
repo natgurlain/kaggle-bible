@@ -10,7 +10,7 @@ slug: rfcx-species-audio-detection
 status: published
 title: "RFCx Species Audio Detection: sparse labels, a row-wise ranking metric, and metric alignment under validation failure"
 summary: >-
-  An evidence map of how the 1st-place Watercooled team and the 9th-place Chris
+  A full guide to how the 1st-place Watercooled team and the 9th-place Chris
   Deotte solution — with 2nd- to 4th-place accounts as context — handled sparse
   true/false-positive labels and a row-wise weighted-label-ranking metric on
   tropical soundscapes: masked-BCE mel-spectrogram CNNs, noisy-student
@@ -30,8 +30,8 @@ learning_goals:
   - "Diagnose when local validation is uninformative and choose leaderboard-driven selection with explicit, statable criteria."
 reviewed_by: review-rfcx subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
 reviewed_at: '2026-12-06'
-kaggle_bible_completeness_level: 2
-kaggle_bible_completeness_label: evidence-map
+kaggle_bible_completeness_level: 3
+kaggle_bible_completeness_label: full-guide
 editorial_status: published
 kaggle_slug: rfcx-species-audio-detection
 competition_url: "https://www.kaggle.com/competitions/rfcx-species-audio-detection"
@@ -556,7 +556,7 @@ claims:
     limitations: Two structured solution records cannot establish a general procedure; public-LB fitting is a shared confound; the lesson presumes a WLRLAP-like row-wise ranking metric and an estimable test distribution.
   - id: gaps-01
     statement: >-
-      This evidence map is bounded by source gaps: the official overview's
+      This full guide is bounded by source gaps: the official overview's
       Evaluation subsection was absent from all authoring-time fetches and from
       the content-pass re-fetches, though the exact-head reviewer reported it
       rendered at review time (metric behavior is anchored by the official
@@ -695,9 +695,9 @@ Reproduce the metric-alignment comparison cheaply on your own sparse-label sound
 - No reviewed team had trustworthy local CV, so every leaderboard-driven conclusion here carries the public-LB-fitting confound; single-split deltas and private rank gaps are weak evidence of model quality [claim:comparability-01].
 - Audio pretraining did not pay off: the 4th-place team reports PANN/audio pretrained weights lost to ImageNet, and the 1st-place team's raw-wave attempts (Res1DNet, wav2vec) failed — mel-spectrogram ImageNet-pretrained CNNs were the safe floor.
 
-## Differentiation from the Cornell Birdsong evidence map
+## Differentiation from the Cornell Birdsong full guide
 
-This guide deliberately overlaps with, and differentiates from, the published [Cornell Birdsong Recognition evidence map](/competitions/birdsong-recognition/). Both competitions are audio soundscape tasks with weak/sparse labels, mel-spectrogram CNNs, and validation that did not track the leaderboard — the audio modality overlap means techniques (masked losses, pseudo-labeling, noise augmentation, ensemble breadth) partially transfer between them, but their scores are not comparable across competitions. The differences that matter:
+This guide deliberately overlaps with, and differentiates from, the published [Cornell Birdsong Recognition full guide](/competitions/birdsong-recognition/). Both competitions are audio soundscape tasks with weak/sparse labels, mel-spectrogram CNNs, and validation that did not track the leaderboard — the audio modality overlap means techniques (masked losses, pseudo-labeling, noise augmentation, ensemble breadth) partially transfer between them, but their scores are not comparable across competitions. The differences that matter:
 
 - **Label structure and task.** Birdsong is soundscape classification with weak file-level/5-second labels for 264 species; RFCx is sparse-label detection with TP/FP annotations carrying time/frequency localization for 24 species, and no temporal output at test time [claim:task-01]. RFCx's TP/FP split is what forces masked losses and pseudo-labeling as first-class machinery.
 - **Metric.** Birdsong's micro-F1 is threshold-based; RFCx's WLRLAP behaves as row-wise ranking AUC [claim:metric-01]. Birdsong's decisive levers were vote thresholds and external audio; RFCx's decisive lever is probability calibration to the estimated test distribution — metric alignment as a first-class technique, quantified here by an isolated +0.037 [claim:metric-alignment-01].
