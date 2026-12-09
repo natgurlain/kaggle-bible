@@ -1,10 +1,10 @@
 ---
 # Practice record — see templates/practice.md and docs/content-model.md.
 # Drafted 2026-12-07 by the author-pair-148 subagent for issue #148 (wave 2,
-# audio pair: Cornell Birdsong Recognition + RFCx Species Audio Detection).
-# Status stays in-review with null reviewer fields until the lead's
-# post-APPROVE publish flip, following the practice-fold-scheme-comparability
-# precedent (first added as in-review in ef54579, published by the flip).
+# audio pair: Cornell Birdsong Recognition + RFCx Species Audio Detection);
+# added as in-review and published by the lead's post-APPROVE flip, following
+# the practice-fold-scheme-comparability precedent (first added as in-review
+# in ef54579, published by the flip).
 schema_version: 1
 id: practice-sparse-label-metric-alignment
 slug: sparse-label-metric-alignment
@@ -124,4 +124,4 @@ Bounded hypothesis: on your own weak- or sparse-label audio task with uninformat
 
 ## Sources and review notes
 
-Evidence scope is recurring because the shared pattern is grounded in two independent published competitions: Cornell Birdsong Recognition's weak file-level labels, soundscape domain shift and leaderboard-dependent selection, and RFCx Species Audio Detection's sparse TP/FP labels, row-wise ranking metric and distribution-aligned post-processing. Every evidence_claim_ref resolves to a claim registered in one of those two published guides, whose own source registers carry the primary write-ups, official pages and APIs; this record lists no independent sources of its own. No reproduction exists in either guide, both lessons are editorial inferences, and the numeric gains cited are single-team measurements with the splits and configurations recorded in the guides. Reviewer and review date are recorded when the independent exact-head review completes.
+Evidence scope is recurring because the shared pattern is grounded in two independent published competitions: Cornell Birdsong Recognition's weak file-level labels, soundscape domain shift and leaderboard-dependent selection, and RFCx Species Audio Detection's sparse TP/FP labels, row-wise ranking metric and distribution-aligned post-processing. Every evidence_claim_ref resolves to a claim registered in one of those two published guides, whose own source registers carry the primary write-ups, official pages and APIs; this record lists no independent sources of its own. No reproduction exists in either guide, both lessons are editorial inferences, and the numeric gains cited are single-team measurements with the splits and configurations recorded in the guides. Reviewer and review date are recorded in the frontmatter.

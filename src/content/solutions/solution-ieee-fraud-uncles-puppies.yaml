@@ -1,5 +1,4 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
-# Drafting agent; pending independent exact-head review (reviewed_by/reviewed_at stay empty).
 schema_version: 1
 id: solution-ieee-fraud-uncles-puppies
 status: published

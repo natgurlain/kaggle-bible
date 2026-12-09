@@ -1,7 +1,7 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
-# DRAFT authored by the author-cmi-batch5 subagent on 2026-12-07 from live
-# source inspection; status stays draft per the project convention (see
-# docs/editorial-workflow.md) pending the lead's mechanical post-APPROVE flip.
+# Authored by the author-cmi-batch5 subagent on 2026-12-07 from live source
+# inspection; published after exact-head independent review per
+# docs/editorial-workflow.md (reviewer receipt in the frontmatter below).
 schema_version: 1
 id: solution-cmi-2nd
 status: published
