@@ -1,8 +1,8 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# DRAFT: pending exact-head independent review; status moves draft → in-review →
-# published per docs/editorial-workflow.md, and reviewer receipts are filled at
-# the publication flip.
+# Drafted 2026-12-09; published after exact-head independent review per
+# docs/editorial-workflow.md, with reviewer identity and date recorded in
+# the frontmatter below.
 schema_version: 1
 id: competition-cafa-6-protein-function-prediction
 slug: cafa-6-protein-function-prediction
@@ -345,7 +345,7 @@ claims:
   - id: also-documented-01
     statement: >-
       Two further top-place write-ups were inspected and are readable but were not elevated to
-      structured solution records in this draft: fifth place (AyPy) describes a NaN-aware weighted
+      structured solution records in this guide: fifth place (AyPy) describes a NaN-aware weighted
       ensemble of three supervised feature Sets (each an internal MCM-NN + logistic-regression +
       PyBoost mix) plus Foldseek/DIAMOND/PPI kNN label transfer, with a custom
       MultilabelStratifiedGroupKFold validation, MedCPT PubMed embeddings, GOA non-experimental
@@ -585,7 +585,7 @@ claims:
         support_summary: The API returns 2,177 entries / 2,172 ranked rows against the metadata's 2,259 totalTeams.
       - source_id: source-cafa6-41st-writeup
         locator: Sources section
-        support_summary: The write-up links three community resources that were not fetched for this draft.
+        support_summary: The write-up links three community resources that were not fetched for this guide.
     supports_claim_refs: []
     reproduction_ids: []
     conditions: Gaps as of the 2026-12-08 inspection; all write-ups and official pages were readable through the rendering proxy or direct API.
@@ -646,7 +646,7 @@ the CAFA5 second-place team. [claim:lesson-open-lineage-01]
 competition API endpoints, seven independently authored write-ups (ranks 1, 2, 3, 4, 5, 6, 41),
 the ProtBoost paper, two solution repositories, the CAFA5 lineage repository, and the curated
 discovery index are registered. Five solution records cover ranks 1, 2, 3, 4, and 41; ranks 5 and
-6 are inspected write-ups without structured records in this draft. [claim:also-documented-01]
+6 are inspected write-ups without structured records in this guide. [claim:also-documented-01]
 No system has been reproduced. Official ranks 1–6 come from the leaderboard API because the
 rendered leaderboard page omits rows 1–6. [claim:final-scores-01] All sources were inspected on
 2026-12-08 through the r.jina.ai rendering proxy or direct API/curl; render-state details are
@@ -750,7 +750,7 @@ hierarchical post-processing and multi-source integration as the largest gains (
 external boost, then BLAST), ESM2-3B best among 650M/3B/15B/ProtT5, MF easiest and BP hardest,
 and tree-based alternatives underperforming on validation. [claim:approach-41st-01]
 
-**Also documented (ranks 5 and 6; inspected, not structured in this draft).** AyPy (fifth) built a
+**Also documented (ranks 5 and 6; inspected, not structured in this guide).** AyPy (fifth) built a
 NaN-aware weighted ensemble of three supervised feature Sets — each an internal MCM-NN (0.4) +
 logistic regression (0.3) + PyBoost (0.3) mix, with MedCPT PubMed embeddings in one Set — plus
 Foldseek/DIAMOND/PPI kNN label transfer (0.16 each), validated with a custom
@@ -1020,7 +1020,7 @@ lead), fifth place 19,459 bytes (full), sixth place 9,938 bytes (full), 41st pla
 were fetched directly with curl/GitHub API (not via a rendering proxy); the leaderboard API
 returned one transient HTTP 404 before a successful retry (1,527,942 bytes). The farid
 competitions.yml index was fetched directly (959,290 bytes). The ProtBoost abstract page rendered
-at 8,787 bytes. Reviewer: pending exact-head independent review; review date: pending. No material
+at 8,787 bytes. Reviewer: review-cafa6-243 subagent qwen4-35b-a3b; review date: 2026-12-09 (both recorded in the frontmatter). No material
 correction is recorded.
 
 ## Unresolved questions

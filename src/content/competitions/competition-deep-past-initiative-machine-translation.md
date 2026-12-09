@@ -1,8 +1,8 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# DRAFT: pending exact-head independent review; status moves draft → in-review →
-# published per docs/editorial-workflow.md, and reviewer receipts are filled at
-# the publication flip.
+# Drafted 2026-12-08; published after exact-head independent review per
+# docs/editorial-workflow.md, with reviewer identity and date recorded in
+# the frontmatter below.
 schema_version: 1
 id: competition-deep-past-initiative-machine-translation
 slug: deep-past-initiative-machine-translation

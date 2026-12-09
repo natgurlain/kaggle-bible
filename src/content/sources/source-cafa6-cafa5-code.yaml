@@ -26,5 +26,5 @@ notes: >-
   write-up adapts its Py-Boost framework, and the CAFA6 fifth-place write-up reuses its
   hyperparameters. Declared uses: the open-lineage claim in the guide and solution records. Only
   metadata and the README were inspected; the ProtBoost paper (arXiv 2412.04529) is the
-  documented academic account of this solution but its body was not reviewed for this draft. No
+  documented academic account of this solution but its body was not reviewed for this guide. No
   code was executed and no artifacts were downloaded.

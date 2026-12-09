@@ -77,7 +77,7 @@ content_reviewed: true
 license: null
 notes: >-
   Reviewed in full but shipped without a structured solution record in this
-  draft (the record count stays at three); its ablation-style numbers and
+  guide (the record count stays at three); its ablation-style numbers and
   unsuccessful-attempt list enter the guide-level claims with the write-up as
   the cited source. The final-pipeline figures contradict the leaderboard API
   and are retained as an unresolved discrepancy. No solution record was created
