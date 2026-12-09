@@ -86,12 +86,12 @@ Initial values and their labels, aliases, and definitions live in `src/content/t
 
 | Field | Initial values |
 | --- | --- |
-| modalities | `tabular`, `text`, `image`, `audio`, `video`, `multimodal` |
-| tasks | `binary-classification`, `multiclass-classification`, `multilabel-classification`, `regression`, `forecasting`, `ranking`, `segmentation`, `detection`, `retrieval`, `question-answering` |
+| modalities | `tabular`, `text`, `image`, `audio`, `video`, `multimodal`, `simulation` |
+| tasks | `binary-classification`, `multiclass-classification`, `multilabel-classification`, `regression`, `forecasting`, `ranking`, `segmentation`, `detection`, `retrieval`, `question-answering`, `sequential-decision-making` |
 | dataset_characteristics | `temporal`, `grouped-entities`, `hierarchical`, `imbalanced`, `high-cardinality`, `sparse`, `distribution-shift`, `small-labeled-set`, `external-data` |
 | validation.strategy | `random-kfold`, `stratified-kfold`, `group-kfold`, `temporal-holdout`, `rolling-origin`, `custom`, null |
 | topic | `validation`, `leakage`, `feature-engineering`, `modeling`, `ensembling`, `experiment-tracking`, `compute-efficiency`, `submissions` |
-| technique | `out-of-fold`, `gradient-boosting`, `target-encoding`, `test-time-augmentation`, `groupby-aggregation`, `rank-averaging`, `stacking`, `blending`, `hierarchical-reconciliation`, `stratified-cross-validation` |
+| technique | `convolutional-network`, `dense-neural-network`, `recurrent-network`, `training-augmentation`, `tf-idf`, `linear-classifier`, `transformer`, `regularized-linear-regression`, `pca`, `support-vector-machine`, `adaptive-boosting`, `logistic-regression`, `random-forest`, `out-of-fold`, `gradient-boosting`, `target-encoding`, `test-time-augmentation`, `groupby-aggregation`, `rank-averaging`, `stacking`, `blending`, `hierarchical-reconciliation`, `stratified-cross-validation`, `knowledge-distillation`, `parameter-efficient-fine-tuning`, `pseudo-labeling`, `probability-calibration`, `prediction-clipping`, `reinforcement-learning`, `imitation-learning`, `weight-quantization` |
 
 Forecasting is a task; temporal is a data characteristic. Allow arrays so a competition can be both tabular and text, or temporal and grouped. Metric IDs are scoped to their competition. Technique IDs use the registry above. Each taxonomy entry has an ID, display name, aliases, and definition. Define terms before using subjective tags such as "small"; avoid guessed dataset-size or difficulty categories.
 
