@@ -1,5 +1,4 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
-# DRAFT: pending exact-head independent review; statuses move with the guide's publication flip.
 schema_version: 1
 id: solution-cafa6-41st
 status: published
@@ -62,7 +61,7 @@ reproducibility:
     The write-up links no own code repository. It links three community resources it built on —
     the kaitonmh/cafa-6-embeddings Kaggle dataset, redberry's BLAST notebook, and
     yongsukprasertsuk's GOA-propagation notebook — none of which were fetched or inspected for
-    this draft. No reproduction was attempted.
+    this record. No reproduction was attempted.
 claims:
   - id: approach-01
     statement: >-

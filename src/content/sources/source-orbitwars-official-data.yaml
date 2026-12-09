@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-orbitwars-official-data
+title: Orbit Wars — official data page (agent kit)
+url: https://www.kaggle.com/competitions/orbit-wars/data
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "Rendered 2026-12-08 via r.jina.ai (1,505 bytes, complete). Dataset Description: 'This is the folder for the Python kit. Please make sure to read the instructions as they are important regarding how you will write a bot and submit it to the competition.' Files: 3 (README.md 8.24 kB, agents.md, main.py), 16.81 kB total, type md/py; License Apache 2.0. Access gate text: 'To see this data you need to agree to the competition rules... Please sign in or register to accept the rules.'"
+access_status: accessible
+content_reviewed: true
+license: 'Apache 2.0'
+notes: "Competition Data is the agent kit (Python environment files and documentation), not a static training dataset; the files were not downloaded or analyzed for this evidence map. The rules-agreement gate was not passed in this audit (no sign-in), so kit contents beyond the rendered listing were not inspected."

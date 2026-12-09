@@ -1,0 +1,201 @@
+schema_version: 1
+id: solution-orbitwars-2nd
+status: published
+title: Author-reported second-place Orbit Wars solution — a 4.3M-parameter ModernBERT/1D-CNN network trained from scratch with self-play after an imitation-learning climb
+summary: SimJeg (Hober Malloc) progressed from hand-crafted heuristic agents through behavior cloning (top 10) and RL finetuning (top 5) to a from-scratch self-play run in the final days — a single 4.3M-parameter ModernBERT-on-1D-CNN network for both 2p and 4p, a no-op/all-in action space toward ETA<20 targets, 10B steps on 8xH100, with Rust feature/mask code, JAX inference, and rotation/permutation test-time augmentation.
+reviewed_by: review-orbitwars-245 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
+competition_id: competition-orbit-wars
+team: Hober Malloc
+authors:
+  - SimJeg
+source_ids:
+  - source-orbitwars-2nd-writeup
+  - source-orbitwars-2nd-code
+  - source-orbitwars-official-leaderboard
+rank:
+  value: 2
+  basis: official-final
+  source_id: source-orbitwars-official-leaderboard
+scores:
+  - metric_id: orbit-wars-score
+    value: 1800.1
+    split: final-leaderboard
+    configuration: Final leaderboard score for team Hober Malloc; the competition API truncates scores to one decimal. Simulation competitions have no public/private split (rules §2.10), so this is the single aggregate leaderboard's final standing score, not a private-split result.
+    fold_summary: null
+    claim_id: score-01
+validation:
+  strategy: custom
+  details: The author validated the imitation-learning stage on a 45K-sample test set drawn from ~200 independent episodes (launch average-precision and target accuracy tables across finetune/TTA variants), and used a fast local Rust arena throughout the competition for match-based evaluation (2-agent and 4-agent matches plus OpenSkill-based local leaderboards mimicking Kaggle matchmaking, which the author says is unknown). The from-scratch RL model 'quickly outperformed the models initialized with IL' per the author's account, with no numeric comparison published.
+  source_ids:
+    - source-orbitwars-2nd-writeup
+techniques:
+  - reinforcement-learning
+  - imitation-learning
+  - transformer
+  - test-time-augmentation
+resources:
+  - id: rl-training-final
+    scope: training
+    hardware_class: multi-gpu
+    accelerator_model: H100
+    accelerator_count: 8
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: 72
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: compute-01
+  - id: il-training
+    scope: training
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: https://github.com/SimJeg/orbit-wars
+  code_revision: f7d06accd74598763d764dab68e27eea10bd6cfd
+  status: code-available
+  reproduction_ids: []
+  notes: The write-up links this repository as the code reproducing the two final submissions; the README identifies the agent 'Hober Malloc' by SimJeg (kaggle.com/simjeg), bundles the checkpoint at checkpoint/weight.npz, and describes a parity suite comparing the archived submitted packages (submission1.tar.gz at launch threshold 0.53, submission2.tar.gz at 0.56) against the local agent across 2p and 4p seeded matches. README inspected at the pinned 2026-12-08 HEAD; the parity suite and training code were not executed.
+claims:
+  - id: approach-01
+    statement: The final solution trained a single neural network — ModernBERT on top of 1D-CNN embeddings, 4.3M parameters — for both 2p and 4p using self-play from scratch for 10B steps, with an action space simplified to two actions per body (planet or comet) — no-op, or launch all available ships (all-in) toward a short-distance target (ETA < 20).
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-2nd-writeup
+        locator: Overview section
+        support_summary: The author states the single ModernBERT-on-1D-CNN network, 4.3M parameters, both modes, 10B self-play steps, and the no-op/all-in action space with ETA < 20.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's reported final system; the final model was trained from scratch in the last days, not initialized from IL.
+    limitations: No numeric evaluation of the final model is published beyond the leaderboard standing.
+  - id: progression-01
+    statement: The author's progression was hand-crafted heuristic/search agents to the top 50, then deep learning after reading @lightmk's post and past simulation write-ups, imitation learning to the top 10, RL finetuning to the top 5, and finally from-scratch RL training started five days before the end that 'quickly outperformed the models initialized with IL' — the author's 'AlphaGo -> AlphaZero moment'.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-2nd-writeup
+        locator: Opening paragraphs; Reinforcement Learning section
+        support_summary: The author describes the heuristic phase, the switch trigger, the IL and RL-finetuning placements, and the from-scratch run outperforming IL-initialized models.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's competition journey; placement claims at each phase are the author's account.
+    limitations: The IL/RL phase placements are not matched to leaderboard history in the inspected sources.
+  - id: architecture-01
+    statement: The architecture has three modules — a 1D-CNN encoder (290K parameters; 4 residual blocks of Conv1D(k=5) -> GELU -> Residual -> LayerNorm, GlobalAveragePooling1D, Linear 128->256) encoding each body; a ModernBERT transformer (3.9M parameters; Ettin XXS configuration — 7 layers, 4 heads, d=256; no token embedding table, no positional encoding, global attention only; max input N=44 = 40 planets + 4 comets); and 2N+1 heads (130K parameters) — a launch head and a target head per body plus one global value head for PPO. Features are 10 per-body-per-timestep quantities extended into a T=19-step future series computed by rolling the environment with no new action; launch and target masks restrict actions to owned bodies and reachable targets within T.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-2nd-writeup
+        locator: Architecture section (Feature space, 1D-CNN encoder, ModernBERT transformer, Heads and masking)
+        support_summary: The author describes the three modules with parameter counts, the 10-feature table, the T=19 no-launch future series, the four reserved comet slots, and both action masks including the comet-interception caveat.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's described architecture; the 1D-CNN design is credited to the Predict Student Performance 1st-place write-up.
+    limitations: The model is blind to fleets arriving beyond the T=20 horizon (the author flags this as a limitation they would revisit).
+  - id: inference-01
+    statement: At inference, features, masks, and conversion of model outputs to [from_planet_id, direction_angle, num_ships] are implemented in Rust with JAX neural-network inference; test-time augmentation averages predictions over 4 views when 2 players remain (rotations of angular_coordinate) and 8 views when 3 or 4 remain (rotations x opponent-row permutations); launches trigger above 53% launch probability (submission 1) or 56% (submission 2), and are enforced for owned comets leaving the board.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-2nd-writeup
+        locator: Inference section
+        support_summary: The author describes the Rust/JAX split, the 4-view and 8-view TTA schemes, the 53%/56% thresholds per submission, and the comet enforcement.
+      - source_id: source-orbitwars-2nd-code
+        locator: README run instructions
+        support_summary: The repository exposes OW_LAUNCH_THRESHOLD (example 0.56) and archived submission packages at thresholds 0.53 and 0.56, corroborating the two submission thresholds.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's reported inference pipeline; the thresholds are fitted values for this competition.
+    limitations: The TTA cost and the threshold sensitivity are not quantified in the write-up.
+  - id: il-01
+    statement: The author's imitation-learning stage (explicitly not used in the final submissions) used a 5M-sample dataset (54% 2p, 46% 4p) of 20K episodes filtered from the 189K episodes shared by @bovard at dataset kaggle/orbit-wars-episodes-index (window May 6 – June 14), selecting episodes where the player had score > 1500 or beat a > 1500-score player (scores from the Meta Kaggle dataset) and used all-in actions with a 3-step tolerance; training used PyTorch Lightning with binary cross-entropy on the launch head (weight 5.0) and categorical cross-entropy on the target head (weight 1.0), later finetuned at a 1600 threshold, reaching launch AP 83.80 and target acc@1 82.12 on a 45K-sample test set from ~200 independent episodes; experiments dropped a ship-fraction action head, horizons T > 20, CNN/transformer size variants, target-mask-as-positional-bias (faster convergence, similar results), and various filters.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-2nd-writeup
+        locator: Imitation learning section
+        support_summary: The author describes the dataset construction, filters, loss weights, threshold finetune, the results table, and the dropped variants.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's IL experiments; the underlying replay index is the organizers' shared dataset of 189K episodes.
+    limitations: The replay dataset and Meta Kaggle score extraction were not inspected here; the IL stage did not reach the final submissions.
+  - id: rl-01
+    statement: The author used PPO with the PufferLib library (first hands-on RL), porting feature/mask construction from Rust to C and the model from Torch to CUDA with coding agents (Codex, GPT-5.5), on an 8xH100 machine reaching ~40K steps/second; two failure modes were addressed — 'the agent never launched' (launch-logit shift at IL initialization, a 5x larger entropy coefficient on the launch distribution, and stopping rollouts after 40 no-action steps, which the author flags as maybe a bad idea given @pressman1's replays) and 4p mutual neutralization running the 500-step limit (rewards changed to -1 loss, +0.5 win after 500 timesteps, +1 win before, plus a frozen-checkpoint pool for 2 of 4 seats later dropped for the final run); the author says they 'did a poor job of ablating the modifications'; final-run statistics were < 1% rollouts discarded for 40 consecutive no-ops, average 2p episode ~200 steps and 4p ~460; the from-scratch model trained 10B steps in three 24-hour stages (3B, 3.5B, 3.5B) with learning rates 1e-3, 3e-4, 1e-4 and a published configuration block (1024 agents, gamma 0.995, GAE 0.97, clip 0.2, four_player_prob 0.4, max_no_op_steps 40, launch/target entropy coefficients 0.01/0.002, vf_coef 0.5).
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-2nd-writeup
+        locator: Reinforcement Learning section (issues, mitigations, ablation caveat, configuration block)
+        support_summary: The author describes the PufferLib/PPO setup, the porting work, the two failure modes with their mitigations, the explicit ablation caveat, the run statistics, and the staged training configuration.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's reported training; the author self-reports weak ablation rigor.
+    limitations: The mitigations' individual contributions are not isolated; the 40-step cutoff is author-flagged as possibly harmful.
+  - id: eval-01
+    statement: The author built a fast local arena in Rust early for hand-crafted agents and used it throughout (2-agent or 4-agent matches; local leaderboards using OpenSkill to mimic Kaggle matchmaking, which the author says is unknown, citing discussion 707660); the author also reports that autoresearch-like approaches for rule-based agents 'quickly plateaued', as @addisonhoward reported elsewhere.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-2nd-writeup
+        locator: Evaluation section; Lessons Learnt — Coding Agents
+        support_summary: The author describes the Rust arena and OpenSkill local leaderboard with the unknown-matchmaking caveat, and the plateaued autoresearch experiments with the cross-reference.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's local evaluation infrastructure; the plateau observation is qualitative.
+    limitations: Local-arena win rates do not establish leaderboard standing; the matchmaking system was not documented by the author.
+  - id: compute-01
+    statement: The author trained on an 8xH100 machine reaching ~40K steps/second, and the final from-scratch model ran three 24-hour stages (3B, 3.5B, 3.5B steps), i.e., approximately 72 hours of wall-clock on 8 H100s; accelerator-hours are not stated.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-2nd-writeup
+        locator: Reinforcement Learning section (8xH100, ~40K steps/second; three 24-hour stages)
+        support_summary: The author reports the hardware, throughput, and the three 24-hour training stages.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported compute for the final from-scratch run; earlier IL/RL-finetuning hardware is not stated (resource entry kept unknown).
+    limitations: Accelerator-hours and total cost are not published; throughput applies to the PufferLib/CUDA port.
+  - id: rank-01
+    statement: The Kaggle write-up is titled as the second-place solution; the official final leaderboard's rank-2 row names Hober Malloc with a link to this write-up, and the author's repository README identifies the agent 'Hober Malloc' by SimJeg; this record treats the placement as verified against the official final leaderboard.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-2nd-writeup
+        locator: Write-up title '2nd Place Solution for Orbit Wars'
+        support_summary: The write-up is titled as the second-place solution.
+      - source_id: source-orbitwars-official-leaderboard
+        locator: Final standings row 2 (Hober Malloc, 1800.1, gold medal image, write-up link)
+        support_summary: The leaderboard lists Hober Malloc at rank 2 with a link to this write-up.
+      - source_id: source-orbitwars-2nd-code
+        locator: README opening
+        support_summary: The repository states it reproduces the agent 'Hober Malloc' by SimJeg (kaggle.com/simjeg).
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The leaderboard render presents final standings; simulation competitions have no public/private split (rules §2.10). The match is team-level (Hober Malloc) plus repository self-attribution; the rendered write-up text carries no byline.
+    limitations: The leaderboard API was permission-denied (registered separately), so rows come from the rendered page.
+  - id: score-01
+    statement: The final leaderboard lists a 1800.1 orbit_wars score for rank 2 (Hober Malloc).
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-official-leaderboard
+        locator: Final standings row 2 score column
+        support_summary: The rendered leaderboard shows 1800.1 for the rank-2 team.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Single aggregate leaderboard score on the completed competition (no private split; rules §2.10); the API truncates scores to one decimal.
+    limitations: The author does not restate this value; the orbit_wars metric formula is not published in the inspected sources.
+unsuccessful_attempts:
+  - description: The author reports two RL failure modes — the agent never launched (mitigated by launch-logit shifting at IL initialization, a 5x launch-distribution entropy coefficient, and stopping rollouts after 40 no-action steps — flagged by the author as maybe a bad idea), and 4p agents neutralizing each other until the 500-step limit (mitigated by the -1/+0.5/+1 reward scheme and, earlier, a frozen-checkpoint pool for 2 of 4 seats that was dropped for the final run).
+    claim_id: rl-01
+    conditions: Author's reported issues and mitigations within one training setup; the author self-reports poor ablation rigor.
+  - description: The author reports autoresearch-like approaches for rule-based agents quickly plateaued (cross-referencing @addisonhoward's report), and that several IL-era ideas were dropped — a ship-fraction action head, horizons beyond T=20, CNN/transformer size variants, and target-mask-as-positional-bias (faster convergence but similar results).
+    claim_id: eval-01
+    conditions: Qualitative accounts within this competition; no numeric comparisons published for the dropped ideas (the IL results table covers finetune/TTA variants only).
+  - description: The author wishes they had started from-scratch RL training earlier than the final five days, because it would have allowed exploring alternative architectures or wider action spaces.
+    claim_id: progression-01
+    conditions: The author's retrospective; no comparison run of earlier from-scratch training is published.
+transfer_limits:
+  - The no-op/all-in action space with ETA < 20 targets is fitted to this environment and replay-observed player behavior; richer action spaces are explicitly left unexplored.
+  - The T=19/20-step feature horizon makes the model blind to arriving fleets beyond it — the author flags this as a known limitation, so the design should not be transferred as optimal.
+  - The IL stage depends on the organizers' shared 189K-episode replay index and Meta Kaggle score extraction; competitions without a shared replay corpus cannot reuse that initialization recipe.
+  - The 53%/56% launch thresholds and the TTA view schemes are fitted values for this competition's evaluation.
+  - The code was not executed; the parity suite is author-reported and no reproduction receipt exists.

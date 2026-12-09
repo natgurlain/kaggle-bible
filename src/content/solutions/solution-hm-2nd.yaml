@@ -1,8 +1,7 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
-# DRAFT: authored by the author-hm-batch5 subagent on 2026-12-07 from live
-# source inspection. Status stays draft until the lead's mechanical post-APPROVE
-# flip per docs/editorial-workflow.md; reviewed_by/reviewed_at stay null while
-# the independent exact-head review is pending.
+# Authored by the author-hm-batch5 subagent on 2026-12-07 from live source
+# inspection; published after exact-head independent review per
+# docs/editorial-workflow.md (reviewer receipt in the frontmatter below).
 schema_version: 1
 id: solution-hm-2nd
 status: published

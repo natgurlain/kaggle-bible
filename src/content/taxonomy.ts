@@ -11,6 +11,7 @@ export const taxonomy = {
 		{ id: 'audio', label: 'Audio', aliases: ['speech'], definition: 'Audio signals or derived sound features are a primary input.' },
 		{ id: 'video', label: 'Video', aliases: [], definition: 'Ordered video frames are a primary input.' },
 		{ id: 'multimodal', label: 'Multimodal', aliases: [], definition: 'Two or more materially different input modalities are combined.' },
+		{ id: 'simulation', label: 'Simulation', aliases: ['game', 'RL environment'], definition: 'An interactive simulated environment is the primary input; an agent observes state and acts across sequential episodes rather than predicting a fixed dataset.' },
 	],
 	tasks: [
 		{ id: 'binary-classification', label: 'Binary classification', aliases: [], definition: 'Predict one of two target classes.' },
@@ -23,6 +24,7 @@ export const taxonomy = {
 		{ id: 'detection', label: 'Detection', aliases: [], definition: 'Locate and classify objects or events.' },
 		{ id: 'retrieval', label: 'Retrieval', aliases: [], definition: 'Find relevant items for a query.' },
 		{ id: 'question-answering', label: 'Question answering', aliases: ['QA'], definition: 'Produce an answer conditioned on a question and its context.' },
+		{ id: 'sequential-decision-making', label: 'Sequential decision-making', aliases: ['game playing', 'control'], definition: 'Choose actions across sequential steps to maximize delayed reward; evaluation interacts with an environment rather than scoring a fixed test set.' },
 	],
 	datasetCharacteristics: [
 		{ id: 'temporal', label: 'Temporal', aliases: [], definition: 'Observations have meaningful order or time boundaries.' },
@@ -82,6 +84,9 @@ export const taxonomy = {
 		{ id: 'pseudo-labeling', label: 'Pseudo-labeling', aliases: ['pseudo labels'], definition: 'Train on unlabeled or external examples labeled by an earlier model\'s predictions; that model\'s errors and any overlap with validation data limit interpretation.' },
 		{ id: 'probability-calibration', label: 'Probability calibration', aliases: ['calibration', 'isotonic calibration'], definition: 'Remap model scores into probabilities with a post-hoc calibrator (isotonic or Platt-style); the predictions the calibrator was fitted on — out-of-fold versus full-model — determine what the calibration validates.' },
 		{ id: 'prediction-clipping', label: 'Prediction clipping', aliases: ['probability clipping'], definition: 'Constrain predicted probabilities to a bounded range so worst-case per-event loss under squared-error-style scoring is capped; the chosen bounds are metric-specific author decisions.' },
+		{ id: 'reinforcement-learning', label: 'Reinforcement learning', aliases: ['RL', 'self-play'], definition: 'Learn a policy by trial-and-error interaction with an environment; self-play variants train against the current policy or a pool of past checkpoints, and long noisy training runs make isolated ablations hard to establish.' },
+		{ id: 'imitation-learning', label: 'Imitation learning', aliases: ['behavior cloning', 'BC'], definition: 'Train a policy to imitate actions from a demonstrator or recorded episodes; which replays or experts the model saw constrains what the initialization proves.' },
+		{ id: 'weight-quantization', label: 'Weight quantization', aliases: ['quantization'], definition: 'Represent model weights at reduced precision (for example int8 or 4-bit codebooks) to fit submission size or latency limits; quantization error can degrade quality.' },
 	],
 } as const;
 
@@ -91,4 +96,3 @@ export const datasetCharacteristicSchema = z.enum(entries(taxonomy.datasetCharac
 export const validationStrategySchema = z.enum(entries(taxonomy.validationStrategies));
 export const topicSchema = z.enum(entries(taxonomy.topics));
 export const techniqueSchema = z.enum(entries(taxonomy.techniques));
-

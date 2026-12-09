@@ -1,0 +1,203 @@
+schema_version: 1
+id: solution-orbitwars-3rd
+status: published
+title: Author-reported third-place Orbit Wars solution — semantic-action self-play PPO with a JAX reachability tensor and a 6.2M-parameter transformer
+summary: The Felix M Neumann team (individual byline not exposed in the rendered write-up) played pure self-play PPO with prioritized fictitious self-play, no imitation learning — a 6.2M-parameter pre-norm transformer driven by a (B, P, P, S, 3) reachability tensor computed in a JAX environment rewrite, switching late from fixed ship fractions to semantic actions (send-all, sortie, hold, kill-at-arrival); the author names the entropy schedule as the single most important training knob and reports ~8.4B (2p) and ~2.7B (4p) training steps on rented GPUs.
+reviewed_by: review-orbitwars-245 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
+competition_id: competition-orbit-wars
+team: Felix M Neumann
+authors:
+  - Felix M Neumann
+source_ids:
+  - source-orbitwars-3rd-writeup
+  - source-orbitwars-official-leaderboard
+rank:
+  value: 3
+  basis: official-final
+  source_id: source-orbitwars-official-leaderboard
+scores:
+  - metric_id: orbit-wars-score
+    value: 1772.1
+    split: final-leaderboard
+    configuration: Final leaderboard score for team Felix M Neumann; the competition API truncates scores to one decimal. Simulation competitions have no public/private split (rules §2.10), so this is the single aggregate leaderboard's final standing score, not a private-split result.
+    fold_summary: null
+    claim_id: score-01
+validation:
+  strategy: custom
+  details: The author evaluated by running 1024 games in parallel against prior checkpoints and earlier models during training — 2p win rate near monotonically increasing, 4p evaluated in a 1v3 setup where the three opponents are the same agent (which the author later calls suboptimal) — at a T=0.1 sampling temperature also used in the 4p submission; PFSP opponent win rates were estimated from rollouts with the chosen opponent pinned for 2 consecutive PPO updates (512 steps), trading away some terminal rewards. The author stresses that self-play RL is brutally noisy — only whether a change speeds up learning can realistically be tested, not whether it changes the final ceiling.
+  source_ids:
+    - source-orbitwars-3rd-writeup
+techniques:
+  - reinforcement-learning
+  - transformer
+resources:
+  - id: training-final
+    scope: training
+    hardware_class: multi-gpu
+    accelerator_model: RTX 6000 Pro
+    accelerator_count: 2
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: compute-01
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: The write-up links no code repository. It describes extensive infrastructure (zoo/ and dev/ pipeline-version snapshots, cloud checkpointing for vast.ai crash resilience at an estimated 5-10% multi-day failure probability) and says most code was written by Claude under a Cursor Ultra subscription with 'no library' dependency, but none of it is published or inspectable; no reproduction was attempted.
+claims:
+  - id: approach-01
+    statement: The author played pure self-play reinforcement learning (PPO plus prioritized fictitious self-play) with no imitation learning, rewrote the full environment and feature engineering in JAX, and trained a 6.2M-parameter transformer in Torch; the key data structure is a 'reachability tensor' of shape (B, P, P, S, 3) storing, per (source planet, target planet, action), the ship count, launch angle, and arrival time — used for features, the action head, semantic ship counts, and action masking.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-3rd-writeup
+        locator: TL;DR; Reachability tensor section
+        support_summary: The author states the PPO+PFSP pure self-play approach, the JAX environment/feature rewrite, the 6.2M-parameter Torch model, and the reachability tensor's shape and downstream uses.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's reported final system for 2p and 4p (separate models per mode).
+    limitations: No code is published; the tensor computation was not inspected.
+  - id: architecture-01
+    statement: The model is a standard pre-norm transformer processing 48 tokens per forward pass (4 player tokens and 44 planet tokens, the last reserved for comets) with an 8-layer trunk, dim=192, expansion factor 4; the critic is 2 transformer layers plus a small MLP over player tokens only (one forward pass yields the ego value and opponents' values), and the actor head is 2 transformer layers over planet tokens followed by the action head.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-3rd-writeup
+        locator: Architecture section
+        support_summary: The author describes the token layout, trunk depth, widths, and the critic/actor head structure with the per-player value baseline.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's described architecture.
+    limitations: No ablations of depth/width are published; the author notes such effects are hard to establish in self-play RL.
+  - id: action-representation-01
+    statement: For most of the competition the author used four fixed-fraction actions (0.25, 0.5, 0.75, 1.0 of the garrison); in the last week they switched to semantic actions after watching @jakewwill's games — send all, sortie (send away as much as possible without losing the planet to in-flight fleets), hold (send exactly enough to conquer and hold against all launched fleets for 8 rounds), kill-at-arrival (send exactly enough to conquer on arrival) — with actual ship counts computed from the reachability tensor; the author reports this 'increased learning speed by a lot' (defined as training steps needed to beat reference agents).
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-3rd-writeup
+        locator: Architecture section (fixed fractions to semantic actions); TL;DR (biggest levers)
+        support_summary: The author describes the fraction-to-semantic switch, the trigger (watching @jakewwill), the four intents, and the learning-speed claim.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's reported experience; the learning-speed claim is not numerically quantified.
+    limitations: No controlled before/after measurement is published; the switch happened in the final week.
+  - id: action-head-01
+    statement: Each owned planet emits one 177-dimensional categorical over {no-op} combined with 44 targets x 4 semantic actions, computed by a no-op head and a launch head whose logits combine a launch-count-aware bilinear term, a full-rank edge term (a small MLP evaluated per reachable (source, target, action) edge, injecting per-action ETA, ship count, kill-at-arrival capture cost, and the target garrison embedding, gathered onto reachable edges only and scattered back — breaking torch.compile but making the backward pass much faster), and a per-action bias.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-3rd-writeup
+        locator: Action head section
+        support_summary: The author describes the 177-dim categorical, the two heads, the three additive logit terms, and the gather/scatter sparsity optimization.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's described architecture.
+    limitations: The individual term contributions are not ablated.
+  - id: training-01
+    statement: Training used standard PPO with GAE and pure self-play; DDP was implemented but only ever used 2 GPUs; separate 2p and 4p models were trained (4p also on some 2p games) with terminal rewards only (winner-take-all +1, -1 for others, -1/3 in 4p to stay zero-sum); hyperparameters were GAE lambda 0.95, gamma 0.993 (2p) / 0.99 (4p), an adaptive KL-targeted learning rate, rollout length 256, PPO epochs 1, minibatch 8192, 1024 envs, clip 0.2; entropy annealing was 'by far the most important knob' (simple annealing sufficed for 2p; 4p seemingly needs entropy to stay high).
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-3rd-writeup
+        locator: Training section; Entropy subsection
+        support_summary: The author describes the PPO/GAE setup, DDP usage, per-mode models, reward scheme, the hyperparameter table, and the entropy-schedule account.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's reported training recipe for the submitted checkpoints.
+    limitations: The entropy schedule is illustrated by a figure not separately inspectable as data; 'most important knob' is the author's judgment.
+  - id: pfsp-01
+    statement: The author implemented PFSP (prioritized fictitious self-play — sampling past opponents in proportion to how hard they are to beat); taking win rates from rollouts introduced a subtle bug because games usually outlast the rollout window, solved by fixing the chosen opponent for 2 consecutive PPO updates (512 steps), abandoning open games, and resampling an opponent that plays all envs — giving free win-rate estimation at the cost of fewer terminal rewards.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-3rd-writeup
+        locator: PFSP subsection
+        support_summary: The author describes the PFSP design, the win-rate bug, the 512-step opponent pinning fix, and the terminal-reward trade-off, inviting alternatives.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's reported implementation detail.
+    limitations: No comparison against uniform or fully-prioritized sampling is published.
+  - id: eval-01
+    statement: Evaluation ran 1024 games in parallel against prior checkpoints; 2p win rate rose near monotonically, while 4p was evaluated 1v3 against a clone of the same agent (the author would later introduce opponent variety); the win-rate jump around 1.8B steps followed a critical bug fix; the author stitched multiple runs and reports at least three times as many runs plateaued or crashed to 0.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-3rd-writeup
+        locator: Evaluation subsection; General remarks
+        support_summary: The author describes the parallel evaluation setup, the 1v3 clone design and its regret, the bug-fix win-rate jump, and the plateaued/crashed-run proportion.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's reported evaluation practice; figures are referenced but not inspectable as data.
+    limitations: Local win rates against one's own checkpoints do not establish leaderboard standing.
+  - id: infrastructure-01
+    statement: The author maintained zoo/ and dev/ folders snapshotting whole pipeline versions (models, features, training procedures) for faithful evaluation against older quirks, and a cloud checkpointing system storing weights, optimizer states, and the full past-checkpoint pool with win rates, after estimating a 5-10% probability of a multi-day vast.ai crash; a crucial bug was unearthed 36 hours before the competition ended that 'severely crippled my 4p performance'.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-3rd-writeup
+        locator: Supporting Infrastructure section; Impact of coding agents section
+        support_summary: The author describes the version-snapshot folders, the cloud checkpointing design with the crash-probability estimate, and the late critical bug.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author's reported infrastructure and incident.
+    limitations: The bug's nature and impact are not detailed.
+  - id: compute-01
+    statement: The author ran early experiments on a 3090, later a 5090, and after a GPU crunch on vast.ai at the end of May moved to RTX 6000 Pros, achieving about 19k steps/second (all included) for 2p and 15k for 4p on two RTX 6000s; the submitted checkpoints trained around 8.4B steps (2p) and 2.7B steps (4p).
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-3rd-writeup
+        locator: Training section (hardware path, throughput, step counts)
+        support_summary: The author reports the GPU path, the vast.ai crunch, the SPS figures on two RTX 6000s, and the submitted-run step counts.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported compute across the competition; wall-clock totals and cost are not stated.
+    limitations: Throughput figures are for the author's JAX/Torch stack; not reproduced.
+  - id: coding-agents-01
+    statement: The author relied on a Cursor Ultra subscription (maxed out) and 'no library' policy, reporting that agentic development made a large amount of work possible but that 'it has become extremely easy to add bells and whistles faster than you can understand their implications'; the author also notes competing at the top increasingly requires GPU and coding-agent resources, while praising more resource-efficient contestants (@sinkingpoint, @ferdinandlimburg).
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-3rd-writeup
+        locator: Impact of coding agents section
+        support_summary: The author describes the agentic workflow, the bells-and-whistles risk, and the resource-divide observation.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's account of their own workflow.
+    limitations: No measurement of agent-attributed gains is published.
+  - id: rank-01
+    statement: The Kaggle write-up is titled '[3rd Place] Ab in den Orbit'; the official final leaderboard's rank-3 row names Felix M Neumann with a link to this write-up; this record treats the placement as verified against the official final leaderboard. The individual author byline was not exposed in the rendered write-up, so authorship beyond the team name is not established in the inspected sources.
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-3rd-writeup
+        locator: Write-up title '[3rd Place] Ab in den Orbit'
+        support_summary: The write-up is titled as the third-place solution.
+      - source_id: source-orbitwars-official-leaderboard
+        locator: Final standings row 3 (Felix M Neumann, 1772.1, gold medal image, write-up link)
+        support_summary: The leaderboard lists Felix M Neumann at rank 3 with a link to this write-up.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The leaderboard render presents final standings; simulation competitions have no public/private split (rules §2.10). The match is team-level; the rendered write-up text carries no individual byline.
+    limitations: The leaderboard API was permission-denied (registered separately), so rows come from the rendered page; individual identity is not attributed.
+  - id: score-01
+    statement: The final leaderboard lists a 1772.1 orbit_wars score for rank 3 (Felix M Neumann).
+    kind: source-reported
+    evidence:
+      - source_id: source-orbitwars-official-leaderboard
+        locator: Final standings row 3 score column
+        support_summary: The rendered leaderboard shows 1772.1 for the rank-3 team.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Single aggregate leaderboard score on the completed competition (no private split; rules §2.10); the API truncates scores to one decimal.
+    limitations: The author does not restate this value; the orbit_wars metric formula is not published in the inspected sources.
+unsuccessful_attempts:
+  - description: The author reports a crucial bug unearthed 36 hours before the competition ended that severely crippled 4p performance, with a win-rate jump around 1.8B steps in an earlier 4p run also following a critical bug fix.
+    claim_id: infrastructure-01
+    conditions: Author's incident account; the bug's nature is not detailed.
+  - description: The author reports JAX compilation overhead caused 4p games to time out on the Kaggle servers (longer collision horizons increase compile time enormously), and would use Rust or C++ instead because JIT compilation cannot be budgeted within the per-turn limit.
+    claim_id: approach-01
+    conditions: Author's reported infrastructure friction within this competition's evaluation.
+  - description: The author reports the 1v3-clone 4p evaluation setup was suboptimal (they would introduce opponent variety via different checkpoints or sampling temperatures), and that at least three times as many runs as the shown ones plateaued or crashed to 0.
+    claim_id: eval-01
+    conditions: Author's retrospective; run-failure proportion is approximate.
+transfer_limits:
+  - The reachability tensor and semantic-action design are fitted to this environment's geometry, collision rules, and comet dynamics; transferring them requires recomputing reachability under the new environment's rules.
+  - JAX feature computation on the evaluation servers carries compile-time risk the author explicitly warns about; the author would not repeat it in Rust/C++.
+  - The entropy schedule and KL-targeted learning-rate controller are tuned to these runs; the author stresses self-play RL's noise limits what single-run observations can prove.
+  - The PFSP win-rate estimation trades terminal rewards for opponent diversity; the trade-off's optimum is setup-specific.
+  - No code is published, so no implementation detail or reproduction claim follows from the write-up's descriptions.

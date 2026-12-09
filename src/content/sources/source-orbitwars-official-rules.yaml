@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-orbitwars-official-rules
+title: Orbit Wars — official competition rules
+url: https://www.kaggle.com/competitions/orbit-wars/rules
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "Rendered 2026-12-08 via r.jina.ai (36,957 bytes, full rules body on the first attempt). Competition-Specific Terms: total prizes $50,000 as ten $5,000 prizes. Competition-Specific Rules: team limit five; submission limits five per day and up to two final submissions for judging; timeline reflected on Overview > Timeline; Competition Data usable for any purpose (commercial or non-commercial) subject to Apache 2.0 terms; winner license CC-BY 4.0 with a detailed-description and code-repository obligation; External Data permitted when publicly available and equally accessible at no cost or meeting the Reasonableness Standard ('reasonably accessible to all', 'minimal cost'); AMLT permitted; winner's obligations include AMLT-created submissions being prize-eligible. General Rules §2.10 Scoring and Leaderboard: 'Your Submissions will be scored based on their performance in an episode, and your performances in episodes will be aggregated to determine your position on the Leaderboard... There is no Private Leaderboard in Simulation competitions.' §2.11: Kaggle Environments used; episode replays may be publicly available and downloadable. §2.12 No ingress or egress during episode evaluation."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Historical contest terms, not legal advice. §2.10 is the authority used for this guide's split labeling: Orbit Wars is a simulation competition with a single aggregate leaderboard and no Private Leaderboard, which conflicts with the competition API's leaderboardPercentage/showPrivateLeaderboard fields; the conflict is recorded on source-orbitwars-official-meta."

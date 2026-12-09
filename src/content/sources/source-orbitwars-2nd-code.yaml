@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-orbitwars-2nd-code
+title: 'SimJeg/orbit-wars — pinned README (Hober Malloc solution)'
+url: https://github.com/SimJeg/orbit-wars
+kind: code
+authors:
+  - SimJeg
+published_at: null
+accessed_at: '2026-12-08'
+revision: f7d06accd74598763d764dab68e27eea10bd6cfd
+locator_notes: "Repository metadata via GitHub API on 2026-12-08: default branch main, pushed_at 2026-07-11T06:20:40Z, 23 stars, license Apache-2.0, no description. README (2,821 bytes) at pinned revision f7d06acc: identifies the repository as reproducing the Orbit Wars agent 'Hober Malloc' by SimJeg (kaggle.com/simjeg); summarizes the single ModernBERT-on-1D-CNN 4.3M-parameter network for 2p and 4p, 10B self-play steps, and the no-op/all-in action space with ETA < 20; links the full write-up as discussion/713276. Kaggle entry point main.py keeps one Rust ow-agent subprocess alive, forwarding observations/actions over stdin/stdout, with the checkpoint at checkpoint/weight.npz. Setup: rustup, uv sync, cargo build --release. Local match helper ow-run-match runs matches vs Agent OW-Proto (sourced from the public notebook djenkivanov/orbit-wars-agent-ow-proto-passed-1-000) in 2p and 4p with an OW_LAUNCH_THRESHOLD override, or self-play, writing HTML replays. Package Parity: archived reference submissions submitted_packages/submission1.tar.gz (launch_threshold 0.53) and submission2.tar.gz (0.56); the parity suite compares each archived submission against the direct local agent for 2p and 4p (2 seeded matches per player count, 100 episode steps per match), comparing replay traces exactly except runtime budget fields, via python -m unittest tests.test_submitted_package_parity."
+access_status: accessible
+content_reviewed: true
+license: 'Apache-2.0'
+notes: "The second-place write-up links this repository as the code reproducing its two final submissions. README inspected; the parity suite, Rust bridge, and checkpoint were not executed. The README's link to discussion/713276 is the same second-place write-up under the discussion route."

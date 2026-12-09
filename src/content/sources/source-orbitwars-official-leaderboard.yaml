@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-orbitwars-official-leaderboard
+title: Orbit Wars — official leaderboard (final standings)
+url: https://www.kaggle.com/competitions/orbit-wars/leaderboard
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "Rendered 2026-12-08 via r.jina.ai (6,892 bytes; a same-day retry render was byte-identical). Table columns: #Team Members Score Agents Last Solution. Rows present: 1 Isaiah @ Tufa Labs 1865.1 (gold medal image; write-up link to 1st-place-solution-scaling-reinforcement-learnin), 2 Hober Malloc 1800.1 (gold; link to 2nd-place-solution-for-orbit-wars), 3 Felix M Neumann 1772.1 (gold; link to 3rd-place-ab-in-den-orbit), 4 Jake Will 1758.2 (gold; no write-up link), 7 Audun Ljone Henriksen 1717.3 (gold; 7th-place write-up link), 10 Xiangyu Liu 1681.5 (gold; 10th-place write-up link), 11 moriiiiiiiiim 1642.2 (gold; 11th-place write-up link), 12 One Man Wrecking Machine 1640.3 (gold), 14 M & J & M.ver2 1635.8 (gold), 15 dragon warrior 1626.8 (gold), 16 Azat Akhtyamov 1622.2 (gold), 17 Vadasz & Ascalon 1615.4 (gold), 18 Slawek Biel 1576.5 (gold), 19 Golden Orbit Goblins 1575.5 (gold; 19th-place-gold-writeup link), 20 LuckyXC&me 1547.1 through 47 ma name 1349.0 (silver medal images), 49 XtraLearning 1339.8 (silver; top-50-imitation-learning-solution link). Rows 5, 6, 8, 9, 13, and 48 are absent from both renders."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "The rendered page carries no 'competition has completed' banner text and no Public/Private toggle; medal images show gold for rows 1–19 and silver for rows 20–49. The absent rows are a render gap, recorded rather than inferred: rank 5's team name and score are not visible in the render, so the fifth-place write-up's placement rests on its title, its repository description, and the discovery index (author-report basis). The rules (§2.10) state simulation competitions have no Private Leaderboard, so these scores are read as the single aggregate leaderboard's final standings."

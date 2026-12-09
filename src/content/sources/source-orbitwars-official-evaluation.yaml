@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-orbitwars-official-evaluation
+title: Orbit Wars — official evaluation route (redirects to Getting Started content)
+url: https://www.kaggle.com/competitions/orbit-wars/overview/evaluation
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "Rendered 2026-12-08 via r.jina.ai (6,621 bytes): the route returned the same 'Orbit Wars: Getting Started' content as /overview (game overview, agent setup, observation/action format) with no separate evaluation text, metric formula, or scoring decomposition."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "The orbit_wars metric is environment-defined (competition API: state ENVIRONMENT, isMax true); no inspected official page publishes its formula. The rules refer to 'the evaluation documentation on the Competition Website' without an exposed formula route in this render. The metric's behavior is therefore recorded from the API fields and the rules' aggregation statement, not from a formula text."
