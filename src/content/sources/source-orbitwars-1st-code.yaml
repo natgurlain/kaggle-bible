@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-orbitwars-1st-code
+title: 'IsaiahPressman/kaggle-orbit-wars — pinned README (OWL: Orbit Wars (reinforcement) Learning)'
+url: https://github.com/IsaiahPressman/kaggle-orbit-wars
+kind: code
+authors:
+  - IsaiahPressman
+published_at: null
+accessed_at: '2026-12-08'
+revision: 32b3ec900ad406eedd965f53a1a0f4490d31c589
+locator_notes: "Repository metadata via GitHub API on 2026-12-08: default branch main, pushed_at 2026-09-03T13:36:19Z, 72 stars, license MIT, description 'An RL library for the Kaggle 2026 Orbit Wars competition'. README (26,014 bytes) read at pinned revision 32b3ec90 via raw.githubusercontent.com: sections Setup instructions (Rust nightly-2026-04-18 toolchain with rustfmt, uv, just; replay fixture regeneration script), Containerized builds (Docker image with locked Python dependencies, Rust toolchain, compiled extension module, Slurm launch patterns), Kaggle submission build (just kaggle-submission with a checkpoint path producing artifacts/submission.tar.gz), Orbit Wars reference, PPO training configs, Replay capture, Orbit Wars replay parity, Generation parity, Updating tests after Python rule changes. The write-up's model-architecture diagram is pinned to revision eef32d1ba96c69f021d49e230b313b61decc0371."
+access_status: accessible
+content_reviewed: true
+license: 'MIT'
+notes: "The first-place write-up links this repository as its open-sourced code. README inspected; source code, training configs, and checkpoints were not executed. code_revision pinned at the 2026-12-08 HEAD (last push 2026-09-03)."

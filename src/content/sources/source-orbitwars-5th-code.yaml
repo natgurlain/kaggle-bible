@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-orbitwars-5th-code
+title: 'tonykozlovsky/orbit-wars-2026-pub — pinned README (IMPALA + Behavior Cloning)'
+url: https://github.com/tonykozlovsky/orbit-wars-2026-pub
+kind: code
+authors:
+  - tonykozlovsky
+published_at: null
+accessed_at: '2026-12-08'
+revision: c386f7af3d2ef8fe5112ebd82ce210c95b637c05
+locator_notes: "Repository metadata via GitHub API on 2026-12-08: default branch main, pushed_at 2026-07-19T23:04:57Z, 4 stars, license MIT, description 'Orbit Wars 5th place solution'. README (9,433 bytes) at pinned revision c386f7af mirrors the write-up content and adds file pointers: BC implementation in python/supervised_learning/behavior_cloning.py, python/src/gym/orbit_kaggle_replay_bc_dataset.py, python/tools/analyze_kaggle_orbit_replays.py; RL training entry python/run_monobeast.py with torchbeast orchestration (core/act.py rollout actors and opponent selection, core/inference_worker.py batched inference, core/learn.py learner update, core/losses_func_selfplay.py for V-trace/value/entropy/teacher losses, gym/reward_wrapper.py terminal reward construction); model and feature definitions in python/src/models/models.py, python/src/configs/impala_orbit_model_hyperparams.py, python/src/gym/obs_wrapper.py; submission in python/kaggle_submission/submission.py. Repository note: 'This repository is a research snapshot of the competition solution. Experiment configs contain checkpoint paths from the original training machine, so those paths must be replaced with local checkpoints before reproducing a run. The configs are included to document the actual experiments and hyperparameters rather than to present a simplified one-command training package.'"
+access_status: accessible
+content_reviewed: true
+license: 'MIT'
+notes: "The fifth-place write-up links this repository. README inspected; code not executed. The write-up's disclosed GPT-5.6-generated description (author-reviewed) matches the README content."

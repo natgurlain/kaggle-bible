@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-orbitwars-discovery-index
+title: farid.one curated Kaggle solutions index — competitions.yml (Orbit Wars entry 711)
+url: https://raw.githubusercontent.com/faridrashidi/kaggle-solutions/main/data/competitions.yml
+kind: discovery-index
+authors:
+  - faridrashidi
+published_at: null
+accessed_at: '2026-12-08'
+revision: 02be839f921395631a48d9d61dc0879073058c62
+locator_notes: "Entry 711 'Orbit Wars' (Featured, $50,000, 4,729 teams, metric orbit_wars, year 2026, done: true) lists 13 curated solution links with ranks: 1 (writeups/1st-place-solution-scaling-reinforcement-learnin), 2 (2nd-place-solution-for-orbit-wars), 3 (3rd-place-ab-in-den-orbit), 5 (orbit-wars-5th-place-solution), 6 (6th-rl-league-search-with-a-custom-edge-atte), 7 (7th-place-solution-how-structured-experiments-sa), 8 (8th-place-how-i-made-ender), 9 (9th-place-solution-end-to-end-jax-ppo), 10 (10th-place-solution), 11 (11th-place-solution-standing-on-the-shoulders-of), 19 (19th-place-gold-writeup), 48 (implementing-a-critic-free-rl-in-adversarial-games), 49 (top-50-imitation-learning-solution). Fetched directly with curl on 2026-12-08 (959,290 bytes); file last commit 02be839f (2026-12-06)."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Discovery index only: it establishes candidate solution links, not ranks, gains, or reproducibility. The rank 1, 2, 3, and 5 links were verified by rendering the individual write-up pages (registered separately); the other nine links (ranks 6, 7, 8, 9, 10, 11, 19, 48, 49) remain unverified leads and are recorded as gaps."

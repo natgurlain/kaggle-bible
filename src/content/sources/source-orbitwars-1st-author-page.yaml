@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-orbitwars-1st-author-page
+title: '"Scaling Reinforcement Learning to the Stars" — Tufa Labs research page (Isaiah Pressman)'
+url: https://tufalabs.ai/research/orbit-wars
+kind: author-writeup
+authors:
+  - Isaiah Pressman
+published_at: '2026-07-18'
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "Fetched directly with curl on 2026-12-08 (40,111 bytes of HTML after one redirect to the trailing-slash URL). Byline: 'July 18, 2026 • Isaiah Pressman'. Summary states: 'I took 1st place out of 4,729 teams in Kaggle's Orbit Wars competition' with a single 200-million-parameter transformer trained for 15 billion steps of self-play for both game modes. Adds detail beyond the Kaggle write-up: fully observable simultaneous-action RTS; winner is the player with the most total ships at step 500, or the last player standing if everyone else is wiped out; the game runs 500 turns on a square continuous field with a sun at the center; 20-40 planets are randomly generated each game with the inner ones orbiting the sun; each player starts with one planet and all others are neutral; comets periodically cross the board on elliptical paths and must be evacuated before they leave; fleets fly in straight lines with larger fleets faster and cannot be interacted with once launched; combat resolution — the side with the most ships in a combat step captures or keeps the planet but loses ships equal to the number launched from the other side, which loses all engaged ships; contestants submit Python code up to 100MiB and must reply within 1 second per turn plus a 60-second overage budget for the whole game. Motivation, agentic-development, and Bitter Lesson content parallels the Kaggle write-up."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Author-hosted research page mirroring and expanding the first-place write-up; used for author identity (Isaiah Pressman), the explicit first-place statement, and the step-500, planet-count, and submission-budget details. The Kaggle write-up remains the primary record for the approach; this page adds the game description context."

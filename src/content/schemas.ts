@@ -89,7 +89,7 @@ const validationSchema = z.object({
 const solutionScoreSchema = z.object({
 	metric_id: idString,
 	value: z.number(),
-	split: z.enum(['local-cv', 'public-lb', 'private-lb']),
+	split: z.enum(['local-cv', 'public-lb', 'private-lb', 'final-leaderboard']),
 	configuration: z.string().min(1),
 	fold_summary: z.string().nullable(),
 	claim_id: idString,
@@ -126,7 +126,7 @@ export const solutionSchema = contentSchema.extend({
 	source_ids: z.array(reference('sources')),
 	rank: z.object({
 		value: z.number().int().positive().nullable(),
-		basis: z.enum(['unknown', 'author-report', 'official-final-private']),
+		basis: z.enum(['unknown', 'author-report', 'official-final', 'official-final-private']),
 		source_id: reference('sources').nullable(),
 	}),
 	scores: z.array(solutionScoreSchema),

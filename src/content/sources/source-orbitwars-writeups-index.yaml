@@ -1,0 +1,16 @@
+schema_version: 1
+id: source-orbitwars-writeups-index
+title: Orbit Wars — Kaggle writeups index (render shell)
+url: https://www.kaggle.com/competitions/orbit-wars/writeups
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "Rendered 2026-12-08 via r.jina.ai (1,259 bytes): cookie-banner shell plus the competition header and tab navigation, ending in 'We can't find that page.' The index exposed no write-up list, titles, authors, or rank labels. The batch-6 audit anticipated this render state."
+access_status: unavailable
+access_note: '2026-12-08 render state: the r.jina.ai rendering proxy returned only a cookie-banner error shell for the /writeups index; no write-up inventory was rendered. Fallback: write-up discovery used the farid curated index, web search leads, and the write-up links embedded in the rendered leaderboard rows; individual write-up pages rendered fully and are registered separately.'
+content_reviewed: false
+license: null
+notes: "Render gap: the writeups index is not usable through the rendering proxy, so the guide's solution inventory rests on the discovery index and the leaderboard's per-row write-up links rather than on the official index."
