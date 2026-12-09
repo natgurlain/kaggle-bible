@@ -3,11 +3,11 @@ schema_version: 1
 id: competition-hull-tactical-market-prediction
 meta_kaggle_id: '111543'
 slug: hull-tactical-market-prediction
-status: draft
+status: published
 title: "Hull Tactical Market Prediction: portfolio construction over faint market signals, walk-forward validation, and a penalized-Sharpe metric"
 summary: "An evidence map of the 2025-2026 financial-market forecasting competition in which participants predicted daily S&P 500 forward excess returns from ~140 anonymized market features and converted them into exposures between 0 and 2, scored by a Sharpe ratio penalized above 1.2x market volatility and for underperforming the market. The three reviewed accounts diverge on where the edge lives: 4th place (YannFb) used no machine learning at all — a pre-existing short-term mean-reversion alpha combined with inverse-volatility weighting and a volatility-targeting overlay — 61st place (Nikitas Rafael Nikitas) used a single LightGBM tuned on Spearman rank correlation with a deliberately binary {0,1} allocation as regularisation, and Keith Tyser (personal blog, rank unstated) trained a TabM ensemble for about 10 minutes of GPU time and judged every change by an 11-period walk-forward Sharpe. All three report the same structural fact: the public leaderboard was meaningless (its test set was a copy of the last 180 training date ids), so only temporal out-of-sample evaluation was trustworthy on a non-stationary, low-signal market series."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-hull-247 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 learning_card:
   outcome: "Explain how the reviewed Hull Tactical solutions placed the boundary between prediction and portfolio construction on a low-signal market series, how each built walk-forward or time-series validation when the public leaderboard was designed to be meaningless, and why the documented compute is modest (minutes-scale TabM training, single LightGBM, no tuned ensembling) against a penalized-Sharpe metric."
   prerequisites:
@@ -22,7 +22,7 @@ learning_goals:
   - "Evaluate when robustness choices (volatility targeting, binary allocation, inverse-volatility weighting) contribute more to a risk-adjusted score than predictive improvements."
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: hull-tactical-market-prediction
 competition_url: https://www.kaggle.com/competitions/hull-tactical-market-prediction
 end_date: '2026-06-25'

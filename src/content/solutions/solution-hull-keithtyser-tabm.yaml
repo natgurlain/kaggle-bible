@@ -1,11 +1,11 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-hull-keithtyser-tabm
-status: draft
+status: published
 title: "Keith Tyser's Hull Tactical solution (personal blog, rank unstated) — TabM ensemble in ~10 minutes of GPU time judged by an 11-period walk-forward Sharpe"
 summary: "Keith Tyser's personal blog post (published 2025-12-16, before the final results, stating no leaderboard rank) documents a TabM batch-ensembled MLP — d_block 512, 6 blocks, k=24 internal members per forward pass, 13 outer bagging seeds, early stopping patience 12 — trained in 'about 10 minutes on GPU for all 13 seeds' on approximately 8,000 rows. Every change was judged by an 11-period walk-forward Sharpe (756-day training window, 84-day out-of-sample window, 7-day embargo): percentile features (+11%), volatility-adaptive exposure scaling (+12%) and a smaller validation fraction (+43%) were the wins, while Huber loss (-50%), feature dropping (-30%), regime modulation (-22%), second-order features (-21%) and the paper-recommended PiecewiseLinearEmbeddings (-68%) all hurt. Final walk-forward: Sharpe 3.39 (mean per-period metric 1.88, std 0.55), total return +171%, max drawdown -8.2%, up from about 0.5 — with the conclusion 'Markets are efficient. The signal is faint.'"
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-hull-247 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-hull-tactical-market-prediction
 team: "Keith Tyser (individual participant; no Kaggle team recorded in the leaderboard API's write-up list)"
 authors:

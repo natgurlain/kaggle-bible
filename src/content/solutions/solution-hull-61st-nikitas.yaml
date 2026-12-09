@@ -1,11 +1,11 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-hull-61st-nikitas
-status: draft
+status: published
 title: "61st-place Hull Tactical solution — single LightGBM tuned on Spearman rank correlation with a binary {0,1} allocation as regularisation"
 summary: "Nikitas Rafael Nikitas (rank 61 of 3,293 recorded teams, private 2.565, SILVER per the leaderboard API) submitted a single LightGBM regression over 14 selected features expanded into 224 temporal features (lags and rolling means/standard deviations), tuned by Optuna against the average Spearman rank correlation across four time-series cross-validation folds, and deliberately restricted the output allocation to the binary actions 0 (risk-free) or 1 (market exposure) as a form of regularisation. Multi-model ensembling (CatBoost/XGBoost alongside LightGBM) and dynamic 0-2 allocations both reported consistently lower scores; the competition was also the author's first whose leaderboard evolved through monthly batches of genuinely unseen live data."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-hull-247 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-hull-tactical-market-prediction
 team: "Nikitas Rafael Nikitas"
 authors:

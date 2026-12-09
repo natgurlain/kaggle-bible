@@ -1,11 +1,11 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
 schema_version: 1
 id: solution-hull-4th-yannfb
-status: draft
+status: published
 title: "Fourth-place Hull Tactical solution — no machine learning: pre-existing mean-reversion alpha, inverse-volatility weighting, and a volatility-targeting overlay"
 summary: "The YannFb team (rank 4 of 3,293 recorded teams, private 3.347, GOLD, in the money per the leaderboard API) submitted a solution with no machine learning model: a short-horizon mean-reversion alpha researched before the competition and deliberately not tuned for it, combined with auxiliary low-alpha stabilizer signals through inverse-volatility weighting, then rescaled by a volatility-targeting overlay clipped to the competition's [0,2] exposure bounds. The author states the volatility-targeting overlay contributed more to the final leaderboard score than almost any modification to the alpha itself, ran only a handful of complete experiments, and used no grid search, Bayesian optimization, cross-validation or ensembling."
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-hull-247 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-hull-tactical-market-prediction
 team: "YannFb"
 authors:
