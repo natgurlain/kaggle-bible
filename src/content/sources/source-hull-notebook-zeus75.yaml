@@ -23,6 +23,7 @@ locator_notes: >-
   rendered — the optimization method behind the table of contents was not
   inspected.
 access_status: accessible
+access_note: '2026-12-09 render state: the r.jina.ai rendering proxy returned only the page shell (title, author, published time, view count, runtime, displayed best score, table of contents); the notebook body was not rendered. No mirror or alternate code path is registered. The source is therefore unlinked from the guide source_ids (registered-but-not-linked, godaddy precedent) and is cited in no claim evidence; the guide body and gaps claim mention it as a lead only.'
 content_reviewed: false
 license: "Apache 2.0"
 notes: >-

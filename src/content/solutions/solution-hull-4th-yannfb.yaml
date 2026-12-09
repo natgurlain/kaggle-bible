@@ -50,7 +50,8 @@ validation:
     framing.
   source_ids:
     - source-hull-4th-writeup
-techniques: []
+techniques:
+  - blending
 resources: []
 reproducibility:
   code_url: null
