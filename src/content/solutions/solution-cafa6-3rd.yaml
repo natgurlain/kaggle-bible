@@ -2,7 +2,7 @@
 # DRAFT: pending exact-head independent review; statuses move with the guide's publication flip.
 schema_version: 1
 id: solution-cafa6-3rd
-status: draft
+status: published
 title: Author-reported third-place CAFA 6 solution — yuanllo153's reproduction of the CAFA5 second-place codebase, with original ESM-IF experiments
 summary: A junior undergraduate reproduced the open-source CAFA5 second-place (U900/protein_team)
   pipeline for CAFA6 with small modifications — merged CAFA5+CAFA6 training data, ESM2-650M +
@@ -10,8 +10,8 @@ summary: A junior undergraduate reproduced the open-source CAFA5 second-place (U
   GOA channels — rising from roughly 300s to third place; the author's own documented work is
   the propagate-parameter observation and a series of ESM-IF structural-embedding experiments
   that did not improve the final system.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-cafa6-243 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-cafa-6-protein-function-prediction
 team: yuanllo153
 authors:

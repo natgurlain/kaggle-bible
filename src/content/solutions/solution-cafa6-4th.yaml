@@ -2,7 +2,7 @@
 # DRAFT: pending exact-head independent review; statuses move with the guide's publication flip.
 schema_version: 1
 id: solution-cafa6-4th
-status: draft
+status: published
 title: Author-reported fourth-place CAFA 6 solution — FrOzen777's method ensemble whose public-LB overfitting sent the prize to the weaker pure Py-Boost run
 summary: Wenbo Dai (individual entry, FrOzen777) deployed FoldSeek-KNN, Sprof-GO, an adapted
   Py-Boost framework, a self-developed TRGO attention model, and forum-shared GOA predictions,
@@ -10,8 +10,8 @@ summary: Wenbo Dai (individual entry, FrOzen777) deployed FoldSeek-KNN, Sprof-GO
   instead the 0.335 public pure-Py-Boost run because the author concludes the ensemble overfit
   the public leaderboard and degraded private performance — a documented public-LB overfitting
   story against this competition's official distribution-shift disclaimer.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-cafa6-243 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-cafa-6-protein-function-prediction
 team: FrOzen777
 authors:

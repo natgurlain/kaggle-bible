@@ -2,15 +2,15 @@
 # DRAFT: pending exact-head independent review; statuses move with the guide's publication flip.
 schema_version: 1
 id: solution-cafa6-41st
-status: draft
+status: published
 title: Author-reported 41st-place CAFA 6 solution — tri-head Conv1D on ESM2 + taxon embeddings with True Path Rule propagation and a three-source ensemble
 summary: Syed Muhammad Aun Abbas combined a shared-backbone Conv1D network with BP/MF/CC heads
   over ESM2 + learned taxon embeddings, trained with Information-Accretion-weighted BCE and
   positive class weights, applied GO True Path Rule propagation, and blended neural, BLAST, and
   GOA-propagation predictions by weighted averaging; he reports hierarchical post-processing and
   multi-source evidence integration as the largest gains, with GOA the biggest external boost.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-cafa6-243 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-cafa-6-protein-function-prediction
 team: Syed Muhammad Aun Abbas
 authors:

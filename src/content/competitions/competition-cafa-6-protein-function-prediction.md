@@ -6,7 +6,7 @@
 schema_version: 1
 id: competition-cafa-6-protein-function-prediction
 slug: cafa-6-protein-function-prediction
-status: draft
+status: published
 title: CAFA 6 Protein Function Prediction
 summary: >-
   A Level 2 evidence map of the documented top solutions for predicting Gene Ontology terms of
@@ -17,12 +17,12 @@ summary: >-
   (fourth), and a tri-head Conv1D with True Path Rule propagation (41st) — converging on protein
   language models, homology/structure label transfer, GO hierarchy consistency, and
   multi-source ensembling, with official final scores available for the top six.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-cafa6-243 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 meta_kaggle_id: '116062'
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: cafa-6-protein-function-prediction
 competition_url: https://www.kaggle.com/competitions/cafa-6-protein-function-prediction
 end_date: '2026-06-01'

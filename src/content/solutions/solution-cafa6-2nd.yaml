@@ -2,7 +2,7 @@
 # DRAFT: pending exact-head independent review; statuses move with the guide's publication flip.
 schema_version: 1
 id: solution-cafa6-2nd
-status: draft
+status: published
 title: Author-reported second-place CAFA 6 solution — protein_team's Py-Boost/GCN stacker extended from CAFA5, with articles TF-IDF as the key update
 summary: The CAFA5 second-place team (protein_team) rolled their CAFA5 Py-Boost + logistic
   regression + NN + GCN-stacker pipeline forward to CAFA6 with Train and Train+Old-train data
@@ -10,8 +10,8 @@ summary: The CAFA5 second-place team (protein_team) rolled their CAFA5 Py-Boost 
   annotation features, and a PubMed articles TF-IDF embedding they identify as the most
   important new update; base models used 5-fold CV while the stacker was fit on all data with
   public-leaderboard reliance the author openly calls bad practice.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-cafa6-243 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-cafa-6-protein-function-prediction
 team: protein_team
 authors:
