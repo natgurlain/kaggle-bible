@@ -6,7 +6,7 @@
 schema_version: 1
 id: competition-orbit-wars
 slug: orbit-wars
-status: draft
+status: published
 title: Orbit Wars
 summary: >-
   A Level 2 evidence map of the four documented top solutions for a real-time-strategy
@@ -17,12 +17,12 @@ summary: >-
   reachability tensor, and behavior cloning plus IMPALA self-play with a delayed
   moving teacher on a single consumer GPU — converging on simplified action spaces
   and self-play stability machinery across a wide compute spread.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-orbitwars-245 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 meta_kaggle_id: '138420'
 kaggle_bible_completeness_level: 2
 kaggle_bible_completeness_label: evidence-map
-editorial_status: in-review
+editorial_status: published
 kaggle_slug: orbit-wars
 competition_url: https://www.kaggle.com/competitions/orbit-wars
 end_date: '2026-07-07'

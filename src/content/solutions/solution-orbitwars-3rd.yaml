@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-orbitwars-3rd
-status: draft
+status: published
 title: Author-reported third-place Orbit Wars solution — semantic-action self-play PPO with a JAX reachability tensor and a 6.2M-parameter transformer
 summary: The Felix M Neumann team (individual byline not exposed in the rendered write-up) played pure self-play PPO with prioritized fictitious self-play, no imitation learning — a 6.2M-parameter pre-norm transformer driven by a (B, P, P, S, 3) reachability tensor computed in a JAX environment rewrite, switching late from fixed ship fractions to semantic actions (send-all, sortie, hold, kill-at-arrival); the author names the entropy schedule as the single most important training knob and reports ~8.4B (2p) and ~2.7B (4p) training steps on rented GPUs.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-orbitwars-245 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-orbit-wars
 team: Felix M Neumann
 authors:

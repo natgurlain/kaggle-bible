@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-orbitwars-1st
-status: draft
+status: published
 title: Author-reported first-place Orbit Wars solution — scaling self-play reinforcement learning to a 200M-parameter transformer
 summary: Isaiah Pressman (Isaiah @ Tufa Labs) trained a single 200-million-parameter transformer for 15 billion steps of pure self-play PPO across both game modes, scaling the model until submission constraints (1s/turn plus 60s overage on a slow CPU, 100MiB file cap) forced int8 and 4-bit NormalFloat quantization plus a 5M-parameter fallback; the author reports the Bitter Lesson hypothesis held and open-sourced the RL library.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-orbitwars-245 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-orbit-wars
 team: Isaiah @ Tufa Labs
 authors:

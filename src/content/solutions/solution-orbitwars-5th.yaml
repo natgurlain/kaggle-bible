@@ -1,10 +1,10 @@
 schema_version: 1
 id: solution-orbitwars-5th
-status: draft
+status: published
 title: Author-reported fifth-place Orbit Wars solution — behavior cloning from top-player replays followed by IMPALA self-play with a delayed moving teacher
 summary: tonykozlovsky avoided learning from scratch — a policy behavior-cloned on replays from a top player (masked cross-entropy over legal actions) was then fine-tuned with an asynchronous IMPALA-style actor-learner RL setup using V-trace, sparse win/loss rewards, a pool of frozen historical opponents as a simple league, and KL regularization toward a delayed moving teacher; the final models trained about one week on a single RTX 5090. The write-up is disclosed as GPT-5.6-generated from the author's released code and notes, reviewed and endorsed by the author; the leaderboard render omitted rank-5 rows, so the placement is author-reported.
-reviewed_by: null
-reviewed_at: null
+reviewed_by: review-orbitwars-245 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
 competition_id: competition-orbit-wars
 team: tonykozlovsky
 authors:
