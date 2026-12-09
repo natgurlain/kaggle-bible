@@ -182,7 +182,7 @@ claims:
     conditions: The disclosure is the author's; the description's fidelity to the code was not independently verified (code not executed).
     limitations: Claims extracted from this write-up inherit the AI-assisted-description provenance; they are author-endorsed statements, not hand-written primary prose.
   - id: rank-01
-    statement: The write-up is titled 'Orbit Wars 5th place solution' and the repository description independently states 'Orbit Wars 5th place solution'; the curated discovery index lists a rank-5 link to this write-up. The official leaderboard render omitted rows 5, 6, 8, 9, 13, and 48, so no official row was matched for this placement; the record keeps fifth place as an author report.
+    statement: The write-up is titled 'Orbit Wars 5th place solution' and the repository description independently states 'Orbit Wars 5th place solution'. The official leaderboard render omitted rows 5, 6, 8, 9, 13, and 48, so no official row was matched for this placement; the record keeps fifth place as an author report.
     kind: source-reported
     evidence:
       - source_id: source-orbitwars-5th-writeup
@@ -191,12 +191,9 @@ claims:
       - source_id: source-orbitwars-5th-code
         locator: Repository description
         support_summary: The GitHub repository description states 'Orbit Wars 5th place solution'.
-      - source_id: source-orbitwars-discovery-index
-        locator: Entry 711, rank-5 solution link
-        support_summary: The curated index lists a rank-5 write-up link pointing to this write-up.
     supports_claim_refs: []
     reproduction_ids: []
-    conditions: Placement is author-reported and corroborated by the repository and the discovery index; the leaderboard render gap (rows 5, 6, 8, 9, 13, 48 absent) prevents official row matching, and the team name is not visible in the render either (the team field carries the author's public handle).
+    conditions: Placement is author-reported and corroborated by the repository description; the curated discovery index (farid competitions.yml entry 711) lists a rank-5 link to this write-up as a discovery lead, not as independent verification; the leaderboard render gap (rows 5, 6, 8, 9, 13, 48 absent) prevents official row matching, and the team name is not visible in the render either (the team field carries the author's public handle).
     limitations: The leaderboard API was permission-denied (registered separately); fifth place was not independently verified against official final standings in this audit.
 unsuccessful_attempts: []
 transfer_limits:

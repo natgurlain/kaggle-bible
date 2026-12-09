@@ -55,9 +55,7 @@ source_ids:
   - source-orbitwars-official-rules
   - source-orbitwars-official-data
   - source-orbitwars-official-leaderboard
-  - source-orbitwars-official-leaderboard-api
   - source-orbitwars-official-evaluation
-  - source-orbitwars-writeups-index
   - source-orbitwars-discovery-index
   - source-orbitwars-1st-writeup
   - source-orbitwars-1st-author-page
@@ -316,20 +314,16 @@ claims:
       (rank 2, Hober Malloc), 1772.1 (rank 3, Felix M Neumann), and 1758.2 (rank 4, Jake
       Will, no write-up link), each of the first three rows linking its write-up; rows 5,
       6, 8, 9, 13, and 48 are absent from both same-day renders; medal images show gold
-      for rows 1–19 and silver for rows 20–49; the leaderboard API was permission-denied,
-      so the rendered page is the evidence.
+      for rows 1–19 and silver for rows 20–49.
     kind: source-reported
     evidence:
       - source_id: source-orbitwars-official-leaderboard
         locator: Rendered standings rows 1–4, 7, 10–12, 14–47, 49
         support_summary: The render lists the team names, scores, medal images, and write-up links as described; the six rows are absent.
-      - source_id: source-orbitwars-official-leaderboard-api
-        locator: HTTP 403 response
-        support_summary: The leaderboard API returned 'Permission competitions.get was denied', so no structured rows were obtained.
     supports_claim_refs: []
     reproduction_ids: []
     conditions: Single aggregate leaderboard (no private split; rules §2.10); scores truncated to one decimal by the API.
-    limitations: The absent rows are a render gap, not established facts about those ranks; the fifth-place solution has no visible official row or score; the orbit_wars formula is not published, so scores cannot be decomposed.
+    limitations: The absent rows are a render gap, not established facts about those ranks; the fifth-place solution has no visible official row or score; the orbit_wars formula is not published, so scores cannot be decomposed; the leaderboard API was permission-denied on 2026-12-08 (HTTP 403 — its source record carries the dated access note and is deliberately not linked from this record), so the rendered page is the evidence.
   - id: leaderboard-dynamics-01
     statement: >-
       The first-place author reports that top players were placed predominantly in
