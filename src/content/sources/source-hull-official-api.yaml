@@ -1,0 +1,46 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hull-official-api
+title: "Kaggle competition API — Hull Tactical - Market Prediction metadata (competitionId 111543)"
+url: "https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionId=111543"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 via a direct GET request (HTTP 200, JSON, 2,970
+  bytes). Official competition metadata used here: competitionName
+  hull-tactical-market-prediction, title "Hull Tactical - Market Prediction",
+  briefDescription "Can you predict market predictability?"; evaluationAlgorithm
+  {id 4740, name "Hull Competition Sharpe", isMax true, kernelId 92174585,
+  latestCompetitionMetricVersionId 49560, state AVAILABLE}; dateEnabled
+  2025-09-16T17:04:06.800Z; deadline 2026-06-25T23:59:00Z; locked true;
+  finalLeaderboardHasBeenVerified true; showPrivateLeaderboard true;
+  publicLeaderboardDisclaimerMessage stating the public leaderboard is
+  calculated with approximately 83% of the test data and final results based
+  on the other 17%; maxDailySubmissions 5; numScoredSubmissions 2;
+  numPrizes 6; reward {id USD, quantity 100000}; maxTeamSize 5; onlyAllowKernelSubmissions
+  true; requiredSubmissionFilename submission.parquet; rowIdColumnName date_id;
+  maxCpuRuntimeMinutes 540; maxGpuRuntimeMinutes 540; totalTeams 3677;
+  totalCompetitors 4096; totalSubmissions 5612; totalJoinedUsers 17867;
+  isTeamCountOverridden true; organizationId 5181 (slug hull-tactical, name
+  "Hull Tactical"); license {id 42, name "Subject to Competition Rules",
+  agreementRequired false}; requiresIdentityVerification true; forumId 8523723;
+  teamFileDeadline 2026-08-15; teamMergerExplicitDeadline and
+  prohibitNewEntrantsExplicitDeadline both 2025-12-08T23:59:00Z;
+  scoreTruncationNumDecimals 3; disableSubmissions true; categories list of 3;
+  usesHearth true; gatewayKernelId 91134695.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Kaggle's own competition-metadata endpoint for this competition. Corroborates
+  the machine-imported inventory row (prizes, lifecycle, metric identity) and
+  supplies the metric catalog identity (algorithm id 4740, evaluation-kernel id
+  92174585), the ~83/17 public/private split disclaimer, the kernel-only
+  submission enforcement and the 540-minute runtime caps. The team-count field
+  (3677) disagrees with the inventory row's 3,293 and with the leaderboard
+  API's 3,294 rows (including one benchmark team); the discrepancy is recorded,
+  not resolved.

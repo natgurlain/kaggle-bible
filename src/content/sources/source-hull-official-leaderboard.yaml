@@ -1,0 +1,32 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hull-official-leaderboard
+title: "Hull Tactical - Market Prediction — official leaderboard page (final standings render; rank 4 omitted)"
+url: "https://www.kaggle.com/competitions/hull-tactical-market-prediction/leaderboard"
+kind: official-competition
+authors:
+  - "Hull Tactical (competition host); Kaggle (platform)"
+published_at: null
+accessed_at: "2026-12-09"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-09 through the r.jina.ai rendering proxy (HTTP 200,
+  6,757 bytes, first attempt). The render states "The private leaderboard is
+  calculated with all of the test data" and "This competition has completed.
+  This leaderboard reflects the final standings." It lists a "Prize Winners"
+  block and then standings ranks 1-3 and 5-49 — rank 4 (YannFb, 3.347 per the
+  API) is absent from the render — with scores matching the leaderboard API's
+  private rows exactly at every rank present (1: lunalu 3.845; 2: FastScramblers
+  3.842; 3: wynzaro 3.533; 5: wen chong yu 3.288; 6: Daniel Ferreira NIAS-IA
+  3.281; ... 49: 2.694), medals GOLD through rank 17 and SILVER from rank 18,
+  entries of 1-2 per team and "1y" last-solution ages; the tail is collapsed as
+  "50 - 3294". No public-score column is rendered.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Render-gap pattern recorded: rank 4 is omitted from the render and supplied
+  by the leaderboard API (which matches every rendered rank). The collapse
+  "50 - 3294" corroborates the API's 3,294-row teams array (including the
+  benchmark team). One render was fetched on 2026-12-09; no same-day re-check
+  was made.

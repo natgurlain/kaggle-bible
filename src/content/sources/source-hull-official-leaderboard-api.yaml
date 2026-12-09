@@ -1,0 +1,40 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hull-official-leaderboard-api
+title: "Kaggle leaderboard API — Hull Tactical - Market Prediction final standings (competitionId 111543)"
+url: "https://www.kaggle.com/api/i/competitions.LeaderboardService/GetLeaderboard?competitionId=111543"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 via a direct GET request (HTTP 200, JSON, about
+  2.37 MB). The response contains publicLeaderboard, privateLeaderboard and a
+  teams array of 3,294 entries. Private standings used here: rank 1 lunalu
+  3.845 (GOLD, inTheMoney; 2 submissions; last submission 2025-12-15), rank 2
+  FastScramblers 3.842 (GOLD, inTheMoney), rank 3 wynzaro 3.533 (GOLD,
+  inTheMoney), rank 4 YannFb 3.347 (GOLD, inTheMoney; write-up URL
+  4th-place-technical-model-no-learning-short-te), rank 5 wen chong yu 3.288
+  (GOLD, inTheMoney), rank 6 Daniel Ferreira NIAS-IA 3.281 (GOLD, inTheMoney);
+  ranks 7-49 continue GOLD/SILVER down to 2.694 (rendered-page agreement
+  checked separately). Ranks 61/100/163/225: Nikitas Rafael Nikitas 2.565
+  (SILVER), Tingkai Kung 2.407 (SILVER), "Less submissions" 2.156 (SILVER),
+  Shih Hua Chou 1.958 (BRONZE) — the five teams carrying solutionWriteUpUrl
+  values. Every publicLeaderboard row (3,294) carries displayScore "0.000";
+  the top private teams' public ranks are 3164 (lunalu), 2246 (FastScramblers),
+  2964 (wynzaro), 2989 (YannFb) and 1641 (Nikitas). The teams array includes
+  one isBenchmark entry ("sample_submission.parquet", 1 submission); every
+  recorded lastSubmissionDate falls between 2025-09-02 and 2025-12-15, with
+  the monthly distribution 2025-09: 311, 2025-10: 592, 2025-11: 844,
+  2025-12: 1547 (sum of submissionCount 5,613 including the benchmark row).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Kaggle's own final-standings endpoint for this competition; the registered
+  anchor for the rank-4 row the rendered leaderboard page omits and for the
+  zeroed public scores. The API's totalTeams figure is not present here; the
+  competition API records 3677, while this endpoint returns 3,294 leaderboard
+  rows including the benchmark team.

@@ -1,0 +1,84 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hull-keithtyser-blog
+title: "Hull Tactical Market Prediction: A TabM Approach — Keith Tyser personal blog post (non-Kaggle source)"
+url: "https://keithtyser.com/blog/hull_tactical_solution.html"
+kind: author-writeup
+authors:
+  - "Keith Tyser"
+published_at: "2025-12-16"
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 by direct curl (HTTP 200, 32,461 bytes, full HTML;
+  no rendering proxy needed — non-Kaggle site). Nature recorded honestly: this
+  is a personal blog post, not a Kaggle-hosted write-up; the author states no
+  leaderboard rank and the post predates the final results ("I'll be watching
+  the private LB closely over the next 6 months"). Sections inspected: The
+  Competition (Hull Tactical runs an ETF dynamically allocating between
+  equities and cash; predict daily market exposure between 0 (100% cash) and 2
+  (200% leveraged long); adjusted Sharpe metric with a volatility penalty above
+  1.2x market vol and a quadratic return penalty for lagging the market; ~140
+  features covering macro indicators, momentum signals and market internals;
+  daily data spanning decades); Why the Public Leaderboard Was Useless (API
+  rows overlap the training set; labels public; the organizers' quoted warning
+  "Without careful handling, models trained directly on the full training set
+  may overfit, resulting in inflated leaderboard scores... Internally, our
+  approach is to build walk-forward models and evaluate them on non-overlapping
+  out-of-sample periods to better assess true performance"); Walk-Forward
+  Validation (756-day training window, 84-day out-of-sample window, 7-day
+  embargo, rolled forward into 11 non-overlapping periods; trust criterion:
+  "A model with mean=2.0 and std=0.5 (Sharpe=4.0) is more trustworthy than a
+  mean=2.5 and std=1.5 (Sharpe=1.67)"; "This became my north star. Every
+  experiment was judged by WFO Sharpe, not by any leaderboard score"); The
+  Model (TabM — tabular deep learning architecture published at ICLR 2025 by
+  Yandex Research; batch ensembling fits k members into one MLP-like structure
+  through weight sharing; parallel training and weight-sharing regularization
+  as the cited advantages; paper benchmarks up to 13M rows; final architecture
+  d_block=512, n_blocks=6, k=24, 13 seeds for outer bagging, early stopping
+  patience=12; "Training took about 10 minutes on GPU for all 13 seeds");
+  Feature Engineering (rolling statistics at 5, 10, 21, 42, 63 and 126-day
+  windows instead of only 21-day momentum/volatility; regime indicators
+  regime_high_vol/regime_uptrend/regime_downtrend/regime_crisis/regime_risk_on
+  with their definitions; historical percentiles — "A percentile of 0.95 means
+  'volatility is in the 95th percentile of recent history'"; "This
+  self-normalizing context helped more than any other feature addition (+11%
+  to WFO Sharpe)"); The Exposure Mapping (fixed sigmoid treats all conditions
+  equally; vol-adaptive scaling: vol_ratio = current_vol / median_vol clipped
+  to [0.5, 2.0], dynamic_scale = base_scale * vol_ratio; compresses toward
+  neutral at 2x median vol, expands at 0.5x; "This single change improved WFO
+  Sharpe by 12%"); What Worked table (val_frac 0.12 -> 0.08: +43%; percentile
+  features: +11%; vol-adaptive scaling: +12%; multiple rolling windows: +5%;
+  regime indicators: +2%; the val_frac explanation — 8% validation left more
+  training data and early stopping prevented overfit); What Didn't Work (Huber
+  loss: Sharpe dropped 50%, reverted immediately; feature selection dropping 33
+  negative-permutation-importance features: dropped 30%; confidence weighting
+  on seed disagreement: no effect; regime-based exposure modulation: dropped
+  22%; second-order features: dropped 21%; tighter vol-ratio bounds [0.7,1.5]:
+  dropped 4%; PiecewiseLinearEmbeddings (TabM†): dropped 68%, from 3.39 to
+  1.08, one period negative — diagnosis: paper benchmarks are large static
+  datasets up to 13M rows, this is 8,000 training rows of financial time series
+  with regime changes, embedding bin boundaries do not generalize, 142 features
+  x 12 embedding dims overfit, and inputs were already engineered; pattern
+  statement "every attempt to add complexity after vol-adaptive scaling made
+  things worse. The signal is weak."); Final Results (WFO across 11 periods of
+  84 trading days: Sharpe 3.39, mean metric 1.88, std 0.55, min 1.04, max
+  2.75, total return +171%, max drawdown -8.2%; "Starting point was Sharpe
+  ~0.5. Final solution achieved nearly 7x improvement"); What I Learned
+  (biggest gains: more training data, self-normalizing percentile features,
+  vol-adaptive bet sizing; "Markets are efficient. The signal is faint. Respect
+  that."; the WFO framework was "the real win"; "The public LB never told me
+  anything useful"; tight iteration loop — "Ideas could be tested in minutes").
+  No code repository link appears in the inspected page.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  NON-KAGGLE PRIMARY SOURCE, recorded honestly per the batch-6 convention
+  (Kaggle-hosted primaries are recorded first; blogs supplement). The author
+  gives no Kaggle team name and no leaderboard rank; the leaderboard API's five
+  write-up-bearing teams do not include this author. All numbers are the
+  author's walk-forward statistics, not Kaggle scores — the WFO Sharpe 3.39 is
+  a Sharpe-of-period-metric statistic and must not be compared to the private
+  leaderboard values (top 3.845). The post is dated 2025-12-16, before the
+  competition's final results.

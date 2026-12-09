@@ -1,0 +1,59 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hull-61st-writeup
+title: "Single Model, Simple Decision — 61st Place Silver write-up (Nikitas Rafael Nikitas)"
+url: "https://www.kaggle.com/competitions/hull-tactical-market-prediction/writeups/single-model-simple-decision-61st-place-silver"
+kind: author-writeup
+authors:
+  - "Nikitas Rafael Nikitas (leaderboard API teamName; the write-up is first-person and exposes no separate byline in the render)"
+published_at: null
+accessed_at: "2026-12-09"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-09 through the r.jina.ai rendering proxy (HTTP 200,
+  4,464 bytes, full render; first attempt). Sections inspected: opening (first
+  Kaggle silver medal; "the first competition in which the leaderboard evolved
+  through monthly batches of genuinely unseen live data"; the model "had to
+  operate while the global economy and financial markets were moving through a
+  particularly challenging and uncertain period"); the core premise ("In a
+  noisy financial problem, accurately predicting the exact return may be
+  unrealistic. It may be more useful to identify whether the expected
+  opportunity is relatively positive or negative—and make a conservative
+  decision from there"); section 1 Adding temporal context (14 promising
+  features selected from the anonymised market, volatility, sentiment and
+  macroeconomic features; lags of 1, 3, 5, 7, 14 and 20 periods; rolling means
+  over 2, 5, 10, 20 and 60 periods; rolling standard deviations over the same
+  windows; 224 additional temporal features; "A feature's current value may not
+  be informative by itself. Its meaning can depend on whether it is rising,
+  stable or unusually volatile compared with its recent history"); section 2
+  Using one LightGBM model (single LightGBM regression; CatBoost/XGBoost/LightGBM
+  ensemble tried with "test scores ... consistently lower than this simpler
+  version"; Occam's Razor reading; four-fold time-series cross-validation;
+  "Chronological validation was essential because random splits would not
+  represent how the model would operate on future market observations");
+  section 3 Optimising ranking rather than exact return magnitude (LightGBM
+  used RMSE for early stopping; Optuna selected hyperparameters on the average
+  Spearman rank correlation across the time-series folds; intent: consistently
+  ranking strong and weak future-return opportunities rather than predicting
+  exact returns); section 4 The unexpected simplicity of the final allocation
+  (allocations restricted to two actions — 0: risk-free asset, 1: normal market
+  exposure — "The binary policy acts as a form of regularisation. It avoids
+  treating small differences between uncertain predictions as meaningful,
+  removes the need to calibrate leverage, and limits the impact of large
+  forecasting errors"; dynamic 0-2 allocations experimented with but "Leaderboard
+  scores were consistently lower"); section 5 Lessons learned (strong offline
+  validation necessary but "cannot fully reproduce the uncertainty of future
+  deployment"; "in noisy financial problems, robustness can be more valuable
+  than complexity"; large ensembles and sensitive allocation functions "can also
+  amplify errors when the future behaves differently from the past"; improvement
+  on Kaggle is cumulative; thanks to the organizers). No code, notebook, model
+  or dataset links appear in the render.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Kaggle-hosted primary author report; rank-61 anchor in
+  source-hull-official-leaderboard-api (private 2.565, SILVER, not in the
+  money). The write-up does not restate the score. The monthly live-data batch
+  account is consistent with the official data page's forecasting-phase
+  description but the batch mechanics are author-reported.

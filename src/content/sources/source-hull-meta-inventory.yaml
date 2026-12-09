@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hull-meta-inventory
+title: "Kaggle meta-Kaggle competition inventory — Hull Tactical - Market Prediction row (id 111543)"
+url: "https://www.kaggle.com/datasets/kaggle/meta-kaggle"
+kind: official-competition
+authors:
+  - "Kaggle (meta-Kaggle dataset)"
+published_at: null
+accessed_at: "2026-12-09"
+revision: "dataset version 2322 (inventory snapshot 2026-09-22)"
+locator_notes: >-
+  data/competition-inventory.csv row id=111543 in this repository, backed by
+  data/competition-inventory.manifest.json (meta-Kaggle Competitions.csv
+  version 2322, snapshot 2026-09-22, sha256
+  9114892193ed4038c93df5a0c09969877e062c20dbb2e6b8f16c9a3335f53623; the
+  current file's sha256 was re-verified against the manifest on 2026-12-09).
+  The Kaggle dataset page itself was not re-fetched during this pass; the
+  repository inventory is the registered artifact. The snapshot postdates the
+  2026-06-25 deadline, so the row reflects the closed final state:
+  category Featured, enabled_at 2025-09-16T17:04:06Z, deadline_at
+  2026-06-25T23:59:00Z, record_state closed, metric_abbreviation 92174585
+  (the evaluation-kernel id recorded by the competition API), metric_name
+  "Hull Competition Sharpe", metric_direction maximize, has_leaderboard true,
+  has_public_notebooks true, final_leaderboard_verified true, reward USD
+  100000.0000, num_prizes 6, max_team_size 5, total_teams 3293,
+  total_competitors 4096, total_submissions 5612, completeness_level 1
+  (catalog), editorial_status unstarted at snapshot time.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Machine-imported official catalog row. Corroborates the competition API on
+  prizes, lifecycle and metric identity. Team-count discrepancy recorded, not
+  resolved: the inventory row says 3,293 teams (September 2026 snapshot), the
+  leaderboard API returns 3,294 rows including one benchmark team (matching
+  3,293 real teams), while the competition API's totalTeams field and the farid
+  curated index both say 3,677.

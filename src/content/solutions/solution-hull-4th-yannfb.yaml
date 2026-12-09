@@ -1,0 +1,179 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-hull-4th-yannfb
+status: published
+title: "Fourth-place Hull Tactical solution — no machine learning: pre-existing mean-reversion alpha, inverse-volatility weighting, and a volatility-targeting overlay"
+summary: "The YannFb team (rank 4 of 3,293 recorded teams, private 3.347, GOLD, in the money per the leaderboard API) submitted a solution with no machine learning model: a short-horizon mean-reversion alpha researched before the competition and deliberately not tuned for it, combined with auxiliary low-alpha stabilizer signals through inverse-volatility weighting, then rescaled by a volatility-targeting overlay clipped to the competition's [0,2] exposure bounds. The author states the volatility-targeting overlay contributed more to the final leaderboard score than almost any modification to the alpha itself, ran only a handful of complete experiments, and used no grid search, Bayesian optimization, cross-validation or ensembling."
+reviewed_by: review-hull-247 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
+competition_id: competition-hull-tactical-market-prediction
+team: "YannFb"
+authors:
+  - "YannFb (leaderboard API teamName; the write-up render exposed no separate byline)"
+source_ids:
+  - source-hull-4th-writeup
+  - source-hull-official-leaderboard-api
+  - source-hull-official-leaderboard
+rank:
+  value: 4
+  basis: official-final-private
+  source_id: source-hull-official-leaderboard-api
+scores:
+  - metric_id: hull-sharpe
+    value: 3.347
+    split: private-lb
+    configuration: "Final private-leaderboard row per the leaderboard API: rank 4, displayScore 3.347, GOLD, inTheMoney true, 2 submissions, last submission 2025-12-14. The write-up itself does not restate the score; the rank-4 row is absent from the rendered leaderboard page and is anchored here by the API."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: hull-sharpe
+    value: 0.66
+    split: local-cv
+    configuration: "Author's own backtest summary, Stage B (competition signal + volatility targeting): total return 776.9%, annualized return 9.4%, annualized volatility 14.3%, Sharpe 0.66, max drawdown -25.8%, hit rate 59.6%. The author's evaluation-window statistics, not a leaderboard score."
+    fold_summary: null
+    claim_id: backtest-01
+  - metric_id: hull-sharpe
+    value: 0.68
+    split: local-cv
+    configuration: "Author's own backtest summary, Stage A (vanilla signal, no volatility targeting): total return 258.7%, annualized return 5.2%, annualized volatility 7.7%, Sharpe 0.68, max drawdown -13.6%, hit rate 59.6%. The buy-and-hold benchmark row reads 215.4% / 6.3% / 19.2% / 0.33 / -63.8% / 53.9%."
+    fold_summary: null
+    claim_id: backtest-01
+validation:
+  strategy: custom
+  details: >-
+    Walk-forward validation with almost no hyperparameter optimization; the
+    write-up lists the absence of grid search, Bayesian optimization,
+    cross-validation and ensembling as a deliberate choice. The deterministic
+    pipeline with a small number of parameters inherited from prior research
+    was treated as the overfitting defence, and the author reports only a
+    handful of complete experiments across the entire competition. No
+    numerical validation protocol is documented beyond the walk-forward
+    framing.
+  source_ids:
+    - source-hull-4th-writeup
+techniques:
+  - blending
+resources: []
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    The write-up publishes no code repository, notebook, model or dataset
+    link, and the core alpha predates the competition as personal research
+    whose exact construction the author deliberately does not discuss. The
+    portfolio-construction framework (inverse-volatility weighting formulas,
+    volatility-targeting overlay, clip bounds) is documented in enough detail
+    to rebuild the allocation layer, but the alpha itself is not reproducible
+    from the inspected source. Nothing was downloaded or executed for this
+    record.
+claims:
+  - id: final-result-01
+    statement: "Kaggle's final leaderboard API lists YannFb at rank 4 with private score 3.347 (GOLD, inTheMoney, 2 submissions, last submission 2025-12-14) among 3,294 leaderboard rows; the rendered leaderboard page omits rank 4, and the API is the anchor for this row. The write-up describes the solution as a rule-based alpha combined with portfolio construction, with no machine learning model."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-official-leaderboard-api
+        locator: "privateLeaderboard rank 4 (teamId row, displayScore 3.347, medal GOLD, inTheMoney true); teams entry YannFb (submissionCount 2, lastSubmissionDate 2025-12-14T19:07:25Z, solutionWriteUpUrl 4th-place-technical-model-no-learning-short-te)"
+        support_summary: "The API records rank 4 YannFb at private 3.347 with the write-up URL, GOLD medal and in-the-money status."
+      - source_id: source-hull-official-leaderboard
+        locator: "Rendered standings ranks 1-3 and 5-49; rank 4 absent"
+        support_summary: "The rendered page matches the API at every shown rank but skips rank 4, so the API anchors it."
+      - source_id: source-hull-4th-writeup
+        locator: "Title and opening paragraphs"
+        support_summary: "The write-up is titled '[4th Place] Technical Model, No Learning: Short Term Reversal' and states the solution consists of 'a simple rule-based alpha combined with a fairly sophisticated portfolio construction framework' with no machine learning model."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Official final private standings as of the 2026-12-08 inspection; the competition closed 2026-06-25 and the leaderboard is API-verified (finalLeaderboardHasBeenVerified true)."
+    limitations: "The public leaderboard's displayScore is 0.000 for every row (including YannFb's public rank 2989), so no public score can be anchored; the write-up does not restate the private score."
+  - id: alpha-01
+    statement: "The core signal is a short-horizon mean-reversion indicator researched before the competition as part of the author's personal quantitative research and already validated outside the Kaggle environment; the author deliberately avoided tuning it for the competition, arguing that a signal with economic rationale surviving multiple market environments is more likely to be noise-fitted than improved by further optimization, and only a handful of complete experiments were run during the entire competition."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-4th-writeup
+        locator: "Starting point section"
+        support_summary: "The write-up states the signal was researched before the competition, validated outside Kaggle, deliberately not tuned for the competition, and that only a handful of complete experiments were run."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report; the alpha's exact construction is intentionally not discussed in the write-up."
+    limitations: "The signal is not reproducible from the inspected source; whether it qualifies as external data under the competition rules is not addressed by the author."
+  - id: portfolio-01
+    statement: "Because the primary alpha is sparse, the author combined it with a few additional low-alpha signals whose purpose was not prediction but a smoother exposure profile, weighting them by inverse volatility (w_i = sigma_i^-1 / sum sigma_j^-1 over rolling signal volatilities) rather than fitting weights through regression or optimization; the properties cited are no optimization problem, no covariance matrix estimation, automatic downweighting of unstable signals and adaptive allocations across regimes, with the side effect that the strongest alpha does not necessarily receive the largest portfolio weight."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-4th-writeup
+        locator: "Inverse-volatility weighting subsection"
+        support_summary: "The write-up gives the inverse-volatility weight formula, the four cited properties, the stabilizer-role of the auxiliary signals and the strongest-alpha-does-not-get-largest-weight consequence."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report of the allocation layer; the auxiliary signals are not enumerated."
+    limitations: "The auxiliary signals' identities and the rolling-volatility windows are not documented; no ablation isolates the weighting's contribution."
+  - id: vol-targeting-01
+    statement: "A volatility-targeting overlay rescaled the combined portfolio exposure by a leverage multiplier L_t = sigma_target / sigma_hat_portfolio with the volatility estimate computed over a relatively long window and updated only periodically, and the final allocation was clipped to the competition's [0,2] bounds; the author states this overlay 'contributed more to the final leaderboard score than almost any modification to the alpha itself'."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-4th-writeup
+        locator: "Volatility targeting subsection"
+        support_summary: "The write-up gives the leverage formula, the long-window periodic volatility estimate, the clip to [0,2], and the statement that the overlay contributed more than almost any alpha modification."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report; the target volatility level and window lengths are not documented numerically."
+    limitations: "No ablation quantifies the overlay's contribution; the claim is the author's qualitative assessment."
+  - id: feature-lesson-01
+    statement: "Most engineered features were discarded; the few that survived into the final portfolio were selected primarily for improving the stability of the allocation process rather than for generating standalone returns, which the author summarizes as 'a feature does not need to predict returns to improve a trading strategy'."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-4th-writeup
+        locator: "Feature engineering section"
+        support_summary: "The write-up states most engineered features were discarded, survivors were chosen for allocation stability, and gives the quoted lesson."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report; the surviving features are not enumerated."
+    limitations: "No feature list or importance analysis is provided."
+  - id: backtest-01
+    statement: "The author's own performance summary compares Stage A (vanilla signal, no volatility targeting: 258.7% total return, 5.2% annualized return, 7.7% annualized volatility, Sharpe 0.68, -13.6% max drawdown, 59.6% hit rate) with Stage B (competition signal + volatility targeting: 776.9% / 9.4% / 14.3% / 0.66 / -25.8% / 59.6%) and a buy-and-hold benchmark (215.4% / 6.3% / 19.2% / 0.33 / -63.8% / 53.9%); the volatility targeting raises total return while also raising volatility and drawdown."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-4th-writeup
+        locator: "Performance Summary table"
+        support_summary: "The table gives the three rows exactly as stated, including the Sharpe column and hit rates."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author's backtest over the evaluation window shown in the write-up; the window boundaries are not stated in the inspected render."
+    limitations: "The backtest statistics are not leaderboard scores and are not directly comparable to the private leaderboard values; the Sharpe column (0.66-0.68) differs from the competition metric scale (private top 3.845), indicating a different computation window or annualization that the write-up does not specify."
+  - id: validation-01
+    statement: "The solution used walk-forward validation with almost no hyperparameter optimization: no grid search, no Bayesian optimization, no cross-validation and no ensembling (the author retrospectively notes ensembling slight variations of the signal 'would have been a good idea' but was not thought of at the time); the deterministic pipeline with few parameters inherited from prior research was the stated overfitting defence."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-4th-writeup
+        locator: "Opening paragraph; Simplicity over optimization section"
+        support_summary: "The write-up states the walk-forward framing, lists the four absent techniques, and gives the overfitting-risk rationale."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report; the walk-forward window design is not numerically documented in this write-up."
+    limitations: "No validation metric values are reported; the walk-forward protocol details are undocumented here."
+  - id: limitation-01
+    statement: "The author documents the strategy's inherent regime dependence: built around a short-term mean-reverting alpha, it is expected to underperform during persistent low-volatility trending markets and perform relatively better in volatile or range-bound environments, and the equity curves show it does not work well in bull markets ('nothing usually beats the market in bull markets')."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-4th-writeup
+        locator: "Limitations section"
+        support_summary: "The write-up states the regime dependence, frames it as inherent to the strategy class rather than competition-specific, and points to the PnL comparison plot for the bull-market underperformance."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report with the author's own equity-curve figures (images not analyzed for this record)."
+    limitations: "The referenced plots (mean-reverting indicator, scaling factor, PnL comparison, drawdown, rolling Sharpe) were not analyzed; only their captions were inspected."
+unsuccessful_attempts:
+  - description: "Mean-variance portfolio optimization (max mu'w / sqrt(w'Sigma w)) was considered and rejected before implementation: the signal count is too small for a fully optimized solution to be worthwhile, and covariance estimation from short financial time series introduces error that dominates the theoretical gains."
+    claim_id: portfolio-01
+    conditions: "Author's design decision, documented in the 'Why not optimize weights?' section; no empirical comparison run."
+  - description: "Most engineered features were discarded after applying the same transformation pipeline to all candidates; only a very small number survived, selected for allocation stability rather than standalone returns."
+    claim_id: feature-lesson-01
+    conditions: "Author report; no per-feature removal experiments documented."
+  - description: "Ensembling slight variations of the signal was never tried; the author retrospectively labels it a missed idea."
+    claim_id: validation-01
+    conditions: "Author's retrospective note in the 'Simplicity over optimization' section."
+transfer_limits:
+  - "The portfolio-construction layer (inverse-volatility weighting, volatility targeting, exposure clipping) is documented in transferable detail, but the alpha itself is unpublished and pre-dates the competition — the full solution is not reproducible from the inspected source."
+  - "The backtest Sharpe figures (0.66-0.68) and the leaderboard private score (3.347) are different statistics on different windows; do not compare them."
+  - "The approach's edge is regime-dependent (mean-reversion underperforms persistent trends); the author documents bull-market underperformance as inherent to the strategy class."
+  - "Single-account evidence from one rank; it does not establish that portfolio construction beats prediction generally — the 61st-place and blog accounts show the same direction but under different designs."

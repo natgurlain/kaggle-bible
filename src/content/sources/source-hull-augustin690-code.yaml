@@ -1,0 +1,67 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hull-augustin690-code
+title: "Augustin690/Hull_Kaggle_Comp — team solution repository for the Hull Tactical competition (README-level inspection)"
+url: "https://github.com/Augustin690/Hull_Kaggle_Comp"
+kind: code
+authors:
+  - "Augustin690 (GitHub handle; team composition not documented in the inspected README)"
+published_at: null
+accessed_at: "2026-12-08"
+revision: "main branch, last push 2025-12-16T07:02:05Z (GitHub API); repository created 2025-09-18"
+locator_notes: >-
+  Inspected on 2026-12-08 by direct fetch: the GitHub API repository metadata
+  (default branch main, size 4,844 KB, 0 stars, license null, pushed
+  2025-12-16T07:02:05Z) and the README.md via raw.githubusercontent.com
+  (12,154 bytes). README contents: competition overview (predict daily forward
+  excess returns of the S&P 500, generate trading signals optimizing a custom
+  Sharpe metric penalizing higher-than-market volatility and underperformance);
+  trading signal logic (signal 0 = fully invested in risk-free assets
+  (bonds/T-bills), signal 1 = "market-neutral position" per the README's label
+  — the metric formula reproduced below treats position 1 as full market
+  exposure — signal 2 = fully invested in S&P 500, linear interpolation in
+  [0,2]); repository structure (src/ with data_class.py, data_loading.py,
+  model.py, evaluator.py, score.py, utils.py, main.py, starter_nb.py;
+  competition data directory with train.csv, test.csv of 10 samples and
+  kaggle_evaluation/; results/; pyproject.toml); data pipeline (column renaming
+  forward_returns -> target for train and lagged_forward_returns -> target for
+  test; curated feature set ["S2","E2","E3","P9","S1","S5","I2","P8","P10",
+  "P12","P13","U1","U2"]; engineered U1 = I2 - I1 and U2 = M11 / ((I2 + I9 +
+  I7)/3); exponential moving average imputation; StandardScaler fitted on
+  train); model system (ElasticNet with L1/L2, GradientBoostingRegressor;
+  TimeSeriesSplit expanding-window cross-validation with 252-trading-day test
+  folds and 252-day minimum training window; grid/random/Bayesian search
+  options; stable hyperparameter search workflow — top-K configs from an
+  initial fixed-seed search evaluated across seeds [0,1,2,3,4] with best-mean
+  and mean/std trade-off selection, parallelized ~4-5x); signal generation
+  (convert_ret_to_signal: clip(ret * SIGNAL_MULTIPLIER + 1, MIN_SIGNAL,
+  MAX_SIGNAL) with SIGNAL_MULTIPLIER 400.0, bounds [0,2]); evaluation system
+  (walk-forward expanding-window validation, joblib seed parallelization,
+  timestamped CSV results); competition metric implementation (score.py
+  hull_metric_from_arrays: strategy_returns = rf_rate * (1 - positions) +
+  positions * forward_returns; sharpe = mean_excess_return / strategy_std *
+  sqrt(252); vol_penalty = 1 + max(0, strategy_vol/market_vol - 1.2);
+  return_gap = max(0, market_mean_return - strategy_mean_return);
+  return_penalty = 1 + (return_gap^2)/100; adjusted_sharpe = sharpe /
+  (vol_penalty * return_penalty), capped at 1,000,000.0); results (best CV
+  averages: ElasticNet ~0.45, GradientBoosting ~0.42); ratio-of-averages
+  global Sharpe rationale (concatenate all out-of-sample predictions across CV
+  folds before computing the adjusted Sharpe once, because averaging
+  non-linear per-fold ratios introduces statistical bias); dependencies
+  (polars, scikit-learn, numpy, pandas, joblib — no GPU framework mentioned);
+  notes (test set of 10 samples makes evaluation rely on cross-validation; the
+  metric heavily penalizes high-volatility underperforming strategies).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  README-level inspection only; the code itself was not downloaded, read or
+  executed for this record. No license is recorded (GitHub API license null),
+  so no reuse permission is established. The team's leaderboard placement is
+  not documented in the inspected README and was not matched against the
+  leaderboard API; the repository is registered as the metric-implementation
+  source and as the CPU-oriented pipeline/compute data point, not as a ranked
+  solution record. The reproduced metric formulas (sqrt(252) annualization,
+  1.2x volatility penalty, quadratic return-gap penalty, 1e6 cap) are the
+  author's implementation of the official metric, corroborated qualitatively by
+  the Keith Tyser blog.

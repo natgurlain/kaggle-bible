@@ -1,0 +1,215 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+schema_version: 1
+id: solution-hull-keithtyser-tabm
+status: published
+title: "Keith Tyser's Hull Tactical solution (personal blog, rank unstated) — TabM ensemble in ~10 minutes of GPU time judged by an 11-period walk-forward Sharpe"
+summary: "Keith Tyser's personal blog post (published 2025-12-16, before the final results, stating no leaderboard rank) documents a TabM batch-ensembled MLP — d_block 512, 6 blocks, k=24 internal members per forward pass, 13 outer bagging seeds, early stopping patience 12 — trained in 'about 10 minutes on GPU for all 13 seeds' on approximately 8,000 rows. Every change was judged by an 11-period walk-forward Sharpe (756-day training window, 84-day out-of-sample window, 7-day embargo): percentile features (+11%), volatility-adaptive exposure scaling (+12%) and a smaller validation fraction (+43%) were the wins, while Huber loss (-50%), feature dropping (-30%), regime modulation (-22%), second-order features (-21%) and the paper-recommended PiecewiseLinearEmbeddings (-68%) all hurt. Final walk-forward: Sharpe 3.39 (mean per-period metric 1.88, std 0.55), total return +171%, max drawdown -8.2%, up from about 0.5 — with the conclusion 'Markets are efficient. The signal is faint.'"
+reviewed_by: review-hull-247 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
+competition_id: competition-hull-tactical-market-prediction
+team: "Keith Tyser (individual participant; no Kaggle team recorded in the leaderboard API's write-up list)"
+authors:
+  - "Keith Tyser"
+source_ids:
+  - source-hull-keithtyser-blog
+  - source-hull-official-leaderboard-api
+rank:
+  value: null
+  basis: unknown
+  source_id: null
+scores:
+  - metric_id: hull-sharpe
+    value: 3.39
+    split: local-cv
+    configuration: "Author's walk-forward north-star statistic: the Sharpe ratio of the per-period competition-metric values across 11 non-overlapping 84-day out-of-sample periods (mean 1.88, std 0.55, min 1.04, max 2.75; total return +171%, max drawdown -8.2%). NOT a leaderboard score and not comparable to the private leaderboard's top 3.845 — different computation (Sharpe-of-period-metrics) on the author's own walk-forward periods."
+    fold_summary: "11 non-overlapping walk-forward periods: 756-day training window, 84-day out-of-sample window, 7-day embargo, rolled forward."
+    claim_id: wfo-results-01
+  - metric_id: hull-sharpe
+    value: 0.5
+    split: local-cv
+    configuration: "Starting-point walk-forward Sharpe ('Starting point was Sharpe ~0.5'); the author reports nearly 7x improvement to the final 3.39 across the 11 independent periods."
+    fold_summary: null
+    claim_id: wfo-results-01
+validation:
+  strategy: custom
+  details: >-
+    Walk-forward out-of-sample (WFO) validation simulating historical
+    deployment: 756-day (~3 year) training windows, 84-day (~4 month)
+    out-of-sample windows, a 7-day embargo between train and test to prevent
+    leakage, rolled forward into 11 non-overlapping periods. The trust
+    criterion was the Sharpe of the per-period competition metric — the author
+    prefers a model with mean 2.0 / std 0.5 (Sharpe 4.0) over mean 2.5 /
+    std 1.5 (Sharpe 1.67) as more trustworthy. Every experiment was judged by
+    WFO Sharpe, "not by any leaderboard score", because the public leaderboard
+    was meaningless (the organizers' overfitting warning is quoted in the
+    post).
+  source_ids:
+    - source-hull-keithtyser-blog
+techniques:
+  - dense-neural-network
+resources:
+  - id: training
+    scope: training
+    hardware_class: single-gpu
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: 0.17
+    accelerator_hours: 0.17
+    basis: source-reported
+    claim_id: compute-01
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    The blog describes the full model configuration (TabM d_block 512,
+    n_blocks 6, k=24, 13 seeds, early stopping patience 12), the feature
+    engineering (rolling windows 5/10/21/42/63/126, regime flags, historical
+    percentiles), the exposure mapping (vol-ratio-scaled sigmoid clipped to
+    [0.5, 2.0]) and the ablation table — enough detail to rebuild the design —
+    but publishes no repository link in the inspected page and the GPU model
+    is unspecified. The ~10-minute training figure covers the final 13-seed
+    TabM training, not the full experimentation history. Nothing was
+    downloaded or executed for this record.
+claims:
+  - id: wfo-validation-01
+    statement: "The author implemented walk-forward out-of-sample validation simulating historical deployment — 756-day training windows, 84-day out-of-sample windows, a 7-day embargo between train and test, rolled forward into 11 non-overlapping periods — and made the Sharpe of the per-period competition metric his 'north star', preferring consistency across regimes (mean 2.0 / std 0.5) over lucky peaks (mean 2.5 / std 1.5); every experiment was judged by WFO Sharpe, not by any leaderboard score."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-keithtyser-blog
+        locator: "Walk-Forward Validation section (setup list, trust-criterion example, 'north star' statement)"
+        support_summary: "The blog gives the exact window sizes, the embargo, the 11-period count, the mean/std trust example and the statement that WFO Sharpe replaced leaderboard scores as the decision criterion."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report; the post predates the final results ('I'll be watching the private LB closely over the next 6 months')."
+    limitations: "The WFO Sharpe is a Sharpe-of-period-metric statistic, not the competition's leaderboard metric; the author's final leaderboard placement is unknown."
+  - id: model-01
+    statement: "The model was TabM — the tabular architecture published at ICLR 2025 by Yandex Research that fits k ensemble members into a single MLP-like structure through weight sharing, producing k predictions per input averaged at inference — configured with d_block=512, n_blocks=6, k=24 internal members per forward pass and 13 seeds for outer bagging (13 TabM models), early stopping with patience=12; the cited advantages are parallel training of all ensemble members and weight-sharing regularization that keeps members similar and reduces overfitting."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-keithtyser-blog
+        locator: "The Model section (architecture list; batch-ensembling explanation)"
+        support_summary: "The blog gives the exact architecture parameters, the 13-seed outer bagging, the early-stopping patience and the two cited advantages of batch ensembling."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report of the final architecture; the paper's claims (benchmarks up to 13M rows) are cited by the author, not verified here."
+    limitations: "Training hyperparameters beyond early stopping (learning rate, batch size, loss) are not documented in the inspected post."
+  - id: feature-01
+    statement: "Feature engineering added rolling statistics at 5, 10, 21, 42, 63 and 126-day windows (instead of only 21-day momentum and volatility), binary regime indicators (regime_high_vol: 21-day vol above its 63-day median; regime_uptrend/downtrend from 63-day momentum sign; regime_crisis; regime_risk_on) and historical percentiles ranking current vol/momentum within the past year; the percentile features 'helped more than any other feature addition (+11% to WFO Sharpe)' because they self-normalize context."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-keithtyser-blog
+        locator: "Feature Engineering section (three feature types; percentile +11% statement)"
+        support_summary: "The blog lists the exact window sets, the regime flag definitions and the percentile feature's +11% WFO Sharpe contribution with the self-normalizing rationale."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report; the raw ~140 provided features were used as-is plus these derivations."
+    limitations: "No per-feature ablation beyond the aggregate +11% figure; regime indicators contributed +2% in the ablation table."
+  - id: exposure-01
+    statement: "The exposure mapping replaced the fixed sigmoid (which treats a +0.0001 prediction identically at 10% and 40% volatility) with volatility-adaptive scaling: vol_ratio = current_vol / median_vol clipped to [0.5, 2.0], dynamic_scale = base_scale * vol_ratio, so the sigmoid compresses toward neutral (exposure ~1.0) in high volatility and expands in calm markets; this single change improved WFO Sharpe by 12%."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-keithtyser-blog
+        locator: "The Exposure Mapping section (formula, clip bounds, +12% statement)"
+        support_summary: "The blog gives the vol-ratio formula, the [0.5, 2.0] clip, the base_scale*dynamics product and the +12% WFO Sharpe improvement."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report; the base_scale value is not documented numerically."
+    limitations: "Tighter bounds [0.7, 1.5] scored 4% worse, so the documented optimum is the wider [0.5, 2.0] range on this data."
+  - id: ablation-01
+    statement: "The author's ablation table reports WFO Sharpe impacts: val_frac 0.12 -> 0.08 (+43%, more training data with early stopping preventing overfit), percentile features (+11%), vol-adaptive scaling (+12%), multiple rolling windows (+5%) and regime indicators (+2%); the val_frac change was 'surprising' because the model stopped early anyway due to patience."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-keithtyser-blog
+        locator: "What Worked table and surrounding paragraphs"
+        support_summary: "The table gives the five changes with their percentage impacts and the explanation for the val_frac result."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported sequential deltas on WFO Sharpe; the order of experiments is not stated, so interactions are unknown."
+    limitations: "Percentages are relative WFO Sharpe changes, not leaderboard movements; no controlled single-variable runs are documented."
+  - id: failures-01
+    statement: "The author's 'What Didn't Work' table documents six failures with WFO Sharpe deltas: Huber loss instead of MSE (-50%, reverted immediately); dropping 33 features with negative permutation importance (-30% — the 'useless' features contained signal); confidence weighting when the 13 seeds disagreed (no effect — the seeds agreed too closely); regime-based exposure modulation on top of vol-adaptive scaling (-22%); second-order features like momentum acceleration (-21%); and tighter vol-ratio bounds [0.7, 1.5] (-4%). The author's pattern conclusion: 'every attempt to add complexity after vol-adaptive scaling made things worse. The signal is weak. Additional features or logic just inject noise.'"
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-keithtyser-blog
+        locator: "What Didn't Work section (seven bullets; pattern paragraph)"
+        support_summary: "The blog lists each failed change with its percentage impact and the closing pattern statement."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported sequential experiments; the permutation-importance feature-selection run is not detailed beyond the 33-feature count."
+    limitations: "Deltas are WFO Sharpe changes on the author's 11 periods; no confidence intervals or repeat runs are documented."
+  - id: embeddings-failure-01
+    statement: "The TabM paper's PiecewiseLinearEmbeddings variant (TabM†), which the paper shows 'consistently outperforms vanilla TabM' on large static datasets (benchmarks up to 13M rows), dropped WFO Sharpe 68% here (3.39 -> 1.08, one period negative); the author's diagnosis is that the embeddings compute bin boundaries from training data that do not generalize across regime changes, the extra parameters (142 features x 12 embedding dims) overfit on the ~8,000-row training set, and the inputs were already engineered (winsorized, rolling stats, percentile-normalized) so the embeddings had nothing useful to add."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-keithtyser-blog
+        locator: "What Didn't Work section (PiecewiseLinearEmbeddings bullet and following explanation paragraphs)"
+        support_summary: "The blog gives the 3.39 -> 1.08 drop, the one-negative-period detail, the parameter count and the three-part diagnosis."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author report contrasting the paper's benchmark regime (large static datasets) with this competition's small regime-shifting financial series."
+    limitations: "Single-run comparison; no embedding-hyperparameter search is documented beyond the paper's default configuration."
+  - id: wfo-results-01
+    statement: "Final walk-forward results across the 11 periods: Sharpe 3.39, mean per-period metric 1.88, std 0.55, min 1.04, max 2.75, total return +171%, max drawdown -8.2%; the starting point was Sharpe ~0.5, a nearly 7x improvement. The public leaderboard 'never told me anything useful', and the WFO framework was 'the real win' because it showed the improvements were real rather than overfitting artifacts."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-keithtyser-blog
+        locator: "Final Results section (statistics list); What I Learned section"
+        support_summary: "The blog lists the final WFO statistics and the author's assessment that WFO validated the improvements; the public-LB uselessness is stated in both the dedicated section and the lessons."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported walk-forward statistics; the evaluation window boundaries beyond the 84-day period size are not documented."
+    limitations: "These are not leaderboard scores; the author's final Kaggle placement is unknown and the post predates the final results."
+  - id: public-lb-01
+    statement: "The organizers were upfront that the public leaderboard was meaningless: the API rows available during training overlap with the training set and the labels are public; the blog quotes the organizers' statement that 'Without careful handling, models trained directly on the full training set may overfit, resulting in inflated leaderboard scores... Internally, our approach is to build walk-forward models and evaluate them on non-overlapping out-of-sample periods to better assess true performance', and concludes the only way to trust results was to build an offline evaluation."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-keithtyser-blog
+        locator: "Why the Public Leaderboard Was Useless section (quoted organizer warning)"
+        support_summary: "The blog quotes the organizers' warning verbatim and states the public-LB-memorization failure mode it describes."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author's quotation of the organizers' statement; consistent with the official data page's statement that the public test set was a copy of the last 180 train date ids and that training-phase leaderboard scores are not meaningful."
+    limitations: "The quotation is as reproduced by the blog author; the official source of the quotation was not independently located in the inspected renders."
+  - id: compute-01
+    statement: "Training took about 10 minutes on GPU for all 13 seeds (the final TabM configuration: d_block 512, n_blocks 6, k=24, 13 outer seeds, ~8,000 training rows); the author describes a tight iteration loop — 'Ideas could be tested in minutes. The feedback was immediate and quantitative' — and attributes the competition's enjoyment to that tight loop."
+    kind: source-reported
+    evidence:
+      - source_id: source-hull-keithtyser-blog
+        locator: "The Model section (training-time sentence); What I Learned section (iteration-loop paragraph)"
+        support_summary: "The blog states the ~10-minute GPU training for all 13 seeds and the minutes-scale experimentation loop."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported wall-clock figure for the final training configuration on unspecified GPU hardware; covers the final runs, not the full experimentation history."
+    limitations: "GPU model unspecified; total experimentation cost not reported; the figure is a single author statement without benchmarking detail."
+unsuccessful_attempts:
+  - description: "Huber loss instead of MSE to reduce outlier sensitivity: WFO Sharpe dropped 50% and was reverted immediately."
+    claim_id: failures-01
+    conditions: "Author-reported sequential experiment; single-run delta."
+  - description: "Feature selection dropping 33 features with negative permutation importance: WFO Sharpe dropped 30% — the 'useless' features apparently contained signal the model was using."
+    claim_id: failures-01
+    conditions: "Author-reported experiment; the permutation-importance methodology is not detailed."
+  - description: "Confidence weighting (shrinking predictions toward zero when the 13 seeds disagreed): no effect, because the seeds agreed too closely for the mechanism to matter."
+    claim_id: failures-01
+    conditions: "Author-reported experiment; no quantitative delta (null effect)."
+  - description: "Regime-based exposure modulation (shrink bets 50% in crisis regimes, expand 20% in risk-on regimes) on top of vol-adaptive scaling: WFO Sharpe dropped 22% — the vol-adaptive scaling already captured what mattered."
+    claim_id: failures-01
+    conditions: "Author-reported experiment layered on the final exposure mapping."
+  - description: "Second-order features (momentum acceleration, volatility acceleration, cross-timeframe momentum agreement): WFO Sharpe dropped 21% — more features, more noise."
+    claim_id: failures-01
+    conditions: "Author-reported experiment."
+  - description: "Tighter vol-ratio bounds [0.7, 1.5] instead of [0.5, 2.0]: WFO Sharpe dropped 4% — the wider bounds were optimal."
+    claim_id: exposure-01
+    conditions: "Author-reported bounds experiment on the final exposure mapping."
+  - description: "PiecewiseLinearEmbeddings (TabM† variant from the paper): WFO Sharpe dropped 68% (3.39 -> 1.08) on the ~8,000-row regime-shifting financial data despite the paper's consistent gains on large static benchmarks."
+    claim_id: embeddings-failure-01
+    conditions: "Author-reported experiment using the paper's embedding configuration; parameter count 142 features x 12 dims."
+transfer_limits:
+  - "The WFO Sharpe (3.39) is a Sharpe-of-period-metric statistic on the author's own 11 periods — it is NOT comparable to the competition's leaderboard scores (top private 3.845) and must not be quoted as one."
+  - "The author's leaderboard rank is unknown; the blog predates the final results. This record documents a documented approach, not a documented placement."
+  - "The ~10-minute training figure covers one final configuration on unspecified hardware; it is a modest-compute signal for the TabM route, not a budget for reproducing the whole experimentation history."
+  - "The ablation deltas are sequential author-reported WFO changes without controlled single-variable runs; the pattern conclusion (complexity injects noise) is the author's, not a measured law."
+  - "Non-Kaggle source: recorded honestly as a personal blog post; it supplements the Kaggle-hosted primaries and does not replace them."

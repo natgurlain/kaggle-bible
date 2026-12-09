@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-hull-notebook-zeus75
+title: "Hull_Tactical_Market_Portfolio_Optimization — Kenshiro75's optimization notebook (metadata render; body not retrieved)"
+url: "https://www.kaggle.com/code/zeus75/hull-tactical-market-portfolio-optimization"
+kind: code
+authors:
+  - "Kenshiro75 (zeus75)"
+published_at: "2025-10-24"
+accessed_at: "2026-12-09"
+revision: "version 6 of 6; best version V2 (scriptVersionId 270240442 per the render)"
+locator_notes: >-
+  Inspected on 2026-12-09 through the r.jina.ai rendering proxy (HTTP 200,
+  3,071 bytes). This was the batch-6 audit brief's "Kaggle optimization
+  notebook" lead, surfaced by search on 2026-12-09 (951 views at search time;
+  1,077 views in the render). The render returned page metadata only: author
+  Kenshiro75, published 2025-10-24T05:13:13Z, bronze medal icon, runtime
+  4m 12s, logs "251.5 second run - successful", competition notebook for Hull
+  Tactical - Market Prediction, license Apache 2.0, language Python, 0
+  comments, and a displayed "Best Score 17.396 V2" linked to scriptVersionId
+  270240442. Table of contents: "What is Portfolio Optimization?" and "Role in
+  the Hull Tactical Market Prediction Competition". The notebook body was not
+  rendered — the optimization method behind the table of contents was not
+  inspected.
+access_status: accessible
+access_note: '2026-12-09 render state: the r.jina.ai rendering proxy returned only the page shell (title, author, published time, view count, runtime, displayed best score, table of contents); the notebook body was not rendered. No mirror or alternate code path is registered. The source is therefore unlinked from the guide source_ids (registered-but-not-linked, godaddy precedent) and is cited in no claim evidence; the guide body and gaps claim mention it as a lead only.'
+content_reviewed: false
+license: "Apache 2.0"
+notes: >-
+  Lead-level source: metadata inspected, notebook body not retrieved, so this
+  record supports no substantive claim beyond the notebook's existence, its
+  portfolio-optimization framing and its displayed best score. The displayed
+  "Best Score 17.396" belongs to the competition's public leaderboard phase,
+  which the official data page states was a copy of the last 180 training date
+  ids with "not meaningful" scores — the figure is recorded verbatim and is
+  NOT interpreted as a leaderboard-quality result. The 4m 12s runtime is a
+  modest-compute data point for the portfolio-optimization route, but the
+  runtime line was not tied to a specific scored submission.
