@@ -69,10 +69,10 @@ Nine further competitions carry published guides beyond the numbered sequence. E
 | [LMSYS Chatbot Arena](/competitions/lmsys-chatbot-arena/) | Level 3 — Full guide | Three-way preference classification of open LLM responses, response-order symmetry, prompt-grouped validation |
 | [Humpback Whale Identification](/competitions/humpback-whale-identification/) | Level 2 — Evidence map | Open-set whale identification: per-whale classification versus embedding retrieval |
 | [TGS Salt Identification](/competitions/tgs-salt-identification-challenge/) | Level 2 — Evidence map | Salt-body segmentation in seismic image tiles under mAP over IoU thresholds |
-| [Cornell Birdsong Recognition](/competitions/birdsong-recognition/) | Level 2 — Evidence map | Weakly labeled soundscapes under micro-F1, with validation that did not track the leaderboard |
+| [Cornell Birdsong Recognition](/competitions/birdsong-recognition/) | Level 3 — Full guide | Weakly labeled soundscapes under micro-F1, with validation that did not track the leaderboard |
 | [Eedi — Mining Misconceptions in Mathematics](/competitions/eedi-mining-misconceptions-in-mathematics/) | Level 2 — Evidence map | Retrieve-and-rerank pipelines, synthetic MCQ training data, runtime-weighted efficiency |
 | [LLM — Detect AI Generated Text](/competitions/llm-detect-ai-generated-text/) | Level 2 — Evidence map | Synthetic datamixes and a prompt-split leaderboard under an inference budget |
-| [Rainforest Connection Species Audio Detection](/competitions/rfcx-species-audio-detection/) | Level 2 — Evidence map | Sparse true/false-positive labels under a row-wise weighted-label-ranking metric |
+| [Rainforest Connection Species Audio Detection](/competitions/rfcx-species-audio-detection/) | Level 3 — Full guide | Sparse true/false-positive labels under a row-wise weighted-label-ranking metric |
 | [Happywhale — Whale and Dolphin Identification](/competitions/happy-whale-and-dolphin/) | Level 2 — Evidence map | Multi-species open-set photo ID under MAP@5 with new-individual decision rules |
 | [SIIM-ACR Pneumothorax Segmentation](/competitions/siim-acr-pneumothorax-segmentation/) | Level 2 — Evidence map | Pneumothorax segmentation in chest X-ray DICOMs under mean Dice with the empty-mask convention |
 
@@ -85,7 +85,7 @@ Nine further competitions carry published guides beyond the numbered sequence. E
 | Text | Disaster Tweets → Jigsaw | Learn metric design before scaling model size |
 | Vision | Digit Recognizer → Cassava → SIIM-ISIC | Start with lightweight backbones and explicit augmentation/compute logs |
 | Forecasting | House Prices for regression habits → M5 | Treat time and information availability as first-class constraints |
-| Audio | [Rainforest Connection Species Audio Detection](/competitions/rfcx-species-audio-detection/) → [Cornell Birdsong Recognition](/competitions/birdsong-recognition/) | Published Level 2 evidence maps; compare weak-label handling and soundscape shift before scaling model size |
+| Audio | [Rainforest Connection Species Audio Detection](/competitions/rfcx-species-audio-detection/) → [Cornell Birdsong Recognition](/competitions/birdsong-recognition/) | Published Level 3 full guides; compare weak-label handling and soundscape shift before scaling model size |
 | Segmentation | [TGS Salt Identification](/competitions/tgs-salt-identification-challenge/) → [SIIM-ACR Pneumothorax Segmentation](/competitions/siim-acr-pneumothorax-segmentation/) | Published Level 2 evidence maps; compare mask metrics and fold design across a seismic slice and a medical slice |
 | Photo identification | [Happywhale](/competitions/happy-whale-and-dolphin/) → [Humpback Whale Identification](/competitions/humpback-whale-identification/) | Published Level 2 evidence maps; compare open-set identification and embedding retrieval before trusting per-ID accuracy |
 
