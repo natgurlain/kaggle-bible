@@ -1,11 +1,9 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# DRAFT: authored by the author-happywhale subagent on 2026-12-06 from live
-# source inspection. Status stays draft until the lead's mechanical post-APPROVE
-# flip (status/editorial_status -> published, reviewer fields filled, solutions
-# -> published) per docs/editorial-workflow.md; validateLevel2Readiness runs
-# whenever status != draft and requires a named independent reviewer, so an
-# "in-review" record with null receipts would fail the content gates.
+# Authored by the author-happywhale subagent on 2026-12-06 from live
+# source inspection. Published after exact-head independent review per
+# docs/editorial-workflow.md; reviewer identity and date are recorded in the
+# frontmatter below.
 schema_version: 1
 id: competition-happy-whale-and-dolphin
 slug: happy-whale-and-dolphin

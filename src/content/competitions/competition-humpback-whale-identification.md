@@ -1,12 +1,9 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# DRAFT: authored by the author-humpback subagent on 2026-12-06 from live
-# source inspection. Status stays draft until the lead's mechanical post-APPROVE
-# flip (status/editorial_status -> published, reviewer fields filled, solutions
-# -> published) per docs/editorial-workflow.md and the repo precedent of commit
-# eba7c2c: validateLevel2Readiness runs whenever status != draft and requires a
-# named independent reviewer, so "in-review" with null reviewers would fail the
-# content gates.
+# Authored by the author-humpback subagent on 2026-12-06 from live
+# source inspection. Published after exact-head independent review per
+# docs/editorial-workflow.md; reviewer identity and date are recorded in the
+# frontmatter below.
 schema_version: 1
 id: competition-humpback-whale-identification
 slug: humpback-whale-identification

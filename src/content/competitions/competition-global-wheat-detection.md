@@ -1,13 +1,9 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# DRAFT: authored by the author-wheat-batch5 subagent on 2026-12-07 from live
-# source inspection. Status stays draft until the lead's mechanical post-APPROVE
-# flip (status/editorial_status -> published, reviewer fields filled, solutions
-# -> published, overlay row, guide-card count) per docs/editorial-workflow.md;
-# validateLevel2Readiness runs whenever status != draft and requires a named
-# independent reviewer, so "in-review" with null reviewers would fail the gates.
-# This draft ships WITHOUT overlay row, inventory flip or guide-card count
-# change, per the batch-5 ticket.
+# Authored by the author-wheat-batch5 subagent on 2026-12-07 from live
+# source inspection. Published after exact-head independent review per
+# docs/editorial-workflow.md; reviewer identity and date are recorded in the
+# frontmatter below.
 schema_version: 1
 id: competition-global-wheat-detection
 meta_kaggle_id: '19989'
@@ -595,4 +591,4 @@ This is the project's first object-detection guide. The repo currently publishes
 
 ## Sources, gaps, and corrections
 
-Sources registered for this record: the official overview, data page, rules page and rendered leaderboard; the competition metadata API and the leaderboard API; the GWHD dataset paper; the first-, second-, fifth- and ninth-place write-ups; the first-, second- and ninth-place code repositories; and the farid discovery index. The deleted third-place topic render-gap record (`source-global-wheat-3rd-discussion`) is retained as an orphan source record, not linked from this guide's `source_ids`: it documents that the topic was deleted at access time, but because it carries no reviewed content (`content_reviewed: false`) it is not evidence and is deliberately not linked, so it does not block publication. All were inspected live on 2026-12-07 (rendering proxy for Kaggle pages, direct GET for the two Kaggle API endpoints, direct curl/GitHub API for repository files and the arXiv abstract); access status, dated render-state notes and locator notes are recorded per source. Known gaps are collected in [claim:gaps-01]. Contradictions retained without resolution: the ninth-place final figures (write-up 0.7262/0.7734 vs API 0.6741/0.7725); the second-place README ranking/public figures (3/2245, 0.7700 vs API rank 2, 0.7727); the first-place Fold0 Valid AP (write-up 0.709 vs README 0.710); the three deadline figures (August 4 rules/overview vs August 18/19 overview header vs August 19 metadata field). This record is a pre-publication draft in editorial review; the publication flip — status, reviewer receipt, solution statuses, the overlay row in data/competition-editorial.csv and the guide-card published count — is applied by the editorial lead as a mechanical post-approval commit, and this draft ships with no overlay row, no inventory flip and no guide-card count change per the batch-5 ticket.
+Sources registered for this record: the official overview, data page, rules page and rendered leaderboard; the competition metadata API and the leaderboard API; the GWHD dataset paper; the first-, second-, fifth- and ninth-place write-ups; the first-, second- and ninth-place code repositories; and the farid discovery index. The deleted third-place topic render-gap record (`source-global-wheat-3rd-discussion`) is retained as an orphan source record, not linked from this guide's `source_ids`: it documents that the topic was deleted at access time, but because it carries no reviewed content (`content_reviewed: false`) it is not evidence and is deliberately not linked, so it does not block publication. All were inspected live on 2026-12-07 (rendering proxy for Kaggle pages, direct GET for the two Kaggle API endpoints, direct curl/GitHub API for repository files and the arXiv abstract); access status, dated render-state notes and locator notes are recorded per source. Known gaps are collected in [claim:gaps-01]. Contradictions retained without resolution: the ninth-place final figures (write-up 0.7262/0.7734 vs API 0.6741/0.7725); the second-place README ranking/public figures (3/2245, 0.7700 vs API rank 2, 0.7727); the first-place Fold0 Valid AP (write-up 0.709 vs README 0.710); the three deadline figures (August 4 rules/overview vs August 18/19 overview header vs August 19 metadata field). This record was published after exact-head independent review (reviewer receipt in the frontmatter).

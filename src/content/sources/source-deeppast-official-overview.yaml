@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-deeppast-official-overview
+title: "Deep Past Challenge - Translate Akkadian to English — official overview (partial render, dataset-instructions block only)"
+url: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/overview
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "Rendered 2026-12-08 via r.jina.ai. The /overview route returned 7,343 bytes (identical on a second fetch), the /overview/evaluation route 7,354 bytes, and the competition root route 7,334 bytes; all three render the same 'Dataset Instructions' formatting-guidance block: transliteration formatting challenges (capitalization encoding proper nouns vs Sumerian logograms, curly-bracket determinatives, <gap>/<big_gap> break markers), modern scribal notations (line-number apostrophes, !/? readings, / : <> and bracket conventions), remove/replace formatting suggestions, a CDLI/ORACC/Unicode character table (including the note that training data carries Ḫ ḫ while test data has only H h), and the 17 Akkadian determinatives list ({d}, {mul}, {ki}, {lu₂}, {e₂}, {uru}, {kur}, {mi}, {m}, {geš}, {tug₂}, {dub}, {id₂}, {mušen}, {na₄}, {kuš}, {u₂}). The overview's task description, Evaluation, Timeline, and Prizes sections did not render through the proxy on any attempt."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Official overview inspected through a rendering proxy on 2026-12-08. Render-state note: only the dataset-instructions formatting block rendered; the task-description, Evaluation, Timeline, and Prizes sections are a recorded render gap (gaps stay gaps). The data page links the Evaluation page (overview/evaluation), which rendered the same formatting block. A search-index snippet of the competition root carries the overview's opening framing ('Can AI decode 4,000-year-old business records?'), but snippet-only content is a lead, not inspected evidence, and is not used for claims."

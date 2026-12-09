@@ -18,7 +18,7 @@ The pilot was the format and workflow gate, and it passed: [Epic #1: Publish the
 
 ### After the pilot
 
-Use the pilot review to settle schema and authoring friction, then build toward the proposal's initial release target: six reviewed competition guides, at least twelve solution records, eight practice guides, and the beginner-to-advanced path. Grow in source-qualified batches; keep the completeness levels honest and let missing task coverage and documented source gaps determine the order. See [proposal.md](proposal.md) for the acceptance gates and deferred work.
+Use the pilot review to settle schema and authoring friction. The proposal's initial release target (six reviewed competition guides, at least twelve solution records, eight practice guides, and the beginner-to-advanced path) has been met and exceeded: the current state is 26 published competition guides, 62 solution records, and 13 practice guides, with the beginner-to-advanced learning path in place. Grow in source-qualified batches; keep the completeness levels honest and let missing task coverage and documented source gaps determine the order. See [proposal.md](proposal.md) for the acceptance gates and deferred work.
 
 ## Ticket delivery
 

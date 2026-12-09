@@ -1,0 +1,39 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-nemotron-discovery-index
+title: "Farid Rashidi Kaggle Solutions — curated competition index (lead source only)"
+url: "https://kaggle.farid.one/"
+kind: discovery-index
+authors:
+  - "Farid Rashidi"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 via the curated index's GitHub source
+  (https://raw.githubusercontent.com/faridrashidi/kaggle-solutions/main/data/competitions.yml,
+  959,290 bytes). The nvidia-nemotron-model-reasoning-challenge block
+  (competition link kaggle.com/c/nvidia-nemotron-model-reasoning-challenge,
+  logo 129716, year 2026, done true, kind Featured, prize $106,388, team
+  4,182, metric "NVIDIA Nemotron Metric") lists 13 solution links across
+  ranks 1, 2, 2 (a "2nd-public-6th-private-place" account), 3, 4, 5, 7, 9,
+  10, 13, 15, 18 and 25. Used only to discover official write-up URLs for
+  this competition; the rank 1, 2 and 3 entries were verified through the
+  rendering proxy and match the leaderboard API's solutionWriteUpUrl values
+  for NullSira, vli and YS-L. The competition's own /writeups index route was
+  also fetched on 2026-12-08 through the proxy (HTTP 200, 1,545 bytes) and
+  rendered only the page shell with a "We can't find that page" notice and
+  zero write-up links — consistent with the 2026-12-08 audit brief's finding
+  that the index renders as a shell — so the curated GitHub index is the
+  discovery path of record.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Discovery lead only. Not treated as authoritative for ranks, scores or
+  solution content; official pages, the competition/leaderboard APIs and the
+  write-ups themselves are the registered evidence. The 10 remaining listed
+  write-ups (ranks 4, 5, 7, 9, 10, 13, 15, 18, 25 and the second rank-2
+  account) were not inspected and stay leads, not evidence; the 2026-12-08
+  audit brief separately surfaced a 10th-place lead via search (aiwiki.ai and
+  the kaggle.com 10th-place-solution URL), also not inspected here.

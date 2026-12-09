@@ -459,7 +459,7 @@ The task is five-class image classification on roughly 21,000 farmer-taken photo
 2. Documented top systems favored diversity over deep tuning, but architectural focus (a ViT trio) also reached the top [claim:lesson-02].
 3. CV–leaderboard misalignment was real and documented by two teams; trusting leak-free CV was the stated survival strategy [claim:cv-lb-01].
 
-**Coverage:** reviewed. Three structured solution records exist (1st, 2nd, 3rd place). Five independently authored write-ups were inspected in full (ranks 1, 2, 3, 11, 14), two code repositories were inspected, and the official overview, data, rules, leaderboard, and competition metadata were opened and reviewed. No reproduction was attempted; the 11th- and 14th-place write-ups inform the evidence summary but are not promoted to solution records in this draft.
+**Coverage:** reviewed. Three structured solution records exist (1st, 2nd, 3rd place). Five independently authored write-ups were inspected in full (ranks 1, 2, 3, 11, 14), two code repositories were inspected, and the official overview, data, rules, leaderboard, and competition metadata were opened and reviewed. No reproduction was attempted; the 11th- and 14th-place write-ups inform the evidence summary but are not promoted to solution records in this guide.
 
 **Suggested first experiment:** see the dedicated section below; it is an editorial design, not a measured result.
 
@@ -499,7 +499,7 @@ The site renders the comparison table from the three solution records; in prose,
 | Entries | 131 | 3 | 244 |
 | Official private score | 0.9132 [claim:rank-1st-01] | 0.9043 [claim:result-2nd-01] | 0.9028 [claim:rank-3rd-01] |
 
-Where they agree: all three top systems leaned on pretrained weights, and the private split punished public-score overfitting (the 2nd-place model was 660th publicly). Where they differ: the 1st-place team spent 131 entries searching for diverse members including the cassava-specific checkpoint, while the 2nd-place team submitted one fine-tuned CropNet three times and still placed 2nd. The 3rd-place team shows a third path — architectural focus (ViT only) with heavy TTA — reaching 0.9028. The 11th- and 14th-place write-ups (not promoted to solution records in this draft) add the stacking and per-model TTA evidence summarized below.
+Where they agree: all three top systems leaned on pretrained weights, and the private split punished public-score overfitting (the 2nd-place model was 660th publicly). Where they differ: the 1st-place team spent 131 entries searching for diverse members including the cassava-specific checkpoint, while the 2nd-place team submitted one fine-tuned CropNet three times and still placed 2nd. The 3rd-place team shows a third path — architectural focus (ViT only) with heavy TTA — reaching 0.9028. The 11th- and 14th-place write-ups (not promoted to solution records in this guide) add the stacking and per-model TTA evidence summarized below.
 
 ## Decisive techniques and evidence
 
@@ -572,8 +572,8 @@ All sources were opened and inspected on 2026-12-04. Official Kaggle pages are J
 - [14th-place code repository](https://github.com/kozodoi/Kaggle_Leaf_Disease_Classification) — `source-cassava-14th-code`, accessible, reviewed; MIT license.
 - [2019 Cassava Disease Classification overview](https://www.kaggle.com/competitions/cassava-disease) — `source-cassava-2019-competition`, accessible, reviewed.
 
-**Gaps:** no reproduction was attempted (reproduction records: none); the 11th- and 14th-place teams are evidenced but not promoted to solution records in this draft; the exact duplicate overlap between 2019 and 2020 data is unquantified; the "CassavaNet" hint is unverified [claim:gaps-01].
+**Gaps:** no reproduction was attempted (reproduction records: none); the 11th- and 14th-place teams are evidenced but not promoted to solution records in this guide; the exact duplicate overlap between 2019 and 2020 data is unquantified; the "CassavaNet" hint is unverified [claim:gaps-01].
 
 **Corrections:** none recorded yet. The only in-source correction found during research was the 3rd-place author's own 2021-03-02 update (vit_base_patch16_384 final layer is simple linear, not multi-drop), which the solution record incorporates.
 
-**Review status:** this guide is a draft (`status: draft`, `editorial_status: in-review`). `reviewed_by` and `reviewed_at` are intentionally null and must be filled by the independent exact-head reviewer, not by the author.
+**Review status:** this guide was published after exact-head independent review; `reviewed_by` and `reviewed_at` are recorded in the frontmatter.

@@ -1,13 +1,9 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# DRAFT: authored by the author-ashrae-batch5 subagent on 2026-12-07 from live
-# source inspection (GitHub issue #199, batch-5 kickoff, pick 3). Status stays
-# draft until the lead's mechanical post-APPROVE flip (status/editorial_status
-# -> published, reviewer fields filled, solutions -> published) per
-# docs/editorial-workflow.md; validateLevel2Readiness runs whenever status !=
-# draft and requires a named independent reviewer, so an "in-review" record with
-# null receipts would fail the content gates. No overlay row, guide-card count,
-# or inventory level/label/status is changed by this draft.
+# Authored by the author-ashrae-batch5 subagent on 2026-12-07 from live
+# source inspection (GitHub issue #199, batch-5 kickoff, pick 3). Published
+# after exact-head independent review per docs/editorial-workflow.md;
+# reviewer identity and date are recorded in the frontmatter below.
 schema_version: 1
 id: competition-ashrae-energy-prediction
 slug: ashrae-energy-prediction
@@ -73,7 +69,8 @@ solution_ids:
   - solution-ashrae-1st
   - solution-ashrae-2nd
   - solution-ashrae-3rd
-practice_ids: []
+practice_ids:
+  - practice-oof-ensembling
 source_ids:
   - source-ashrae-official-overview
   - source-ashrae-official-data
@@ -357,7 +354,7 @@ claims:
       - task-01
       - closed-01
     reproduction_ids: []
-    conditions: "Editorial comparison of this record against the published M5 Forecasting - Accuracy guide as of 2026-12-07; this record is a draft at Level 2 and the M5 record is published at Level 3. The M5 claims compared against are not rendered in this guide, so they are referenced in body prose only, not as claim refs."
+    conditions: "Editorial comparison of this record against the published M5 Forecasting - Accuracy guide as of 2026-12-07; this record is at Level 2 and the M5 record is published at Level 3. The M5 claims compared against are not rendered in this guide, so they are referenced in body prose only, not as claim refs."
     limitations: "The comparison is structural; no shared metric, split, or score exists between the two competitions."
 ---
 
@@ -400,6 +397,8 @@ The standings show the episode's practical effect: the public leaderboard's top 
 **Third place — eagle4 (chabir; Xavier Capdepon per the organizers' paper).** Ran many experiments and attributed most of the performance to cleaning: a multi-hour script eliminated zero readings occurring in the same period at the same site across all meters — "the trick that gave me an advantage" — and the author states "most of the performance was due to the cleaning more than my feature engineering". Models were Keras CNN (aerdem4 style), LightGBM and CatBoost on diverse cleaned-data versions; none beat the best leak-free public kernel; meter-level decision trees were better on local CV than one multimeter model. The final best submission combined a small sample of leak-free (~10) experiment predictions through a LightGBM stacker (with the original meter feature to reduce overfitting) trained on leaky rows; it was kept as the second final submission after its public-LB hit of about +0.025 was judged overfitting, and became the best on the final private LB. A GitHub directory with the notebooks and a reproduction README is registered. [claim:approach-3rd-01]
 
 The organizers' paper summarizes the same winners at a high level: gradient boosting trees appeared in all winning solutions (LightGBM most common, with CatBoost, XGBoost and others), ensembles of models trained on subsets (building type, meter) dominated, and preprocessing emerged as the key differentiator. [claim:winners-01]
+
+The [out-of-fold ensembling practice](/practices/ensemble-from-oof/) gives the procedure for deciding whether such blends earn their cost: align components to one fold assignment before fitting blend weights, and compare the combination with its best single component on the same folds. None of the three reports does either — the first place used cleaned leak data as a holdout for tuning its second-stage blend and varied validation schemes across model subsets for diversity, and no report isolates an ensemble gain on a shared split.
 
 ## Validation strategy
 
@@ -483,7 +482,7 @@ The task, metric, data files, rules, lifecycle, and final standings are linked t
 
 Readable links: official overview <https://www.kaggle.com/competitions/ashrae-energy-prediction/overview>, data <https://www.kaggle.com/competitions/ashrae-energy-prediction/data>, rules <https://www.kaggle.com/competitions/ashrae-energy-prediction/rules>, leaderboard <https://www.kaggle.com/competitions/ashrae-energy-prediction/leaderboard>, organizers' paper <https://arxiv.org/abs/2007.06933>, first-place write-up <https://www.kaggle.com/competitions/ashrae-energy-prediction/writeups/isamu-matt-1st-place-solution-team-isamu-matt>, first-place ensemble kernel <https://www.kaggle.com/code/mmotoki/generalized-weighted-mean>, second-place write-up <https://www.kaggle.com/competitions/ashrae-energy-prediction/writeups/cha0s-2nd-place-solution>, second-place post-processing thread <https://www.kaggle.com/competitions/ashrae-energy-prediction/discussion/123528>, third-place write-up <https://www.kaggle.com/competitions/ashrae-energy-prediction/writeups/eagle4-3rd-place-solution>, third-place repository <https://github.com/chabir/kaggle_materials/tree/master/ASHRAE%20-%20Great%20Energy%20Predictor%20III%20-%203rd%7C3614>, and the curated index <https://kaggle.farid.one/>.
 
-**Inspection note (2026-12-07).** Kaggle pages are JS-rendered; the overview, Data, Rules, leaderboard, write-up, discussion and kernel pages were inspected through the r.jina.ai rendering proxy with retry pacing, and the Kaggle API (GetCompetition/GetLeaderboard), GitHub API/raw fetches, and the arXiv abstract/HTML pages were fetched directly. Render states and sizes are recorded per source. The first-place write-up render (21.98 KB) and second-place render (19.56 KB) are larger than the batch-5 audit's earlier notes (7.7 KB / 7.0 KB) because of proxy rendering settings; the earlier notes were not re-verified and are treated as superseded by this inspection. The Data tab's file list rendered completely on inspection (six files); no material render gap remains for the official pages except the rule-gated file viewer, which was not accessed. Reviewer and review date are intentionally null for this draft; exact-head review is pending per docs/editorial-workflow.md. No material correction is recorded.
+**Inspection note (2026-12-07).** Kaggle pages are JS-rendered; the overview, Data, Rules, leaderboard, write-up, discussion and kernel pages were inspected through the r.jina.ai rendering proxy with retry pacing, and the Kaggle API (GetCompetition/GetLeaderboard), GitHub API/raw fetches, and the arXiv abstract/HTML pages were fetched directly. Render states and sizes are recorded per source. The first-place write-up render (21.98 KB) and second-place render (19.56 KB) are larger than the batch-5 audit's earlier notes (7.7 KB / 7.0 KB) because of proxy rendering settings; the earlier notes were not re-verified and are treated as superseded by this inspection. The Data tab's file list rendered completely on inspection (six files); no material render gap remains for the official pages except the rule-gated file viewer, which was not accessed. Reviewer and review date are recorded in the frontmatter (`reviewed_by`/`reviewed_at`) following the exact-head review per docs/editorial-workflow.md. No material correction is recorded.
 
 ## Unresolved questions
 

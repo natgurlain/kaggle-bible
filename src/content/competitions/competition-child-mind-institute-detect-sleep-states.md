@@ -1,12 +1,11 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# DRAFT: authored by the author-cmi-batch5 subagent on 2026-12-07 from live
+# Authored by the author-cmi-batch5 subagent on 2026-12-07 from live
 # source inspection (Kaggle structured APIs, r.jina.ai renders of the official
 # pages and top write-ups, GitHub API/raw for code repositories, and the
-# curated farid index for solution discovery). Status stays draft until the
-# lead's mechanical post-APPROVE flip (status/editorial_status -> published,
-# reviewer fields filled, solutions -> published) per docs/editorial-workflow.md
-# and the repo precedents of commits 23bd818 (draft) and 317d9a8 (flip).
+# curated farid index for solution discovery). Published after exact-head
+# independent review per docs/editorial-workflow.md; reviewer identity and
+# date are recorded in the frontmatter below.
 schema_version: 1
 id: competition-child-mind-institute-detect-sleep-states
 slug: child-mind-institute-detect-sleep-states
@@ -379,4 +378,4 @@ Reproduce the 1st-place team's post-processing insight at small scale: train one
 
 ## Sources, gaps, and corrections
 
-Sources registered for this record: the official overview, data, rules and leaderboard pages; the GetCompetition and GetLeaderboard API responses; the first-, second-, third- and fourth-place write-ups; the first-place repository and inference notebook; the second-place inference and training-sample notebooks; the fourth-place repository; the Event Detection AP metric notebook; and the farid curated index used for discovery. All were inspected live on 2026-12-07 (r.jina.ai rendering proxy for Kaggle pages with ~12s pacing and retry; direct curl for raw.githubusercontent.com, the GitHub API, and the Wayback availability API); access status, locator notes and dated render states are recorded per source, and render gaps are recorded as gaps. Two registered sources are deliberately orphaned (the write-ups index shell and the unavailable 3rd-place repository) so the later publication flip is not blocked by unreviewed linked sources. One discrepancy is recorded, not resolved: the 3rd-place write-up's private 0.848 versus the leaderboard API's 0.846 for the same team. This record is a pre-publication draft in editorial review; the publication flip — status, reviewer receipt and solution statuses — is applied by the editorial lead as a mechanical post-approval commit.
+Sources registered for this record: the official overview, data, rules and leaderboard pages; the GetCompetition and GetLeaderboard API responses; the first-, second-, third- and fourth-place write-ups; the first-place repository and inference notebook; the second-place inference and training-sample notebooks; the fourth-place repository; the Event Detection AP metric notebook; and the farid curated index used for discovery. All were inspected live on 2026-12-07 (r.jina.ai rendering proxy for Kaggle pages with ~12s pacing and retry; direct curl for raw.githubusercontent.com, the GitHub API, and the Wayback availability API); access status, locator notes and dated render states are recorded per source, and render gaps are recorded as gaps. Two registered sources are deliberately orphaned (the write-ups index shell and the unavailable 3rd-place repository) so the publication flip is not blocked by unreviewed linked sources. One discrepancy is recorded, not resolved: the 3rd-place write-up's private 0.848 versus the leaderboard API's 0.846 for the same team. This record was published after exact-head independent review (reviewer receipt in the frontmatter).

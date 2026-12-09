@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-deeppast-9th-notebook
+title: "4-Model Source-Grounded MBR (chrF, 35/10/55) — Eleftheria14 submission notebook"
+url: https://www.kaggle.com/code/eleftheria14/3-model-source-grounded-mbr-chrf-35-10-55
+kind: code
+authors:
+  - Eleftheria14
+published_at: '2026-03-23'
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "Rendered 2026-12-08 via r.jina.ai (5,828 bytes). Title '4-Model Source-Grounded MBR (chrF, 35/10/55)'; the slug still says '3-model' while the rendered title and final URL (scriptVersionId=306012697) say '4-model' — the write-up notes the notebook was later expanded from 3 to 4 models. Author Eleftheria 14; published 2026-03-23T23:47:10.88Z; 666 views; Runtime 2m 48s · GPU T4 x2; inputs: competition data plus model source-grounded-ensemble-v1; language Python; tag GPU. A 16-cell table of contents rendered (Setup; Configuration; Source Normalization Pipeline; Translation Memory; OA Lexicon-Based Name Normalization; Name Repair Functions (4 strategies); Post-Processing Pipeline; Inference Function (Candidate Generation); chrF and Lexicon Coverage Scoring; Consensus MBR Selection (NEW); Load Data & Build All Dictionaries; Sequential Multi-Checkpoint Inference (NEW); Run Consensus MBR Selection; Post-Process, Name Repair & Save; Preview Samples; Timing & Resource Summary); the source cells themselves did not render."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Render-gap note: notebook metadata, runtime (2m 48s · GPU T4 x2), inputs, and the cell-level table of contents rendered; source cells did not, so the code body was not inspected. The runtime evidence supports the solution record's inference-resource entry. The write-up links scriptVersionId=304619615; the render resolved to scriptVersionId=306012697."

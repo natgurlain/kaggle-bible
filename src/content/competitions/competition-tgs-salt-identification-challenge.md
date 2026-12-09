@@ -1,12 +1,7 @@
 ---
 # Competition guide — see templates/competition.md and docs/content-model.md.
-# DRAFT: top-level status stays draft while the guide awaits exact-head review;
-# editorial_status is in-review. The publication flip (status/editorial_status
-# → published, reviewed_by/reviewed_at filled, solution records published) is
-# the lead's mechanical post-APPROVE commit. check-content.mjs runs
-# validateLevel2Readiness for any non-draft Level 2 record, which would reject
-# the null reviewer fields required until review completes (SIIM-ISIC draft
-# precedent).
+# Published after exact-head independent review per docs/editorial-workflow.md;
+# reviewer identity and date are recorded in the frontmatter below.
 schema_version: 1
 id: competition-tgs-salt-identification-challenge
 meta_kaggle_id: '10151'
@@ -64,7 +59,9 @@ metrics:
 solution_ids:
   - solution-tgs-salt-4th
   - solution-tgs-salt-11th
-practice_ids: []
+practice_ids:
+  - practice-oof-ensembling
+  - practice-metric-difference-anchoring
 source_ids:
   - source-tgs-salt-official-overview
   - source-tgs-salt-official-data
@@ -334,6 +331,8 @@ The official overview page's Description subsection did not appear in two render
 
 Both teams validated with k-fold splits of the training tiles and kept multiple snapshot cycles per fold. The fourth-place team ran 10 folds with 7 cycles each and combined cycles by majority voting with per-cycle thresholds; the eleventh-place team ran 5 folds per pipeline without stratification after finding depth/area/type stratification degraded results, and did not synchronise folds between pipelines. Their CV numbers therefore come from different protocols and should not be ranked against each other.
 
+The [out-of-fold ensembling practice](/practices/ensemble-from-oof/) gives the general procedure for combining components on one fold assignment and comparing a blend with its best single component on the same folds; both teams here ensembled without isolating an ensemble gain on a shared local split, which is exactly the situation that practice addresses.
+
 A comparability caveat applies to the whole leaderboard: the eleventh-place team documented that the private LB was generally *higher* than the public LB across teams, and hypothesised a non-random split — possibly excluding few-pixel masks that were hard to predict and heavily penalised. That is the authors' hypothesis, not an organizer statement, but it means rank and score comparisons across teams on this competition need care, and private-LB deltas of late additions are especially noisy. [claim:split-anomaly-01]
 
 ## Top-solution comparison
@@ -351,6 +350,8 @@ Handcrafted post-processing that improves the public leaderboard is not evidence
 ## Suggested first experiment
 
 On data you are authorized to use: freeze a random k-fold split of the training tiles and train one UNet-style baseline. Then change one thing — add tile-neighbour-style deterministic rules — and compare per-fold IoU-sweep scores with and without them on a held-out slice that keeps few-pixel masks. Keep the seed and training budget unchanged, and stop if the difference is within fold-to-fold noise. [claim:experiment-01]
+
+That stop rule is the [metric difference anchoring practice](/practices/metric-difference-anchoring/) procedure: treat a difference as established only when it exceeds the recorded fold-to-fold spread, and keep the comparison inside one split and protocol.
 
 ## Unsuccessful approaches
 
@@ -378,4 +379,4 @@ Registered sources (all inspected 2026-12-06; render-gap re-fetch 2026-12-07): `
 - What hardware did either team use, and what was the total training cost?
 - How do the ten unreviewed linked write-ups treat the same post-processing divergence?
 
-Review state: draft awaiting exact-head review; `reviewed_by`/`reviewed_at` are null until the review completes, and the publication flip is the lead's mechanical post-APPROVE commit.
+Review state: published after exact-head independent review; `reviewed_by`/`reviewed_at` are recorded in the frontmatter.

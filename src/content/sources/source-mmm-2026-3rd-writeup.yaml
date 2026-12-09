@@ -1,0 +1,85 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-3rd-writeup
+title: "3rd Place Solution — March Machine Learning Mania 2026 — write-up"
+url: "https://www.kaggle.com/competitions/march-machine-learning-mania-2026/writeups/3rd-place-solution-march-machine-learning-mania"
+kind: author-writeup
+authors:
+  - "Kevin E R MILLE"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  18,026 bytes, full render); direct fetch the same day returned the bot-gated
+  reCAPTCHA shell (6,589 bytes). Header line: "Final Score: 0.1160374 (MSE/
+  Brier, 126 games) | Rank: 3rd / 3,485 teams | Submission ID: 51062131" — the
+  submission ID matches the leaderboard API rank-3 row exactly. Sections
+  inspected: Summary (logistic regression on team-level differential features
+  plus a triple-market probability blend of ESPN BPI, Vegas moneylines and
+  Kalshi prediction markets; LR dramatically outperforms gradient-boosted trees
+  for Stage 2 unseen games despite losing Stage 1; separate men's and women's
+  models; 52 rounds over 4 weeks); What Worked (six items: LR over XGBoost for
+  Stage 2 — LR CV Brier 0.124 vs XGB 0.157 on ~650 rows, XGB won Stage 1 by
+  memorizing ~536 known training games; aggressive feature pruning 33→23 men's
+  and 19→11 women's as the single biggest CV improvement, −0.007 in one round;
+  triple-market blend for Round 1 with 60/40 Vegas/BPI consensus and 90% men's
+  / 75% women's market weights tapering for later rounds; carry-over Elo at 75%
+  of end-of-season strength; Colley Matrix + SRS custom ratings; feature
+  interactions); What Didn't Work (eight items: XGBoost/LightGBM for Stage 2;
+  ensembling LR + XGB worsening both CV and LB; stacking individually-helpful
+  features; recency weighting for LR; extended pre-2015 training data with
+  Barttorvik NaN distributional shift; isotonic calibration trained on OOF
+  distributions differing from full-model predictions; MSE objective for XGBoost
+  vs binary:logistic; polynomial features, ElasticNet, bagging, KNN blend,
+  tier-split by seed "all noise or worse after 10+ rounds of ablation");
+  Approach Details (data-source table: competition data 1985-2026, Barttorvik
+  2015-2026, Massey ordinals 2003-2026 men's-only, nishaanamin dataset
+  2008-2025, WNCAA NET 2021-2026, ESPN BPI and Vegas scraped March 19 2026,
+  Kalshi futures March 15 2026 — KXMARMAD-26 and KXNCAWBB-26-CHAMP; men's 25
+  and women's 11 differential feature tables; custom rating systems — carry-over
+  Elo K=32 home 100 MOV multiplier, Colley Matrix, iterative SRS, Raddar-method
+  GLM quality, all-system Massey composite 2015-2025 excl. 2020; model pipeline
+  SimpleImputer(median) → StandardScaler → LogisticRegression lbfgs, men's C=100
+  clip [0.03,0.97], women's C=0.15 clip [0.005,0.995]; training on tournament
+  games 2015-2025 excl. 2020, ~669 men's / ~646 women's games; LOSO CV via
+  GroupKFold(n_splits=10) by season; final LOSO CV Brier 0.11199 men / 0.13506
+  women / 0.12352 combined; four-tier market blend — Tier 1 R1: 10% LR + 90%
+  market consensus (60% Vegas + 40% BPI) men, 25% + 75% women, coverage 30
+  men's R1 games with both sources plus 2 BPI-only and 28 women's R1 games;
+  Tier 2 BPI championship Bradley-Terry 75/25 men, 85/15 women; Tier 3 Kalshi
+  Bradley-Terry 85/15 both; Tier 4 pure-LR fallback); Key Contrarian Calls
+  (UConn 70% vs Michigan State Sweet 16 — correct; Michigan 79% championship
+  vs Vegas ~70% — "This call alone likely moved us from ~5th to 3rd", the author
+  states Michigan won); Progression Summary (phase table: XGBoost baseline
+  rounds 1-11 CV 0.158→0.157; LR switch rounds 23-24 0.145→0.142; pruning
+  round 27 0.135 with "33→18 M features, 19→8 W features"; interactions rounds
+  34-46 0.128; SRS rounds 49-50 0.125; Coach PASE + markets rounds 51-52 0.124);
+  Reproducibility (Python 3.9+, numpy/pandas/scikit-learn, no GPU, full pipeline
+  under 30 seconds; repo github.com/kevin1000/march-mania-2026-3rd-place;
+  external datasets bundled in the repo's external/ directory; winning-submission
+  regeneration command via round52_final with ALPHA_M_R1=0.90 and
+  ALPHA_W_R1=0.75; seven-file incremental import chain round27 → round45 →
+  round46 → round49 → round50 → round51 → round52); References (barttorvik.com,
+  nishaanamin dataset, sqlrockstar/wncaa-net dataset, ESPN BPI scrape, Vegas
+  moneylines, kalshi.com, colleyrankings.com, Raddar's approach). The closing
+  line states this was the author's first March Mania entry and that "for
+  small-data prediction tasks (~650 rows), simpler models with careful feature
+  selection beat complex models every time." The rendered page carries no
+  publication date or byline.
+access_status: accessible
+access_note: "Direct fetch bot-gated on 2026-12-08 (reCAPTCHA shell, 6,589 bytes); r.jina.ai rendering-proxy fallback returned the full 18,026-byte render at ~12s pacing."
+content_reviewed: true
+license: null
+notes: >-
+  Primary author report for the rank-3 solution. Authorship is established by
+  the leaderboard API rank-3 team record (team "Kevin E R MILLE", single member
+  userName kevinermille, submissionId 51062131 matching the write-up header) and
+  by the write-up's own link to the kevin1000 GitHub repository; the Kaggle-
+  handle-to-GitHub-handle equivalence is author-reported through that link.
+  Internal inconsistency recorded: "What Worked" item 2 describes pruning
+  33→23 men's and 19→11 women's features, while the Progression table describes
+  the round-27 pruning as 33→18 men's and 19→8 women's, and the final feature
+  tables list 25 men's and 11 women's features — the counts are not reconciled
+  in the source. The write-up's "3,485 teams" count conflicts with the
+  API/inventory/overview count of 3,462 — recorded unreconciled in the guide.

@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-deeppast-discovery-index
+title: farid.one curated Kaggle solutions index — competitions.yml (Deep Past entry 693)
+url: https://raw.githubusercontent.com/faridrashidi/kaggle-solutions/main/data/competitions.yml
+kind: discovery-index
+authors:
+  - faridrashidi
+published_at: null
+accessed_at: '2026-12-08'
+revision: 02be839f921395631a48d9d61dc0879073058c62
+locator_notes: "Entry 693 'Deep Past Challenge - Translate Akkadian to English' (Featured, $50,000, team '2,673', metric 'DPI BLEU / chrF++', year 2026, done: true, logo /logos/121150.webp) lists 25 curated solution links with ranks: 1 (dpc-1st-data-quality-dictates-everything), 2 (2nd-place-data-centric-akkadian-nmt), 3 (3rd-synthetic-data-to-teach-oa-fundamentals), 4 (fourth-place-solution-writeup), 5 (5th-solution), 6 (dpc-6th-solution), 7 (short-7th-place-note), 8 (8th-place-solution-2-stage-fine-tuning-high-qua), 9 (9th-place-solution-for-the-deep-past-challenge-c), 10 (10th-place-solution-seq2seq-cpt-pseudo-label), 11 (11th-place-solution), 12 (12th-place-notebooklm-and-single-byt5-base-model), 13 (top-13-solution), 14 (llm-online-learning-is-all-you-need), 15 (15th-place-gold-solution), 20 (20th-place-byt5-base-span-corruption-synth-and-s), 21 (21th-byt5-base-gemini-augmentation-no-ensembl), 23 (23rd-place-cpt-grpo-no-sft), 25 (25th-post-training-qwen2-5-32b-and-72b-with-gemi), 26 (26th-place-dpc-solution-contextual-byt5-large-e), 29 (silver-medal-solution29th-byt5-xl-custom-cpt-wi), 30 (byt5-large-with-word-level-dapt), 32 (32nd-byt5-base-fine-tuning-no-llms-no-synthet), 47 (multi-phase-curriculum-training), 49 (2-stage-cv-cpt-and-mbr-decoding). Fetched directly with curl on 2026-12-08 (959,290 bytes); file last commit 02be839f (2026-12-06)."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Discovery index only: it establishes candidate solution links, not ranks, gains, or reproducibility. The rank-1 and rank-9 links were verified by rendering the individual write-up pages (registered separately); the remaining 23 links (ranks 2–8, 10–15, 20, 21, 23, 25, 26, 29, 30, 32, 47, 49) remain unverified leads and are recorded as gaps. The index's team count '2,673' differs from the API's totalTeams 2674; both are recorded without reconciliation."

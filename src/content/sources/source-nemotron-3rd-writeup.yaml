@@ -1,0 +1,96 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-nemotron-3rd-writeup
+title: "3rd Place Solution — NVIDIA Nemotron Model Reasoning Challenge write-up (YS-L)"
+url: "https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/3rd-place-solution"
+kind: author-writeup
+authors:
+  - "YS-L"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  33,648 bytes, full render; first attempt). Sections inspected: Overview
+  (SFT on deterministic reasoning traces from problem-specific solvers;
+  traces with no hidden deductions or jumps; builds on llkh0a's Unsloth SFT
+  notebook, huikang's discussion 689915, kemshim's discussion 703479 and
+  youkinasa's discussion 701981; six listed improvements — rewritten numeric
+  solver, hex-compacted huikang-style bit trace extended with majority
+  search, augmentation for all types except gravity/unit/numeral, a
+  CSP-like cryptarithm algorithm solving 24.2% within token budget (27.8%
+  deduce, 9.8% guess), two-stage training decoupling memorization from
+  execution, and a local validation strategy tracking the private test set
+  well); Quick links (final model liauys/nemotron-reasoning-3rd-place-lora,
+  submission notebook, combined trace dataset
+  liauys/bit-v5-unit2-cpat-v24-a8-cap48-48k-rc3k, and source code at
+  github.com/YS-L/nvidia-nemotron-reasoning-3rd-place-solution); Solver and
+  trace design (gravity/unit/numeral traces reused from llkh0a; cipher
+  simplified with augmentation instead of missing-letter analysis; bit
+  manipulation hex notation with tail bits giving about 25% token reduction
+  and enabling MAJ search, rule reordering trying OR-NOT before OR/XOR for
+  a 0.6% solve-rate improvement, and left/right-padded hex tail bits that
+  confused the model at 9-10 examples; numeric equation rewritten solver —
+  simple/reverse structures applied globally per problem, a 13-operation
+  set argued to be complete, co-occurrence zero patterns showing operation
+  families with one member per problem used for unseen-operator guessing,
+  solve-rate ceiling deduce 559/596 = 93.79%, guess 53/136 = 38.97%, overall
+  612/732 = 83.61%; cryptarithm — multiplication-pattern lookup inspired by
+  kemshim and youkinasa, precomputed table over 100x100 operand pairs under
+  simple/reverse structures and the three multiplication-family operations
+  yielding 3,678 unique signatures and 11,334 non-empty triples, domain
+  intersection across MUL examples producing anchor mappings, backtracking
+  symbolic solver with at most 2 unknowns per equation, caps of 48 candidate
+  mappings per signature and 8 anchors, solve rates deduce 183/659 = 27.8%,
+  guess 16/164 = 9.8%, combined 199/823 = 24.2%, full trace walkthrough with
+  RECALL_DOMAINS/RECALL_ROWS tags); Data augmentation and overall mix
+  (cipher 3K augmented samples uniform over 77 words and 4 sentence
+  structures; bit manipulation 3K swap-augmented and 3K formula-augmented,
+  each duplicated twice; numeric 3K augmented from a pool of original
+  numeric and decrypted cryptarithm problems to avoid generator artifacts;
+  cryptarithm 48K augmented including 4K concat-type; final mix table —
+  72,377 samples, 299,374,204 tokens, cryptarithm 43,157 at 59.63%, bit
+  manipulation 13,998 at 19.34%, with a 10% validation split held out);
+  Modeling: Two-Stage Training (huikang's training loop with cut cross
+  entropy; disabling MoE tie weights better; effective batch 16 -> 8 -> 4 to
+  avoid under-training; final parameter table — 1 epoch, batch 4, LR 2e-4
+  linear decay, max sequence 8192, seed 42, LoRA rank/alpha 32 dropout 0.0
+  fp32, target modules incl. lm_head, manual LM-head LoRA; stage 1 pure
+  recall drills packing 16 requests per sample with tags masked from loss,
+  44,136 samples / 159,305,950 tokens / 27,585 steps / 25.2 hr, memorization
+  validation on 1,000 signatures — overall exact 97.1%, domain 98.4%, row
+  ordered 95.9%, row-set recall 98.0%, precision 97.9%; stage 2 on the real
+  mix with 3K drills injected, 72,377 samples / 299,374,204 tokens / 18,095
+  steps / 32.7 hr; sample-efficiency experiment on 12K cryptarithm samples —
+  direct training solved 0/11 versus two-stage 7/11; post-competition
+  ablation on the final mix — direct 12/17 with private LB 0.888 versus
+  two-stage 16/17 with private LB 0.900; hardware — both stages on a single
+  NVIDIA RTX PRO 6000 Blackwell (96 GB VRAM), remote Ubuntu 24.04, PyTorch
+  2.10.0 with CUDA 12.8); Validation strategy (10% stratified holdout of 954
+  rows; validation-derived augmentations excluded from training to reduce
+  subtle leakage; validation tracks private LB well but not public LB — a
+  visible wall at 0.86 on public and one 0.85-public submission scoring 0.90
+  private; additional metrics — perfect-trace rate kept above 85% for bit
+  manipulation and above 95% for cipher/numeric, cryptarithm recall
+  self-consistency metrics; single-category iteration treating standalone
+  validation as the ceiling; final-model validation table — overall 863/954 =
+  90.46% against an ideal 864, per-category rows); Acknowledgements (llkh0a,
+  huikang, kemshim, youkinasa); Closing ("5th gold medal after more than a
+  decade of not competing actively", self-described "xgboost/tabular ML
+  person"). The rendered page carries no publication date; published_at stays
+  null. Authorship is established by the leaderboard API's rank-3 teamName
+  YS-L (single member YS-L) and the write-up's own model/notebook/dataset/
+  repository links under the liauys and YS-L accounts.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary author report for the rank-3 solution, independently authored from
+  the 1st- and 2nd-place accounts (different team, different systems:
+  multiplication-pattern lookup with anchor intersection plus explicit
+  two-stage memorization/execution training rather than catalog repair or
+  generator-grammar tracing). The cited upstream resources (llkh0a's
+  notebook, huikang/kemshim/youkinasa discussions) and the author's own
+  Kaggle model/notebook/dataset artifacts were not inspected for this record
+  and remain leads. All scores are author-reported; the leaderboard API
+  supplies the official rank and private-score anchor.

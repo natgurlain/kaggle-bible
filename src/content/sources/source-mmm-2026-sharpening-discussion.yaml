@@ -1,0 +1,52 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-sharpening-discussion
+title: "March Machine Learning Mania 2026 discussion 684446 — 'Stop chasing upsets: Why adjusting predictions makes your Brier score worse'"
+url: "https://www.kaggle.com/competitions/march-machine-learning-mania-2026/discussion/684446"
+kind: author-writeup
+authors:
+  - "SQLRockstar (topic author)"
+  - "Harrison Horan"
+  - "Ryan Armstrong"
+  - "statstew"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  21,308 bytes, full thread render); direct fetch the same day returned the
+  bot-gated reCAPTCHA shell (5,879 bytes). Topic author SQLRockstar (render
+  badge "21st in this Competition") opened the thread with a derivation: for a
+  prediction p over N=126 events, the expected Brier contribution is
+  p(1−p)/N, and adjusting a calibrated prediction p to p̂ raises the expected
+  Brier by (p − p̂)²/N — "if your model prediction is close to as accurate as
+  possible, then any alteration will only hurt your final score." The thread
+  carries 13 comments. Among them: a commenter's variance/leverage argument
+  (optimizing average error "does not necessarily mean optimizing your chances
+  of getting a top 8 score in one single tournament iteration"; the 2022 winner's
+  St. Peter's cinderella example; "Considering the gap between harry and 2nd
+  place right now, I would bet that he hit on a few gambles"); SQLRockstar
+  replies acknowledging the risk-tail point; and Harrison Horan — render badge
+  "1st in this Competition", userName harrisonhoran, matching the leaderboard
+  API rank-1 member — posting the edge-sharpening description identical to his
+  write-up quote (round predictions >= 97% and <= 3% to the extreme; 28
+  first-round games sharpened, 35 projected; P(at least one miss) 65.6%; "a
+  negative expected value play but one way to gain an edge on the margins",
+  attributing the negative-EV phrasing to @cyanter), plus one detail absent
+  from the write-up: "thanks to @mcmcclur's bracket visualizer, I can see that
+  so far this strategy has improved my score by .00011." All timestamps render
+  relatively ("8 months ago"); absolute post dates are not rendered.
+access_status: accessible
+access_note: "Direct fetch bot-gated on 2026-12-08 (reCAPTCHA shell, 5,879 bytes); r.jina.ai rendering-proxy fallback returned the full 21,308-byte render at ~12s pacing."
+content_reviewed: true
+license: null
+notes: >-
+  Community thread cited by the 1st-place write-up ("@sqlrockstar started a nice
+  dialogue on this strategy"). Registered as ecosystem corroboration: it carries
+  the rank-1 author's own sharpening account under a verified rank badge, the
+  expected-Brier derivation the write-up alludes to, and the variance/leverage
+  argument that frames the negative-EV gamble. The 1st-place write-up's quote
+  matches the thread post verbatim, so the two sources corroborate each other.
+  Commenter identities beyond the badged authors are not independently verified
+  here; @cyanter is quoted within the thread, not established as a poster in the
+  inspected render.
