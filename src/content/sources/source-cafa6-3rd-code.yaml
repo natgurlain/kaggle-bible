@@ -1,0 +1,27 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-3rd-code
+title: "Third-place solution code — yuanlao153/CAFA6-protein-function-prediction-3rd-place (GitHub, cafa6-adapt branch)"
+url: https://github.com/yuanlao153/CAFA6-protein-function-prediction-3rd-place
+kind: code
+authors:
+  - yuanlao153
+published_at: null
+accessed_at: '2026-12-08'
+revision: 'cafa6-adapt @ 56472989802224f118f693136571d65ff3ebd5c8 (pushed 2026-08-27)'
+locator_notes: >-
+  The write-up links github.com/yuanlao153/CAFA5-protein-function-prediction-2nd-place/tree/
+  cafa6-adapt; that URL now redirects (GitHub API "Moved Permanently" on 2026-12-08) to the
+  renamed repository yuanlao153/CAFA6-protein-function-prediction-3rd-place, default branch
+  cafa6-adapt, head commit 56472989802224f118f693136571d65ff3ebd5c8, pushed 2026-08-27,
+  Apache-2.0 license.
+access_status: accessible
+content_reviewed: true
+license: Apache-2.0
+notes: >-
+  Declared uses: the code-availability statement in the third-place solution record, including
+  the rename observation. Only repository and branch metadata were verified via the GitHub API;
+  the repository contents were not inspected, no code was executed, and the author's model
+  weights/data Quark pan link from the write-up was not fetched. The repository being a fork-line
+  of the CAFA5 second-place codebase is stated by the write-up itself ("largely a reproduction");
+  the fork relationship was not independently verified through GitHub's fork API.

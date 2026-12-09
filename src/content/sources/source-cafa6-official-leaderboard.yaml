@@ -1,0 +1,33 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-official-leaderboard
+title: CAFA 6 Protein Function Prediction — official leaderboard (rendered page; rows 7–49)
+url: https://www.kaggle.com/competitions/cafa-6-protein-function-prediction/leaderboard
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: >-
+  Rendered 2026-12-08 via r.jina.ai; two attempts returned identical 6,851-byte bodies. Rendered
+  content: "The private leaderboard is calculated with approximately 50% of the test data.";
+  "This competition has completed. This leaderboard reflects the final standings."; a Prize
+  Winners table whose rendered rows run from rank 7 (alan chen + john hsu, 0.42902) through
+  rank 49 (Charles WangMingxi, 0.39181), with medal images and a trailing "50 - 2177" summary
+  line. Row 11 (Antonina Dolgorukova, 0.42114) and row 41 (Syed Muhammad Aun Abbas, 0.39632)
+  carry write-up description links (11th-place-solution; 41st-place-solution-for-the-cafa-6-
+  protein-functio). The rendered rows omit ranks 1–6 entirely.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Render gap recorded: the rendering proxy returned the completed-competition banner, the ~50%
+  private-split note, and rows 7–49, but not rows 1–6 (the top six teams and their write-up
+  links are absent from the render on both attempts). The top-six rows are taken from the
+  official leaderboard API instead (source-cafa6-leaderboard-api), whose rank-1 row (GOAlpha
+  0.52430) matches the first-place write-up's self-reported private score. The rendered footer
+  "50 - 2177" matches the API's 2,177 team entries; the competition metadata separately records
+  totalTeams 2259 with isTeamCountOverridden true. Declared uses: completed-state banner,
+  private-split share, mid/late-table corroboration, and the rank-41 row matching the 41st-place
+  write-up.

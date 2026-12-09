@@ -1,0 +1,236 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# DRAFT: pending exact-head independent review; statuses move with the guide's publication flip.
+schema_version: 1
+id: solution-cafa6-4th
+status: published
+title: Author-reported fourth-place CAFA 6 solution — FrOzen777's method ensemble whose public-LB overfitting sent the prize to the weaker pure Py-Boost run
+summary: Wenbo Dai (individual entry, FrOzen777) deployed FoldSeek-KNN, Sprof-GO, an adapted
+  Py-Boost framework, a self-developed TRGO attention model, and forum-shared GOA predictions,
+  then tuned five ensemble strategies to a 0.404 public score (25th); the awarded submission was
+  instead the 0.335 public pure-Py-Boost run because the author concludes the ensemble overfit
+  the public leaderboard and degraded private performance — a documented public-LB overfitting
+  story against this competition's official distribution-shift disclaimer.
+reviewed_by: review-cafa6-243 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
+competition_id: competition-cafa-6-protein-function-prediction
+team: FrOzen777
+authors:
+  - Wenbo Dai
+source_ids:
+  - source-cafa6-4th-writeup
+  - source-cafa6-cafa5-code
+  - source-cafa6-leaderboard-api
+rank:
+  value: 4
+  basis: official-final-private
+  source_id: source-cafa6-leaderboard-api
+scores:
+  - metric_id: cafa6-wfmax
+    value: 0.43883
+    split: private-lb
+    configuration: Final official standing for team FrOzen777; the write-up self-reports the same private score and rank. The author states the awarded submission was the 0.335-public pure Py-Boost run.
+    fold_summary: null
+    claim_id: score-01
+  - metric_id: cafa6-wfmax
+    value: 0.404
+    split: public-lb
+    configuration: Public-leaderboard score of the iteratively tuned multi-method ensemble (25th place on the public leaderboard at that point).
+    fold_summary: null
+    claim_id: overfit-01
+  - metric_id: cafa6-wfmax
+    value: 0.335
+    split: public-lb
+    configuration: Public-leaderboard score of the second final submission, generated purely by the open-source CAFA5 runner-up Py-Boost framework — the submission the author states was awarded.
+    fold_summary: null
+    claim_id: overfit-01
+validation:
+  strategy: custom
+  details: >-
+    TRGO was trained with 5-fold cross-validation on the latest available annotation data
+    (instead of a time-split holdout), using a frequency-based weighted loss with log-smoothed
+    weights rescaled to 0.25–16. Feature-backbone selection (ESM2-650M vs ESM2-3B vs ProtT5) and
+    GO-label frequency thresholds were chosen through multiple validation runs on the public
+    leaderboard; the ensemble strategies were tuned iteratively against the public leaderboard.
+    No numeric CV values are published.
+  source_ids:
+    - source-cafa6-4th-writeup
+techniques:
+  - gradient-boosting
+  - dense-neural-network
+  - blending
+resources:
+  - id: three-rtx-5090
+    scope: full-pipeline
+    hardware_class: multi-gpu
+    accelerator_model: NVIDIA RTX 5090
+    accelerator_count: 3
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: runtime-01
+reproducibility:
+  code_url: null
+  code_revision: null
+  status: not-assessed
+  reproduction_ids: []
+  notes: >-
+    The write-up links no own code repository. It cites the CAFA5 runner-up team's open-source
+    Py-Boost framework (registered as source-cafa6-cafa5-code) and references the CAFA5
+    first-place team's FoldSeek-KNN solution approach; the cited CAFA5 write-up URL is recorded
+    in the source's locator notes. No reproduction was attempted.
+claims:
+  - id: approach-01
+    statement: >-
+      The solution deploys five prediction methods — FoldSeek-KNN (modeled on the CAFA5
+      first-place team's solution, public 0.233, with long sequences lacking AFDB entries excluded
+      for compute reasons), Sprof-GO (inference only, public 0.248), Py-Boost (adapted from the
+      CAFA5 runner-up team's open-source framework, public 0.295–0.335, ESM2-650M embeddings
+      replaced with ESM3-3B, training expanded to 150,000+ sequences per official data-acquisition
+      rules, with go-basic.obo duplicate-edge/self-loop revisions), TRGO (self-developed attention
+      model inspired by DeepGO-SE's hypersphere matching, public 0.308–0.334), and GOA
+      (predictions shared in the competition forum) — and explores max/min/median/mean/learned-
+      weight ensembling across them.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-4th-writeup
+        locator: A.3 Solution Overview — Main Prediction Methods (1)–(5) and Ensemble Strategies
+        support_summary: The write-up lists all five methods with their public-LB score ranges and describes the five ensemble strategies.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported individual entry; Py-Boost adaptation per the CAFA6 official data-acquisition rules.
+    limitations: Per-method hyperparameters are not published; the GOA component is a third-party forum contribution without further attribution detail in the write-up.
+  - id: overfit-01
+    statement: >-
+      After iterative tuning the ensemble reached a 0.404 public-leaderboard score (25th place);
+      two sets of results were finally submitted — one scoring 0.404 public and another 0.335
+      public — and the author states the awarded submission was the 0.335 result generated purely
+      by the open-source Py-Boost framework, concluding that the ensemble strategies overfit the
+      public leaderboard and degraded private performance, while noting the standalone Py-Boost
+      already delivered competitive performance.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-4th-writeup
+        locator: A.3 Solution Overview, ensemble paragraph and submission paragraph
+        support_summary: The write-up states the 0.404/25th ensemble score, the two final submissions (0.404 and 0.335 public), the award going to the 0.335 pure Py-Boost run, and the author's overfitting conclusion.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's account of the final-submission decision; the official public leaderboard disclaimer (small-selection proteins, expected distribution shift) is the documented backdrop.
+    limitations: The write-up does not publish the private scores of the two submissions separately, so the private degradation is the author's conclusion rather than a printed pair; which exact run produced the final 0.43883 standing is stated only through the awarded-submission remark.
+  - id: data-quality-01
+    statement: >-
+      The author reports that models trained on expanded datasets (550,000 SwissProt-only and
+      1.88 million SwissProt+TrEMBL sequences, both heavy with electronic annotations) achieved
+      nearly identical or slightly worse public-leaderboard performance than the curated sets —
+      the original 80,000+ competition set and a 150,000-sequence experimentally verified subset —
+      leading to the conclusion that data quality outweighs data quantity in this task.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-4th-writeup
+        locator: A.5 Model Training Pipeline and A.6 "Data Quality vs. Quantity"
+        support_summary: The write-up lists the four training schemes and states the expanded datasets performed nearly identically or slightly worse, concluding quality outweighs quantity.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's public-leaderboard-based comparison across four dataset constructions; TRGO used 550k, Py-Boost 150k for the final submission.
+    limitations: No numeric score table is published for the four schemes; "nearly identical" and "slight score drops" are qualitative.
+  - id: loss-and-postprocess-01
+    statement: >-
+      Among three loss designs tested (Information Accretion weighting, label frequency weighting,
+      confidence adjustment by label category), only frequency-based weighting brought moderate
+      gains while the other two impaired performance; early unrestricted prediction of all
+      training-set GO labels followed by frequency-threshold filtering of predicted labels
+      effectively boosted public-leaderboard scores.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-4th-writeup
+        locator: A.6 "Loss Function Comparison" and "GO Label Post-processing"
+        support_summary: The write-up states the three-way loss comparison outcome and the frequency-filtering boost.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported experiments on this task; thresholds are not published.
+    limitations: "\"Moderate\" and \"effectively boosted\" are not quantified; note the tension with the first-place team's use of IA-based weighting in a different component — the sources do not reconcile it."
+  - id: baseline-01
+    statement: >-
+      The standalone TRGO model with ESM2-3B sequence features achieved 85% to 90% of the final
+      performance of the full ensemble system, per the author's simplified-feature conclusion.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-4th-writeup
+        locator: A.7 Baseline and Simplified Feature Conclusion
+        support_summary: The write-up states the 85–90% figure for standalone TRGO against the full ensemble.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's internal comparison; the measurement basis (local or public leaderboard) is not stated.
+    limitations: No absolute scores accompany the percentage; "final performance" is not precisely defined in the write-up.
+  - id: runtime-01
+    statement: >-
+      The author reports structure prediction for 220,000 test and 550,000 training sequences as
+      the most time-consuming step (1–2 weeks total, some proteins lacking AFDB records);
+      structural and sequence feature extraction on three RTX 5090 GPUs taking 1–2 days; model
+      training on the 80,000-sequence dataset taking 2–3 hours with three GPUs running BP/CC/MF in
+      parallel; and ensemble plus inference completing within dozens of minutes.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-4th-writeup
+        locator: A.8 Runtime Consumption
+        support_summary: The write-up gives all four runtime figures with the three-GPU configuration.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported wall-clock ranges on his internship hardware; ranges are the author's, not measured medians.
+    limitations: No VRAM, CPU, or cost figures; the 1–2-week structure prediction dominates and is not broken down by step.
+  - id: rank-01
+    statement: >-
+      The write-up reports private leaderboard rank 4th with score 0.43883 (wFmax), and the
+      official leaderboard API's rank-4 row names team FrOzen777 at 0.43883 with this write-up
+      URL; the placement is matched to the official final leaderboard.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-4th-writeup
+        locator: A.1 header (Private Leaderboard Score 0.43883; Private Leaderboard Ranking 4th)
+        support_summary: The write-up self-reports the score and rank.
+      - source_id: source-cafa6-leaderboard-api
+        locator: publicLeaderboard rank-4 row and teams[14632088]
+        support_summary: The API returns rank 4, teamName FrOzen777, displayScore 0.43883, medal GOLD, inTheMoney true, with solutionWriteUpUrl pointing to this write-up and member frozen777.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final standings of the closed competition.
+    limitations: The rendered leaderboard page omits rows 1–6, so the API is the only inspected origin for this row.
+  - id: score-01
+    statement: >-
+      The official final cafa6_metric_final score recorded for FrOzen777 is 0.43883 (rank 4, gold
+      medal, prize-eligible); the write-up reports the same value as the maximum weighted
+      F-measure (wFmax).
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-leaderboard-api
+        locator: publicLeaderboard/privateLeaderboard rank-4 displayScore "0.43883"
+        support_summary: The API records 0.43883 for the rank-4 team in both leaderboard arrays.
+      - source_id: source-cafa6-4th-writeup
+        locator: A.1 header
+        support_summary: The author reports 0.43883 as the private-leaderboard wFmax score.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final verified standings.
+    limitations: Single aggregate; per-subontology decomposition is not published.
+unsuccessful_attempts:
+  - description: The tuned multi-method ensemble overfit the public leaderboard (0.404 public, 25th) and, per the author, degraded private performance; the award went to the weaker 0.335-public pure Py-Boost run.
+    claim_id: overfit-01
+    conditions: Final-submission selection under the official public-leaderboard distribution-shift disclaimer; private degradation is the author's conclusion.
+  - description: Domain-based structural features (Pfam-A domain fusion weighted by E-values) performed slightly worse than pure sequence features on this task.
+    claim_id: approach-01
+    conditions: The author's A.4 structural-feature experiments with esm3-sm-open-v1.
+  - description: Information Accretion weighting and confidence-adjustment losses impaired model performance; only frequency-based weighting helped.
+    claim_id: loss-and-postprocess-01
+    conditions: The author's three-way loss comparison on this task.
+  - description: The 550,000-sequence and 1.88-million-sequence expanded datasets led to slight public-leaderboard score drops versus the curated sets.
+    claim_id: data-quality-01
+    conditions: The author's four-scheme dataset comparison; qualitative reporting.
+  - description: Several long protein sequences without AlphaFold Database entries were excluded from FoldSeek-KNN modeling and scoring due to limited computational resources.
+    claim_id: approach-01
+    conditions: Compute constraint on the individual entry; the excluded sequences' impact is not quantified.
+transfer_limits:
+  - The public-LB overfitting lesson is anchored to this competition's 50% public split over a small non-representative protein sample; competitions with representative public splits may not reproduce the degradation pattern.
+  - The "quality over quantity" finding applies to annotation-currency-heavy bioinformatics datasets with electronic-annotation contamination; it is not evidence against data expansion generally.
+  - The 85–90% standalone-baseline figure is one author's internal comparison without published absolute scores; use it as a hypothesis-checking prompt, not a budget.
+  - The runtime profile (3× RTX 5090, weeks of structure prediction) reflects an individual entry with structure-based components; sequence-only pipelines documented elsewhere in this competition ran on far smaller setups.

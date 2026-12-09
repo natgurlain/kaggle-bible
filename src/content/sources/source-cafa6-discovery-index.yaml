@@ -1,0 +1,27 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-discovery-index
+title: "Curated Kaggle solutions index — faridrashidi/kaggle-solutions competitions.yml (CAFA 6 entry)"
+url: https://raw.githubusercontent.com/faridrashidi/kaggle-solutions/main/data/competitions.yml
+kind: discovery-index
+authors:
+  - Farid Rashidi
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: >-
+  Fetched directly with curl 2026-12-08 (959,290 bytes). The CAFA 6 Protein Function Prediction
+  entry (number 703) lists kind Research, prize $50,000, team 2,259, metric cafa6_metric_final,
+  year 2026, done true, and seven solution links with ranks 1, 2, 3 (title "what-happened"), 4
+  (slug typo "4st-place-solution..."), 5, 6, and 41 — the write-up slugs later confirmed against
+  the leaderboard API's solutionWriteUpUrl fields and rendered successfully via r.jina.ai.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Discovery-only source: aggregator listings help discovery but do not establish ranks, gains, or
+  reproducibility (docs/editorial-workflow.md:7). Every write-up link it surfaced was verified
+  against the official leaderboard API or the rendered leaderboard page before being used as
+  evidence; the entry's team count (2,259) matches the competition metadata's totalTeams with
+  isTeamCountOverridden true, while the leaderboard API returns 2,177 entries / 2,172 ranked
+  rows. No claim in this guide relies on this source.

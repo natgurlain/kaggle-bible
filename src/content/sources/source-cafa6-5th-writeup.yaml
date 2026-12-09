@@ -1,0 +1,47 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-5th-writeup
+title: "5th Place Solution (AyPy)"
+url: https://www.kaggle.com/competitions/cafa-6-protein-function-prediction/writeups/5th-place-solution
+kind: author-writeup
+authors:
+  - AyPy
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: >-
+  Rendered 2026-12-08 via r.jina.ai (19,459 bytes; full body). Sections: 1 Overview (weighted
+  average of six sources — three supervised feature Sets plus Foldseek/DIAMOND/PPI kNN label
+  transfer; NaN-aware weighted merge with renormalization; Set weights 0.20/0.16/0.16, kNN
+  0.16 each; PPI kNN for BP only); 2 General (per-aspect training; label filters: frequency ≥41
+  occurrences, IA=0 dropped for logreg/pyboost but kept for MCM-NN as auxiliary task with loss
+  weight 1+IA; common post-processing: GO max-propagation, scorable-GO filter, known-label
+  removal, taxon constraints, top-N per aspect, score ≥0.01); 3 Cross-validation
+  (MultilabelStratifiedGroupKFold, 5 splits; identical sequences grouped; rare-class-first
+  assignment then greedy cost-based fold assignment; CD-HIT/MMseqs2 similarity clustering noted
+  as not done); 4 Speeding up local scoring (fork of CAFA-evaluator-PK based on
+  @antoninadolgorukova's shared speedup idea, ~4× locally, >10× reported by the post's author);
+  5 Supervised models (each Set = MCM-NN ×0.4 + logreg ×0.3 + pyboost ×0.3; Set 1 PLM+taxon
+  Phylum+NEA, Set 2 taxon Order, Set 3 +MedCPT PubMed embeddings; ESM-2 3B 2560-dim + ProtT5-XL
+  1024-dim mean-pooled = 3584; taxon hierarchy one-hot via @mtinti's approach; NEA from GOA
+  non-experimental codes, top 1,000 terms; MCM-NN two-branch design from the CAFA5 3rd-place
+  solution and SPROF-GO paper — Max Constraint Module and MCLoss with train/inference
+  asymmetric descendant sets; AdamW, cosine LR 1e-3→1e-6, 200 epochs early-stop patience 8,
+  Mixup 0.8/0.2, EMA 0.99, batch 8 BP / 256 CC,MF due to K² VRAM scaling — BP K=4,747 vs CC 685
+  / MF 859; RAPIDS cuML logreg; PyBoost hyperparameters reused verbatim from the CAFA5 2nd-place
+  solution); 6 kNN label-transfer (Foldseek-kNN via ProFun FoldseekMatching against a
+  pre-downloaded AlphaFold2 database; DIAMOND-kNN bitscore-weighted IC formula; PPI-kNN from
+  STRING combined_score ≥400, BP only); 7 Final ensemble merge (multi-stage: internal 3-model
+  ensembles then the 6-source NaN-aware weighted average, propagation, filters, top 200 per
+  aspect).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Author-reported fifth place (first gold after CAFA5); the leaderboard API's rank-5 team is
+  named AyPy (0.43468 GOLD inTheMoney) with this write-up URL, matching the placement
+  (source-cafa6-leaderboard-api); the API lists team member aypyaypy. The write-up reports no
+  numeric final or CV score and links no own code repository (community resources are cited by
+  author handle). Not elevated to a structured solution record in this draft; registered as an
+  inspected primary source backing the guide's convergence and lineage claims. The publication
+  date is not rendered on the page.
