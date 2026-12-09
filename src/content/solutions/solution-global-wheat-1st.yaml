@@ -1,6 +1,4 @@
 # Solution record — see templates/solution.yaml and docs/content-model.md.
-# DRAFT solution under a draft competition (project convention per
-# docs/editorial-workflow.md; publication flip is the lead's post-APPROVE commit).
 schema_version: 1
 id: solution-global-wheat-1st
 status: published
