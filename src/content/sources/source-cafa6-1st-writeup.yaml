@@ -1,0 +1,41 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-1st-writeup
+title: "1st Place Solution for the CAFA 6 Protein Function Prediction (GOAlpha — Hancheng Liu, Tianyang Huang, Huiying Yan)"
+url: https://www.kaggle.com/competitions/cafa-6-protein-function-prediction/writeups/1st-place-solution-for-the-cafa-6-protein-function
+kind: author-writeup
+authors:
+  - Hancheng Liu
+  - Tianyang Huang
+  - Huiying Yan
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: >-
+  Rendered 2026-12-08 via r.jina.ai (12,478 bytes; full body). Sections: A.1 Background
+  (private leaderboard score 0.52430, place 1; three PhD students of ZhuLab at Fudan
+  University led by Prof. Shanfeng Zhu; top performance in CAFA3, CAFA4, CAFA5); A2 team
+  background (GOAlpha learning-to-rank framework; role split among the three authors); A3
+  Summary (seven component methods — BLAST-KNN, Net-KNN, FoldSeek-KNN, SVM-ESM2,
+  LR-InterPro over an 118,677-dimensional InterProScan binary feature vector, GOXML,
+  GORetriever — plus GO term frequency and a 21-dimensional species encoding integrated by an
+  XGBoost-based Learning-to-Rank framework); A4 Feature Selections (validation benchmark of
+  1,000 experimentally annotated proteins sampled per the CAFA6 test-set species distribution,
+  excluded from training; per-category component comparison); A5 Training Methods; A6
+  Interesting findings (public/private leaderboard divergence: most components scored higher on
+  private; BLAST-KNN, FoldSeek-KNN, SVM-ESM2 gained; literature-based GOXML/GORetriever
+  strongest on public but decreased on private; benchmark-time evidence restriction advice);
+  A7 Simple Features and Methods (PLM-based methods most robust standalone; homology + PLM
+  recover a substantial fraction of final performance); A8 Model Execution Time (component
+  training typically under one day on modern GPU servers; inference within one day at CAFA6
+  scale; LTR integration a few hours); A10 references (GOLabeler, NetGO family, NetGO 3.0,
+  GORetriever, DualGOFiller, GOAnnotator).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Author-reported first place; the leaderboard API's rank-1 team is named GOAlpha with the same
+  0.52430 score and the write-up URL this page, so the placement is matched to the official
+  final leaderboard (source-cafa6-leaderboard-api). The leaderboard API lists team members
+  mirrandax, whitneyyan, liuhc98; the write-up names the three authors by full name. No code
+  repository is linked in the write-up. The publication date is not rendered on the page.

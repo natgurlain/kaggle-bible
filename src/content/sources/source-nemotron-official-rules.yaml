@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-nemotron-official-rules
+title: "NVIDIA Nemotron Model Reasoning Challenge — official rules page render"
+url: "https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/rules"
+kind: official-competition
+authors:
+  - "NVIDIA (competition sponsor) / Kaggle"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  36,030 bytes, 249 lines, full render — Competition-Specific Terms,
+  Competition-Specific Rules and the Foundational Rules all appeared; unlike
+  the BirdCLEF 2026 rules render, which was Foundational-only). Sections used
+  here: Competition-Specific Terms (total prizes $106,388; 1st $25,000 + 5
+  DGX Sparks, 2nd $15,000 + 2, 3rd $5,000 + 1; Open Progress Prize $5,000 +
+  1; three Open Contribution Awards; winner license CC BY 4.0; data access
+  and use CC BY 4.0); Competition-Specific Rules — team limit 5, team mergers
+  allowed; submission limits 5 per day with up to 2 final submissions for
+  judging; competition data CC BY 4.0 with attribution to the NVIDIA Research
+  team; winners license their submission and source code under CC BY 4.0 with
+  no commercial-use limits; Foundational Rules section 6 (external data and
+  tools permitted if publicly available and equally accessible at no cost or
+  meeting the Host's Reasonableness Standard); section 7 / prize eligibility
+  (public Kaggle notebook and solution write-up required for prize
+  eligibility); general public-code-sharing rule (shared competition code is
+  deemed licensed under an OSI-approved license without commercial-use
+  limits).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Primary official rules page. The render was complete, so competition-specific
+  submission limits, data license and winner obligations are page-verified,
+  not just API-inferred. The rules page does not restate the evaluation metric;
+  the overview's Evaluation section and the competition API cover that.

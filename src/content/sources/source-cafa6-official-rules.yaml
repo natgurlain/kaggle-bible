@@ -1,0 +1,36 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-official-rules
+title: CAFA 6 Protein Function Prediction — official competition rules
+url: https://www.kaggle.com/competitions/cafa-6-protein-function-prediction/rules
+kind: official-competition
+authors:
+  - Kaggle
+  - Iowa State University of Science and Technology (sponsor)
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: >-
+  Rendered 2026-12-08 via r.jina.ai (36,869 bytes; full body, 243 lines). Competition-Specific
+  Terms: sponsor Iowa State University of Science and Technology; TOTAL PRIZES AVAILABLE
+  $50,000 broken down 1st $15,000 / 2nd $10,000 / 3rd $8,000 / 4th $7,000 / 5th $5,000 /
+  6th $5,000; winner license type Open Source MIT; DATA ACCESS AND USE "Competition Use and
+  Non-Commercial & Academic Research". Competition-Specific Rules: team limit five; five
+  submissions per day; up to two final submissions for judging; competition-data non-commercial
+  and academic-research use; external data allowed unless prohibited, subject to the
+  "reasonably accessible to all" / "minimal cost" Reasonableness Standard; AMLT permitted with
+  license obligations; winner's obligations include delivering final model code with
+  documentation, version tracking via an established version-control service, and archiving the
+  winning CAFA submission release (e.g., Zenodo). General Rules sections inspected include
+  Determining Winners (potential winners determined solely by the private leaderboard ranking)
+  and public/private code-sharing terms.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Official rules page for competition 116062, inspected through a rendering proxy on a single
+  attempt. Declared uses: prize structure and sponsor, data-use and external-data terms, team
+  and submission limits, private-leaderboard winner determination, winner code obligations, and
+  code-sharing rules relevant to the open-source lineage documented in the write-ups. Historical
+  contest terms, not legal advice; not every eligibility condition in the linked rules is
+  summarized here.

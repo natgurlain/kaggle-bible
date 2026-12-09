@@ -1,0 +1,37 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-leaderboard-api
+title: CAFA 6 Protein Function Prediction — official final leaderboard (Kaggle leaderboard API)
+url: https://www.kaggle.com/api/i/competitions.LeaderboardService/GetLeaderboard?competitionId=116062
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: >-
+  JSON keys: publicLeaderboard, privateLeaderboard (both lists of 2,177 entries; the first six
+  ranked rows are identical in both), teams (2,177 entries with teamId, teamName,
+  submissionCount, lastSubmissionDate, teamUpInfo, teamMembers, solutionWriteUpUrl). Ranked rows
+  (a 'rank' field) number 2,172. Top rows as returned: rank 1 GOAlpha 0.52430 GOLD inTheMoney;
+  rank 2 protein_team 0.48731 GOLD inTheMoney; rank 3 yuanllo153 0.44640 GOLD inTheMoney;
+  rank 4 FrOzen777 0.43883 GOLD inTheMoney; rank 5 AyPy 0.43468 GOLD inTheMoney; rank 6
+  Stefan Stefanov 0.43424 GOLD inTheMoney; rank 41 Syed Muhammad Aun Abbas 0.39632 SILVER.
+  solutionWriteUpUrl maps each top team to its write-up path; teamMembers lists account
+  usernames (GOAlpha: mirrandax, whitneyyan, liuhc98; protein_team: sergeifironov, btbpanda,
+  alexandervc; yuanllo153: yuanlao153; FrOzen777: frozen777). Fetched directly with curl on
+  2026-12-08; one initial request failed transiently before an immediate retry returned the
+  full 1,527,942-byte payload (no access gate; recorded for honesty).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  The leaderboard service behind the competition's leaderboard page, returned unauthenticated
+  for this closed, final-verified competition. Declared uses: API-anchored rank and score
+  provenance for the solution records, official team-name-to-write-up linkage, and the ranked
+  team count (2,172). Caveats recorded: the response keys are named publicLeaderboard and
+  privateLeaderboard and carry identical top rows; the final-standings reading is corroborated
+  by the competition metadata (finalLeaderboardHasBeenVerified true, deadline passed,
+  privateLeaderboardReleaseDate 2026-06-02) and by the rendered leaderboard page banner
+  (source-cafa6-official-leaderboard). The rendered page omits rows 1–6, so this API source is
+  the only inspected origin for the top six rows.

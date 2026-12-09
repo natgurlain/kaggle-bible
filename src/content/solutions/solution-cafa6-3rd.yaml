@@ -1,0 +1,242 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# DRAFT: pending exact-head independent review; statuses move with the guide's publication flip.
+schema_version: 1
+id: solution-cafa6-3rd
+status: published
+title: Author-reported third-place CAFA 6 solution — yuanllo153's reproduction of the CAFA5 second-place codebase, with original ESM-IF experiments
+summary: A junior undergraduate reproduced the open-source CAFA5 second-place (U900/protein_team)
+  pipeline for CAFA6 with small modifications — merged CAFA5+CAFA6 training data, ESM2-650M +
+  ProtT5 embeddings, GCN stacking over Py-Boost/logistic-regression/NN base predictions with
+  GOA channels — rising from roughly 300s to third place; the author's own documented work is
+  the propagate-parameter observation and a series of ESM-IF structural-embedding experiments
+  that did not improve the final system.
+reviewed_by: review-cafa6-243 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
+competition_id: competition-cafa-6-protein-function-prediction
+team: yuanllo153
+authors:
+  - yuanllo153
+source_ids:
+  - source-cafa6-3rd-writeup
+  - source-cafa6-3rd-code
+  - source-cafa6-cafa5-code
+  - source-cafa6-leaderboard-api
+rank:
+  value: 3
+  basis: official-final-private
+  source_id: source-cafa6-leaderboard-api
+scores:
+  - metric_id: cafa6-wfmax
+    value: 0.44640
+    split: private-lb
+    configuration: Final official standing for team yuanllo153; the write-up self-reports the same final score and third place.
+    fold_summary: null
+    claim_id: score-01
+  - metric_id: cafa6-wfmax
+    value: 0.3980027260171876
+    split: local-cv
+    configuration: Author-reported local validation score for the Biological Process sub-ontology of the final pipeline.
+    fold_summary: null
+    claim_id: local-validation-01
+  - metric_id: cafa6-wfmax
+    value: 0.7122192560267626
+    split: local-cv
+    configuration: Author-reported local validation score for the Molecular Function sub-ontology of the final pipeline.
+    fold_summary: null
+    claim_id: local-validation-01
+  - metric_id: cafa6-wfmax
+    value: 0.6098138808955816
+    split: local-cv
+    configuration: Author-reported local validation score for the Cellular Component sub-ontology of the final pipeline.
+    fold_summary: null
+    claim_id: local-validation-01
+validation:
+  strategy: custom
+  details: >-
+    The reproduced CAFA5 codebase trains base models with 5-fold out-of-fold predictions
+    (oof_pred.pkl, 145,382 × N) used for GCN stacker training, with test predictions (224,309 ×
+    N) used only for validation-time scoring; the author validated changes on a local test set
+    and reports that the create_helpers.py propagate flag (True/False) significantly changes the
+    local score. No fold dates, seeds, or per-fold numbers are published.
+  source_ids:
+    - source-cafa6-3rd-writeup
+techniques:
+  - gradient-boosting
+  - logistic-regression
+  - dense-neural-network
+  - stacking
+resources:
+  - id: gpu-rental-encoding
+    scope: full-pipeline
+    hardware_class: unknown
+    accelerator_model: null
+    accelerator_count: null
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: unknown
+    claim_id: null
+reproducibility:
+  code_url: https://github.com/yuanlao153/CAFA6-protein-function-prediction-3rd-place
+  code_revision: cafa6-adapt @ 56472989802224f118f693136571d65ff3ebd5c8 (pushed 2026-08-27)
+  reproduction_ids: []
+  status: code-available
+  notes: >-
+    The write-up links github.com/yuanlao153/CAFA5-protein-function-prediction-2nd-place/tree/
+    cafa6-adapt, which now redirects to the renamed repository
+    yuanlao153/CAFA6-protein-function-prediction-3rd-place (verified via the GitHub API on
+    2026-12-08; Apache-2.0). Only repository and branch metadata were verified; contents were
+    not inspected and nothing was executed. The author also links Kaggle encoding/merge
+    notebooks and embedding datasets plus a Quark pan link for weights/data; none were fetched.
+    No reproduction was attempted.
+claims:
+  - id: reproduction-01
+    statement: >-
+      The author states the solution is "largely a reproduction of the results from the U 900
+      team's CAFA5-2nd codebase, with only some small modifications", and reports that five
+      months earlier his best rank was around the 300s before the reproduction reached third
+      place; he tried his own ideas and AI-assisted directions without beating the original
+      solution.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-3rd-writeup
+        locator: Background section, paragraphs 2–4
+        support_summary: The author describes reproducing the CAFA5-2nd solution, the rank climb from the 300s, and the failure to improve beyond the original solution with his own experiments.
+      - source_id: source-cafa6-cafa5-code
+        locator: repository metadata and README
+        support_summary: The linked CAFA5 second-place codebase exists (Apache-2.0, head 52dce6c4, pushed 2024-01-16), the codebase the author reproduces.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's own account; the reproduced codebase is the same project as the CAFA6 second-place team's earlier work.
+    limitations: "\"Small modifications\" are not enumerated as a diff; the rank-climb timeline is the author's recollection."
+  - id: embeddings-01
+    statement: >-
+      The final pipeline encodes proteins with esm2_t33_650M_UR50D and prot_t5_xl_uniref50
+      (final-layer outputs, mean-pooled); ESM-IF did not work in the author's attempts; the final
+      training set comprised 145,382 proteins merged with the CAFA5 training set, and the test
+      superset contains 224,309 proteins.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-3rd-writeup
+        locator: Feature engineering section; model section shapes
+        support_summary: The write-up names the two encoders and mean-pooling, states ESM-IF did not work, and gives the 145,382-protein merged training set and 224,309-protein test set.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported data preparation; CAFA5 merge code and datasets are linked.
+    limitations: The merge's exact composition (overlap counts) is shown only in an image; no leakage analysis of the merged CAFA5 labels is published.
+  - id: architecture-01
+    statement: >-
+      The reproduced architecture generates base predictions with four Py-Boost models
+      (pb-t54500-cond/raw, pb-t5esm4500-cond/raw over 1056/2336-dimensional embedding+taxon
+      inputs and 4,500 GO terms), two logistic regressions (lin-t5-cond/raw, 13,500 terms), and a
+      side neural model (nn-serg); the GCN stacker consumes 5 models × 4 channels + 1 GOA channel
+      = 21 channels per protein-term pair, with strict (C×A×B) and relaxed (C×[1−(1−A)(1−B)])
+      parent-propagation channels, and inference runs a 4-configuration TTA over model swaps.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-3rd-writeup
+        locator: Model section (Py-boost, Logistic Regression, nn-serg, GCN Stacking, TTA table)
+        support_summary: The write-up enumerates the base models, input dimensions, output counts, channel arithmetic, propagation formulas, and the four inference configurations.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's explanation of the U900 CAFA5 architecture as reproduced; he defers details to the team's CAFA5docs.pdf.
+    limitations: The explanation is the reproducer's understanding ("if there are any mistakes... feel free to point them out"); hyperparameters live in the codebase.
+  - id: propagation-01
+    statement: >-
+      The author reports that setting the create_helpers.py propagate parameter to True (propagate
+      positive labels upward through the GO hierarchy) versus False has a significant impact on
+      the local test-set score, and documents the NaN convention where unannotated terms whose
+      parents are all negative are treated as uncertain labels masked from the loss rather than
+      negatives.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-3rd-writeup
+        locator: "\"Propagating Labels through the GO Hierarchy\" and \"Using NaN for Uncertain Negative Labels\" subsections"
+        support_summary: The write-up describes the propagate flag's score impact and the NaN/uncertain-negative handling with worked examples (P40518).
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reproduction experience on the local test set; the flag belongs to the reproduced CAFA5 codebase.
+    limitations: No numeric score pair is published for propagate True vs False ("significant impact" is qualitative).
+  - id: if-experiments-01
+    statement: >-
+      The author's original experiments with ESM-IF structural embeddings did not improve the
+      system: replacing ESM features in two added GBDT models (pb_t5if4500_raw/cond, 512-dim)
+      changed GCN inputs from 21 to 29 channels and moved local scores CC +0.0054 (0.6015→0.6069)
+      and MF −0.0028 (0.7048→0.7020); substituting ESM-IF predictions into the trained GCN's TTA
+      inference dropped the overall local CAFA score from 0.5733 to 0.5705 (BP −0.0035, MF
+      −0.0041, CC −0.0008), which the author attributes to distribution shift, so the final
+      submission kept the original ESM TTA results.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-3rd-writeup
+        locator: "\"ESM-IF Feature Expansion Experiment\" and \"ESM-IF Inference Substitution Experiment\" tables"
+        support_summary: The write-up gives both experiment tables with the numeric deltas and the author's distribution-shift explanation.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Local validation scores on the author's setup; the 0.5733/0.5705 figures are the author's combined local CAFA score, not leaderboard scores.
+    limitations: These are the author's local comparisons, not leaderboard measurements; the mentor-quote discussion (sequence→structure→function) is context, not measurement.
+  - id: local-validation-01
+    statement: >-
+      The write-up header reports local validation scores BP 0.3980027260171876, MF
+      0.7122192560267626, CC 0.6098138808955816 alongside the final score 0.44640.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-3rd-writeup
+        locator: header block (Competition/Team/Final score/Local validation scores)
+        support_summary: The header lists the three per-subontology local validation values exactly as recorded.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's local validation protocol (local test set); the metric definition behind these values is not restated in the write-up.
+    limitations: The local scores are not comparable to other teams' numbers (different splits); the combined local CAFA score used in the IF experiments (0.5733) differs from the header's per-ontology values, with the relationship unexplained.
+  - id: rank-01
+    statement: >-
+      The write-up self-reports third place with final score 0.44640, and the official
+      leaderboard API's rank-3 row names team yuanllo153 at 0.44640 with this write-up URL; the
+      placement is matched to the official final leaderboard.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-3rd-writeup
+        locator: "header block (\"Final score: 0.44640, 3rd place\")"
+        support_summary: The write-up self-reports the score and placement.
+      - source_id: source-cafa6-leaderboard-api
+        locator: publicLeaderboard rank-3 row and teams[14708208]
+        support_summary: The API returns rank 3, teamName yuanllo153, displayScore 0.44640, medal GOLD, inTheMoney true, with solutionWriteUpUrl pointing to this write-up and member yuanlao153.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final standings of the closed competition.
+    limitations: The rendered leaderboard page omits rows 1–6, so the API is the only inspected origin for this row.
+  - id: score-01
+    statement: >-
+      The official final cafa6_metric_final score recorded for yuanllo153 is 0.44640 (rank 3,
+      gold medal, prize-eligible).
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-leaderboard-api
+        locator: publicLeaderboard/privateLeaderboard rank-3 displayScore "0.44640"
+        support_summary: The API records 0.44640 for the rank-3 team in both leaderboard arrays.
+      - source_id: source-cafa6-3rd-writeup
+        locator: header block
+        support_summary: The author reports the same final score.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final verified standings.
+    limitations: Single aggregate; no decomposition published.
+unsuccessful_attempts:
+  - description: ESM-IF (structural) embeddings "did not work" in the author's attempts; global structural representations were not a strong complement to sequence embeddings.
+    claim_id: if-experiments-01
+    conditions: The author's reproduction environment; 512-dim ESM-IF embeddings added to T5-feature GBDT models.
+  - description: Substituting ESM-IF base predictions into the trained GCN's TTA inference lowered the overall local CAFA score (0.5733 → 0.5705), attributed to distribution shift; the original ESM TTA results were kept.
+    claim_id: if-experiments-01
+    conditions: Inference-stage substitution without retraining the GCN; local scores.
+  - description: The author rented GPU capacity to compute protein embeddings from scratch before learning that community members had already shared encodings — described as "some unnecessary work".
+    claim_id: reproduction-01
+    conditions: Early competition phase; no hardware or cost figures given.
+  - description: The author's own ideas and AI-assisted directions after reproducing the CAFA5 solution did not achieve better results than the original solution.
+    claim_id: reproduction-01
+    conditions: The author's reported experience; specific failed ideas are not enumerated.
+transfer_limits:
+  - The placement rests on reproducing another team's open-source codebase; the lesson is about open-source reuse and label propagation, not about novel modeling.
+  - The merged CAFA5+CAFA6 training set exploits overlap between the two competitions' annotation sources; reuse requires checking that overlap and label currency for the target competitions.
+  - The propagate-flag and NaN-masking findings are codebase-specific behaviors observed on the author's local test set; no leaderboard-isolated measurement exists.
+  - The ESM-IF negative results are one author's local experiments on one pipeline; they do not establish that structural embeddings fail in general (the CAFA6 fifth- and sixth-place solutions used structural inputs differently).

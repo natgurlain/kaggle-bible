@@ -1,0 +1,42 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-nemotron-3rd-code
+title: "github.com/YS-L/nvidia-nemotron-reasoning-3rd-place-solution — 3rd-place solution repository (README)"
+url: "https://github.com/YS-L/nvidia-nemotron-reasoning-3rd-place-solution"
+kind: code
+authors:
+  - "YS-L (repository owner)"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 via the raw README fetch
+  (https://raw.githubusercontent.com/YS-L/nvidia-nemotron-reasoning-3rd-place-solution/main/README.md,
+  HTTP 200, 5,884 bytes). The README self-identifies as "the source code for
+  reproducing the 3rd place solution" and states "The solution scores 0.900
+  on the private leaderboard". Documented components: solvers and reasoning
+  trace generators, data-augmentation pipeline, two-stage model training
+  pipelines, local validation and submission-zip packaging. Repository
+  structure: scripts/ setup and reproduction entry points; src/dataset/
+  generators and augmentation; src/solver/ trace solvers; src/cot/ adapted
+  kh0a trace helpers; src/pipeline_runner.py, src/drill_pipeline.py and
+  src/manual_pipeline.py for the two-stage flow; src/validate.py;
+  data/artifacts/ checked-in solver artifacts; validation/ checked-in
+  validation split. Hardware and Platform section: Ubuntu 24.04.4 LTS (kernel
+  6.8.0-100-generic, x86_64), Python 3.12.3, AMD EPYC 9555 64-core CPU
+  (30 vCPUs), 88 GiB RAM, 1x NVIDIA RTX PRO 6000 Blackwell Server Edition
+  with 97,887 MiB total GPU memory, driver 580.126.09, CUDA 12.8 via torch
+  2.10.0+cu128. Only the README was read; source files were not inspected and
+  no commit SHA was pinned for this pass.
+access_status: accessible
+content_reviewed: true
+license: "MIT License (LICENSE file read 2026-12-08; GitHub license field shows 'Other' alongside a NOTICE file)"
+notes: >-
+  Author-published code repository for the rank-3 solution, linked from the
+  write-up by the same author. Registered as code-available evidence of
+  publication plus a README-level hardware spec that corroborates the
+  write-up's single-RTX-PRO-6000-Blackwell training report; repository
+  contents beyond the README and LICENSE header were not read. The LICENSE
+  file is the MIT License (Copyright 2026 Yung Siang Liau); a public
+  repository license is not automatically permission to copy code into this
+  project.

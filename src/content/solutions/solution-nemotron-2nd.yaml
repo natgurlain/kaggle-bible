@@ -1,0 +1,210 @@
+schema_version: 1
+id: solution-nemotron-2nd
+status: published
+title: "Second-place Nemotron solution — generator-grammar reverse-engineering, disciplined synthetic traces, and plain cross-entropy LoRA SFT"
+summary: "vli (solo) reverse-engineered the competition's data-generation process — a 21-atom bit-manipulation grammar, a 24-rule equation-numeric family with domain constraints, and a 77-word/4-template cipher space — generated fully synthetic prompts with code-produced traces, and SFT a LoRA adapter onto Nemotron-3-Nano-30B with plain cross-entropy on 4x A100 80GB; the adapter scored private 0.908 for rank 2 of 4,185 teams, with bit-manipulation synthetic-trace accuracy of 0.9906 on train.csv."
+reviewed_by: review-nemotron-241 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
+competition_id: competition-nvidia-nemotron-model-reasoning-challenge
+team: vli
+authors:
+  - "vli"
+source_ids:
+  - source-nemotron-2nd-writeup
+  - source-nemotron-2nd-code
+  - source-nemotron-official-leaderboard-api
+rank:
+  value: 2
+  basis: official-final-private
+  source_id: source-nemotron-official-leaderboard-api
+scores:
+  - metric_id: nemotron-metric
+    value: 0.908
+    split: private-lb
+    configuration: "Final LoRA adapter submitted to the competition; matches the leaderboard API rank-2 private row (displayScore 0.908) and the write-up's 'Private LB: 0.908'. The author reports the score stayed 0.908 even after fixing a late-discovered PEFT-extraction bug that had moved the public score."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: nemotron-metric
+    value: 0.884
+    split: public-lb
+    configuration: "The same final submission on the public leaderboard; the write-up reports 'Public LB: 0.884', and the API public row for team vli (rank 5 public) reads 0.884. The author notes the post-bug-fix public score moved to 0.880."
+    fold_summary: null
+    claim_id: final-result-01
+  - metric_id: nemotron-metric
+    value: 0.9107
+    split: local-cv
+    configuration: "Synthetic-trace accuracy over all 9,500 train.csv rows (the author generates all training data synthetically and uses train.csv as the validation set); per-category rows include bit manipulation 0.9906, text cipher 1.0000, equation transform/numeric 0.8784 and equation transform/symbol 0.0960."
+    fold_summary: null
+    claim_id: traincsv-01
+  - metric_id: nemotron-metric
+    value: 0.9074
+    split: local-cv
+    configuration: "LoRA-emitted trace accuracy over the same 9,500 train.csv rows with the trained adapter; per-category rows include bit manipulation 0.9732, text cipher 0.9981 and equation transform/symbol 0.0960."
+    fold_summary: null
+    claim_id: traincsv-01
+validation:
+  strategy: custom
+  details: >-
+    The author generated all training data synthetically and used train.csv
+    itself as the validation set, reporting per-category synthetic-trace and
+    LoRA-emitted accuracies on its 9,500 rows. Validation results were
+    reported as robust to the learning rate between 1e-4 and 3e-4. A caution
+    documented by the author: internal validation scores stayed high even
+    while a fused-QKV extraction bug mixed Q/K/V rows in the exported adapter,
+    so high internal validation did not guarantee a correct export; the bug
+    was caught late and its fix moved the public LB from 0.884 to 0.880 while
+    the private LB stayed 0.908.
+  source_ids:
+    - source-nemotron-2nd-writeup
+techniques:
+  - parameter-efficient-fine-tuning
+  - transformer
+  - training-augmentation
+resources:
+  - id: training
+    scope: training
+    hardware_class: multi-gpu
+    accelerator_model: "NVIDIA A100 80GB"
+    accelerator_count: 4
+    vram_gb_per_device: 80
+    ram_gb: null
+    wall_hours: 11
+    accelerator_hours: 44
+    basis: source-reported
+    claim_id: training-infra-01
+reproducibility:
+  code_url: https://github.com/livctr/nvidia-nemotron
+  code_revision: null
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The author publishes the full training workflow as a GitHub repository
+    (trace generation via generate_traces.sh, training via train_sft.sh with
+    tinker/mbridge backends, adapter upload and analysis scripts), credited as
+    inspired by tonghuikang/nemotron; the repository declares the MIT License
+    per GitHub. Only the README was inspected for this record; source files,
+    the referenced bit_manipulation_bit_formulas.md and mbridge_peft_extract.py
+    were not read, and no commit SHA was pinned. The write-up also links a
+    Kaggle model and a validation notebook, which were not inspected. Nothing
+    was downloaded or executed for this record.
+claims:
+  - id: final-result-01
+    statement: "Kaggle's final leaderboard API lists vli at rank 2 with private score 0.908 across 4,185 teams (GOLD, inTheMoney; public rank 5 at 0.884), and the write-up reports 'Public LB: 0.884. Private LB: 0.908.' for the final synthetic-data LoRA adapter."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-official-leaderboard-api
+        locator: "privateLeaderboard rank 2; publicLeaderboard rank 5; teams[15426953]"
+        support_summary: "The API records rank 2 vli at private 0.908 (GOLD, inTheMoney) and the same team at public rank 5 with 0.884, carrying the 2nd-place-solution write-up URL."
+      - source_id: source-nemotron-2nd-writeup
+        locator: "Summary (score line and per-category train.csv table)"
+        support_summary: "The write-up states Public LB 0.884 and Private LB 0.908 directly beneath the per-category accuracy table."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Official final private standings; competition closed 2026-06-15 with a verified final leaderboard."
+    limitations: "The public rank (5) differs from the private rank (2) because the public split is 50% of test data per the competition API and leaderboard scores fluctuated; the write-up does not discuss public-vs-private movement beyond the bug-fix note."
+  - id: generator-hypothesis-01
+    statement: "For bit manipulation the author reverse-engineered the data generator: atoms are 21 operations (rotate-left, shift-left and shift-right by k in 1..7), combined with six binary operations (AND, OR, XOR plus negated-second-operand ANDNOT, ORNOT, XORNOT) under family shares of 9.1% no-op, 51.6% one-op, 18.7% two-op Shape A/B, 12.4% majority, 4.7% choice and 3.5% two-op Shape C; because every shift is at least 1, SHRc is dead at bit 0 and SHLa at bit 7, so corner regions are at-most-2nd-order functions and only 10 corner functions need testing; the trace walks shift-tagged operator chains inward from the corners, scores candidates by length error, and falls back to over-run and Shape-C checks; with these hypotheses the solver solves 99% of bit-manipulation problems versus the 85% huikang baseline, and the author's synthetic traces reached 0.9906 accuracy on train.csv with LoRA-emitted traces at 0.9732."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-2nd-writeup
+        locator: "Bit manipulation — Hypothesized generator (atom grammar, family share table, region argument); Trace generation (worked IDs 66b1c512, 00890aff, 000b53cf, fallbacks); Summary (0.9906/0.9732)"
+        support_summary: "The write-up presents the full grammar, the k-in-1..7 corner-region argument, the length-error scoring, the two fallbacks, the 99%-versus-85% comparison and the train.csv accuracy figures."
+    supports_claim_refs:
+      - solution-nemotron-2nd#traincsv-01
+    reproduction_ids: []
+    conditions: "Author-reported reverse-engineering; the family shares are the author's measured distribution over the competition's train.csv problems."
+    limitations: "The 99% solve figure is the author's solver result under the hypothesized grammar, not an official measurement; the last 1% of rows have multiple fitting signatures, making prediction ambiguous."
+  - id: equation-numeric-01
+    statement: "For equation-numeric the author documented a 24-rule space (11 arithmetic rules each in normal and reversed form, plus 2 domain-independent concatenation rules), a measured domain split of 39.1% normal / 60.9% reversed over 732 problems, sign-marker placement gating subtraction direction, and five filtering steps for unseen query operators (domain from rules, domain from query zeros, family exclusion among other symbols, sign-marker direction, and glyph priors for literal +, -, *) committed in a fixed priority order so the procedure always emits a single best guess rather than abstaining."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-2nd-writeup
+        locator: "Equation transform / numeric — Data generation process (rule table, domain shares, sign-marker note); Procedure (five filtering steps, commit order)"
+        support_summary: "The write-up gives the rule table, the 286/446 domain counts, the concatenation-domain independence, the marker-placement gating and the five-step filtering procedure with its fixed commit priority."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported analysis of the competition's train.csv; synthetic-trace accuracy on its 732 numeric rows was 0.8784."
+    limitations: "The glyph-prior step is an observed frequency heuristic ('most frequent and normally represent'), not a generator guarantee; the author expected at most three distinct operation symbols per problem."
+  - id: cipher-correction-01
+    statement: "For text cipher the author kept the 77-word vocabulary and 4 sentence structures and added an error-correction loop that scores candidate words per word role (1 point for matching length, 10 per known letter, 1 per still-missing letter), improving text-cipher accuracy from about 98.5% to about 99.5% at the same number of training examples; remaining failures were wrong-template guesses and substituting the guessed word only in the final phrase."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-2nd-writeup
+        locator: "Trace generation — Text cipher (error-correction loop, scoring rule, worked 'imagines' example)"
+        support_summary: "The write-up documents the scoring scheme, the ~98.5% -> ~99.5% improvement claim and the residual failure modes."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported; the 77-word vocabulary and 4 templates were read off train.csv (the 3rd-place write-up independently reports the same 77 words and 4 structures)."
+    limitations: "The improvement figure is the author's at-fixed-sample-count comparison, not a controlled ablation table."
+  - id: traincsv-01
+    statement: "The author generated all training data synthetically and used train.csv as the validation set, reporting overall synthetic-trace accuracy 0.9107 and LoRA-emitted accuracy 0.9074 across its 9,500 rows, with the largest gap in bit manipulation (0.9906 synthetic vs 0.9732 emitted) and equation transform/symbol effectively unsolved by the trained model (0.0960 both columns)."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-2nd-writeup
+        locator: "Summary (per-category train.csv table, 9,500 total)"
+        support_summary: "The table gives every category's example count and both accuracy columns, totaling 9,500 examples with 0.9107/0.9074 overall."
+    supports_claim_refs:
+      - solution-nemotron-2nd#generator-hypothesis-01
+    reproduction_ids: []
+    conditions: "Author-measured on train.csv, which doubles as the validation set; not a held-out estimate against the hidden test set."
+    limitations: "Because train.csv rows informed the generator hypotheses, these figures carry the same kind of leakage caveat the 1st-place author flags for his coverage table, though the 2nd-place author does not label them as such."
+  - id: training-infra-01
+    statement: "Final training ran 1 epoch over 57,600 synthetic examples (159,336,343 tokens) on 4x A100 80GB with Megatron-Bridge: seq_length 8192 with packing, global batch 12, expert_model_parallel_size 4 with an alltoall dispatcher, per-expert LoRA (moe_grouped_gemm false, ~888M trainable parameters), peft_dim/alpha 32/32 with dropout 0.05, target modules including linear_qkv, Mamba in/out projections, MoE FC layers and the LM head, bfloat16, at roughly 15M tokens/hr for 11 hours of training plus 4 hours of Kaggle validation. The author reports the backend switch mattered: with nothing else changed, Megatron-Bridge raised bit-manipulation accuracy from 0.81 to 0.89 against a 0.91 category ceiling because Tinker LoRA requires a lossy SVD-to-PEFT conversion while Megatron-Bridge maps to PEFT exactly. The author also notes EP=4 tiles only 32 distinct LoRA matrices across the 128 experts (~880M -> ~220M free parameters, believed small-impact given the 0.3% synthetic-vs-emitted gap), that validation was robust to learning rates 1e-4..3e-4, and that training output_layer was 'extremely important' for long-tail tokens such as the non-ASCII delimiter."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-2nd-writeup
+        locator: "Modeling and workflow — Tinker vs Megatron-Bridge training infrastructure; Final training details (table and notes)"
+        support_summary: "The table and notes carry every figure quoted: example/token counts, hardware, throughput, wall-clock, backend comparison, EP tiling, LR robustness and the output_layer note."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported configuration and durations on the author's training stack."
+    limitations: "Accelerator-hours (44) are computed as 4 GPUs x 11 h wall-clock, not separately reported; the 4 h Kaggle validation is excluded from the resource figure; the EP-tiling impact claim is the author's belief, not a measured ablation."
+  - id: peft-bug-01
+    statement: "Late in the competition the author discovered a bug in the Megatron-Core-to-HF-PEFT extractor: Megatron stores a fused QKV projection per attention layer with Q/K/V interleaved per query group, while the extractor split the B LoRA matrix with a plain contiguous slice, mixing up Q, K and V rows. Internal validation scores stayed high despite the bug — the author hypothesizes most adaptation lives in other layers, especially the MoE layers — and fixing it moved the public LB from 0.884 to 0.880 while the private LB stayed 0.908."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-2nd-writeup
+        locator: "Modeling and workflow — Tinker vs Megatron-Bridge training infrastructure (bug paragraph)"
+        support_summary: "The paragraph documents the bug mechanism, the high-but-misleading internal validation, the author's MoE hypothesis and the score movements on both leaderboards."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported defect and post-fix score movement."
+    limitations: "The mechanism is described only in the write-up; the extractor file was not inspected for this record, and the author's layer-localization hypothesis is untested."
+  - id: token-ceiling-01
+    statement: "The author reports large diminishing returns after around 80M training tokens and states 'I believe it would have been possible to place second in this competition with a LoRA trained on 80M tokens. Designing accurate and learnable traces was more important (and also more human-intensive)' — roughly half the final 159.3M-token budget."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-2nd-writeup
+        locator: "Modeling and workflow — Final training details (notes bullet)"
+        support_summary: "The notes bullet carries the diminishing-returns observation and the 80M-token placement belief verbatim in substance."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author's belief about a counterfactual; no 80M-token submission was reported as actually placed second."
+    limitations: "Not a measured ablation; the author did not submit an 80M-token variant as a final entry, so the claim remains an informed estimate."
+  - id: symbol-category-01
+    statement: "The author left cryptarithm ('equation transform / symbol') largely untouched: a brute-force symbol-to-digit enumeration covers at most 6 distinct symbols within a 7-token-per-equation budget (only 2 of the 823 train.csv problems qualify), so the solution follows huikang's Open Progress Prize handling of concatenation cases with touch-ups — first-symbol guessing for non-concatenation queries, trace-style alignment with the numeric category, a non-ASCII delimiter that helped roughly 5-10 examples, and 'The final answer is:' output instead of \\boxed{} to handle the } symbol — reaching 0.0960 synthetic and emitted accuracy on its 823 rows."
+    kind: source-reported
+    evidence:
+      - source_id: source-nemotron-2nd-writeup
+        locator: "Equation transform / symbol (brute-force budget, touch-ups, 0.0960); Summary (per-category table row)"
+        support_summary: "The section and table give the 823-row count, the 0.0960 figures, the 6-symbol brute-force bound and the listed touch-ups."
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: "Author-reported; the category was consciously de-prioritized relative to bit manipulation and cipher."
+    limitations: "The 1st- and 3rd-place teams attacked exactly this category with catalog/CSP methods and report much higher per-category solve rates, so 0.0960 reflects the 2nd-place author's chosen scope, not a category ceiling."
+unsuccessful_attempts:
+  - description: "Complex training schemes — focal loss, token-loss reweighting and multi-stage training with different data mixes or learning rates per stage — did not convincingly beat standard cross-entropy LoRA SFT."
+    claim_id: training-infra-01
+    conditions: "Author-reported across experiments; the final scheme is plain cross-entropy, but no per-scheme ablation table is given."
+  - description: "The Tinker training backend was abandoned for Megatron-Bridge after the backend switch alone raised bit-manipulation accuracy from 0.81 to 0.89; Tinker LoRA requires a lossy SVD conversion to PEFT format."
+    claim_id: training-infra-01
+    conditions: "Author-reported single-run comparison against a 0.91 category ceiling at the time."
+  - description: "Cryptarithm was left largely untouched by design; the author's brute-force path could only cover problems with at most 6 distinct symbols (2 of 823)."
+    claim_id: symbol-category-01
+    conditions: "Author-reported scope decision; the 0.0960 accuracy is the documented outcome."
+transfer_limits:
+  - "The generator-grammar reverse-engineering is specific to this competition's fixed rule spaces (21 atoms with k in 1..7, 24 equation rules, 77-word cipher vocabulary); other reasoning benchmarks would need their own generator analysis."
+  - "The measured system used 4x A100 80GB for 11 hours (~44 accelerator-hours); it is not a modest-compute recipe, although the author's own 80M-token diminishing-returns observation suggests roughly half the token budget was not load-bearing for the placement."
+  - "Using train.csv as the validation set means the reported accuracies are synthetic-vs-model agreement on rows that informed the generator hypotheses, not held-out estimates; the QKV-bug episode additionally shows internal validation can mask export defects."
+  - "The per-expert LoRA capacity reduction from EP=4 tiling (~880M -> ~220M free parameters) was not ablated; whether it helped or hurt is unknown."
+  - "Code is published (MIT per GitHub) but was not executed or read beyond the README for this record; the Kaggle model and validation notebook links were not inspected."

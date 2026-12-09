@@ -1,0 +1,289 @@
+# Solution record — see templates/solution.yaml and docs/content-model.md.
+# DRAFT: pending exact-head independent review; statuses move with the guide's publication flip.
+schema_version: 1
+id: solution-cafa6-2nd
+status: published
+title: Author-reported second-place CAFA 6 solution — protein_team's Py-Boost/GCN stacker extended from CAFA5, with articles TF-IDF as the key update
+summary: The CAFA5 second-place team (protein_team) rolled their CAFA5 Py-Boost + logistic
+  regression + NN + GCN-stacker pipeline forward to CAFA6 with Train and Train+Old-train data
+  variants, conditional-probability modeling over the GO ontology graph, GOA electronic-
+  annotation features, and a PubMed articles TF-IDF embedding they identify as the most
+  important new update; base models used 5-fold CV while the stacker was fit on all data with
+  public-leaderboard reliance the author openly calls bad practice.
+reviewed_by: review-cafa6-243 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
+competition_id: competition-cafa-6-protein-function-prediction
+team: protein_team
+authors:
+  - sergeifironov
+  - btbpanda
+  - alexandervc
+source_ids:
+  - source-cafa6-2nd-writeup
+  - source-cafa6-2nd-code
+  - source-cafa6-cafa5-code
+  - source-cafa6-leaderboard-api
+rank:
+  value: 2
+  basis: official-final-private
+  source_id: source-cafa6-leaderboard-api
+scores:
+  - metric_id: cafa6-wfmax
+    value: 0.48731
+    split: private-lb
+    configuration: Final official standing for team protein_team; the write-up reports no numeric score, so this value is API-anchored only.
+    fold_summary: null
+    claim_id: score-01
+validation:
+  strategy: custom
+  details: >-
+    Base models: simple 5-fold cross-validation — the authors state they could not create a
+    better scheme and that other CV schemes led to models with lower leaderboard scores. Stacker:
+    no local validation set; trained on 100% of the data relying on public-leaderboard scores,
+    which the author describes as generally bad practice, compensated by strong CAFA5 prior
+    knowledge of model behavior and a stochastic weighted average for robustness. No numeric CV
+    values are published.
+  source_ids:
+    - source-cafa6-2nd-writeup
+techniques:
+  - gradient-boosting
+  - logistic-regression
+  - dense-neural-network
+  - stacking
+resources:
+  - id: pyboost-per-fold
+    scope: training
+    hardware_class: single-gpu
+    accelerator_model: NVIDIA V100 32GB
+    accelerator_count: 1
+    vram_gb_per_device: 32
+    ram_gb: null
+    wall_hours: 2
+    accelerator_hours: 2
+    basis: source-reported
+    claim_id: resources-01
+  - id: full-training-setup
+    scope: full-pipeline
+    hardware_class: multi-gpu
+    accelerator_model: Tesla A100 48GB
+    accelerator_count: 8
+    vram_gb_per_device: 48
+    ram_gb: 1024
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: code-repo-01
+reproducibility:
+  code_url: https://github.com/btbpanda/CAFA6-updates
+  code_revision: main @ 0ee85d2f07f724be1721ea39211f1b364535f976 (pushed 2026-08-11)
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    The write-up links the open-source solution repository; metadata and README were inspected
+    on 2026-12-08 (Apache-2.0; run.sh pipeline; CAFA6docs.pdf referenced). The README documents
+    the training setup used (48 CPUs, 1T RAM, 8 × Tesla A100 48 GB), states lower hardware is
+    possible but much slower with at least one NVIDIA GPU required, and notes the pipeline also
+    uses the previous CAFA5 competition's data. The code was not executed and no artifacts or
+    competition data were downloaded; reproduction status is code-available, not reproduced.
+claims:
+  - id: approach-01
+    statement: >-
+      The team rolled its CAFA5 second-place algorithm forward to CAFA6, treating CAFA6 as the
+      up-to-date labelled subset of CAFA5; it trained "Train" (CAFA6 competition data) and
+      "Train + Old train" (CAFA5 proteins not in Train, relabelled from the current UniProt
+      database) variants of base models, different embedding combinations, and more stacker
+      seeds, and identifies the TF-IDF articles part as the most important new update while
+      calling the remaining improvements minor robustness gains.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-2nd-writeup
+        locator: "\"Solution overview and relationship with CAFA 5\" section"
+        support_summary: The write-up describes the CAFA5/CAFA6 overlap, the Train vs Old train variants, and states the tf-idf articles part was the most important new update with the rest mostly improving robustness.
+      - source_id: source-cafa6-2nd-code
+        locator: README HARDWARE and data-setup sections
+        support_summary: The repository README states the pipeline downloads competition data and the previous CAFA5 competition via the Kaggle API, corroborating the Old-train data description.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' reported pipeline; the CAFA5 codebase is Apache-2.0 and publicly available.
+    limitations: The author explicitly frames the CAFA5-rollback as "not definitely a good idea from the performance point of view but something worth testing"; no numeric comparison of Train vs Train+Old train is published.
+  - id: articles-01
+    statement: >-
+      The authors retrieve PubMed identifiers per UniProt accession via the lit_pubmed_id field
+      (UniProt REST API), download titles/abstracts in batches via NCBI Entrez, and compute
+      5,000-dimensional TF-IDF article embeddings per protein; they used these cautiously — only
+      one PyBoost model in the final stack consumes them (concatenated with T5) — because they
+      "may introduce a minor data leakage risk".
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-2nd-writeup
+        locator: "\"Articles TF-DF embedding\" subsection"
+        support_summary: The write-up describes the PMID retrieval and Entrez download pipeline, the 5,000-dimension TF-IDF features, the single-model restriction, and the stated leakage caution.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' reported feature pipeline; the leakage risk is the authors' own characterization.
+    limitations: No ablation isolating the articles contribution is published beyond the author's statement that it was the most important new update; the exact leakage boundary is not analyzed.
+  - id: conditional-01
+    statement: >-
+      Alongside raw multi-label training, the team trained a conditional-probability variant:
+      targets become 0/1/NaN where NaN marks terms whose parent terms are not positive, NaN cells
+      are masked from the loss, models output the probability of a term given at least one parent
+      exists, and inference transforms conditional scores back to raw probabilities in graph order
+      using P(term) = P_cond(term) × (1 − ∏(1 − P(parent))), with prior means for untrained terms.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-2nd-writeup
+        locator: "\"Alternative modelling approach: predicting the conditional probabilities\" section, numbered points 1–6 and formula"
+        support_summary: The write-up states the parent-existence assumption (acknowledged as wrong in practice), the NaN masking, the graph-order transformation formula, and that the approach was carried over from CAFA5 without additional evaluation.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Carried over from CAFA5 where it performed well; the authors note it makes some wrong assumptions about the data.
+    limitations: The independence assumption for parents is the authors' own flagged simplification; no isolated gain is published for CAFA6.
+  - id: stacker-01
+    statement: >-
+      The final integration is a graph convolution network over GO term nodes: each protein-term
+      pair receives 11 base-model predictions expanded to 4 channels each (prior-prediction flag,
+      prediction logit, and two propagation-type logits for conditional models), 38 binary GOA
+      evidence features, and an 8-dimensional learnable term embedding (90 channels total);
+      stackers were trained per ontology on CAFA6 train data only with 2 random seeds averaged,
+      and the sample was truncated to proteins containing that ontology's terms because the
+      evaluation only scores experimentally found protein/ontology pairs.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-2nd-writeup
+        locator: "\"Stacking with GCN\" section (features, targets, train sample)"
+        support_summary: The write-up gives the channel arithmetic (11 × 4 + 38 + 8 = 90), the seed-averaged per-ontology training, and the ontology-truncation rationale tied to the scoring rule.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' reported stacker design; "we assume all base models have predictions for all terms" with prior fill.
+    limitations: GCN hyperparameters and the 38-feature enumeration are delegated to the repository ("please see our code"); no stacker validation numbers are published.
+  - id: goa-features-01
+    statement: >-
+      The team used GOA electronic annotation evidence as predictive features: they separated
+      electronic from experimental codes, found about 30% of electronic labels become
+      experimental (more with multiple evidence codes), built 38 binary features from evidence
+      counts, codes, and relation types, started with GOA release 226 (believed to underlie the
+      competition data) and ended with release 228, and added newly experimentally labelled test
+      proteins from release 228 directly to the submission without any training impact.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-2nd-writeup
+        locator: "\"GO Annotations\" section"
+        support_summary: The write-up describes the GOA feature construction, the ~30% conversion estimate, the 226→228 release progression, and the direct-addition handling of newly labelled test proteins.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: External data (EBI GOA FTP) used per the competition's external-data rules; release numbers are the authors' account.
+    limitations: The 30% conversion is the authors' analysis without a published table; the direct-addition step touches test-set labels only as they appear in an external database after the deadline — the write-up presents it as legitimate use of updated public annotation, and no official ruling on it appears in the inspected sources.
+  - id: postprocess-01
+    statement: >-
+      Final term predictions are post-processed for GO consistency as the average of the term
+      probability, the maximum propagated children probability, and the minimum propagated
+      parents probability, enforcing that parents are not scored below children.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-2nd-writeup
+        locator: "\"Postprocessing\" section"
+        support_summary: The write-up states the three-way average post-processing and the consistency motivation.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Applied to the stacked predictions at submission time.
+    limitations: No isolated measurement of the post-processing gain is published.
+  - id: validation-01
+    statement: >-
+      Base models were validated with a simple 5-fold CV (the authors could not build a better
+      scheme; alternatives lowered leaderboard scores); the stacker was fit without any local
+      validation on 100% of the data, relying on public-leaderboard scores — which the authors
+      call generally bad practice — compensated by CAFA5 prior knowledge and stochastic weighted
+      averaging.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-2nd-writeup
+        locator: "\"Validation\" section, both paragraphs"
+        support_summary: The write-up states the base-model CV choice and the stacker's public-LB reliance with the author's own criticism and stated compensations.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' reported protocol for this competition's 50% public split.
+    limitations: No numeric CV values are published; the stacker's public-LB fitting is not comparable to local-validation protocols used by other teams.
+  - id: resources-01
+    statement: >-
+      The authors report fitting 4.5k-output (3000/1000/500) Py-Boost models on a single V100
+      32GB GPU taking about 2 hours per fold.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-2nd-writeup
+        locator: "\"Py-Boost\" subsection"
+        support_summary: The write-up states the local fit capability and the ~2-hours-per-fold figure.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: A single base-model fold at 4.5k outputs, not the full pipeline.
+    limitations: Not an end-to-end resource profile; the full setup documented in the repository README is larger (see code-repo-01).
+  - id: code-repo-01
+    statement: >-
+      The open-source repository README documents the training setup used: 48 CPUs, 1T RAM, and
+      8 × Tesla A100 48 GB, with lower hardware possible but much slower and at least one NVIDIA
+      GPU required.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-2nd-code
+        locator: README HARDWARE section
+        support_summary: The README lists the hardware setup and the minimum-GPU caveat verbatim.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' documented training environment for reproducing the full solution.
+    limitations: A reproduction setup statement, not a measured runtime; no wall-clock totals are published.
+  - id: unsuccessful-01
+    statement: >-
+      The write-up documents two limited/negative results: fine-tuning the pretrained protein
+      language models was not helpful ("to our surprise"), and the cross-ontology SVD features
+      for the limited-knowledge setup received effort but produced "quite limited" effect.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-2nd-writeup
+        locator: "\"Protein DL embedding\" subsection; \"Cross ontology terms SVD\" subsection"
+        support_summary: The write-up states that fine-tuning did not help and that the SVD trick's effect was quite limited despite effort.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The authors' experience on this dataset; T5 and esm2-small pretrained embeddings were used otherwise.
+    limitations: No numeric comparisons are published for either result.
+  - id: rank-01
+    statement: >-
+      The official leaderboard API's rank-2 row names team protein_team at 0.48731 with this
+      write-up URL and members sergeifironov, btbpanda, alexandervc; the placement is matched to
+      the official final leaderboard.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-leaderboard-api
+        locator: publicLeaderboard rank-2 row and teams[14593014]
+        support_summary: The API returns rank 2, teamName protein_team, displayScore 0.48731, medal GOLD, inTheMoney true, with solutionWriteUpUrl pointing to this write-up.
+      - source_id: source-cafa6-2nd-writeup
+        locator: write-up header and closing source-code section
+        support_summary: The write-up presents the team's CAFA6 solution and links the CAFA6-updates repository; it carries no rank label of its own.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final standings of the closed competition.
+    limitations: The rendered leaderboard page omits rows 1–6, so the API is the only inspected origin for this row; the write-up itself displays no placement label.
+  - id: score-01
+    statement: >-
+      The official final cafa6_metric_final score recorded for protein_team is 0.48731 (rank 2,
+      gold medal, prize-eligible); no team-published score exists in the write-up.
+    kind: source-reported
+    evidence:
+      - source_id: source-cafa6-leaderboard-api
+        locator: publicLeaderboard/privateLeaderboard rank-2 displayScore "0.48731"
+        support_summary: The API records 0.48731 for the rank-2 team in both leaderboard arrays.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final verified standings.
+    limitations: Single aggregate score; no decomposition is published in the inspected sources.
+unsuccessful_attempts:
+  - description: Fine-tuning the pretrained protein language model embeddings (T5, esm2-small) was not helpful for this task.
+    claim_id: unsuccessful-01
+    conditions: The authors' reported experience with pretrained-only vs fine-tuned embeddings on CAFA6 data.
+  - description: Cross-ontology SVD features (one-hot labels of the other two ontologies compressed via 512-dim SVD to predict the third) were pursued but the effect was quite limited.
+    claim_id: unsuccessful-01
+    conditions: Limited-knowledge test-set scenario; the authors kept the trick only where it consistently did not make things worse.
+transfer_limits:
+  - The stacker's public-leaderboard fitting depends on this competition's 50% public split and CAFA5 priors; it is not a transferable validation recipe and the author labels it bad practice.
+  - The Train + Old train rollback assumes the newer competition is an up-to-date labelled subset of the older one; that overlap held for CAFA5→CAFA6 per the authors and is not guaranteed elsewhere.
+  - GOA release handling (226→228, direct addition of newly labelled test proteins) relies on external annotation updates during the competition window; its permissibility rests on the competition's external-data rules, and no official ruling on the direct-addition step appears in the inspected sources.
+  - The articles TF-IDF pipeline requires UniProt/PubMed access and carries the authors' own flagged minor leakage risk; reuse requires an independent leakage analysis.
+  - No numeric ablations are published, so no component (articles, conditional scheme, taxon one-hot, SVD, post-processing) has an isolated measured gain.

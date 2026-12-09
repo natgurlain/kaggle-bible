@@ -1,0 +1,16 @@
+schema_version: 1
+id: source-deeppast-official-leaderboard-api
+title: Deep Past Challenge - Translate Akkadian to English — Kaggle leaderboard API (access denied)
+url: https://www.kaggle.com/api/i/competitions.LeaderboardService/GetLeaderboard?competitionName=deep-past-initiative-machine-translation
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "Attempted 2026-12-08 with curl, unauthenticated and with the workspace Kaggle access token (~/.kaggle/access_token) as a Bearer credential; both attempts returned HTTP 403 with 'Permission competitions.get was denied' (PERMISSION_DENIED). An alternate endpoint path returned the unrendered site shell."
+access_status: unavailable
+access_note: '2026-12-08 access gate: unauthenticated and token-authorized attempts both returned HTTP 403 (Permission "competitions.get" was denied). Fallback: the rendered leaderboard page (r.jina.ai rendering proxy) carries the final-standings evidence for ranks 3–49 used in this guide; rows 1–2 remain a render gap.'
+content_reviewed: false
+license: null
+notes: "Registered to record the structured-data attempt: the leaderboard API is permission-gated for the available credentials, so leaderboard evidence comes from the rendered leaderboard page instead. No leaderboard rows were obtained from this endpoint."

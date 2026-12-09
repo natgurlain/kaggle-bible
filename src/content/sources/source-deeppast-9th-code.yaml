@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-deeppast-9th-code
+title: Eleftheria14/Deep_Past_Gold_Solution — 9th-place solution code repository
+url: https://github.com/Eleftheria14/Deep_Past_Gold_Solution
+kind: code
+authors:
+  - Eleftheria14
+published_at: null
+accessed_at: '2026-12-08'
+revision: f9746a7047fc084d2534ca951e6f6731186214f2
+locator_notes: "Fetched 2026-12-08 via the GitHub API and raw fetches. Repository main HEAD f9746a70 (pushed_at 2026-03-29T18:40:19Z); Apache-2.0 LICENSE (Copyright 2026 Eleftheria); size 1,030 KB. Tree: extraction/ (one script per source, e.g. publications/batch_extraction.py), cleaning/ (run_pipeline.py --apply; 9 OCR repair modules with backup and dedup), augmentation/ (generate_gaps.py, augment_entities.py), training/ (train_finetune.py), lookups/ (5 build scripts for name memory, phrase table, curated lexicon), notebooks/ (submission.ipynb), tests/ (91 data-quality invariants via pytest), docs/ (solution_writeup.md mirror — 37,644 bytes, matching the Kaggle write-up render; DATA_PROVENANCE.md), MODEL_CARD.md, README.md (10,184 bytes: '40.18 private LB (9th / 2,673 teams, solo)'; pipeline table; key-results table; reproduction prerequisites — Python 3.10+, CUDA-capable GPU, trained on NVIDIA DGX Spark GB10, runs on T4 16GB for inference, Google Cloud API key for Gemini batch extraction and gap augmentation), pyproject.toml, requirements.txt, .env.example."
+access_status: accessible
+content_reviewed: true
+license: Apache-2.0
+notes: "The author's published solution code; the README and docs mirror the write-up's numbers (40.18 private, 9/2,673 solo, 91 invariants, DGX Spark training, T4 inference). No run was attempted. The Kaggle notebook linked by the write-up is registered separately (source-deeppast-9th-notebook). Apache-2.0 applies to the repository contents; a public repository is not automatic permission to copy code into this project."

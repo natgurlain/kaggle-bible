@@ -1,0 +1,15 @@
+schema_version: 1
+id: source-deeppast-official-meta
+title: Deep Past Challenge - Translate Akkadian to English — official competition metadata (Kaggle API)
+url: https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionName=deep-past-initiative-machine-translation
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: "JSON fields: id (121150), title, deadline (2026-03-23T23:59:00Z), dateEnabled (2025-12-16T19:57:18.657Z), launched (true), numPrizes (6), reward (USD 50000), evaluationAlgorithm (id 5543, name 'DPI BLEU / chrF++', isMax true, kernelId 104289443, latestCompetitionMetricVersionId 56649, state AVAILABLE, allowInternet true), leaderboardPercentage (34), finalLeaderboardHasBeenVerified (true), hasSolution (true), hasLeaderboard (true), maxTeamSize (5), maxDailySubmissions (5), numScoredSubmissions (2), scoreTruncationNumDecimals (4), totalTeams (2674), totalCompetitors (3314), totalJoinedUsers (10743), totalSubmissions (68346), license (CC BY-SA 4.0, agreementRequired false), organization (Deep Past Initiative). Fetched directly with curl on 2026-12-08 (not via a rendering proxy); this endpoint backs the official competition page."
+access_status: accessible
+content_reviewed: true
+license: null
+notes: "Kaggle's official competition service endpoint returning the metadata behind the competition page for id 121150. Declared uses: lifecycle dates and closed state (deadline passed; finalLeaderboardHasBeenVerified true), prize total and count, metric identity (name, maximize direction, kernel id), the verified-final-leaderboard flag, participation totals, and the 34% public / 66% private leaderboard split. The API does not expose the metric's formula text; the evaluation composition is not documented here."

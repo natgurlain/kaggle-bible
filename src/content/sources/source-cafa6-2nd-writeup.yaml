@@ -1,0 +1,49 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-2nd-writeup
+title: "2nd solution of CAFA 6: py-boost, GCN, and articles data (protein_team)"
+url: https://www.kaggle.com/competitions/cafa-6-protein-function-prediction/writeups/2nd-solution-of-cafa-6-py-boost-gcn-articles-da
+kind: author-writeup
+authors:
+  - sergeifironov
+  - btbpanda
+  - alexandervc
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: >-
+  Rendered 2026-12-08 via r.jina.ai (18,408 bytes; full body). Sections: Solution overview and
+  relationship with CAFA 5 (CAFA5/CAFA6 highly overlapped — "CAFA 6 is the up-to-date labelled
+  subset of CAFA 5"; Train vs Old train variants; tf-idf articles part declared the most
+  important new update); Sequence embedding and base models features (T5 and esm2-small
+  pretrained only, fine-tuning not helpful; articles TF-IDF via UniProt lit_pubmed_id → NCBI
+  Entrez, 5,000 dimensions, one PyBoost model only, "minor data leakage risk"; taxon one-hot
+  ~30 taxa, +0.02–0.03 CAFA5-based estimate; cross-ontology SVD features for limited-knowledge
+  setup, "effect was quite limited"); Validation (base models: simple 5-fold CV, "not able to
+  create a validation scheme better"; stacker: no local validation, 100% data, rely on Public
+  LB — "Generally, it is a bad practice" — compensated by CAFA5 priors and stochastic weighted
+  averaging); Base models (Py-Boost GPU GBDT, 4.5k outputs 3000/1000/500 on a single V100 32GB
+  ~2 hours per fold; 13.5k-output logistic regression for rare terms; NN following the public
+  CAFA5 notebook); Alternative modelling approach (conditional probabilities over the OBO graph
+  with the parent-existence assumption and raw-probability transformation formula); Extensive
+  models list (12 GBDT, 12 logreg, 2 NN, 12 cross-SVD models, 1 articles GBDT → 11 predictors
+  per ontology stacker); Stacking with GCN (term nodes, shared adjacency; 11×4 + 38 GOA + 8 =
+  90 channels; ontologies truncated to proteins containing that ontology's terms); GO
+  Annotations (GOA electronic evidence codes as features; ~30% of electronic labels become
+  experimental; multiple evidences raise conversion; releases 226 → 228; newly labelled test
+  proteins added to the submission without training impact); Postprocessing (average of term
+  probability, maximum propagated children probability, minimum propagated parents probability);
+  Simplified model (author argues no single simple approach is appropriate for a research task);
+  Source code (github.com/btbpanda/CAFA6-updates).
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Team-voice write-up without individual bylines; the leaderboard API maps rank 2 to team
+  protein_team (0.48731) with members sergeifironov, btbpanda, alexandervc and this write-up URL,
+  so the placement is matched to the official final leaderboard (source-cafa6-leaderboard-api).
+  The team is the CAFA5 second-place group: the write-up links their CAFA5 codebase and the
+  ProtBoost paper (arXiv 2412.04529) documents that CAFA5 solution under author names Alexander
+  Chervov, Anton Vakhrushev, Sergei Fironov, Loredana Martignetti; the mapping between the paper
+  authors and the Kaggle usernames is not established in the inspected sources. The write-up
+  reports no numeric final score; the score comes from the leaderboard API.

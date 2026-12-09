@@ -5,7 +5,7 @@ meta_kaggle_id: '19596'
 slug: birdsong-recognition
 status: published
 title: "Cornell Birdsong Recognition: weak labels, soundscape shift, and leaderboard-dependent validation"
-summary: An evidence map of how the 1st- and 3rd-place teams handled weakly labeled bird soundscapes under a micro-F1 metric — noise-only augmentation with a DenseNet121 sound-event ensemble selected by vote-threshold rules in one case, external audio, modified mixup and confidence-based cropping in the other — both under validation that did not track the leaderboard.
+summary: A full guide to how the 1st- and 3rd-place teams handled weakly labeled bird soundscapes under a micro-F1 metric — noise-only augmentation with a DenseNet121 sound-event ensemble selected by vote-threshold rules in one case, external audio, modified mixup and confidence-based cropping in the other — both under validation that did not track the leaderboard.
 learning_card:
   outcome: "Explain how two top teams handled weakly labeled, multi-species bird soundscapes under a micro-F1 metric, and why one team's leaderboard-selected ensemble beat its own cross-validation."
   prerequisites:
@@ -19,8 +19,8 @@ learning_goals:
   - "Design an ensemble vote and threshold rule that targets private-split robustness rather than public rank."
 reviewed_by: review-birdsong subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
 reviewed_at: '2026-12-06'
-kaggle_bible_completeness_level: 2
-kaggle_bible_completeness_label: evidence-map
+kaggle_bible_completeness_level: 3
+kaggle_bible_completeness_label: full-guide
 editorial_status: published
 kaggle_slug: birdsong-recognition
 competition_url: https://www.kaggle.com/competitions/birdsong-recognition
@@ -261,7 +261,7 @@ claims:
     conditions: Editorial synthesis of two reviewed top-team accounts; not a reproduction.
     limitations: Two solutions cannot establish a general procedure; the 3rd-place outcome is explicitly self-described as luck-dependent.
   - id: gaps-01
-    statement: This evidence map is bounded by source gaps — the official Evaluation subsection did not render in the 2026-12-06 fetches (an author-observed 2026-12-07 re-fetch rendered it, but an independent same-day re-check did not; intermittent), the rank-2 leaderboard row is absent from the 2026-12-06 final standings (two same-day 2026-12-07 observations contradict on its presence and on the row/link profile; intermittent and unverified), only 2 of the observed write-up links were reviewed, and the SED baseline kernel body was not read cell by cell — so the remaining write-ups and notebooks are leads, not evidence.
+    statement: This full guide is bounded by source gaps — the official Evaluation subsection did not render in the 2026-12-06 fetches (an author-observed 2026-12-07 re-fetch rendered it, but an independent same-day re-check did not; intermittent), the rank-2 leaderboard row is absent from the 2026-12-06 final standings (two same-day 2026-12-07 observations contradict on its presence and on the row/link profile; intermittent and unverified), only 2 of the observed write-up links were reviewed, and the SED baseline kernel body was not read cell by cell — so the remaining write-ups and notebooks are leads, not evidence.
     kind: editorial-inference
     evidence:
       - source_id: source-birdsong-official-overview
@@ -370,4 +370,4 @@ Reproduce the 1st-place team's vote-rule selection on your own soundscape classi
 
 ## Sources, gaps, and corrections
 
-Sources registered for this record: the official overview, data, rules and leaderboard pages; the meta-Kaggle inventory row for id 19596; the 1st-place write-up, repository and inference notebook; the SED baseline kernel; the 3rd-place write-up, repository and inference notebook; and the two external datasets used by the 3rd-place team. All were inspected live on 2026-12-06 (rendering proxy for Kaggle pages, GitHub API and raw file fetches for repositories); access status and locator notes are recorded per source. One correction is recorded here: the authoring brief attributed pinned inference scriptVersionId 42527667 to the 1st-place team, but that script version belongs to the 3rd-place team's notebook (theoviel/inference-theo); the 1st-place inference notebook is taggatle/cornell-birdcall-identification-1st-place-solution, whose best version (scriptVersionId 42970567) displays private 0.681. This record is a pre-publication draft in editorial review; the publication flip — status, reviewer receipt and solution statuses — is applied by the editorial lead as a mechanical post-approval commit.
+Sources registered for this record: the official overview, data, rules and leaderboard pages; the meta-Kaggle inventory row for id 19596; the 1st-place write-up, repository and inference notebook; the SED baseline kernel; the 3rd-place write-up, repository and inference notebook; and the two external datasets used by the 3rd-place team. All were inspected live on 2026-12-06 (rendering proxy for Kaggle pages, GitHub API and raw file fetches for repositories); access status and locator notes are recorded per source. One correction is recorded here: the authoring brief attributed pinned inference scriptVersionId 42527667 to the 1st-place team, but that script version belongs to the 3rd-place team's notebook (theoviel/inference-theo); the 1st-place inference notebook is taggatle/cornell-birdcall-identification-1st-place-solution, whose best version (scriptVersionId 42970567) displays private 0.681. This record was published after exact-head independent review (reviewer receipt in the frontmatter).

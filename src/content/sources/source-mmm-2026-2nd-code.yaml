@@ -1,0 +1,44 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-2nd-code
+title: "BrendanCarlin/march-mania-2026-2nd-place — 2nd-place solution repository"
+url: "https://github.com/BrendanCarlin/march-mania-2026-2nd-place"
+kind: code
+authors:
+  - "Brendan Carlin"
+published_at: null
+accessed_at: "2026-12-08"
+revision: "401bcf8fb0cdfa62b9b9de6786ecf10803ef8ea7 (main, inspected 2026-12-08)"
+locator_notes: >-
+  GitHub repository metadata via the public API on 2026-12-08 (created
+  2026-04-08T20:49:38Z, pushed 2026-04-09T00:12:06Z, size 1,500 KB, default
+  branch main, no license declared, no description) plus the raw README
+  (2,942 bytes): header "Final result: 2nd place | Brier score: 0.1149886";
+  summary (XGBoost + logistic regression ensemble trained on historical NCAA
+  tournament results, men's back to 2003 and women's to 2010; all predictions
+  from 35 matchup features expressed as Team1 − Team2 differences covering
+  efficiency ratings, Four Factors, Elo, Massey ordinals, strength of schedule
+  and recent form); repo structure (march-mania-2026.py full pipeline;
+  kagglewriteup.md; requirements.txt; output/submission.csv described as "The
+  exact submission that placed 2nd"; data/ not included — download from Kaggle);
+  Steps to Reproduce (clone, venv, pip install, 12 required competition data
+  files, run march-mania-2026.py); model overview table (final blend 60%
+  XGBoost + 40% logistic regression; training data men's NCAA tournament
+  2003-2025 + women's 2010-2025; 35 Team1−Team2 difference features; 10-fold
+  Brier-score CV; blended CV Brier 0.1925 men / 0.1480 women; prediction clip
+  [0.02, 0.98]); determinism statement (random_state=42 on XGBoost; no
+  stochastic elements in LR; re-running produces a bit-for-bit identical
+  submission to the one that placed 2nd). GitHub is directly reachable; no
+  proxy needed. Code files beyond the README were not read, and nothing was
+  executed.
+access_status: accessible
+content_reviewed: true
+license: null
+notes: >-
+  Linked from the 2nd-place write-up's Steps to Reproduce section, which names
+  github.com/BrendanCarlin/march-mania-2026-2nd-place — the verified repository
+  at this revision. Access detail recorded, not resolved: the README's own clone
+  command names github.com/BrendanCarlin/march-mania-2026.git, which returned
+  404 from the GitHub API on 2026-12-08. The bit-for-bit reproducibility claim
+  is author-reported ("verified by diff" per the author); no independent
+  execution was performed for this record.

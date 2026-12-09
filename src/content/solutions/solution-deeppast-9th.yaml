@@ -1,0 +1,342 @@
+schema_version: 1
+id: solution-deeppast-9th
+status: published
+title: Author-reported ninth-place Deep Past solution — cleaned Gemini-extracted data, four diverse ByT5-base FP32 models, source-grounded MBR
+summary: >-
+  Eleftheria14 (solo) extracted roughly 95K sentence-level transliteration-translation pairs from
+  the ~950 OCR'd scholarly PDFs in publications.csv using the Gemini batch API (with Gemini Vision
+  OCR for scanned pages), repaired them through 30+ iterative cleaning passes gated by automated
+  invariants (frequency-ratio diacritic recovery, Sumerogram and determinative repair,
+  lexicon-based fixes), trained four deliberately diverse google/byt5-base models in FP32 —
+  checkpoint soup, two-stage gap fine-tuning, joint gap training with a higher learning rate, and
+  an 80/20 real/augmented distribution blend — with bidirectional training, and selected final
+  translations via source-grounded MBR over 16 candidates (chrF consensus plus lexicon coverage
+  plus source-grounded feature scores with dynamic weights), backed by a translation-memory
+  exact-match bypass, a 9-step post-processing pipeline, and 3-stage name repair. The author
+  reports 39.2 public / 40.1 private; the official final leaderboard row 9 records 40.1770.
+reviewed_by: review-deeppast-237 subagent qwen4-35b-a3b
+reviewed_at: '2026-12-09'
+competition_id: competition-deep-past-initiative-machine-translation
+team: Eleftheria 14
+authors:
+  - Eleftheria14
+source_ids:
+  - source-deeppast-9th-writeup
+  - source-deeppast-9th-code
+  - source-deeppast-9th-notebook
+  - source-deeppast-official-leaderboard
+rank:
+  value: 9
+  basis: official-final-private
+  source_id: source-deeppast-official-leaderboard
+scores:
+  - metric_id: dpi-bleu-chrfpp
+    value: 40.177
+    split: private-lb
+    configuration: >-
+      Official final-standings row 9 (team Eleftheria 14, gold medal, 102 entries, write-up link);
+      the author's write-up rounds this to 40.1.
+    fold_summary: null
+    claim_id: score-01
+  - metric_id: dpi-bleu-chrfpp
+    value: 40.1
+    split: private-lb
+    configuration: Author-reported private score of the final 4-model source-grounded-MBR submission; consistent with the official row 9 value.
+    fold_summary: null
+    claim_id: score-02
+  - metric_id: dpi-bleu-chrfpp
+    value: 39.2
+    split: public-lb
+    configuration: Author-reported public score of the same final 4-model SG-MBR submission.
+    fold_summary: null
+    claim_id: score-02
+  - metric_id: dpi-bleu-chrfpp
+    value: 37.7
+    split: public-lb
+    configuration: Author-reported public score of the single-model checkpoint-soup baseline (Model A alone) from the write-up's score-progression table.
+    fold_summary: null
+    claim_id: score-03
+  - metric_id: dpi-bleu-chrfpp
+    value: 37.6
+    split: private-lb
+    configuration: Author-reported private score of the same single-model soup baseline.
+    fold_summary: null
+    claim_id: score-03
+  - metric_id: dpi-bleu-chrfpp
+    value: 39.6
+    split: public-lb
+    configuration: Author-reported public score of single-model 3-checkpoint chrF MBR (Model B), which inflated on the public leaderboard.
+    fold_summary: null
+    claim_id: score-04
+  - metric_id: dpi-bleu-chrfpp
+    value: 38.4
+    split: private-lb
+    configuration: Author-reported private score of the same checkpoint-MBR submission (−1.2 vs its public score), the checkpoint-diversity inflation case.
+    fold_summary: null
+    claim_id: score-04
+validation:
+  strategy: custom
+  details: >-
+    90/10 random hold-out split with chrF evaluated per epoch. Internal eval chrF consistently
+    diverged from the leaderboard (e.g. eval chrF improved +4 points across epochs with no LB
+    gain), so checkpoint selection was ultimately LB-driven. No fold counts or numeric CV
+    benchmarks tied to the final models are published.
+  source_ids:
+    - source-deeppast-9th-writeup
+techniques:
+  - transformer
+  - training-augmentation
+resources:
+  - id: training-four-models
+    scope: training
+    hardware_class: single-gpu
+    accelerator_model: NVIDIA DGX Spark (Grace Blackwell GB10, unified memory)
+    accelerator_count: 1
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: null
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: compute-01
+  - id: inference-submission
+    scope: inference
+    hardware_class: single-gpu
+    accelerator_model: NVIDIA T4
+    accelerator_count: 2
+    vram_gb_per_device: null
+    ram_gb: null
+    wall_hours: 0.05
+    accelerator_hours: null
+    basis: source-reported
+    claim_id: compute-02
+reproducibility:
+  code_url: https://github.com/Eleftheria14/Deep_Past_Gold_Solution
+  code_revision: f9746a7047fc084d2534ca951e6f6731186214f2
+  status: code-available
+  reproduction_ids: []
+  notes: >-
+    Repository inspected 2026-12-08 via the GitHub API and raw fetches (main HEAD f9746a70,
+    pushed 2026-03-29; Apache-2.0 LICENSE Copyright 2026 Eleftheria; extraction/cleaning/
+    augmentation/training/lookups/notebooks/tests/docs tree; README 10,184 bytes reporting
+    40.18 private, 9th/2,673 solo, 91 invariants, DGX Spark training and T4 16GB inference;
+    docs/solution_writeup.md mirror 37,644 bytes matching the Kaggle write-up render). The
+    linked Kaggle notebook rendered metadata, runtime (2m 48s · GPU T4 x2), inputs, and a 16-cell
+    table of contents but no source cells. No run was attempted; extraction and gap augmentation
+    depend on paid Gemini batch APIs and the competition's publications.csv.
+claims:
+  - id: approach-01
+    statement: >-
+      The author extracted ~95K sentence-level pairs from publications.csv's ~950 OCR'd scholarly
+      PDFs using Gemini 2.0 Flash Lite via the Google AI Batch API (with Gemini 2.0 Flash on
+      Vertex AI for Vision OCR and sentence splitting), chunking pages by density (~5K characters
+      for dense tablet editions, ~12K for mixed studies, 2-page overlap) and filtering with the
+      host's has_akkadian page flag (found unreliable, requiring extra scanning). More than half
+      of extracted pairs had non-English originals (29% German, 17% French, 8% Turkish), preserved
+      alongside English versions. Across all sources the author assembled ~163K real pairs
+      (PDF extraction 95,925; AKT volumes 15,602; Akkademia RINAP 33,239; OARE 7,011; competition
+      train sentence-split ~5,400 plus 1,561 doc-level; Larsen 2002 1,416; secondary_sources
+      1,418; ORACC 1,039; Prague ICK 4 885; eSAD 143).
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-9th-writeup
+        locator: "'Data: Extraction, Cleaning, and Sources' — extraction, Vision OCR, sentence-splitting, and source-table sections"
+        support_summary: The author describes the batch-extraction pipeline, the 10-method OCR evaluation (generic engines produced zero Akkadian diacritics; CuReD hallucinated ḫ with ~92% false positives; Gemini Vision the only high-diacritic zero-false-positive method), the sentence-splitting of document-level train pairs (1,561 → ~5.4K), and the ~163K-pair source table.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported pipeline for this competition's host-provided files; extraction used external Gemini APIs.
+    limitations: ~42% of extracted pairs were from non-merchant domains (omens, rituals, dictionary entries, literary texts) while the competition tests Old Assyrian merchant correspondence exclusively; the author does not quantify the effect of this mismatch.
+  - id: approach-02
+    statement: >-
+      Cleaning ran 30+ iterative passes: sample pairs, judge quality with Claude Opus 4.6 (via
+      Claude Code) on alignment/OCR/format, identify systematic error categories, write
+      programmatic fixes, add invariant tests, run dataset-wide, check regressions. Fixes included
+      frequency-ratio diacritic recovery (≥20× corpus ratio applied, <5× left untouched),
+      Sumerogram case/abbreviation repair, determinative curly-bracket recovery, lexicon-based
+      dehyphenation and Norvig spell-checking against a curated lexicon, name/target repair, and
+      format normalisation (Unicode subscripts/fractions, gap unification, half-bracket
+      stripping), with removal only as a last resort; every rule was encoded as a testable
+      invariant (91 invariants in the published repository).
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-9th-writeup
+        locator: "'Cleaning & Normalisation' section with the before/after fix table and invariant list"
+        support_summary: The author describes the iterative loop, the fix categories with examples, the frequency-ratio safety thresholds, and the repair-first philosophy.
+      - source_id: source-deeppast-9th-code
+        locator: "README 'Approach' table and tests/ description"
+        support_summary: The repository README reports 30+ OCR repair passes with 91 automated invariants as quality gates.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported cleaning workflow; the 91-invariant count comes from the repository.
+    limitations: Per-pass numeric scores are not published; after the host OCR was cleaned this far, re-extracting with Gemini Vision did not improve LB scores further (though Vision remained essential for text-layer-less PDFs).
+  - id: approach-03
+    statement: >-
+      All four ensemble models are google/byt5-base trained in FP32 (byte-level tokenisation
+      avoids OOV and preserves Akkadian diacritics; the author argues FP32 matters at the byte
+      level versus BF16's reduced mantissa), with Adafactor, label smoothing 0.2, bidirectional
+      training (each pair trained Akkadian→English and English→Akkadian to double effective
+      data), and dynamic batching. The models are deliberately diverse: A checkpoint soup
+      (epochs 3/5/6 weight-averaged, LR 1e-4, ~254K bidirectional pairs); B two-stage base→gap
+      fine-tune (gap epoch 3, ~502K); C joint gap training with expanded data and higher LR 3e-4
+      plus encoder freeze after epoch 5 (~690K); D an 80/20 real/augmented blend matching the
+      test distribution including ~40,299 entity-swap pairs (~400K).
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-9th-writeup
+        locator: "'Training' section, per-model data-provenance table, and Key Lessons item 5"
+        support_summary: The author describes the shared training configuration and the four models' data compositions, learning rates, checkpoint strategies, and approximate bidirectional pair totals.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported training setup on NVIDIA DGX Spark (~6–10 hours per model).
+    limitations: Epoch-level losses or CV curves are not published; the diversity rationale is qualitative.
+  - id: approach-04
+    statement: >-
+      Inference generates 12 beam-search candidates per model, returning the top 4 per model (16
+      candidates across 4 models). Final selection is source-grounded MBR: utility = α · chrF
+      consensus + β · lexicon coverage + γ · source-grounded score, with base weights
+      (0.35, 0.10, 0.55) shifting dynamically by how much of the source is verifiable; the SG
+      score checks numbers, Sumerograms, divine names, and gaps with character-proportional
+      feature weights and no hand-tuned weights. Adaptive length penalty 1.05 for short sources
+      (≤20 tokens) scaling to 1.3 for long (>40 tokens); a local sweep showed +1.13 GeoMean at
+      higher LP but fixed 1.3 hurt on the LB. A translation-memory exact-match lookup built from
+      train.csv bypasses the model for the ~5% of test sources overlapping training; afterwards a
+      9-step post-processing pipeline and a 3-stage name-repair pipeline (~6,800-entry translation
+      memory) clean the output.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-9th-writeup
+        locator: "'Inference & Ensemble' and 'Source-Grounded Scoring' sections; ensemble example with SG-MBR selection table"
+        support_summary: The author gives the MBR formula, candidate counts, weight schedule, length-penalty schedule with the local-vs-LB outcome, the translation-memory bypass, post-processing and name-repair stages, and a worked example where SG-MBR selects a gap-faithful candidate (C3) over the highest-chrF-consensus one (D1).
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported inference setup; the worked example illustrates the mechanism on one document.
+    limitations: The α/β/γ shift schedule is described qualitatively; no per-feature ablation is published.
+  - id: augmentation-01
+    statement: >-
+      Two augmentation families were generated: gap augmentation (~124K pairs) simulating tablet
+      damage by deleting aligned spans from both sides with <gap> markers, grounded by per-pair
+      glossaries (Sumerogram→English, name-translation memory, eBL dictionary), distributed across
+      11 whole-token variants (single middle gap 25%, edge gaps 11%, multi-gap scattered 64%) and
+      mid-word syllable removal matching 59% of competition test gaps; and entity-swap augmentation
+      (~298K pairs generated, ~40K used) programmatically swapping names, commodities, and numbers
+      in both source and target from the OA onomasticon and lexicon.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-9th-writeup
+        locator: "'Synthetic and Augmented Data' section with gap-generation prompt and swap code"
+        support_summary: The author describes both augmentation families with the alignment-glossary mechanism, gap-variant distributions matched to the test set, and the entity-swap procedure.
+      - source_id: source-deeppast-9th-code
+        locator: "README pipeline table (augmentation/ entry points) and augmentation/ directory"
+        support_summary: The repository exposes generate_gaps.py and augment_entities.py as the augmentation entry points.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: The author's reported augmentation setup; gap generation used the Gemini batch API.
+    limitations: The augmentation contributions are not isolated in the write-up; models B and C use gap data, model D uses entity-swap data, and no per-family ablation is published.
+  - id: score-01
+    statement: The official final-standings row 9 records Eleftheria 14 at 40.1770 (gold medal, 102 entries) with a link to this write-up.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-official-leaderboard
+        locator: "Final standings row 9 (Eleftheria 14, 40.1770, write-up link)"
+        support_summary: The rendered completed-competition leaderboard lists Eleftheria 14 at rank 9 with 40.1770 and the write-up link.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Final-standings score on the completed competition's leaderboard (private split, approximately 66% of test data per the API's 34% public share).
+    limitations: The rendered score column carries no explicit split label; the private-split attribution rests on the API's leaderboardPercentage field.
+  - id: score-02
+    statement: The author reports the final 4-model SG-MBR submission at 39.2 public and 40.1 private, and that switching from a single model to source-grounded MBR with diverse models contributed +2.58 on private LB (37.6→40.1).
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-9th-writeup
+        locator: "TL;DR; Score Progression table; closing paragraph of 'Inference & Ensemble'"
+        support_summary: The author states the final submission scores, the +2.58 private progression, and the cross-model SG-MBR public 39.2 gaining +1.78 private over the best single-model private score (38.4).
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported scores; the private value matches the official row 9 (40.1770 rounded to 40.1).
+    limitations: The +2.58 progression compares the author's own submissions, not a controlled ablation.
+  - id: score-03
+    statement: The write-up's score-progression table records the single-model checkpoint-soup baseline (Model A alone) at 37.7 public and 37.6 private.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-9th-writeup
+        locator: "Score Progression table, first row"
+        support_summary: The table lists Model A alone (weight average of 3 checkpoints) at 37.7 public / 37.6 private, described as 'rock solid'.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported intermediate submission scores.
+    limitations: Baseline configuration details beyond 'soup of 3 checkpoints' are in the per-model table, not the progression table.
+  - id: score-04
+    statement: >-
+      The write-up reports single-model 3-checkpoint chrF MBR (Model B) at 39.6 public but 38.4
+      private (−1.2), illustrating that multi-checkpoint MBR of one model inflated on the public
+      leaderboard while cross-model diversity with SG-MBR gained on private (39.2→40.1, +0.98).
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-9th-writeup
+        locator: "Score Progression table rows 4 and 6; Key Lessons item 2"
+        support_summary: The author reports the checkpoint-MBR inflation (39.6→38.4) and the cross-model generalisation (39.2→40.1) with the stated interpretation.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported submission scores within this competition's leaderboard dynamics.
+    limitations: The public/private gaps reflect these submissions only; no shared split or seed control is documented.
+  - id: compute-01
+    statement: All training ran on an NVIDIA DGX Spark (Grace Blackwell GB10, unified memory), with each of the four models training in ~6–10 hours depending on data size.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-9th-writeup
+        locator: "'Training' — Hardware subsection"
+        support_summary: The author states the DGX Spark hardware and the ~6–10 hours per model range.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Author-reported hardware for the described training runs; unified-memory size is not stated.
+    limitations: No total accelerator-hours across the four models or earlier experiments are published.
+  - id: compute-02
+    statement: The submission notebook render reports runtime 2m 48s on GPU T4 x2 (≈0.05 h) for the 4-model SG-MBR inference; the repository README states inference runs on a T4 16GB.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-9th-notebook
+        locator: "Notebook render — Runtime line (2m 48s · GPU T4 x2)"
+        support_summary: The rendered notebook page reports the runtime and GPU configuration.
+      - source_id: source-deeppast-9th-code
+        locator: "README 'Reproduction' prerequisites"
+        support_summary: The README states the solution runs on a T4 16GB for inference.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Notebook-render runtime as of 2026-12-08; the 0.05 h figure converts 2m 48s.
+    limitations: The notebook's source cells did not render, so the runtime is not tied to inspected code; wall_hours recorded as 0.05 h.
+  - id: rank-01
+    statement: >-
+      The write-up is labelled 9th place (solo) and the official final leaderboard's rank-9 row
+      names Eleftheria 14 at 40.1770 with a link to this write-up; this record treats the placement
+      as verified against the official final leaderboard at account level. The write-up states
+      '2,673 teams' while the API records totalTeams 2674; both are recorded without reconciliation.
+    kind: source-reported
+    evidence:
+      - source_id: source-deeppast-9th-writeup
+        locator: "TL;DR header ('9th out of 2,673 teams (solo)')"
+        support_summary: The write-up labels the solution ninth place and solo.
+      - source_id: source-deeppast-official-leaderboard
+        locator: "Final standings row 9 (Eleftheria 14, 40.1770, gold medal, write-up link)"
+        support_summary: The completed-competition leaderboard lists Eleftheria 14 at rank 9 with a link to this write-up.
+    supports_claim_refs: []
+    reproduction_ids: []
+    conditions: Leaderboard render and write-up as of 2026-12-08; the match is account-level (Eleftheria 14) rather than team-roster verified.
+    limitations: The rendered score column carries no explicit split label; the team-count discrepancy (2,673 vs 2674) is unreconciled.
+unsuccessful_attempts:
+  - description: ByT5-large did not outperform the base model despite more capacity — the author attributes this to memorising noise in the training data while the smaller model was forced to generalise; only one training run was attempted with the same data mix, and the author notes the 3rd-place team used ByT5-Large and XL successfully with cleaner synthetic data.
+    claim_id: approach-03
+    conditions: A single-run comparison on the author's data mix; not a controlled ablation.
+  - description: "One DAPT (domain-adaptive pre-training) attempt on ~820K lines of raw Akkadian improved encoder representations (probing showed 61% name copying on novel names vs 29% baseline) but the decoder's cross-attention remained tuned to the vanilla ByT5 encoder, causing repetition loops at inference — 34.6 vs 38.5 baseline (−3.9 points); the author lacked compute budget to iterate (cross-attention warmup or supervised CPT alternatives noted)."
+    claim_id: approach-03
+    conditions: A single attempt; the probing numbers are the author's measurements.
+  - description: DPO (direct preference optimisation) improved eval metrics but dropped the LB score — the author attributes this to overfitting to training gold n-grams rather than learning generalisable translation quality.
+    claim_id: approach-03
+    conditions: The author's account; no numeric DPO scores are published.
+  - description: Sampling-based MBR (temperature 0.7, MBR-8) gained +2.95 GeoMean on 200 local samples but dropped 2.7 points on the LB — local evaluation on seen data was systematically misleading.
+    claim_id: approach-04
+    conditions: The author's local-sweep versus leaderboard comparison; 200 local samples.
+transfer_limits:
+  - Extraction and cleaning depend on the host-provided publications.csv and paid Gemini batch/Vision APIs; the ~60× training-data expansion is specific to this competition's OCR'd scholarly corpus.
+  - Source-grounded MBR weights, the adaptive length-penalty schedule, and the feature set are tuned on this test distribution; the length-penalty tuning is LB-driven and competition-specific.
+  - The translation-memory exact-match bypass depends on ~5% train/test source overlap; it does not transfer to competitions without such overlap.
+  - Training ran on a single NVIDIA DGX Spark with FP32 ByT5-base over ~254K–690K bidirectional pairs per model; no modest-compute equivalent is documented, and the 90/10 holdout diverged from the LB, so the author's LB-driven checkpoint selection presumes reliable public feedback.
+  - "The placement is officially verified at rank 9; the author's '1st place: 42.90 private' statement is second-hand and unreconciled with the 1st-place authors' reported 42.8."

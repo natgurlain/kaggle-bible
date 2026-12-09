@@ -1,0 +1,38 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-official-meta
+title: CAFA 6 Protein Function Prediction — official competition metadata (Kaggle API)
+url: https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition?competitionId=116062
+kind: official-competition
+authors:
+  - Kaggle
+published_at: null
+accessed_at: '2026-12-08'
+revision: null
+locator_notes: >-
+  JSON fields: id (116062), competitionName (cafa-6-protein-function-prediction), title
+  (CAFA 6 Protein Function Prediction), deadline (2026-06-01T23:59:00Z), dateEnabled
+  (2025-10-15T19:04:52.073Z), launched (true), disableSubmissions (true), numPrizes (6),
+  reward (USD 50000), evaluationAlgorithm (id 4841, name 'cafa6_metric_final', isMax true,
+  state AVAILABLE), categories (tabular; biology; healthcare; custom metric),
+  leaderboardPercentage (50), finalLeaderboardHasBeenVerified (true), hasSolution (true),
+  hasLeaderboard (true), maxDailySubmissions (5), numScoredSubmissions (2), maxTeamSize (5),
+  totalTeams (2259, isTeamCountOverridden true), totalCompetitors (2538), totalSubmissions
+  (3747), totalJoinedUsers (9108), scoreTruncationNumDecimals (5), privateLeaderboardReleaseDate
+  (2026-06-02T07:00:00Z), teamFileDeadline (2026-07-31T00:00:00Z), requiredSubmissionFilename
+  (submission.tsv), publicLeaderboardDisclaimerMessage (small-selection leaderboard with
+  expected distribution shift), license (CC BY-SA 4.0, agreementRequired false), organization
+  (CAFABio — Critical Assessment of Functional Annotation). Fetched directly with curl on
+  2026-12-08 (not via a rendering proxy); this endpoint backs the official competition page.
+access_status: accessible
+content_reviewed: true
+license: CC BY-SA 4.0
+notes: >-
+  Kaggle's official competition service endpoint returning the metadata behind the competition
+  page for id 116062. Declared uses: lifecycle dates and closed state, prize total and count,
+  metric identity and direction (maximize), the verified-final-leaderboard flag, participation
+  totals, the 50% public leaderboard share, 5-decimal score truncation, the team-file deadline,
+  and the public-leaderboard distribution-shift disclaimer. totalTeams (2259) is recorded as
+  returned with the isTeamCountOverridden flag; the leaderboard service returns 2,177 team
+  entries of which 2,172 carry ranks (see source-cafa6-leaderboard-api), so the counts are not
+  reconciled here.

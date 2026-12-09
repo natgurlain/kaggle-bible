@@ -1,0 +1,47 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-mmm-2026-official-data
+title: "March Machine Learning Mania 2026 — official data page"
+url: "https://www.kaggle.com/competitions/march-machine-learning-mania-2026/data"
+kind: official-competition
+authors:
+  - "Kaggle"
+published_at: null
+accessed_at: "2026-12-08"
+revision: null
+locator_notes: >-
+  Inspected on 2026-12-08 through the r.jina.ai rendering proxy (HTTP 200,
+  28,677 bytes, full render); direct fetch the same day returned the bot-gated
+  reCAPTCHA shell (5,879 bytes). Sections inspected: Data Section 1 - The
+  Basics (TeamIDs: men's 1000-1999, women's 3000-3999, stable across seasons;
+  tournament seeds since 1984-85; final scores of regular-season, conference
+  and NCAA tournament games since 1984-85 per the section intro, with compact
+  results files starting with the 1985 season for men — the first 64-team
+  tournament — and 1998 for women; compact
+  results columns WTeamID/WScore/LTeamID/LScore/WLoc/NumOT; season convention
+  = year the season ends in; DayZero/DayNum alignment with Selection Sunday at
+  DayNum=132 and men's championship at DayNum=154; seed format with play-in
+  a/b suffixes; SampleSubmissionStage1 covering 2022-2025 matchups and
+  Stage2 covering the current season; ID format SSSS_XXXX_YYYY with Pred =
+  probability the lower-ID team wins); Data Section 2 - Team Box Scores (game-
+  level team stats since 2003 men / 2010 women); Data Section 3 - Geography;
+  Data Section 4 - Public Rankings ("weekly team rankings (men's teams only)
+  for dozens of top rating systems - Pomeroy, Sagarin, RPI, ESPN, etc., since
+  the 2003 season"; MMasseyOrdinals.csv with Season/RankingDayNum/SystemName/
+  TeamID/OrdinalRank; RankingDayNum 133 = final pre-tournament rankings;
+  disclaimer that ranking release timing is outside the host's control);
+  Data Section 5 - Supplements (coaches via MTeamCoaches.csv with DayNum ranges
+  for mid-season changes, conference affiliations, alternative spellings,
+  bracket structure, NIT and other postseason results). The page dates
+  Selection Sunday as March 15, 2026 (DayNum=132). No data files were
+  downloaded for this record.
+access_status: accessible
+access_note: "Direct fetch bot-gated on 2026-12-08 (reCAPTCHA shell, 5,879 bytes); r.jina.ai rendering-proxy fallback returned the full 28,677-byte render at ~12s pacing."
+content_reviewed: true
+license: null
+notes: >-
+  Official data description. The Section 4 "men's teams only" wording is the
+  official anchor for the Massey-ordinals coverage gap the 2nd- and 3rd-place
+  authors describe (women's teams receive no Massey rankings; the 2nd-place
+  author defaults them to 200). The competition API records the competition
+  data license as CC BY 4.0.

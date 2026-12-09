@@ -1,0 +1,30 @@
+# Source record — see templates/source.yaml and docs/content-model.md.
+schema_version: 1
+id: source-cafa6-cafa5-code
+title: "CAFA5 second-place solution code — btbpanda/CAFA5-protein-function-prediction-2nd-place (GitHub)"
+url: https://github.com/btbpanda/CAFA5-protein-function-prediction-2nd-place
+kind: code
+authors:
+  - btbpanda
+published_at: null
+accessed_at: '2026-12-08'
+revision: 'main @ 52dce6c471337f2820550f779a6a1bb201353b2a (pushed 2024-01-16)'
+locator_notes: >-
+  Repository metadata verified 2026-12-08 via the GitHub API (default branch main, head commit
+  52dce6c471337f2820550f779a6a1bb201353b2a, pushed 2024-01-16, Apache-2.0 license). README.md
+  read via raw.githubusercontent.com: reproduction instructions for the CAFA5 2nd solution;
+  directory layout (nn_solution, protlib, protnn, CAFA5PIpeline.ipynb, Download.ipynb,
+  config.yaml, environment scripts, CAFA5docs.pdf); trained artifacts hosted in cloud storage
+  with a 6-month availability note.
+access_status: accessible
+content_reviewed: true
+license: Apache-2.0
+notes: >-
+  Lineage source: this is the CAFA5 (2023) second-place codebase that the CAFA6 second-place team
+  extends (their write-up links it and their CAFA6 repository uses CAFA5 data), the CAFA6
+  third-place write-up reproduces ("U 900 team's CAFA5-2nd codebase"), the CAFA6 fourth-place
+  write-up adapts its Py-Boost framework, and the CAFA6 fifth-place write-up reuses its
+  hyperparameters. Declared uses: the open-lineage claim in the guide and solution records. Only
+  metadata and the README were inspected; the ProtBoost paper (arXiv 2412.04529) is the
+  documented academic account of this solution but its body was not reviewed for this draft. No
+  code was executed and no artifacts were downloaded.
