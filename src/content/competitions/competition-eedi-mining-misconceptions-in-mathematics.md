@@ -80,7 +80,9 @@ learning_goals:
 solution_ids:
   - solution-eedi-1st
   - solution-eedi-efficiency-1st
-practice_ids: []
+practice_ids:
+  - practice-compute-planning
+  - practice-submission-checks
 source_ids:
   - source-eedi-official-overview
   - source-eedi-official-data
@@ -502,7 +504,9 @@ Eedi - Mining Misconceptions in Mathematics (Kaggle id 82695, September 12 - Dec
 
 **Coverage:** reviewed. Two solution records are registered — the main-track 1st place (MTH 101) and the Efficiency Track 1st place (Dipam Chakraborty) — each backed by its own write-up; the main-track record is additionally backed by the author's MIT-licensed training repository and pinned inference notebook, and the efficiency record by the author's pinned inference notebook. Official overview, data, rules, and leaderboard tabs, the meta-Kaggle inventory row (id 82695), and the Efficiency Leaderboard notebook are also registered. Kaggle pages are JS-rendered and were inspected through the r.jina.ai rendering proxy on 2026-12-06; the GitHub repository was inspected as text at its pinned commit. Other leaderboard teams (ranks 2-32 and 34+, partially visible in the render) are not registered; the Efficiency Leaderboard's standings table did not render and is a documented gap [claim:gaps-01].
 
-**Suggested first experiment — editorial inference:** before any model work on a similar task, split a small authorized sample under two grouping schemes (GroupKFold on the semantic unit, plus a question-level split), train one small retrieval or ranking baseline under each, and compare fold-to-fold variance and the validation/leaderboard gap; stop when the semantic-unit fold variance stabilizes. This mirrors the 1st-place team's reported split comparison [View evidence](#evidence-solution-eedi-1st-validation-01); it is a design sketch supported by [claim:first-experiment-01], not a reproduction, and it presumes the label data is available and does not fit the winning compute budget unless measured.
+## Suggested first experiment — editorial inference
+
+Before any model scaling on a similar small-labeled-set retrieval task, split a small authorized sample of labeled MCQs under two grouping schemes — `GroupKFold` on the semantic unit (`ConstructId`) and a `QuestionId`-based split — train one small retrieval or ranking baseline under each on the same budget, and compare fold-to-fold MAP@25 variance and the validation/leaderboard gap. Stop once the construct-grouped fold variance stabilizes, before investing in synthetic data generation or multi-stage rerankers. This mirrors the 1st-place team's reported split comparison [View evidence](#evidence-solution-eedi-1st-validation-01); it is a design sketch supported by [claim:first-experiment-01], not a reproduction or a promised score, and it presumes authorized access to the CC BY-NC 4.0 data.
 
 ## Problem, data, and evaluation
 
@@ -576,7 +580,7 @@ Code availability: the main-track winner published an MIT-licensed training repo
 
 The bounded lesson [claim:lesson-01]: for a small-labeled-set retrieval/ranking task with a high-cardinality label space, the documented winners show three transferable moves — (a) group validation by the unit the generalization must survive, (b) substitute curated synthetic data plus teacher distillation for missing labels, and (c) when the metric is runtime-weighted, treat weight merging as a zero-runtime score lever. A participant could test (a) and (c) cheaply at small scale before committing to the 1st-place compute budget; a disconfirming experiment for (b) is to train the same ranker with and without pseudo-labeled synthetic data and check whether the reported +0.044 private gain replicates on a different split.
 
-The lesson is bounded: (b) and the main-track chain depend on frontier-LLM API access (Claude 3.5 Sonnet generation and curation, GPT-4o judging) and multi-H100 training, so their reported sizes will not transfer to smaller budgets automatically; (a) and (c) are budget-agnostic in principle but their measured gains come from two author write-ups whose numbers were not reproduced; and the efficiency winner's merge gains carry an explicit CV-overfitting warning from the author. Competition-specific ingredients — the specific Qwen2.5 backbones, the gte-base dedup thresholds, the 0.995/0.95 similarity cut-offs, the exact merge schedule — are implementation details, not transferable methods. A validation-practice cross-link (for example a practice on grouped cross-validation) is future work: this record's `practice_ids` is empty until a practice's evidence matches this competition's grouping and label-space setting.
+The lesson is bounded: (b) and the main-track chain depend on frontier-LLM API access (Claude 3.5 Sonnet generation and curation, GPT-4o judging) and multi-H100 training, so their reported sizes will not transfer to smaller budgets automatically; (a) and (c) are budget-agnostic in principle but their measured gains come from two author write-ups whose numbers were not reproduced; and the efficiency winner's merge gains carry an explicit CV-overfitting warning from the author. Competition-specific ingredients — the specific Qwen2.5 backbones, the gte-base dedup thresholds, the 0.995/0.95 similarity cut-offs, the exact merge schedule — are implementation details, not transferable methods. Related canonical practices are linked for reading: [compute planning](/practices/compute-resource-planning/) and [submission checks](/practices/submission-checks/). Deeper evidence-registry integration for grouped cross-validation on high-cardinality retrieval spaces remains future work.
 
 ## Sources, gaps, and corrections
 

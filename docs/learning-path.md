@@ -62,7 +62,7 @@ Complete the advanced stage by producing one evidence-backed mini-guide or repro
 
 ### Published beyond the path
 
-Nine further competitions carry published guides beyond the numbered sequence. Each entry keeps its earned completeness level (see the reader-facing labels in [coverage-levels.md](coverage-levels.md#reader-facing-labels)); a guide's presence here does not reserve an actual-data port or imply a runnable learner project.
+Twenty-one further competitions carry published guides beyond the numbered sequence. Each entry keeps its earned completeness level (see the reader-facing labels in [coverage-levels.md](coverage-levels.md#reader-facing-labels)); a guide's presence here does not reserve an actual-data port or imply a runnable learner project.
 
 | Guide | Earned level | What it covers |
 | --- | --- | --- |
@@ -75,6 +75,18 @@ Nine further competitions carry published guides beyond the numbered sequence. E
 | [Rainforest Connection Species Audio Detection](/competitions/rfcx-species-audio-detection/) | Level 3 — Full guide | Sparse true/false-positive labels under a row-wise weighted-label-ranking metric |
 | [Happywhale — Whale and Dolphin Identification](/competitions/happy-whale-and-dolphin/) | Level 2 — Evidence map | Multi-species open-set photo ID under MAP@5 with new-individual decision rules |
 | [SIIM-ACR Pneumothorax Segmentation](/competitions/siim-acr-pneumothorax-segmentation/) | Level 2 — Evidence map | Pneumothorax segmentation in chest X-ray DICOMs under mean Dice with the empty-mask convention |
+| [H&M Personalized Fashion Recommendations](/competitions/h-and-m-personalized-fashion-recommendations/) | Level 2 — Evidence map | Two-stage candidate generation, popularity signals, and GBDT ranking ensembles under MAP@12 |
+| [Child Mind Institute — Detect Sleep States](/competitions/child-mind-institute-detect-sleep-states/) | Level 2 — Evidence map | Sleep onset/wake event detection from accelerometer series: CNN-GRU models, tolerance-aware post-processing, and LGBM rescoring |
+| [ASHRAE — Great Energy Predictor III](/competitions/ashrae-energy-prediction/) | Level 2 — Evidence map | Building energy-meter forecasting under RMSLE: meter cleaning, post-processing, and leak-era validation |
+| [Global Wheat Detection](/competitions/global-wheat-detection/) | Level 2 — Evidence map | Outdoor wheat-head object detection under cross-region shift: mosaic augmentation, pseudo-labeling, and EfficientDet under IoU-sweep mAP |
+| [BirdCLEF+ 2026](/competitions/birdclef-2026/) | Level 2 — Evidence map | Perch v2 distillation, capped noisy-student self-training, and weighted ensembles for Pantanal bird audio under ROC AUC |
+| [GoDaddy — Microbusiness Density Forecasting](/competitions/godaddy-microbusiness-density-forecasting/) | Level 2 — Evidence map | County-level microbusiness density forecasting: linear trends, outlier-cleaned XGBoost, GRU ratios, and post-processing under SMAPE |
+| [March Machine Learning Mania 2026](/competitions/march-machine-learning-mania-2026/) | Level 2 — Evidence map | Bracket forecasting under Brier score: calibrated custom ratings, clipped XGB+LR blends, and market fusion |
+| [NVIDIA Nemotron Model Reasoning Challenge](/competitions/nvidia-nemotron-model-reasoning-challenge/) | Level 2 — Evidence map | Synthetic solver-trace LoRA SFT on Nemotron-3-Nano-30B: rule catalogs, generator grammars, and two-stage recall-drill training |
+| [Deep Past Initiative — Machine Translation](/competitions/deep-past-initiative-machine-translation/) | Level 2 — Evidence map | Akkadian-to-English translation: LLM-extracted OCR corpora, ByT5 ensembles, and MBR decoding |
+| [CAFA 6 Protein Function Prediction](/competitions/cafa-6-protein-function-prediction/) | Level 2 — Evidence map | Protein language models, homology transfer, GO hierarchy consistency, and ensembling under weighted F-max |
+| [Orbit Wars](/competitions/orbit-wars/) | Level 2 — Evidence map | RTS reinforcement-learning simulation: self-play PPO, imitation learning, JAX tensors, and compact networks |
+| [Hull Tactical Market Prediction](/competitions/hull-tactical-market-prediction/) | Level 2 — Evidence map | Daily S&P 500 return forecasting under penalized Sharpe: volatility targeting, binary allocation, and walk-forward validation |
 
 ## Paths by constraint
 
@@ -84,10 +96,12 @@ Nine further competitions carry published guides beyond the numbered sequence. E
 | Tabular modeling | Titanic → House Prices → Home Credit → IEEE-CIS | Emphasize leakage, grouped entities, aggregation, and validation |
 | Text | Disaster Tweets → Jigsaw | Learn metric design before scaling model size |
 | Vision | Digit Recognizer → Cassava → SIIM-ISIC | Start with lightweight backbones and explicit augmentation/compute logs |
-| Forecasting | House Prices for regression habits → M5 | Treat time and information availability as first-class constraints |
-| Audio | [Rainforest Connection Species Audio Detection](/competitions/rfcx-species-audio-detection/) → [Cornell Birdsong Recognition](/competitions/birdsong-recognition/) | Published Level 3 full guides; compare weak-label handling and soundscape shift before scaling model size |
-| Segmentation | [TGS Salt Identification](/competitions/tgs-salt-identification-challenge/) → [SIIM-ACR Pneumothorax Segmentation](/competitions/siim-acr-pneumothorax-segmentation/) | Published Level 2 evidence maps; compare mask metrics and fold design across a seismic slice and a medical slice |
+| Forecasting & time series | House Prices for regression habits → M5 → [ASHRAE](/competitions/ashrae-energy-prediction/) → [GoDaddy](/competitions/godaddy-microbusiness-density-forecasting/) → [Child Mind Institute](/competitions/child-mind-institute-detect-sleep-states/) → [Hull Tactical](/competitions/hull-tactical-market-prediction/) | Treat time, leak-era hygiene, event tolerance, and information availability as first-class constraints |
+| Audio | [Rainforest Connection Species Audio Detection](/competitions/rfcx-species-audio-detection/) → [Cornell Birdsong Recognition](/competitions/birdsong-recognition/) → [BirdCLEF+ 2026](/competitions/birdclef-2026/) | Published guides; compare weak-label handling, soundscape shift, and distillation before scaling model size |
+| Segmentation & detection | [TGS Salt Identification](/competitions/tgs-salt-identification-challenge/) → [SIIM-ACR Pneumothorax Segmentation](/competitions/siim-acr-pneumothorax-segmentation/) → [Global Wheat Detection](/competitions/global-wheat-detection/) | Published Level 2 evidence maps; compare mask/box metrics, domain shift, and fold design across seismic, medical, and outdoor scenes |
 | Photo identification | [Happywhale](/competitions/happy-whale-and-dolphin/) → [Humpback Whale Identification](/competitions/humpback-whale-identification/) | Published Level 2 evidence maps; compare open-set identification and embedding retrieval before trusting per-ID accuracy |
+| Retrieval, ranking & LLM pipelines | [H&M](/competitions/h-and-m-personalized-fashion-recommendations/) → [Eedi](/competitions/eedi-mining-misconceptions-in-mathematics/) → [LLM Detect](/competitions/llm-detect-ai-generated-text/) → [LMSYS Chatbot Arena](/competitions/lmsys-chatbot-arena/) → [Nemotron Reasoning](/competitions/nvidia-nemotron-model-reasoning-challenge/) → [Deep Past Translation](/competitions/deep-past-initiative-machine-translation/) | Compare two-stage candidate generation, synthetic data, runtime tracks, and generation/reranking evaluation |
+| Specialized domains & simulation | [March Mania 2026](/competitions/march-machine-learning-mania-2026/) · [CAFA 6](/competitions/cafa-6-protein-function-prediction/) · [Orbit Wars](/competitions/orbit-wars/) | Calibration and market fusion, hierarchical biological label spaces, and RL/simulation match evaluation |
 
 ## Path maintenance
 

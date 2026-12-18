@@ -73,7 +73,9 @@ learning_goals:
 solution_ids:
   - solution-happywhale-1st
   - solution-happywhale-4th
-practice_ids: []
+practice_ids:
+  - practice-oof-ensembling
+  - practice-experiment-receipts
 source_ids:
   - source-happywhale-official-overview
   - source-happywhale-official-data

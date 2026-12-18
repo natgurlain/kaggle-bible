@@ -81,7 +81,9 @@ learning_goals:
 solution_ids:
   - solution-llmdetect-1st
   - solution-llmdetect-efficiency-3rd
-practice_ids: []
+practice_ids:
+  - practice-fold-scheme-comparability
+  - practice-compute-planning
 source_ids:
   - source-llmdetect-official-overview
   - source-llmdetect-official-data
@@ -653,6 +655,10 @@ LLM - Detect AI Generated Text (Kaggle id 61542, October 31, 2023 - January 22, 
 
 **Suggested first experiment — editorial inference:** before any large-scale generation, reproduce the 2nd-place author's documented failure mode at small scale: train one small DeBERTa baseline on competition data plus a shared external dataset, evaluate under a prompt-grouped split, and quantify the validation/public-LB gap before generating a few thousand continuation pairs with 2-3 open LLMs and retraining; stop when the prompt-grouped CV stabilizes [claim:first-experiment-01]. It is a design sketch supported by the 2nd-place write-up and the 3rd team's unreliable-CV caveat, not a reproduction, and it does not fit the winning compute budget unless measured.
 
+## Suggested first experiment — editorial inference
+
+Before any large-scale synthetic generation, reproduce the 2nd-place author's documented split-mismatch risk at small scale: train one compact baseline (such as a small DeBERTa model or a CPU-only TF-IDF baseline) on authorized competition essays plus one small shared external set, evaluated under a prompt-grouped split where each prompt stays entirely inside one fold [claim:first-experiment-01]. Measure fold-to-fold ROC AUC variance and compare it against a naive random split on the same data, logging wall-clock runtime alongside score so CPU-versus-GPU trade-offs stay explicit [claim:efficiency-metric-01]. Stop once the prompt-grouped CV variance and split gap are quantified — before investing in large multi-generator continuation corpora or ensemble search. This is an editorial design sketch grounded in [claim:first-experiment-01] and [claim:score-comparability-01], not a reproduction, and implies no target score.
+
 ## Problem, data, and evaluation
 
 The prediction unit is the essay: each test row has an `id` and a `prompt_id`, and the submission must predict P(generated) per essay [claim:data-01]. The dataset holds about 10,000 essays written in response to one of seven prompts; students read one or more source texts and wrote a response, and the official page notes the source-text information "may or may not have been provided as input to an LLM when generating an essay" [claim:data-01]. Two prompts form the training set (nearly all student-written, with only a few generated examples) and the remaining essays form the hidden test set of about 9,000 essays; `test_essays.csv` is dummy data replaced at scoring time [claim:data-01]. This is a small-labeled-set, imbalanced, prompt-grouped detection problem whose train/test split is by prompt — the structure that drives every validation caveat below [claim:data-01][claim:score-comparability-01].
@@ -730,7 +736,7 @@ Code availability: the 1st-place team published an MIT-licensed training reposit
 
 The bounded lesson [claim:lesson-01]: for a detection task with undisclosed test prompts and generators, the documented winners show three transferable moves — (a) substitute host disclosure with data diversity (many generators, varied decoding, in-domain corpus adaptation), (b) distrust raw public-LB ranks when the test split is structured and validate with prompt-aware splits, and (c) on a runtime-weighted CPU-only track, small measured ablations can buy large runtime savings at tiny score cost. A participant could test (a) and (b) cheaply at small scale before committing to the winning compute budget; a disconfirming experiment for (a) is to train the same baseline with and without generated positives and check whether the reported gains replicate on a prompt-grouped split.
 
-The lesson is bounded: (a) depends on generation compute (external multi-GPU for 1st place; A6000s for 2nd) and on proprietary-LLM access whose compliance is unresolved here [claim:rules-ambiguity-01]; (b) and (c) are budget-agnostic in principle but their measured sizes come from author-reported values that were not reproduced; and the efficiency record's public/private divergence (">0.956" public vs 0.902804 notebook private) shows how little a public-LB position can be trusted on this prompt-split design. Competition-specific ingredients — the specific datamix recipes, the 4096-token custom vocabulary, the exact UMAP clipping bounds, the Bayes-optimized CatBoost parameters — are implementation details, not transferable methods. A practice cross-link is future work: this record's `practice_ids` is empty until a practice's evidence matches this competition's prompt-split and undisclosed-generator setting.
+The lesson is bounded: (a) depends on generation compute (external multi-GPU for 1st place; A6000s for 2nd) and on proprietary-LLM access whose compliance is unresolved here [claim:rules-ambiguity-01]; (b) and (c) are budget-agnostic in principle but their measured sizes come from author-reported values that were not reproduced; and the efficiency record's public/private divergence (">0.956" public vs 0.902804 notebook private) shows how little a public-LB position can be trusted on this prompt-split design. Competition-specific ingredients — the specific datamix recipes, the 4096-token custom vocabulary, the exact UMAP clipping bounds, the Bayes-optimized CatBoost parameters — are implementation details, not transferable methods. Related canonical practices are linked for reading: [fold-scheme comparability](/practices/fold-scheme-comparability/) and [compute planning](/practices/compute-resource-planning/). Evidence-registry integration specific to undisclosed-generator detection remains future work.
 
 ## Sources, gaps, and corrections
 

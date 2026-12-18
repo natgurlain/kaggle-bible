@@ -46,7 +46,9 @@ solution_ids:
   - solution-mmm-2026-1st
   - solution-mmm-2026-2nd
   - solution-mmm-2026-3rd
-practice_ids: []
+practice_ids:
+  - practice-metric-difference-anchoring
+  - practice-validation-checks
 source_ids:
   - source-mmm-2026-official-api
   - source-mmm-2026-official-leaderboard-api

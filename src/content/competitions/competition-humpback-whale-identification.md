@@ -68,7 +68,9 @@ learning_goals:
 solution_ids:
   - solution-humpback-1st
   - solution-humpback-3rd
-practice_ids: []
+practice_ids:
+  - practice-oof-ensembling
+  - practice-submission-checks
 source_ids:
   - source-humpback-official-overview
   - source-humpback-official-data

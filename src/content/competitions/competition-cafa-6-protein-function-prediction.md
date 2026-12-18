@@ -57,7 +57,9 @@ solution_ids:
   - solution-cafa6-3rd
   - solution-cafa6-4th
   - solution-cafa6-41st
-practice_ids: []
+practice_ids:
+  - practice-sparse-label-metric-alignment
+  - practice-submission-checks
 source_ids:
   - source-cafa6-official-meta
   - source-cafa6-leaderboard-api
@@ -974,9 +976,7 @@ to CAFA: the CAFA5 lineage above, anchored by the ProtBoost paper and the second
 repository history — a documented transfer between competition editions, not an equivalence with
 any other guide. [claim:lesson-open-lineage-01]
 
-**Canonical practices.** No practice page is linked for this competition yet (practice_ids: []);
-the lessons above are single-competition observations and do not inherit from any published
-practice.
+**Canonical practices.** Linked as related reading: [sparse-label metric alignment](/practices/sparse-label-metric-alignment/) and [submission checks](/practices/submission-checks/). The extraction, homology-transfer, and GO-consistency observations above remain single-competition findings whose evidence does not live inside those practices' registries.
 
 ## Sources, gaps, and corrections
 

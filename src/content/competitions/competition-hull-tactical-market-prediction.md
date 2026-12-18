@@ -45,7 +45,9 @@ solution_ids:
   - solution-hull-4th-yannfb
   - solution-hull-61st-nikitas
   - solution-hull-keithtyser-tabm
-practice_ids: []
+practice_ids:
+  - practice-validation-checks
+  - practice-leakage-boundaries
 source_ids:
   - source-hull-official-api
   - source-hull-official-leaderboard-api

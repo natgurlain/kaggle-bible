@@ -82,7 +82,9 @@ solution_ids:
   - solution-global-wheat-1st
   - solution-global-wheat-2nd
   - solution-global-wheat-5th
-practice_ids: []
+practice_ids:
+  - practice-leakage-boundaries
+  - practice-validation-checks
 source_ids:
   - source-global-wheat-official-overview
   - source-global-wheat-official-data

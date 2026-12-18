@@ -47,7 +47,9 @@ metrics:
 solution_ids:
   - solution-deeppast-1st
   - solution-deeppast-9th
-practice_ids: []
+practice_ids:
+  - practice-model-comparison
+  - practice-experiment-receipts
 source_ids:
   - source-deeppast-official-meta
   - source-deeppast-official-overview
@@ -586,7 +588,7 @@ Code availability diverges: the ninth-place solution publishes the Eleftheria14/
 
 **Differentiation from other guides.** This is the project's first machine-translation/generation record; the task taxonomy has no translation id, so the record leaves `tasks` empty rather than forcing an ill-fitting label (registry gap, recorded in Gaps). The published [Disaster Tweets guide](/competitions/nlp-getting-started/) and [LLM-Detect AI-Generated Text guide](/competitions/llm-detect-ai-generated-text/) document text-classification workflows with feature fitting and ensemble selection; Deep Past is the opposite pole — a pretrained seq2seq Transformer fine-tuned on extracted external corpora, where the decisive work is data repair and candidate selection under a surface-fidelity composite rather than feature engineering. The LMSYS guide concerns LLM-as-judge evaluation; here LLMs appear inside the participants' data pipelines (extraction, labeling, quality judging), a distinct LLM-era pattern. [claim:differentiation-01]
 
-**Canonical practices.** No practice page is linked for this competition yet (practice_ids: []); the extraction, cleaning, and MBR-selection lessons above are single-competition observations and do not inherit from any published practice.
+**Canonical practices.** Linked as related reading: [model comparison](/practices/model-comparison/) and [experiment receipts](/practices/experiment-receipts/). The extraction, cleaning, and MBR-selection lessons above remain single-competition observations whose evidence is not registered inside those practices.
 
 ## Sources, gaps, and corrections
 
