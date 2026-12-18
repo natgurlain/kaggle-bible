@@ -1,0 +1,134 @@
+---
+title: Open-set retrieval and two-stage ranking
+description: Four competitions where retrieval, candidate coverage, pseudo-labeling, and open-set thresholds mattered more than the backbone.
+---
+
+When the label space has thousands of classes — individual whales, math misconceptions, or retail products — a flat closed-set classifier either collapses under sparsity or blows up inference cost. Across four published Kaggle Bible guides, top teams converged on **retrieval plus decision/ranking pipelines** where candidate recall, pseudo-labeling depth, and open-set thresholding frequently outweighed backbone choice.
+
+## Why this pattern matters
+
+Beginners often spend most of their budget swapping backbones while leaving the two highest-leverage stages untouched: **(1) what enters the candidate pool**, and **(2) how the final cutoff or `new_individual` decision turns similarity scores into ranked predictions**. Even more importantly, **two private scores in an open-set task embed different decision rules**, so a tiny rank gap cannot be read as pure backbone superiority.
+
+<figure style={{ margin: '1.5rem 0' }}>
+  <svg
+    role="img"
+    aria-label="Unified two-stage retrieval, reranking, and open-set decision architecture across Happywhale, Humpback, Eedi, and H&M"
+    viewBox="0 0 820 270"
+    style={{ width: '100%', height: 'auto', display: 'block', color: 'currentColor' }}
+  >
+    <rect x="8" y="8" width="804" height="254" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">The shared retrieval → rerank → decision pipeline</text>
+    <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Optimize each stage for its own objective — recall first, precision and cutoff rules second</text>
+
+    {/* Stage 1 */}
+    <rect x="26" y="74" width="234" height="162" rx="10" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.2" />
+    <text x="42" y="98" font-size="12" font-weight="700" fill="currentColor">Stage 1: Candidate recall</text>
+    <text x="42" y="116" font-size="10.5" fill="currentColor" fill-opacity="0.72">Objective: maximize recall@K</text>
+    <line x1="42" y1="126" x2="244" y2="126" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="42" y="146" font-size="10.5" fill="currentColor">• Happywhale / Humpback:</text>
+    <text x="50" y="161" font-size="10" fill="currentColor" fill-opacity="0.78">BBox crops + ArcFace embeddings</text>
+    <text x="42" y="182" font-size="10.5" fill="currentColor">• Eedi (math misconceptions):</text>
+    <text x="50" y="197" font-size="10" fill="currentColor" fill-opacity="0.78">Top-32+ dynamic LLM retriever</text>
+    <text x="42" y="218" font-size="10.5" fill="currentColor">• H&amp;M (fashion):</text>
+    <text x="50" y="232" font-size="10" fill="currentColor" fill-opacity="0.78">100–600 recency/postal candidates</text>
+
+    {/* Arrow 1 -> 2 */}
+    <line x1="264" y1="155" x2="286" y2="155" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" />
+    <polygon points="292,155 282,149 282,161" fill="currentColor" fill-opacity="0.55" />
+
+    {/* Stage 2 */}
+    <rect x="296" y="74" width="234" height="162" rx="10" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.2" />
+    <text x="312" y="98" font-size="12" font-weight="700" fill="currentColor">Stage 2: Score / rerank</text>
+    <text x="312" y="116" font-size="10.5" fill="currentColor" fill-opacity="0.72">Objective: separate true hits</text>
+    <line x1="312" y1="126" x2="514" y2="126" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="312" y="146" font-size="10.5" fill="currentColor">• Happywhale:</text>
+    <text x="320" y="161" font-size="10" fill="currentColor" fill-opacity="0.78">kNN + logit blend &amp; pseudo-labels</text>
+    <text x="312" y="182" font-size="10.5" fill="currentColor">• Humpback 1st vs 3rd:</text>
+    <text x="320" y="197" font-size="10" fill="currentColor" fill-opacity="0.78">Per-ID BCE vs identity centers</text>
+    <text x="312" y="218" font-size="10.5" fill="currentColor">• Eedi / H&amp;M:</text>
+    <text x="320" y="232" font-size="10" fill="currentColor" fill-opacity="0.78">14B→32B→72B LLMs / GBDT rankers</text>
+
+    {/* Arrow 2 -> 3 */}
+    <line x1="534" y1="155" x2="556" y2="155" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" />
+    <polygon points="562,155 552,149 552,161" fill="currentColor" fill-opacity="0.55" />
+
+    {/* Stage 3 */}
+    <rect x="566" y="74" width="228" height="162" rx="10" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2" />
+    <text x="582" y="98" font-size="12" font-weight="700" fill="currentColor">Stage 3: Decision &amp; cutoff</text>
+    <text x="582" y="116" font-size="10.5" fill="currentColor" fill-opacity="0.72">Objective: match MAP@K rules</text>
+    <line x1="582" y1="126" x2="778" y2="126" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="582" y="146" font-size="10.5" fill="currentColor">• Open-set rejection:</text>
+    <text x="582" y="161" font-size="10" fill="currentColor" fill-opacity="0.78">0.165 ratio / 0.5 cos / per-species</text>
+    <text x="582" y="182" font-size="10.5" fill="currentColor">• Humpback priors &amp; balance:</text>
+    <text x="590" y="197" font-size="10" fill="currentColor" fill-opacity="0.78">0.276 prior or top-1/top-2 swap</text>
+    <text x="582" y="218" font-size="10.5" fill="currentColor">• Ranking output packing:</text>
+    <text x="590" y="232" font-size="10" fill="currentColor" fill-opacity="0.78">Full 12 or 25 unique IDs, dedup</text>
+  </svg>
+  <figcaption style={{ fontSize: '0.85rem', opacity: 0.78, marginTop: '0.5rem' }}>
+    Editorial synthesis of the shared three-stage anatomy across Happywhale, Humpback Whale Identification, Eedi, and H&amp;M.
+  </figcaption>
+</figure>
+
+## Side-by-side comparison
+
+| Competition | Entity &amp; scale | Metric | Core retrieval/ranking stack | Key non-backbone lever |
+| --- | --- | --- | --- | --- |
+| [Happywhale](/competitions/happy-whale-and-dolphin/) (2022) | 15,000+ individuals, 30 species + `new_individual` | MAP@5 (max) | ArcFace variants over community bbox crops (CNN backbones) | Pseudo-labeling rounds + `new_individual` threshold rule |
+| [Humpback Whale](/competitions/humpback-whale-identification/) (2019) | 3,000+ whale IDs (5,004 in 1st-place head) + `new_whale` | MAP@5 (max) | 1st: per-ID binary SENet154; 3rd: ArcFace DenseNet121 retrieval | Flip-as-distinct-IDs + `new_whale` prior / class-balance swap |
+| [Eedi](/competitions/eedi-mining-misconceptions-in-mathematics/) (2024) | 2.5k+ misconception pool (4,791 with external/synthetic) | MAP@25 (max) | Qwen2.5-14B retriever → 14B/32B pointwise → 72B listwise rankers | High-recall@32 retrieval + synthetic MCQs + teacher pseudo-labels |
+| [H&amp;M](/competitions/h-and-m-personalized-fashion-recommendations/) (2022) | Customer → article purchases in next 7 days | MAP@12 (max) | Heuristic/popularity/MF recall (100–600 items) → GBDT rankers | Recall-strategy features, postal-code counters &amp; BPR similarity |
+
+*Note: Private leaderboard spreads are razor-thin in both marine photo-ID and retail: Happywhale 0.87579 / 0.87262 / 0.86517 (ranks 1, 2, 4), Humpback 0.97309 / 0.97113 (ranks 1, 3), and H&amp;M 0.03792 / 0.03741 / 0.03623 (ranks 1–3).*
+
+## Key findings from the evidence
+
+### 1. Happywhale (2022): pseudo-labeling and open-set rules drove the podium
+
+- **Source-reported convergence:** All four reviewed top teams (ranks 1, 2, 3, and 4) converged on ArcFace-style metric-learning retrieval over community bounding-box crops — leaning on shared datasets such as `jpbremer`, `phalanx`, and `awsaf49` ([external-data-01](/competitions/happy-whale-and-dolphin/#evidence-external-data-01), [lesson-01](/competitions/happy-whale-and-dolphin/#evidence-lesson-01)).
+- **Pseudo-labeling depth separated runs:**
+  - **1st place (Preferred Dolphin, private 0.87579)** ran two late-competition rounds that moved public/private from `0.88589 / 0.85959` → `0.89343 / 0.87062` → `0.89680 / 0.87579` ([pseudo-01](/competitions/happy-whale-and-dolphin/#evidence-solution-happywhale-1st-pseudo-01)). A post-competition **2-model** check scored `0.87336` private — still ahead of 2nd place's `0.87262` — showing that ensemble scale (~50 models) was not the sole driver ([ensemble-01](/competitions/happy-whale-and-dolphin/#evidence-solution-happywhale-1st-ensemble-01), [comparability-01](/competitions/happy-whale-and-dolphin/#evidence-comparability-01)).
+  - **2nd place (Rist Whales, private 0.87262)** called pseudo-labeling "the key to getting a high score", progressing through baseline + 4 pseudo-label rounds + YOLOX fine-tune from `0.846 / 0.812` to `0.891 / 0.870` ([approach-2nd-01](/competitions/happy-whale-and-dolphin/#evidence-approach-2nd-01)).
+  - **4th place (All Data Are Ext, private 0.86517)** ran 3 rounds (average single-model public `0.855 / 0.862 / 0.865`) after 9 rounds of manual OOF bbox fixing to IoU `0.93863` ([training-01](/competitions/happy-whale-and-dolphin/#evidence-solution-happywhale-4th-training-01), [detection-01](/competitions/happy-whale-and-dolphin/#evidence-solution-happywhale-4th-detection-01)).
+- **Four incompatible `new_individual` rules:** 1st set a threshold so **0.165** of first predictions were `new_individual` (after blending kNN and logits at `knn_ratio = 0.8`); 2nd used a fixed **0.5** cosine similarity; 3rd searched thresholds with a `0.15 * True + 0.85 * False` mix; 4th combined CV per-species relative thresholds with an LB-tuned overall level, lifting public LB from `0.882/0.883` to `0.888` ([newindividual-01](/competitions/happy-whale-and-dolphin/#evidence-newindividual-01), [threshold-01](/competitions/happy-whale-and-dolphin/#evidence-solution-happywhale-4th-threshold-01)).
+- **Direct disagreement &amp; unknown:** 1st place reported ConvNeXt and DOLG did not work for them while 4th place made DOLG ConvNeXt its core backbone; conversely, 4th place reported sub-center ArcFace did not work while 1st place used `k=2` sub-center ArcFace ([notworked-01](/competitions/happy-whale-and-dolphin/#evidence-solution-happywhale-1st-notworked-01), [model-01](/competitions/happy-whale-and-dolphin/#evidence-solution-happywhale-4th-model-01)). Also, the rank-3 row (`lafe`, author-observed `0.86974`) rendered intermittently and is not independently verified ([final-01](/competitions/happy-whale-and-dolphin/#evidence-final-01)).
+
+### 2. Humpback Whale Identification (2019): two paradigms, non-comparable scores
+
+- **Source-reported contrast:**
+  - **1st place (private 0.97309)** rejected softmax+threshold (&lt; 0.9) and reframed open-set ID as **per-whale binary classification** (SENet154, RGB+mask 4-channel input, 10,008 flip-doubled outputs with all-zero targets for `new_whale`), adding class-balance top-1/top-2 swapping (`+0.001~0.002`) ([approach-01](/competitions/humpback-whale-identification/#evidence-solution-humpback-1st-approach-01), [balance-01](/competitions/humpback-whale-identification/#evidence-solution-humpback-1st-balance-01)).
+  - **3rd place (pudae, private 0.97113)** used **ArcFace metric learning** (DenseNet121, identity-center embeddings) and tuned the cosine threshold so **~0.276** of predictions were `new_whale` (threshold `0.385` in the final script) ([approach-01](/competitions/humpback-whale-identification/#evidence-solution-humpback-3rd-approach-01), [threshold-01](/competitions/humpback-whale-identification/#evidence-solution-humpback-3rd-threshold-01)).
+- **Why the 0.002 gap does not crown a paradigm:** Each private score embeds a completely different open-set decision procedure ([comparability-01](/competitions/humpback-whale-identification/#evidence-comparability-01)).
+- **Negative transfer lesson across editions:** Flip-as-distinct-IDs worked in Humpback (+0.006 for 1st place because tail flukes are asymmetric; [flip-01](/competitions/humpback-whale-identification/#evidence-flip-01)), **yet both Happywhale 1st and 4th explicitly rejected it** — and Happywhale 1st also rejected Humpback's 4-channel segmentation-mask input, while 4th rejected pretraining on Humpback data ([flip-contrast-01](/competitions/happy-whale-and-dolphin/#evidence-flip-contrast-01)). *Viewpoint diversity changed which symmetry assumption held.*
+
+### 3. Eedi (2024): optimize the retriever for recall, not end-metric MAP
+
+- **Source-reported pipeline:** The 1st-place team (MTH 101, private MAP@25 **0.63881**) separated retrieval from ranking across four stages: a Qwen2.5-14B embedder kept the top 32 candidates plus up to 32 above a dynamic margin, a 14B pointwise ranker kept top 8, a 32B pointwise ranker kept top 5, and a 72B listwise ranker finalized positions 1–5 (with 32B for 6–8 and 14B for 9–25) ([approach-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-solution-eedi-1st-approach-01)).
+- **Recall vs. MAP@25 trade-off:** The author tracked both metrics during retriever selection and **deliberately chose the higher-`recall@32` Qwen2.5-14B encoder over the higher-`MAP@25` encoder**, noting that hard negatives and reranker-score distillation improved MAP@25 but not `recall@32` ([retriever-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-solution-eedi-1st-retriever-01)).
+- **Encoder-only ceiling vs. staged reranking:** The best encoder-only ensemble scored `0.524` public / `0.475` private, far below the final `0.63881` staged system ([encoder-only-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-solution-eedi-1st-encoder-only-01)). Meanwhile, the **Efficiency Track 1st-place** entry (separate CPU-only runtime-weighted metric) dropped the reranker entirely, relying on a single Qwen2.5-0.5B embedder with prefix caching and SLERP weight merging (`0.32362` private MAP@25 in a 74s CPU run) ([approach-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-solution-eedi-efficiency-1st-approach-01), [score-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-solution-eedi-efficiency-1st-score-01)).
+- **Editorial note:** Track scores are strictly non-comparable — the Efficiency winner's own separate main-track entry reached rank 33 (`0.52670` private) ([score-comparability-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-score-comparability-01)).
+
+### 4. H&amp;M Personalized Fashion Recommendations (2022): candidate coverage beat deep learning
+
+- **Source-reported convergence:** All three reviewed top teams used **candidate generation + GBDT ranking**, with no deep-learning ranker in any final system ([candidate-generation-01](/competitions/h-and-m-personalized-fashion-recommendations/#evidence-candidate-generation-01)).
+  - **1st place (private 0.03792)** called candidate generation "the key to beyond limitation of accuracy", retrieving ~100 candidates per user, tracking `HitNum@100`, downsampling negatives to 1–2M/week, and ensembling 5 LightGBM + 7 CatBoost models; cold-start items never ranked into the top 12 due to missing interaction history ([approach-01](/competitions/h-and-m-personalized-fashion-recommendations/#evidence-solution-hm-1st-approach-01), [model-01](/competitions/h-and-m-personalized-fashion-recommendations/#evidence-solution-hm-1st-model-01)).
+  - **2nd place (private 0.03741)** replaced itemCF recall after plain popularity beat it, combined ~600 popularity candidates with a second pipeline using `postal_code` counters and Rust feature engineering, and reported that `recbole` deep learning models "weren't so good" ([approach-01](/competitions/h-and-m-personalized-fashion-recommendations/#evidence-solution-hm-2nd-approach-01), [recall-01](/competitions/h-and-m-personalized-fashion-recommendations/#evidence-solution-hm-2nd-recall-01), [notworked-01](/competitions/h-and-m-personalized-fashion-recommendations/#evidence-solution-hm-2nd-notworked-01)).
+  - **3rd place (private 0.03623)** recorded its biggest jumps from **recall-strategy features** (`0.02855 → 0.03262`) and a **BPR user2item similarity feature** (`0.03363 → 0.03510`), averaging 16 GBDT models ([approach-3rd-01](/competitions/h-and-m-personalized-fashion-recommendations/#evidence-approach-3rd-01)).
+- **Documented nuance:** 1st place found image/text features unhelpful for ranking, while 3rd place included pretrained text/image embeddings alongside BPR similarity as features — and 2nd place observed that H&amp;M was partly an *availability-by-postal-code* problem, which limits direct transfer to datasets without regional stockout structure ([dl-01](/competitions/h-and-m-personalized-fashion-recommendations/#evidence-dl-01), [competition-design-01](/competitions/h-and-m-personalized-fashion-recommendations/#evidence-solution-hm-2nd-competition-design-01)).
+
+## Cross-competition editorial synthesis
+
+- **Measure Stage 1 and Stage 2 separately.** Eedi's `recall@32` choice and H&amp;M's `HitNum@100` tracking prove a clean rule: a retriever's job is to maximize *recall at the reranker's cutoff*, not top-1 accuracy.
+- **Treat the open-set threshold as a first-class model component.** Reproducing a winning embedding backbone without estimating your own `new_individual` prior or class-balance rule omits a lever worth multiple leaderboard medals.
+- **Do not blindly copy domain tricks across generations.** Humpback → Happywhale is a textbook cautionary tale: both flip-as-distinct-IDs and 4-channel masks failed when multi-angle, multi-species imagery replaced consistent tail-fluke silhouettes.
+- **Reranking is optional under latency budgets.** Eedi's Efficiency Track (0.5B embedder, no reranker) reminds you to weigh Stage 2's compute cost directly against the scored metric.
+
+*Related syntheses:* [LLM-era Kaggle patterns](/guides/llm-era-kaggle/) · [When the public leaderboard lies](/guides/when-public-lb-lies/).
+
+## Decision checklist for your next competition
+
+1. **Estimate the candidate ceiling early.** Before tuning any Stage 2 ranker, log `recall@K` (or `HitNum@K`) of Stage 1 and confirm true positives are actually entering the pool.
+2. **Test simple popularity/recency/metadata baselines** for recall before complex neural retrieval — on H&amp;M, popularity beat itemCF for 2nd place's first pipeline.
+3. **Separate entity-level and open-set errors.** Track accuracy on *seen* classes separately from *unseen* (`new_individual` / `new_whale`) precision and recall, and estimate the unseen prior carefully on a leak-free split.
+4. **Re-test prior-competition symmetry tricks on your own data** rather than inheriting them (flip-as-distinct-IDs failed across Happywhale after working on Humpback).
+5. **Budget time for pseudo-labeling and decision-rule tuning.** On Happywhale, late-round pseudo-labels produced a larger private jump than swapping architectures — *only* after ensuring validation decontamination.
+6. **Always emit the full K unique predictions** when MAP@K applies no penalty for extra guesses, and respect the competition's deduplication rule.

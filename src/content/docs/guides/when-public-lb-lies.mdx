@@ -1,0 +1,161 @@
+---
+title: When the public leaderboard lies
+description: Five competitions where public LB feedback failed or inverted, why each split broke, and how top teams replaced it.
+---
+
+A public leaderboard is a single evaluation split whose construction often hides the exact failure mode you will hit on the private split. Across five published Kaggle Bible guides spanning 2018 to 2026, public leaderboard feedback broke for **five structurally distinct reasons** — from literal train/test overlap to small-sample noise.
+
+This synthesis separates **source-reported facts** (linked directly to competition evidence cards) from **cross-competition editorial synthesis**.
+
+## Why this pattern matters
+
+Treating a public LB delta as an unbiased validation signal turns model selection into overfitting against an unrepresentative slice. In several of these competitions, trusting the highest public score would have **cost teams podium positions or sent them down dead-end modeling paths**. Recognizing *which* split mechanism makes the public LB unreliable tells you whether to build a custom temporal/grouped split, redesign selection around robustness, or stop tuning against leaderboard feedback altogether.
+
+<figure style={{ margin: '1.5rem 0' }}>
+  <svg
+    role="img"
+    aria-label="Five public leaderboard failure modes mapped to competitions and the matching validation or selection response"
+    viewBox="0 0 820 340"
+    style={{ width: '100%', height: 'auto', display: 'block', color: 'currentColor' }}
+  >
+    <rect x="8" y="8" width="804" height="324" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="38" font-size="14" font-weight="700" fill="currentColor">Five failure modes of the public leaderboard</text>
+    <text x="28" y="56" font-size="11" fill="currentColor" fill-opacity="0.68">Failure mechanism → Competition → What held up instead</text>
+
+    {/* Column headers */}
+    <text x="28" y="82" font-size="11" font-weight="600" fill="currentColor" fill-opacity="0.6">MECHANISM</text>
+    <text x="275" y="82" font-size="11" font-weight="600" fill="currentColor" fill-opacity="0.6">COMPETITION</text>
+    <text x="530" y="82" font-size="11" font-weight="600" fill="currentColor" fill-opacity="0.6">RELIABLE RESPONSE</text>
+    <line x1="24" y1="90" x2="796" y2="90" stroke="currentColor" stroke-opacity="0.15" stroke-width="1" />
+
+    {/* Row 1 */}
+    <rect x="24" y="102" width="222" height="36" rx="6" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" />
+    <text x="36" y="124" font-size="11.5" font-weight="600" fill="currentColor">1. Overlap / placeholder test</text>
+    <polygon points="253,120 264,115 264,125" transform="rotate(180 258.5 120)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="272" y="102" width="228" height="36" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="284" y="124" font-size="11.5" fill="currentColor">Hull Tactical (2026)</text>
+    <polygon points="507,120 518,115 518,125" transform="rotate(180 512.5 120)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="526" y="102" width="268" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.24" stroke-width="1" />
+    <text x="538" y="124" font-size="11.5" fill="currentColor">Walk-forward CV + simple allocation</text>
+
+    {/* Row 2 */}
+    <rect x="24" y="148" width="222" height="36" rx="6" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" />
+    <text x="36" y="170" font-size="11.5" font-weight="600" fill="currentColor">2. Structured unit split</text>
+    <polygon points="253,166 264,161 264,171" transform="rotate(180 258.5 166)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="272" y="148" width="228" height="36" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="284" y="170" font-size="11.5" fill="currentColor">LLM Detect AI Text (2024)</text>
+    <polygon points="507,166 518,161 518,171" transform="rotate(180 512.5 166)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="526" y="148" width="268" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.24" stroke-width="1" />
+    <text x="538" y="170" font-size="11.5" fill="currentColor">Prompt-grouped CV + diverse datamix</text>
+
+    {/* Row 3 */}
+    <rect x="24" y="194" width="222" height="36" rx="6" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" />
+    <text x="36" y="216" font-size="11.5" font-weight="600" fill="currentColor">3. Weak labels + domain shift</text>
+    <polygon points="253,212 264,207 264,217" transform="rotate(180 258.5 212)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="272" y="194" width="228" height="36" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="284" y="216" font-size="11.5" fill="currentColor">Birdsong Recognition (2020)</text>
+    <polygon points="507,212 518,207 518,217" transform="rotate(180 512.5 212)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="526" y="194" width="268" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.24" stroke-width="1" />
+    <text x="538" y="216" font-size="11.5" fill="currentColor">Consensus rules &amp; explicit caveats</text>
+
+    {/* Row 4 */}
+    <rect x="24" y="240" width="222" height="36" rx="6" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" />
+    <text x="36" y="262" font-size="11.5" font-weight="600" fill="currentColor">4. Announced test replacement</text>
+    <polygon points="253,258 264,253 264,263" transform="rotate(180 258.5 258)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="272" y="240" width="228" height="36" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="284" y="262" font-size="11.5" fill="currentColor">LMSYS Chatbot Arena (2024)</text>
+    <polygon points="507,258 518,253 518,263" transform="rotate(180 512.5 258)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="526" y="240" width="268" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.24" stroke-width="1" />
+    <text x="538" y="262" font-size="11.5" fill="currentColor">Prompt-grouped CV + symmetry priors</text>
+
+    {/* Row 5 */}
+    <rect x="24" y="286" width="222" height="36" rx="6" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" />
+    <text x="36" y="308" font-size="11.5" font-weight="600" fill="currentColor">5. Small-sample public slice</text>
+    <polygon points="253,304 264,299 264,309" transform="rotate(180 258.5 304)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="272" y="286" width="228" height="36" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="284" y="308" font-size="11.5" fill="currentColor">Home Credit Default Risk (2018)</text>
+    <polygon points="507,304 518,299 518,309" transform="rotate(180 512.5 304)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="526" y="286" width="268" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.24" stroke-width="1" />
+    <text x="538" y="308" font-size="11.5" fill="currentColor">Shared-fold CV over public LB order</text>
+  </svg>
+  <figcaption style={{ fontSize: '0.85rem', opacity: 0.78, marginTop: '0.5rem' }}>
+    Editorial synthesis across five published Kaggle Bible competition guides. Each failure mechanism calls for a distinct validation response rather than generic skepticism.
+  </figcaption>
+</figure>
+
+## Side-by-side comparison
+
+| Competition | Metric | Private share | Why public LB misled | Documented public → private reversal |
+| --- | --- | --- | --- | --- |
+| [Hull Tactical](/competitions/hull-tactical-market-prediction/) (2026) | Hull Competition Sharpe (max) | Live forecasting phase (public API `displayScore` = `0.000` for all rows) | Public test set copied the last 180 `date_id` rows of `train.csv` | Top private teams (ranks 1–4) sat at public ranks 3164, 2246, 2964, and 2989 |
+| [LLM Detect AI Text](/competitions/llm-detect-ai-generated-text/) (2024) | ROC AUC (max) | ~54% (main track) | Public and private test sets were split by essay prompt | Rank 9 LLMLab slug: `1st-public-9th-private`; 2nd place's tfidf blend was best public, lower private |
+| [Birdsong Recognition](/competitions/birdsong-recognition/) (2020) | F-Score Beta Micro (max) | ~73% | Weak labels + focal-to-soundscape shift; no reviewed team had reliable CV | 1st place: 7th public (0.616) → 1st private (0.681); 3rd place ResNeXt50: 0.606 → 0.675 |
+| [LMSYS Chatbot Arena](/competitions/lmsys-chatbot-arena/) (2024) | Multiclass log loss (min) | ~45% (pre-announcement context) | Host announced hidden private-test replacement after label leak | Public ~0.87–0.88 vs final private 0.96898 / 0.97425 — likely different test sets, not overfitting |
+| [Home Credit](/competitions/home-credit-default-risk/) (2018) | ROC AUC (max) | ~80% | Public leaderboard scored only ~20% of the test data | 8th place stacking (public 0.808, private 0.803) vs blending (public 0.810, private 0.802) |
+
+*Note: Scores across these five rows measure different metrics on different datasets and are never comparable with one another.*
+
+## Case-by-case evidence
+
+### 1. Overlap and placeholder test data: Hull Tactical Market Prediction
+
+- **Source-reported fact:** The official data page states that the public leaderboard test set was a copy of the last 180 date IDs in `train.csv`, warning that "leaderboard scores during this phase are not meaningful" ([data-01](/competitions/hull-tactical-market-prediction/#evidence-data-01)). In Kaggle's final leaderboard API, every public row carries `displayScore` `0.000`, and the top four private teams (ranks 1–4, led by 3.845 down to YannFb at 3.347) appeared at public ranks 3164, 2246, 2964, and 2989 ([leaderboard-01](/competitions/hull-tactical-market-prediction/#evidence-leaderboard-01)).
+- **How teams replaced it:** All three reviewed accounts built temporal out-of-sample evaluation instead ([validation-lesson-01](/competitions/hull-tactical-market-prediction/#evidence-validation-lesson-01)).
+  - **4th place (YannFb, private 3.347)** used no machine learning at all: a pre-existing short-term mean-reversion signal, inverse-volatility weighting, and a volatility-targeting overlay clipped to `[0, 2]`, with walk-forward validation and almost no tuning ([final-result-01](/competitions/hull-tactical-market-prediction/#evidence-solution-hull-4th-yannfb-final-result-01), [validation-01](/competitions/hull-tactical-market-prediction/#evidence-solution-hull-4th-yannfb-validation-01)).
+  - **61st place (Nikitas Rafael Nikitas, private 2.565)** used four-fold chronological time-series CV tuned on Spearman rank correlation and restricted actions to binary `{0, 1}` as regularisation ([rank-tuning-01](/competitions/hull-tactical-market-prediction/#evidence-solution-hull-61st-nikitas-rank-tuning-01), [binary-allocation-01](/competitions/hull-tactical-market-prediction/#evidence-solution-hull-61st-nikitas-binary-allocation-01)).
+  - **Keith Tyser (blog, rank unstated)** judged every change on an 11-period walk-forward Sharpe (756-day train, 84-day OOS, 7-day embargo), moving from ~0.5 to 3.39 WFO Sharpe — a statistic **not** comparable to private LB scores — while documenting that dropping 33 negative-importance features (-30%) and TabM's paper-recommended PiecewiseLinearEmbeddings (-68%) hurt badly ([wfo-validation-01](/competitions/hull-tactical-market-prediction/#evidence-solution-hull-keithtyser-tabm-wfo-validation-01), [failures-01](/competitions/hull-tactical-market-prediction/#evidence-solution-hull-keithtyser-tabm-failures-01), [embeddings-failure-01](/competitions/hull-tactical-market-prediction/#evidence-solution-hull-keithtyser-tabm-embeddings-failure-01)).
+- **Unknowns:** The top three private teams (3.845, 3.842, 3.533) published no write-ups, so their validation and modeling remain unknown ([gaps-01](/competitions/hull-tactical-market-prediction/#evidence-gaps-01)).
+
+### 2. Structured unit split: LLM - Detect AI Generated Text
+
+- **Source-reported fact:** The training set covered only 2 prompts from the PERSUADE corpus, while the hidden test set used the remaining essays (~9,000), and the 2nd-place presentation states that public and private test data were split by prompt ([data-01](/competitions/llm-detect-ai-generated-text/#evidence-data-01), [prompt-structure-01](/competitions/llm-detect-ai-generated-text/#evidence-prompt-structure-01)).
+- **Documented inversions:**
+  - The rank-9 team's write-up slug records `1st-public-9th-private` ([leaderboard-01](/competitions/llm-detect-ai-generated-text/#evidence-leaderboard-01)).
+  - 2nd place (Guanshuo Xu, private 0.983412) reported that blending with a 0.961 tfidf kernel gave his best public score "but the private score is lower", after earlier abandoning DeBERTa fine-tuning on shared competitor datasets that produced "nearly perfect CV but much lower and unstable public LB score" ([second-approach-01](/competitions/llm-detect-ai-generated-text/#evidence-second-approach-01)).
+  - The Efficiency-track 3rd-place record reports an unsupervised-cluster ensemble that gained ~0.0015 public AUC in 60 seconds yet degraded private AUC ([cluster-ensemble-01](/competitions/llm-detect-ai-generated-text/#evidence-solution-llmdetect-efficiency-3rd-cluster-ensemble-01)).
+- **Editorial synthesis:** When test splits partition by group (here, essay prompt), single-prompt overfitting looks like a genuine gain on both naive CV and the public subset. The winning defense was **structural diversity** — diverse synthetic generators across all 15 PERSUADE prompts (1st place, 0.987824 private) and continuation pretraining plus student-essay domain adaptation (2nd place) — paired with prompt-aware splits ([lesson-01](/competitions/llm-detect-ai-generated-text/#evidence-lesson-01)).
+- **Unknowns:** Exact generator identities were never confirmed by the hosts; Efficiency-track standings could not be read in the inspected snapshot, so that rank rests on author report ([gaps-01](/competitions/llm-detect-ai-generated-text/#evidence-gaps-01)).
+
+### 3. Weak labels and domain shift: Cornell Birdsong Recognition
+
+- **Source-reported fact:** Training used short focal xeno-canto recordings with weak labels, while the test set consisted of ~150 long, noisy, multi-species North American soundscapes (sites 1–2 labeled per 5s window; site 3 at file level) ([weaklabels-01](/competitions/birdsong-recognition/#evidence-weaklabels-01), [domainshift-01](/competitions/birdsong-recognition/#evidence-domainshift-01), [site-structure-01](/competitions/birdsong-recognition/#evidence-site-structure-01)).
+- **When CV also breaks:** Both reviewed podium teams reported local validation failed to track the leaderboard. 1st place wrote "My CV didn't match the public LB at all, so I mainly relied on the LB for feedback" ([cv-lb-mismatch-01](/competitions/birdsong-recognition/#evidence-solution-birdsong-1st-cv-lb-mismatch-01)), and 3rd place wrote "As we had no proper validation scheme, private LB was really a coinflip for us" ([validation-gap-01](/competitions/birdsong-recognition/#evidence-solution-birdsong-3rd-validation-gap-01)).
+- **What still separated good selection:**
+  - 1st place (Ryan Wong, private 0.681) rejected a 3-of-13 vote rule scoring **higher** on public (0.617) in favor of a 4-of-13 consensus rule (0.616 public), which beat 3-vote by 0.002 on private and moved him "from 7th on the Public Leaderboard to 1st on the Private Leaderboard" ([ensemble-selection-01](/competitions/birdsong-recognition/#evidence-solution-birdsong-1st-ensemble-selection-01), [public-private-gap-01](/competitions/birdsong-recognition/#evidence-public-private-gap-01)).
+  - 3rd place's best submission was a single 5-fold ResNeXt50 (0.606 public → 0.675 private, +0.069) that outperformed their 4-model blend ([model-scores-01](/competitions/birdsong-recognition/#evidence-solution-birdsong-3rd-model-scores-01)).
+- **Unknowns:** The cause of the CV-LB mismatch is unexplained, the rank-2 row rendered intermittently across 2026-12-06/07 fetches, and the official Evaluation subsection was also intermittent ([gaps-01](/competitions/birdsong-recognition/#evidence-gaps-01)).
+
+### 4. Announced test-set replacement: LMSYS Chatbot Arena
+
+- **Source-reported fact:** The host reported that test-battle labels had leaked through LMSYS's public leaderboard-analysis data and announced that the hidden private test set would be replaced with unpublished data and submissions rerun ([leak-01](/competitions/lmsys-chatbot-arena/#evidence-leak-01)).
+- **Why the gap is not "overfitting":** Public values (~0.87–0.88 log loss) and final private scores (0.96898 for 1st place, 0.97425 for 2nd) therefore *probably* evaluate different test datasets — reading the ~0.09–0.10 jump as overfitting would be a category error ([score-context-01](/competitions/lmsys-chatbot-arena/#evidence-score-context-01)).
+- **Validation nuance inside the same competition:** Even locally, the top two teams' CVs are not directly comparable: 1st place stratified folds by label without grouping repeated prompts ([validation-01](/competitions/lmsys-chatbot-arena/#evidence-solution-lmsys-1st-validation-01)), whereas 2nd place used `StratifiedGroupKFold` grouped by exact prompt text ([validation-01](/competitions/lmsys-chatbot-arena/#evidence-solution-lmsys-2nd-validation-01), [validation-compare-01](/competitions/lmsys-chatbot-arena/#evidence-validation-compare-01)).
+- **Unknowns:** Inspected sources do not directly confirm completion of the replacement or describe the replacement dataset's size or composition ([score-context-01](/competitions/lmsys-chatbot-arena/#evidence-score-context-01)).
+
+### 5. Small-sample public slice: Home Credit Default Risk
+
+- **Source-reported fact:** Kaggle's final leaderboard states that the private split used approximately 80% of the test data, leaving roughly 20% for the public leaderboard ([lb-split-01](/competitions/home-credit-default-risk/#evidence-lb-split-01), [public-noise-01](/competitions/home-credit-default-risk/#evidence-public-noise-01)).
+- **Documented reversal:** For the 8th-place team's two final selections, local-CV order matched reported private order while public order flipped ([cv-trust-01](/competitions/home-credit-default-risk/#evidence-cv-trust-01), [final-submissions-8th-01](/competitions/home-credit-default-risk/#evidence-final-submissions-8th-01)):
+  - Stacking: CV **0.8045** / public 0.808 / private **0.803** (official rank-8 row: 0.80376)
+  - Blending: CV ~**0.8036** / public **0.810** / private **0.802**
+- **Caution against over-reading private ranks:** The official private AUC gap between 8th (0.80376) and 12th (0.80329) is just **0.00047**, with no private-split noise estimate — not enough to claim one team's pipeline beats the other ([comparison-01](/competitions/home-credit-default-risk/#evidence-comparison-01)).
+- **Unknowns:** Two rounded author-reported private values (0.803, 0.802) are not reconciled with official 0.80376; the term "PB" in both write-ups is undefined ([final-submissions-8th-01](/competitions/home-credit-default-risk/#evidence-final-submissions-8th-01), [result-12th-01](/competitions/home-credit-default-risk/#evidence-result-12th-01)).
+
+## Cross-competition editorial synthesis
+
+Three patterns cut across all five competitions:
+
+1. **Diagnose the split *before* interpreting any score delta.** A 0.002 public gain means completely different things on a ~20% public test slice (Home Credit), a prompt-partitioned test set (LLM Detect AI), a copied training tail (Hull Tactical), and a pre-replacement test set (LMSYS).
+2. **When neither CV nor public LB can be fully trusted, favor structural robustness over fine-tuned winners.** YannFb's untuned rule-based pipeline, Nikitas's binary `{0, 1}` action restriction, and Ryan Wong's 4-of-13 consensus vote all deliberately gave up apparent peak complexity or public rank to protect private generalization.
+3. **Never average CV numbers across incompatible fold definitions.** Whether comparing LMSYS's label-stratified vs prompt-grouped folds or Keith Tyser's WFO Sharpe against leaderboard Sharpes, different evaluation units produce different statistics.
+
+*Related syntheses:* [Weak-label audio and soundscape shift](/guides/weak-label-audio/) · [LLM-era Kaggle patterns](/guides/llm-era-kaggle/) · [Open-set retrieval](/guides/open-set-retrieval/).
+
+## Decision checklist for your next competition
+
+1. **Check for literal overlap or placeholder test rows** in the data description and evaluation API before reading your first public score.
+2. **Match CV grouping to the test-split unit:** chronological walk-forward with embargo for time series, group folds by prompt/entity/site when unseen groups are scored, and keep duplicates or swapped pairs in the same fold.
+3. **Record the public-split share.** Whenever public LB covers ~20%–35% of test rows or a handful of groups, treat small public gains (< 1–2 fold standard deviations) as noise.
+4. **Separate your two final selections deliberately:** pair your best-CV/most-regularized pipeline with one justified higher-variance alternative, and write down the selection rule before checking public rank.
+5. **Watch host announcements and leak discussions.** If a test set may be replaced or re-scored, prioritize domain-invariant priors (symmetry, grouping, regularization) over leaderboard probing.
+6. **Keep local metrics and leaderboard metrics labeled separately** in your notes — never compare a custom WFO statistic, a rounded comment figure, and an official API private score as if they were the same measurement.

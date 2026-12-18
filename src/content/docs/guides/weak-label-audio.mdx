@@ -1,0 +1,125 @@
+---
+title: Weak-label audio and soundscape shift
+description: Six years of bioacoustics competitions showing how focal-to-soundscape shift, noisy labels, calibration, and teachers evolved.
+---
+
+Passive bioacoustics competitions share a stubborn core problem: models train on clean, weakly labeled **focal recordings** of individual animals, then get scored on noisy, overlapping, multi-species **soundscapes** where labels are sparse, shifted, or timed differently. Across three published Kaggle Bible guides spanning 2020 to 2026, the decisive lever migrated **three times** — from consensus voting, to probability calibration, to foundation-teacher distillation with capped self-training.
+
+## Why this pattern matters
+
+Audio models frequently post near-perfect local validation scores while failing dramatically on hidden soundscapes. Understanding how the **label structure**, **metric geometry**, and **available pretrained audio teachers** interact saves you from optimizing spectrogram backbones against an unrepresentative training split.
+
+<figure style={{ margin: '1.5rem 0' }}>
+  <svg
+    role="img"
+    aria-label="Timeline of weak-label bioacoustics competitions from 2020 to 2026 showing shift in bottlenecks from selection robustness to calibration to foundation-teacher distillation"
+    viewBox="0 0 820 265"
+    style={{ width: '100%', height: 'auto', display: 'block', color: 'currentColor' }}
+  >
+    <rect x="8" y="8" width="804" height="249" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">Six years of weak-label bioacoustics: how the winning lever moved</text>
+
+    {/* Connecting timeline line */}
+    <line x1="145" y1="68" x2="675" y2="68" stroke="currentColor" stroke-opacity="0.32" stroke-width="2" />
+    <circle cx="145" cy="68" r="6" fill="currentColor" />
+    <circle cx="410" cy="68" r="6" fill="currentColor" />
+    <circle cx="675" cy="68" r="6" fill="currentColor" />
+    <text x="145" y="56" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">2020</text>
+    <text x="410" y="56" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">2021</text>
+    <text x="675" y="56" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">2026</text>
+
+    {/* Card 1: Birdsong 2020 */}
+    <rect x="26" y="88" width="238" height="150" rx="10" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+    <text x="42" y="112" font-size="12" font-weight="700" fill="currentColor">Birdsong Recognition</text>
+    <text x="42" y="129" font-size="10.5" fill="currentColor" fill-opacity="0.7">Metric: Micro-F1 (thresholded)</text>
+    <line x1="42" y1="138" x2="248" y2="138" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="42" y="158" font-size="10.5" font-weight="600" fill="currentColor">Bottleneck: No reliable CV</text>
+    <text x="42" y="176" font-size="10" fill="currentColor" fill-opacity="0.8">• Focal xeno-canto → noisy sites</text>
+    <text x="42" y="193" font-size="10" fill="currentColor" fill-opacity="0.8">• Dual clip+frame thresholds (0.3)</text>
+    <text x="42" y="210" font-size="10" fill="currentColor" fill-opacity="0.8">• 4-of-13 vote beat public best</text>
+    <text x="42" y="227" font-size="10" fill="currentColor" fill-opacity="0.65">1st: 0.681 · 3rd: 0.675</text>
+
+    {/* Card 2: RFCx 2021 */}
+    <rect x="291" y="88" width="238" height="150" rx="10" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+    <text x="307" y="112" font-size="12" font-weight="700" fill="currentColor">RFCx Species Audio</text>
+    <text x="307" y="129" font-size="10.5" fill="currentColor" fill-opacity="0.7">Metric: WLRLAP (row-wise rank)</text>
+    <line x1="307" y1="138" x2="513" y2="138" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="307" y="158" font-size="10.5" font-weight="600" fill="currentColor">Bottleneck: Label prior shift</text>
+    <text x="307" y="176" font-size="10" fill="currentColor" fill-opacity="0.8">• Sparse TP/FP boxes (~6× FP)</text>
+    <text x="307" y="193" font-size="10" fill="currentColor" fill-opacity="0.8">• Masked BCE + noisy-student PL</text>
+    <text x="307" y="210" font-size="10" fill="currentColor" fill-opacity="0.8">• Odds scaling: +0.037 private (9th)</text>
+    <text x="307" y="227" font-size="10" fill="currentColor" fill-opacity="0.65">1st: 0.98189 · 9th: 0.96306</text>
+
+    {/* Card 3: BirdCLEF+ 2026 */}
+    <rect x="556" y="88" width="238" height="150" rx="10" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2" />
+    <text x="572" y="112" font-size="12" font-weight="700" fill="currentColor">BirdCLEF+ 2026</text>
+    <text x="572" y="129" font-size="10.5" fill="currentColor" fill-opacity="0.7">Metric: Birdclef ROC AUC</text>
+    <line x1="572" y1="138" x2="778" y2="138" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="572" y="158" font-size="10.5" font-weight="600" fill="currentColor">Bottleneck: Distillation + caps</text>
+    <text x="572" y="176" font-size="10" fill="currentColor" fill-opacity="0.8">• 234 multi-taxon Pantanal classes</text>
+    <text x="572" y="193" font-size="10" fill="currentColor" fill-opacity="0.8">• Perch v2 teacher distillation</text>
+    <text x="572" y="210" font-size="10" fill="currentColor" fill-opacity="0.8">• Capped PL sum (0.75) + LSS splits</text>
+    <text x="572" y="227" font-size="10" fill="currentColor" fill-opacity="0.65">1st: 0.96574 · 3rd: 0.95992</text>
+  </svg>
+  <figcaption style={{ fontSize: '0.85rem', opacity: 0.78, marginTop: '0.5rem' }}>
+    Editorial synthesis across Birdsong Recognition (2020), RFCx Species Audio Detection (2021), and BirdCLEF+ 2026. Scores are on distinct metrics and datasets.
+  </figcaption>
+</figure>
+
+## Side-by-side comparison
+
+| Dimension | [Birdsong Recognition](/competitions/birdsong-recognition/) (2020) | [RFCx Species Audio](/competitions/rfcx-species-audio-detection/) (2021) | [BirdCLEF+ 2026](/competitions/birdclef-2026/) (2026) |
+| --- | --- | --- | --- |
+| Task &amp; taxonomy | North American birds in ~150 10-min soundscapes | 24 tropical species in ~1-min soundscapes | 234 Pantanal species (birds, amphibians, mammals, reptiles, insects) |
+| Label granularity | Weak clip-level focal labels; test 5s (sites 1–2) &amp; file-level (site 3) | Sparse TP/FP time-frequency boxes (~6× more FP than TP per species) | Focal `train_audio` + partly labeled Pantanal `train_soundscapes` |
+| Metric geometry | Thresholded row-wise micro-F1 (inventory: F-Score Beta Micro) | Row-wise ranking (WLRLAP — sensitive to cross-species odds!) | Per-species ROC AUC (author-reported macro over 234 classes) |
+| Local CV reliability | Broken for both reviewed podium teams (1st &amp; 3rd) | Broken for all 4 reviewed top teams (e.g. 0.999 CV AUC → 0.95 LB) | 1st place reported two labeled-soundscape splits were stable for tuning |
+| Pretrained audio teacher | None (ImageNet CNNs: DenseNet121, ResNeXt, ResNeSt) | None (raw-waveform wav2vec/Res1DNet failed for 1st place) | **Perch v2** bioacoustics teacher (+ AudioProtoPNet for 1 member) |
+| Pseudo-labeling role | Not used by 1st or 3rd | Central for 1st place's weak-label stage (noisy-student resampling) | Central — **only after capping pseudo-label sums below focal sums** |
+
+*Note: Private split shares differ (~73% Birdsong, ~79% RFCx, ~66% BirdCLEF+ 2026), and all three use different metrics.*
+
+## Key findings from the evidence
+
+### 1. When labels are weak and shifted, local validation breaks — until target-domain soundscapes enter
+
+- **Birdsong 2020 (source-reported):** Both 1st and 3rd reported unreliable CV ([validation-gap-01](/competitions/birdsong-recognition/#evidence-validation-gap-01)). 1st place (Ryan Wong, private `0.681`) used no external data, noise-only augmentation, a DenseNet121 SED model accepting a bird only when **both** `framewise_output` and `clipwise_output` exceeded `0.3`, and a conservative 4-of-13 vote rule even though 3-of-13 scored slightly higher on public (`0.616` vs `0.617`) ([architecture-01](/competitions/birdsong-recognition/#evidence-solution-birdsong-1st-architecture-01), [threshold-01](/competitions/birdsong-recognition/#evidence-solution-birdsong-1st-threshold-01), [ensemble-selection-01](/competitions/birdsong-recognition/#evidence-solution-birdsong-1st-ensemble-selection-01)). 3rd place added extra xeno-canto audio, union-target spectrogram mixup, and OOF confidence-based cropping, finishing at `0.675` private with a single 5-fold ResNeXt50 that moved from `0.606` public ([external-data-01](/competitions/birdsong-recognition/#evidence-solution-birdsong-3rd-external-data-01), [model-scores-01](/competitions/birdsong-recognition/#evidence-solution-birdsong-3rd-model-scores-01)).
+- **RFCx 2021 (source-reported):** Every reviewed top team (ranks 1–4 and 9) failed to make local CV track the leaderboard ([validation-failure-01](/competitions/rfcx-species-audio-detection/#evidence-validation-failure-01)). Notably, 3rd place obtained *partially* correlated CV only after **hand-labeling 100 recording IDs** (and eventually all ~1.3k `train_tp.csv` IDs) ([handlabel-01](/competitions/rfcx-species-audio-detection/#evidence-handlabel-01)).
+- **BirdCLEF+ 2026 (source-reported):** Unlike the earlier two competitions, `train_soundscapes` supplied partly labeled recordings from roughly the same Pantanal locations (though non-overlapping dates/times, and some test species existed *only* there, not in `train_audio`) ([lss-coverage-01](/competitions/birdclef-2026/#evidence-lss-coverage-01)). 1st place built two complementary splits on those labeled soundscapes — a **Site-22 split** (unseen-site generalization) and a **greedy species-coverage split** — and reported that validation-chosen parameters outperformed LB-tuned ones ([validation-01](/competitions/birdclef-2026/#evidence-solution-birdclef-2026-1st-validation-01)).
+
+### 2. Metric geometry dictates whether probability calibration is a footnote or +0.037
+
+- **RFCx 2021 (source-reported, isolated gain):** Because WLRLAP behaves like **row-wise** AUC across species columns on each recording, unsure predictions must reflect each species' *test* prevalence (~90% for species 3 vs ~1% for species 19), not the ~6×-FP training mean (`1/7`) ([metric-01](/competitions/rfcx-species-audio-detection/#evidence-solution-rfcx-9th-deotte-metric-01), [distribution-01](/competitions/rfcx-species-audio-detection/#evidence-solution-rfcx-9th-deotte-distribution-01)). Chris Deotte's odds-scaling post-processing moved the **exact same final submissions** from **`0.926` to `0.963` private (`+0.037`)** — and a single model from `0.921` to `0.958` (`+0.037`) ([pp-gain-01](/competitions/rfcx-species-audio-detection/#evidence-solution-rfcx-9th-deotte-pp-gain-01)). 1st place (Watercooled, `0.98189` private) similarly applied per-species linear/power scaling aligned to a probed test distribution and the hosts' paper ([postproc-01](/competitions/rfcx-species-audio-detection/#evidence-solution-rfcx-1st-postproc-01)).
+- **Birdsong 2020 (source-reported):** Under micro-F1, thresholding rules dominated post-processing — dual clip/frame `0.3` gating for 1st place; neighbor-window summation + top-`n` capping (`n=3` on sites 1–2) for 3rd place ([threshold-01](/competitions/birdsong-recognition/#evidence-solution-birdsong-1st-threshold-01), [postproc-01](/competitions/birdsong-recognition/#evidence-solution-birdsong-3rd-postproc-01)).
+- **BirdCLEF+ 2026 (source-reported):** Under column-wise ROC AUC, monotonic rescaling of a single model cannot change its AUC, so calibration mattered when **blending** disparate pipelines — 1st place rank-transformed each class column before blending `0.8` fine-tuned ensemble + `0.2` Perch v2 linear head ([rank-blend-01](/competitions/birdclef-2026/#evidence-solution-birdclef-2026-1st-rank-blend-01)). Meanwhile, 3rd place fused shrunk site/hour priors in logit space and applied per-file/rank-aware smoothing ([postproc-01](/competitions/birdclef-2026/#evidence-solution-birdclef-2026-3rd-postproc-01)).
+
+### 3. Foundation-teacher distillation changed the game — and broke naive pseudo-labeling
+
+- **Source-reported leap (BirdCLEF+ 2026):** Without Perch v2 distillation, 1st place's two-iteration self-training ensemble reached only **`0.931` public LB** — worse than shared notebooks using only Perch. Switching to Perch v2 cosine-loss embedding distillation lifted supervised-only performance to **`0.935+`** before any self-training ([distillation-01](/competitions/birdclef-2026/#evidence-solution-birdclef-2026-1st-distillation-01)).
+- **Critical failure mode — uncapped pseudo-labels:** When 1st place ported his 2025 plain noisy-student recipe directly onto **distilled** models, even slightly noisy pseudo-labels performed **"much worse than using no pseudo-labels at all"**. Only three guards unlocked iterative gains (`0.935 → 0.946 → 0.950`, stopping before iter 3's `0.949`):
+  1. Capping the injected pseudo-label sum (`0.75`) below the focal label sum.
+  2. Injecting labeled soundscapes (`0.1875`) and pseudo-labeled unlabeled soundscapes (`0.75`) on **separate** focal samples inside each batch.
+  3. Masking Site-22 species absent from labeled soundscapes (~`0.002` gain) ([selftraining-01](/competitions/birdclef-2026/#evidence-solution-birdclef-2026-1st-selftraining-01)).
+- **Source-reported caution on external data:** Extra xeno-canto/iNaturalist audio helped Birdsong 3rd place massively in 2020 ([external-data-01](/competitions/birdsong-recognition/#evidence-solution-birdsong-3rd-external-data-01)), yet hurt BirdCLEF+ 2026 1st place for target species — used only for an Amphibia/Insecta specialist ([external-data-01](/competitions/birdclef-2026/#evidence-solution-birdclef-2026-1st-external-data-01)).
+- **Recorded negative attempts:** In RFCx 2021, 1st place's bounding-box object detection (`>0.7` simple CV) and raw-waveform models (`Res1DNet`, `wav2vec`) underperformed ([failure-01](/competitions/rfcx-species-audio-detection/#evidence-solution-rfcx-1st-failure-01)). In BirdCLEF+ 2026, clips longer than 5 seconds underperformed for 1st place ([focal-length-01](/competitions/birdclef-2026/#evidence-solution-birdclef-2026-1st-focal-length-01)).
+
+## Source gaps and caveats
+
+- **Birdsong 2020:** Official Evaluation prose and rank-2 leaderboard row rendered intermittently across 2026-12-06/07 checks ([gaps-01](/competitions/birdsong-recognition/#evidence-gaps-01)).
+- **RFCx 2021:** Official Evaluation subsection did not render during authoring/content passes (anchored via the competition API catalog and reviewed write-ups), the hosts' paper cited for test prevalence was not independently fetched, and public-LB probing confounds rank comparability ([gaps-01](/competitions/rfcx-species-audio-detection/#evidence-gaps-01), [comparability-01](/competitions/rfcx-species-audio-detection/#evidence-comparability-01)).
+- **BirdCLEF+ 2026:** Overview Description/Evaluation sections failed to render across five fetches (metric confirmed via API + 3rd-place macro wording); rank-1 row is API-anchored; training compute is undocumented for both reviewed solutions ([gaps-01](/competitions/birdclef-2026/#evidence-gaps-01)).
+
+## Cross-competition editorial synthesis
+
+Over six years, **domain-specific audio foundation models** (like Perch v2) and **partially labeled target-domain soundscapes** transformed bioacoustics from a validation-blind CNN-bagging contest into a **teacher-distillation and recipe-discipline problem**. Yet the underlying invariant stays unchanged: every design decision — masking unlabeled regions (RFCx), guarding focal labels during pseudo-labeling (BirdCLEF+ 2026), choosing odds-scaling vs rank-blending (RFCx vs BirdCLEF+ 2026) — flows directly from **label sparsity** and **metric axis (row-wise vs column-wise vs thresholded)**.
+
+*Related syntheses:* [When the public leaderboard lies](/guides/when-public-lb-lies/) · [LLM-era Kaggle patterns](/guides/llm-era-kaggle/).
+
+## Decision checklist for your next competition
+
+1. **Identify the metric's comparison axis first:** row-wise ranking (WLRLAP) rewards per-class probability calibration to test prevalence; column-wise ranking (ROC AUC) ignores monotonic per-class scaling except during blending; thresholded micro-F1 depends heavily on clip/frame gating and vote rules.
+2. **Audit focal vs. soundscape coverage immediately.** Flag species that appear only in labeled soundscapes, non-overlapping sites/dates, and label granularity mismatches (e.g., 5s windows vs full recordings).
+3. **Mask unknown regions instead of assuming negatives** when annotations are sparse TP/FP spans (RFCx hard-label masked BCE).
+4. **Distill from a strong domain foundation teacher if one is permitted** — and test whether *capped* self-training beats naive pseudo-labeling before running multiple rounds.
+5. **Re-test external audio rather than assuming "more is better."** Extra focal recordings rescued ResNets in Birdsong 2020 yet degraded target-species training in BirdCLEF+ 2026.
+6. **Build decorrelated ensemble members deliberately** (different heads, mel resolutions, taxonomic groupings, or foundation-head blends) because distillation plus self-training pushes models toward high correlation.
