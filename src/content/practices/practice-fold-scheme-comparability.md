@@ -156,18 +156,22 @@ import json
 
 
 def fold_fingerprint(row_ids, fold_ids):
-    """Return a deterministic SHA-256 hash over ordered (row_id, fold_id) pairs."""
+    """Return a deterministic SHA-256 hash over canonical sorted (row_id, fold_id) pairs."""
     pairs = sorted((str(r), int(f)) for r, f in zip(row_ids, fold_ids, strict=True))
     payload = json.dumps(pairs, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
 
 
 def check_comparable_basis(run_a, run_b):
-    """Raise ValueError unless two runs share exact folds, metric, and window."""
+    """Raise ValueError unless two runs share exact non-empty folds, metric, and window."""
     mismatches = []
     for key in ("fold_hash", "metric", "aggregation", "eval_window"):
-        if run_a.get(key) != run_b.get(key):
-            mismatches.append(f"{key}: {run_a.get(key)!r} != {run_b.get(key)!r}")
+        val_a = run_a.get(key)
+        val_b = run_b.get(key)
+        if val_a in (None, "") or val_b in (None, ""):
+            mismatches.append(f"{key}: missing/empty ({val_a!r}, {val_b!r})")
+        elif val_a != val_b:
+            mismatches.append(f"{key}: {val_a!r} != {val_b!r}")
     if mismatches:
         raise ValueError("Incomparable evaluation basis: " + "; ".join(mismatches))
     return True

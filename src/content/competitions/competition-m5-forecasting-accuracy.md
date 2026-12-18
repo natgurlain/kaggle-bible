@@ -443,7 +443,14 @@ import pandas as pd
 
 
 def build_direct_lag_features(df, id_col, day_col, target_col, horizon_days, lags, roll_windows):
-    """Create horizon-safe lags and rolling stats ensuring shift >= horizon_days."""
+    """Create horizon-safe lags and rolling stats ensuring shift >= horizon_days.
+
+    Assumes a dense 1-row-per-day grid per series; reindex missing dates before calling.
+    """
+    if horizon_days <= 0:
+        raise ValueError(f"horizon_days must be positive, got {horizon_days}")
+    if not lags:
+        raise ValueError("lags must be non-empty")
     if min(lags) < horizon_days:
         raise ValueError(f"Lag {min(lags)} leaks future data for horizon={horizon_days}")
 
@@ -454,9 +461,10 @@ def build_direct_lag_features(df, id_col, day_col, target_col, horizon_days, lag
         out[f"lag_{lag}"] = grp.shift(lag)
     # Shift by horizon_days BEFORE rolling so no validation-window sales enter the mean.
     shifted = grp.shift(horizon_days)
+    id_keys = out[id_col].to_numpy()
     for win in roll_windows:
         out[f"roll_mean_{win}_h{horizon_days}"] = (
-            shifted.groupby(out[id_col], sort=False)
+            shifted.groupby(id_keys, sort=False)
             .transform(lambda s: s.rolling(win, min_periods=1).mean())
         )
     return out

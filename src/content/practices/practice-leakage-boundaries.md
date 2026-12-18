@@ -165,8 +165,9 @@ def evaluate_leak_safe_pipeline(X, y, num_cols, cat_cols, n_splits=5, seed=42):
         ("clf", LogisticRegression(max_iter=1000)),
     ])
 
-    for train_idx, val_idx in cv.split(X, y):
-        model.fit(X.iloc[train_idx], y.iloc[train_idx])
+    y_arr = np.asarray(y)
+    for train_idx, val_idx in cv.split(X, y_arr):
+        model.fit(X.iloc[train_idx], y_arr[train_idx])
         oof[val_idx] = model.predict_proba(X.iloc[val_idx])[:, 1]
     return oof
 ```

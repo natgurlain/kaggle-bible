@@ -109,7 +109,7 @@ Decide how you will choose what to submit before the private split arrives, when
     <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Do not transplant one metric regime&apos;s post-processing lever into the other without re-deriving it</text>
     <!-- Stage 1 -->
     <rect x="28" y="96" width="144" height="72" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
-    <text x="100" y="122" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">Weak / sparse labels</text>
+    <text x="100" y="122" font-size="10.5" font-weight="600" text-anchor="middle" fill="currentColor">Weak / sparse labels</text>
     <text x="100" y="140" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">clip-level presence or</text>
     <text x="100" y="153" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">masked TP / FP tags</text>
     <polygon points="182,132 193,127 193,137" transform="rotate(180 187.5 132)" fill="currentColor" fill-opacity="0.45" />
@@ -151,9 +151,15 @@ def masked_bce_loss(probs, targets, mask, eps=1e-7):
     p = np.clip(np.asarray(probs, dtype=float), eps, 1.0 - eps)
     y = np.asarray(targets, dtype=float)
     m = np.asarray(mask, dtype=float)
-    assert p.shape == y.shape == m.shape and m.sum() > 0
-    bce = -(y * np.log(p) + (1.0 - y) * np.log(1.0 - p))
-    return float((bce * m).sum() / m.sum())
+    assert p.shape == y.shape == m.shape
+    assert np.isin(m, (0.0, 1.0)).all(), "mask must be binary 0/1"
+    sel = m == 1.0
+    assert sel.any(), "mask must select at least one cell"
+    # Slice before multiplying so NaN in masked-out target cells cannot poison the loss.
+    p_sel, y_sel = p[sel], y[sel]
+    assert np.isfinite(p_sel).all() and np.isfinite(y_sel).all(), "selected cells must be finite"
+    bce = -(y_sel * np.log(p_sel) + (1.0 - y_sel) * np.log(1.0 - p_sel))
+    return float(bce.mean())
 
 
 def sweep_threshold_micro_f1(probs, targets, thresholds=None):

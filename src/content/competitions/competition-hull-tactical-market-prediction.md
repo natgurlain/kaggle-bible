@@ -363,6 +363,7 @@ def vol_scaled_exposure(pred_returns, rolling_vol, target_vol, scale=1.0, low=0.
 
 def approx_penalized_sharpe(positions, forward_returns, risk_free_rate, annualize=252.0):
     """Approximate author-reported penalized Sharpe (NOT confirmed official kernel formula)."""
+    # assumes author's percentage/scaled return convention; official kernel uninspected
     pos = np.clip(np.asarray(positions, dtype=float), 0.0, 2.0)
     fwd = np.asarray(forward_returns, dtype=float)
     rf = np.asarray(risk_free_rate, dtype=float)

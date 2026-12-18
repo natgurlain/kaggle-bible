@@ -108,10 +108,10 @@ Do not use random or stratified folds if the deployment question is about unseen
     <!-- Row 3: Forward-looking Time Split -->
     <text x="28" y="218" font-size="12" font-weight="600" fill="currentColor">Rolling / Expanding Time</text>
     <text x="28" y="234" font-size="10.5" fill="currentColor" fill-opacity="0.65">temporal horizon</text>
-    <rect x="240" y="206" width="144" height="26" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
-    <text x="312" y="223" font-size="9.5" text-anchor="middle" fill="currentColor">past train (t &lt;= c)</text>
-    <rect x="390" y="206" width="18" height="26" rx="2" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 2" />
-    <text x="399" y="223" font-size="8" text-anchor="middle" fill="currentColor" fill-opacity="0.7">gap</text>
+    <rect x="240" y="206" width="138" height="26" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="309" y="223" font-size="9.5" text-anchor="middle" fill="currentColor">past train (t &lt;= c)</text>
+    <rect x="383" y="206" width="26" height="26" rx="2" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 2" />
+    <text x="396" y="223" font-size="8" text-anchor="middle" fill="currentColor" fill-opacity="0.7">gap</text>
     <rect x="414" y="206" width="70" height="26" rx="4" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" />
     <text x="449" y="223" font-size="9.5" text-anchor="middle" font-weight="600" fill="currentColor">val (+h)</text>
     <text x="530" y="217" font-size="11" fill="currentColor">Safe: future horizon prediction</text>

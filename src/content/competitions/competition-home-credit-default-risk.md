@@ -471,7 +471,7 @@ def aggregate_bureau_by_applicant(app_df, bureau_df, key="SK_ID_CURR"):
         .agg(
             bureau_count=("SK_ID_BUREAU", "count"),
             days_credit_mean=("DAYS_CREDIT", "mean"),
-            amt_credit_sum=("AMT_CREDIT_SUM", "sum"),
+            amt_credit_sum=("AMT_CREDIT_SUM", lambda s: s.sum(min_count=1)),
         )
     )
     assert agg[key].is_unique, f"Duplicate {key} after aggregation"

@@ -157,27 +157,33 @@ from sklearn.metrics import roc_auc_score
 
 def check_and_stack_oof(oof_frames, y, fold_ids):
     """Verify OOF alignment across components and evaluate a fold-wise stacker."""
+    assert oof_frames, "Provide at least one OOF frame"
+    y_arr = np.asarray(y)
+    folds_arr = np.asarray(fold_ids)
     ref_ids = oof_frames[0]["row_id"].to_numpy()
+    assert len(y_arr) == len(ref_ids) == len(folds_arr), "Length mismatch with y or fold_ids"
+    assert len(np.unique(ref_ids)) == len(ref_ids), "Duplicate row_id values in OOF frame"
+
     cols = []
     for name_idx, df in enumerate(oof_frames):
         assert np.array_equal(df["row_id"].to_numpy(), ref_ids), f"ID mismatch at {name_idx}"
-        assert np.array_equal(df["fold"].to_numpy(), fold_ids), f"Fold mismatch at {name_idx}"
+        assert np.array_equal(df["fold"].to_numpy(), folds_arr), f"Fold mismatch at {name_idx}"
         pred = df["pred"].to_numpy(dtype=float)
         assert np.isfinite(pred).all(), f"Non-finite OOF predictions at {name_idx}"
         cols.append(pred)
 
     X_oof = np.column_stack(cols)
-    meta_oof = np.zeros(len(y), dtype=float)
-    for fold in np.unique(fold_ids):
-        tr = fold_ids != fold
-        va = fold_ids == fold
+    meta_oof = np.zeros(len(y_arr), dtype=float)
+    for fold in np.unique(folds_arr):
+        tr = folds_arr != fold
+        va = folds_arr == fold
         meta = LogisticRegression(C=1.0, max_iter=1000)
-        meta.fit(X_oof[tr], y[tr])
+        meta.fit(X_oof[tr], y_arr[tr])
         meta_oof[va] = meta.predict_proba(X_oof[va])[:, 1]
 
-    single_aucs = [roc_auc_score(y, X_oof[:, j]) for j in range(X_oof.shape[1])]
-    blend_auc = roc_auc_score(y, X_oof.mean(axis=1))
-    stack_auc = roc_auc_score(y, meta_oof)
+    single_aucs = [roc_auc_score(y_arr, X_oof[:, j]) for j in range(X_oof.shape[1])]
+    blend_auc = roc_auc_score(y_arr, X_oof.mean(axis=1))
+    stack_auc = roc_auc_score(y_arr, meta_oof)
     return {
         "best_single_auc": max(single_aucs),
         "equal_blend_auc": blend_auc,
