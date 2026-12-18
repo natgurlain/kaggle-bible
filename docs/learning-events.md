@@ -1,6 +1,6 @@
 # Local learning event contract
 
-The browser emits `kaggle-bible:learning-event` CustomEvents. No remote adapter, cookie, learner storage or backend is enabled. The pure constructor only accepts known published guide/exercise slugs and reconstructs an allowlisted payload.
+The browser emits `kaggle-bible:learning-event` CustomEvents. No remote adapter, cookie, analytics endpoint or backend is enabled. Exercise self-report toggles persist only in browser `localStorage` under `kb-exercise-done:<slug>` (never sent to a server); the event log itself stays in page memory. The pure constructor only accepts known published guide/exercise slugs and reconstructs an allowlisted payload.
 
 Version 1 payloads:
 
@@ -9,7 +9,7 @@ Version 1 payloads:
 - `{version:1,name:"self_reported_completion",exercise:"titanic-group-rules"}` — voluntary local report.
 - `{version:1,name:"completion_withdrawn",exercise:"titanic-group-rules"}` — undo.
 
-IDs come from the eligible content library, not the URL query. Payloads contain no timestamps, full URLs, text, identity or device information. The page-local activity inspector records locally generated events only; it does not trust externally injected CustomEvents as a receipt. Its list caps at 20, total count includes all page-local events. Report controls are reversible and reset on navigation/reload. Download activation never changes completion state. Duplicate report clicks are ignored until undo.
+IDs come from the eligible content library, not the URL query. Payloads contain no timestamps, full URLs, text, identity or device information. Report controls are reversible and persist across reloads in the same browser via `localStorage` (`kb-exercise-done:<slug>`, cleared on undo); the event stream itself is page-local and not persisted. Download activation never changes completion state. Duplicate report clicks are ignored until undo.
 
 ## Denominators and limitations
 

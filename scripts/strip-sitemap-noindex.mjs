@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const NOINDEX_URL_PATTERN = /<url>\s*<loc>[^<]*\/search\/?<\/loc>[\s\S]*?<\/url>\s*/gi;
+const NOINDEX_URL_PATTERN = /<url>\s*<loc>https?:\/\/[^/<]+\/search\/?<\/loc>[\s\S]*?<\/url>\s*/gi;
 
 export function stripSitemapNoindex(xml) {
 	return xml.replace(NOINDEX_URL_PATTERN, '');

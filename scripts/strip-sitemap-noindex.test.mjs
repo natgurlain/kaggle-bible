@@ -22,6 +22,6 @@ test('stripSitemapNoindex removes /search/ and /search entries while preserving 
 });
 
 test('stripSitemapNoindex leaves non-search URLs containing search substring untouched', () => {
-	const input = '<urlset><url><loc>https://kaggle-bible.vercel.app/guides/hybrid-search/</loc></url></urlset>';
+	const input = '<urlset><url><loc>https://kaggle-bible.vercel.app/guides/hybrid-search/</loc></url><url><loc>https://kaggle-bible.vercel.app/competitions/foo/search/</loc></url></urlset>';
 	assert.equal(stripSitemapNoindex(input), input);
 });

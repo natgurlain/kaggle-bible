@@ -506,6 +506,7 @@ function nonPublishedTextCandidates(entry, catalogText) {
 
 	add('title', entry.data.title, true);
 	add('summary', entry.data.summary, true);
+	add('short_summary', entry.data.short_summary, true);
 	for (const claim of entry.data.claims ?? []) add(`claim ${claim.id}`, claim.statement);
 	const body = (entry.body ?? '')
 		.replace(/^\s{0,3}```[^\n]*$/gm, '');
