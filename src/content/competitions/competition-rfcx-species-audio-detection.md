@@ -17,6 +17,7 @@ summary: >-
   pseudo-labels, hand-labeling of train data, and distribution-aligned
   post-processing that alone moved one top-10 team's private score by +0.037 —
   all under validation that no reviewed team could make track the leaderboard.
+short_summary: "Sparse tropical bird- and frog-audio labels under ranking metric: masked-BCE CNNs, noisy-student pseudo-labels, and post-processing."
 learning_card:
   outcome: "Explain how top teams of a sparse-label soundscape detection competition coped with unusable local validation by aligning submissions to a row-wise ranking metric and an estimated test distribution — with one top-10 team's post-processing alone worth +0.037 private WLRLAP."
   prerequisites:

@@ -19,6 +19,7 @@ summary: >-
   embeddings, cosine-similarity retrieval, and a new_whale threshold tuned to
   a 0.276 prior (private 0.97113). The two private scores embed different
   open-set decision rules and are not directly comparable.
+short_summary: "Open-set whale tail-fluke ID comparing per-whale binary classification with ArcFace metric learning and cosine-similarity retrieval."
 learning_card:
   outcome: "Explain how the first- and third-place teams solved open-set whale identification differently — per-ID binary classification versus ArcFace embedding retrieval — and why their private MAP@5 scores are not directly comparable."
   prerequisites:

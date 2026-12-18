@@ -17,6 +17,7 @@ summary: >-
   reachability tensor, and behavior cloning plus IMPALA self-play with a delayed
   moving teacher on a single consumer GPU — converging on simplified action spaces
   and self-play stability machinery across a wide compute spread.
+short_summary: "Four Orbit Wars RTS reinforcement-learning solutions: self-play PPO, imitation learning, JAX tensors, and compact networks."
 reviewed_by: review-orbitwars-245 subagent qwen4-35b-a3b
 reviewed_at: '2026-12-09'
 meta_kaggle_id: '138420'

@@ -24,6 +24,7 @@ summary: >-
   agree the public leaderboard was an unreliable signal — CV tracked the
   private split better than public did — and that device-removal periods and
   minute-level timestamp biases were first-class problems.
+short_summary: "Sleep onset and wake event detection from accelerometer series using CNN-GRU models, tolerance-aware post-processing, and LGBM rescoring."
 learning_card:
   outcome: "Explain how the top teams of a wearable-signal event-detection competition converted dense per-step accelerometer predictions into sparse, tolerance-scored event lists, and why the public leaderboard mis-ranked them against the private split."
   prerequisites:

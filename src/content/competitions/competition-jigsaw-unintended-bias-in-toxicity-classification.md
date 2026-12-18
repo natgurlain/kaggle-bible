@@ -12,6 +12,7 @@ summary: >-
   subgroup-restricted BPSN/BNSP power means. Four independently authored
   top-ten write-ups show transformer ensembles paired with either
   metric-approximating bias losses or plain-loss raw-text training.
+short_summary: "Jigsaw toxicity detection under a bias-aware AUC metric: transformer ensembles paired with subgroup losses and raw-text training."
 reviewed_by: review-jigsaw subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
 reviewed_at: '2026-12-05'
 meta_kaggle_id: "12500"

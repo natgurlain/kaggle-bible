@@ -5,6 +5,7 @@
   "status": "published",
   "title": "Digit Recognizer: shape checks before model complexity",
   "summary": "Compare four author neural workflows on validation protocol, techniques, reported results and resource scope, then run a bounded CPU pixel-centroid experiment.",
+  "short_summary": "Compare four neural digit-classification workflows on validation, techniques, and compute scope, plus a CPU pixel-centroid exercise.",
   "reviewed_by": "review-digit subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)",
   "reviewed_at": "2026-12-05",
   "learning_goals": [
@@ -59,13 +60,13 @@
   "claims": [
     {
       "id": "task-01",
-      "statement": "Digit Recognizer classifies 28\u00d728 grayscale images into digits 0\u20139 and evaluates accuracy.",
+      "statement": "Digit Recognizer classifies 28×28 grayscale images into digits 0–9 and evaluates accuracy.",
       "kind": "source-reported",
       "evidence": [
         {
           "source_id": "source-digits-official",
           "locator": "Official Dataset Description; evaluation",
-          "support_summary": "Kaggle describes 784 integer pixel fields 0\u2013255, a label and the fraction of correctly classified test images."
+          "support_summary": "Kaggle describes 784 integer pixel fields 0–255, a label and the fraction of correctly classified test images."
         }
       ],
       "supports_claim_refs": [],

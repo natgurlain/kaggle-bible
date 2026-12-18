@@ -17,6 +17,7 @@ summary: >-
   an area rule) write-ups document three different empty/threshold regimes that
   finished within 0.0036 Dice of each other — the private winner was rank 206
   on the public leaderboard.
+short_summary: "Pneumothorax X-ray segmentation under mean Dice: three empty-mask and threshold strategies that finished within 0.0036 Dice."
 learning_card:
   outcome: "Explain how the top teams of a medical chest X-ray segmentation competition handled empty masks and binarization thresholds under mean Dice with the empty-vs-empty=1 convention, and judge why three different threshold regimes finished within 0.0036 Dice."
   prerequisites:

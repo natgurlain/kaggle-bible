@@ -1,4 +1,5 @@
 ---
+import SocialMeta from '../components/SocialMeta.astro';
 import SiteNav from '../components/SiteNav.astro';
 import PublishedLibrary from '../components/PublishedLibrary.astro';
 import { learningLibrary } from '../content/learning-library';
@@ -19,7 +20,7 @@ for (const row of catalog) {
 	}
 }
 ---
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width"/><title>Search · Kaggle Bible</title><meta name="robots" content="noindex"/></head>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width"/><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><title>Search · Kaggle Bible</title><meta name="robots" content="noindex"/><SocialMeta title="Search · Kaggle Bible" description="Search competition guides, practices, and learning projects." type="website"/></head>
 <body><SiteNav/><main data-guide-cards={JSON.stringify(cardsByPath)} data-guide-completeness={JSON.stringify(completenessByGuideRoute)} id="main-content" tabindex="-1"><h1>Search the learning library</h1><label for="library-query">Find a guide, practice, or lesson</label><input id="library-query" type="search" autocomplete="off"/><p id="search-status" role="status">Enter a topic to search.</p><button id="search-retry" type="button" hidden>Retry search</button><ul id="search-results" aria-busy="false"></ul><noscript><h2>Published guide projects</h2><PublishedLibrary /></noscript></main></body></html>
 <script>
   import { renderGuideCardDetails } from '../content/guide-card-policy.js';

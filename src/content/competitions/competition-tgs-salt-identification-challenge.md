@@ -17,6 +17,7 @@ summary: >-
   was negligible or harmful privately — alongside the eleventh-place team's
   documented private>public leaderboard anomaly that makes cross-team rank
   comparisons delicate.
+short_summary: "Seismic salt segmentation under IoU mAP: handcrafted post-processing boosted public LB with negligible or negative private effect."
 learning_card:
   outcome: "Explain how two top-12 teams segmented seismic salt tiles, and judge why a public-leaderboard-only post-processing gain is not evidence of a better model."
   prerequisites:

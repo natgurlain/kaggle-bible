@@ -17,6 +17,7 @@ summary: >-
   prefix caching and SLERP model merging under a runtime-weighted metric. The
   two tracks are ranked separately, so their scores and ranks are not
   comparable across tracks.
+short_summary: "Eedi misconception retrieval: 14B–72B Qwen2.5 rerankers with synthetic MCQs versus a 0.5B embedder tuned for the efficiency track."
 learning_card:
   outcome: "Explain how two winners of a misconception-retrieval competition optimized in opposite directions — one scaled staged LLM rerankers with synthetic data and distillation, the other minimized runtime with a 0.5B embedder and weight merging — and why their scores cannot be compared across tracks."
   prerequisites:

@@ -8,6 +8,7 @@
   "meta_kaggle_id": "3136",
   "title": "Titanic: a first validation loop",
   "summary": "Compare two independent author tutorials on validation protocol, techniques, and reported results, then run one small train-only group-rule experiment.",
+  "short_summary": "Two Titanic tabular tutorials compared on validation, techniques, and reported scores, plus a train-only group-rule experiment.",
   "learning_goals": [
     "Build a baseline before choosing a model family.",
     "Distinguish accuracy, ROC AUC and model-selection evidence.",

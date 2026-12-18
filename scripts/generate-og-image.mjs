@@ -19,7 +19,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
     <rect x="494" y="320" width="250" height="64" rx="32" fill="#2f2545" stroke="#b69cff" stroke-opacity="0.5"/>
     <text x="619" y="361" text-anchor="middle">Best practices</text>
     <rect x="764" y="320" width="380" height="64" rx="32" fill="#2f2545" stroke="#b69cff" stroke-opacity="0.5"/>
-    <text x="954" y="361" text-anchor="middle">Runs on real Kaggle data</text>
+    <text x="954" y="361" text-anchor="middle">Validation · ablations · limits</text>
   </g>
   <text x="124" y="470" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" fill="#a99fbb">Validation · features · models · compute · what transfers</text>
   <text x="124" y="550" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#b69cff">kaggle-bible.vercel.app</text>

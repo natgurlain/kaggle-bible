@@ -6,6 +6,7 @@ slug: home-credit-default-risk
 status: published
 title: Home Credit Default Risk
 summary: A comparative guide to two officially ranked solutions for applicant-level credit-risk ranking, covering history aggregation, out-of-fold meta-features, rank-normalized ensembling, and the validation limits of each report.
+short_summary: "Two ranked credit-risk solutions covering history aggregation, OOF meta-features, rank-normalized ensembling, and validation limits."
 learning_card:
   outcome: "Explain applicant-level aggregation boundaries and compare sourced AUC claims without treating incompatible validation protocols as interchangeable."
   prerequisites:

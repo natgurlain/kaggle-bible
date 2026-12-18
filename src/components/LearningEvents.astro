@@ -27,19 +27,44 @@ if (contract) {
   const guide = document.querySelector<HTMLElement>('[data-learning-guide]')?.dataset.learningGuide;
   if (guide) emit('guide_discovery', guide);
   document.querySelectorAll<HTMLElement>('[data-exercise-start]').forEach(link => link.addEventListener('click', () => emit('exercise_start', link.dataset.exerciseStart || '')));
+  const storageKey = (id: string) => `kb-exercise-done:${id}`;
+  const readDone = (id: string): boolean => {
+    if (!id) return false;
+    try {
+      return window.localStorage.getItem(storageKey(id)) === '1';
+    } catch {
+      return false;
+    }
+  };
+  const writeDone = (id: string, done: boolean) => {
+    if (!id) return;
+    try {
+      if (done) window.localStorage.setItem(storageKey(id), '1');
+      else window.localStorage.removeItem(storageKey(id));
+    } catch {
+      // Ignore storage errors (private browsing, quota, disabled storage).
+    }
+  };
   document.querySelectorAll<HTMLElement>('[data-exercise-progress]').forEach(control => {
     const id = control.dataset.exerciseProgress || '';
     const report = control.querySelector<HTMLButtonElement>('[data-report-completion]')!;
     const undo = control.querySelector<HTMLButtonElement>('[data-undo-completion]')!;
     const status = control.querySelector<HTMLElement>('[data-completion-status]')!;
-    let completed = false;
+    let completed = readDone(id);
+    const render = () => {
+      report.disabled = completed;
+      report.setAttribute('aria-pressed', String(completed));
+      undo.hidden = !completed;
+      status.textContent = completed ? 'You reported running this exercise in this browser.' : 'No run reported in this browser.';
+    };
     const update = (action: string) => {
       const next = completionTransition(completed, action);
       completed = next.completed;
-      report.disabled = completed; undo.hidden = !completed;
-      status.textContent = completed ? 'You reported running this exercise on this page.' : 'No run reported on this page.';
+      writeDone(id, completed);
+      render();
       if (next.event) emit(next.event, id);
     };
+    render();
     report.addEventListener('click', () => update('report'));
     undo.addEventListener('click', () => update('undo'));
     report.hidden = false;

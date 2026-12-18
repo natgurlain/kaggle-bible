@@ -5,6 +5,7 @@
   "status": "published",
   "title": "Disaster Tweets: fit text features after splitting",
   "summary": "Compare two primary text workflows on validation protocol, techniques, reported results and resource scope, audit vocabulary fitting and F1, then run a small unigram-versus-word-pair experiment.",
+  "short_summary": "Two text-classification workflows compared on validation, F1, and resource scope, plus a unigram-versus-word-pair experiment.",
   "reviewed_by": "review-nlp subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)",
   "reviewed_at": "2026-12-05",
   "learning_goals": [

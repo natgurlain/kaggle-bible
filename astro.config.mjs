@@ -12,7 +12,7 @@ export default defineConfig({
 		starlight({
 			title: 'Kaggle Bible',
 			components: { Header: './src/components/DocsHeader.astro' },
-			favicon: 'https://www.kaggle.com/static/images/favicon.ico',
+			favicon: '/favicon.svg',
 			head: [
 				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://kaggle-bible.vercel.app/og-image.png' } },
 				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },

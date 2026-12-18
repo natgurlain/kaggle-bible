@@ -24,6 +24,7 @@ summary: >-
   the same domain-shift problem — and the public-leader team (tereka, public rank
   1) finished fifth privately while the winner was public rank 15. This is the
   project's first object-detection guide.
+short_summary: "Outdoor wheat-head detection under cross-region shift: mosaic augmentation, pseudo-labeling, and EfficientDet under IoU-sweep mAP."
 learning_card:
   outcome: "Explain how the top teams of a cross-region wheat head detection competition handled IoU-sweep mAP under severe train/test domain shift — source-stratified validation, jigsaw reconstruction, test-set pseudo-labeling and WBF box fusion — and judge why the public leaderboard leader finished fifth privately."
   prerequisites:

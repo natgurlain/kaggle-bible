@@ -25,6 +25,7 @@ summary: >-
   private scores are tight (1.231/1.232/1.234 for ranks 1-3) while public ranks
   diverged sharply (private top three held public ranks 14, 12 and 48), so
   public-LB position was a weak signal of final standing.
+short_summary: "How the top three ASHRAE energy-prediction teams handled meter cleaning, post-processing, and leak-era validation under RMSLE."
 learning_card:
   outcome: "Explain how the ASHRAE top teams converged on gradient-boosting ensembles over manually cleaned meter data while separating on cleaning method, post-processing, and leak-era validation — and why public-leaderboard rank diverged from the verified final private standings."
   prerequisites:

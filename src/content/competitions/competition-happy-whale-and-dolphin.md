@@ -23,6 +23,7 @@ summary: >-
   Verified final private scores are tight (0.87579 / 0.87262 / 0.86517 for
   ranks 1, 2, 4), so adjacent-rank gaps cannot be read as model-quality
   differences.
+short_summary: "Multi-species whale and dolphin ID under MAP@5: ArcFace retrieval, iterative pseudo-labeling, and open-set new_individual thresholds."
 learning_card:
   outcome: "Explain how the top Happywhale teams converged on ArcFace metric-learning retrieval while separating on pseudo-labeling depth, bbox-crop sources, and new_individual decision rules — and why the humpback-era flip-as-distinct-IDs trick did not transfer."
   prerequisites:

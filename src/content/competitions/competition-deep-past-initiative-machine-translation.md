@@ -15,6 +15,7 @@ summary: >-
   data with four diverse ByT5-base FP32 models under source-grounded MBR (ninth place,
   Eleftheria14) — converging on data extraction and cleaning as the decisive lever and on
   MBR-family candidate selection, with the official rank-1 leaderboard row a recorded render gap.
+short_summary: "Translating Akkadian cuneiform to English: LLM-extracted OCR corpora, ByT5 ensembles, and MBR decoding as the decisive levers."
 reviewed_by: review-deeppast-237 subagent qwen4-35b-a3b
 reviewed_at: '2026-12-09'
 meta_kaggle_id: '121150'

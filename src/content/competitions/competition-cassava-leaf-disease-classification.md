@@ -6,6 +6,7 @@ slug: cassava-leaf-disease-classification
 status: published
 title: "Cassava Leaf Disease Classification"
 summary: "Evidence map of this closed 2020 image-classification competition: three structured top-three solution records (1st/2nd/3rd place) plus inspected write-ups from 11th and 14th place, official competition materials, and two code repositories, centered on domain-specific pretraining, ensemble diversity, and test-time augmentation, with every score labeled by split and source."
+short_summary: "Top cassava leaf-disease image solutions covering domain-specific pretraining, diverse ensembles, and TTA with split-labeled scores."
 learning_goals:
   - "Compare how three top teams used (or skipped) domain-specific pretraining: a frozen CropNet checkpoint, a fine-tuned CropNet checkpoint, and ImageNet-weighted Vision Transformers."
   - "Practice reading split-labeled vision evidence: per-model CV, standalone public/private leaderboard tests, and verified final standings."
