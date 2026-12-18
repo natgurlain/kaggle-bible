@@ -1,6 +1,7 @@
 /** Compact positional payload; canonical full records remain available separately. */
 import { getCatalogCardPresentation } from './catalog-policy.js';
-export const discoveryColumns = ['id','slug','title','subtitle','competition_url','category','record_state','metric_abbreviation','metric_name','completeness_level','completeness_label','editorial_status','guide_slug','reviewed_by','reviewed_at','deadline_at'];
+export const discoveryColumns = ['id','slug','title','subtitle','competition_url','category','record_state','metric_abbreviation','metric_name','completeness_level','completeness_label','editorial_status','guide_slug','reviewed_by','reviewed_at','deadline_at','total_teams','reward_type','reward_quantity','num_prizes'];
+export const legacyDiscoveryColumns = discoveryColumns.slice(0, 16);
 export const bootstrapCatalogAsset = '/data/competition-discovery.json';
 export const fullCatalogAsset = '/data/competition-discovery-full.json';
 export function compactCatalog(rows, snapshotDate) {
@@ -8,9 +9,14 @@ export function compactCatalog(rows, snapshotDate) {
 }
 export function expandCatalog(payload) {
 	// Schema 1 is the full snapshot; schema 2 is the trimmed bootstrap. Both
-	// carry the same positional row shape, so expansion is shared.
-	if (![1,2].includes(payload.schema_version) || !Array.isArray(payload.rows) || payload.columns.join('|') !== discoveryColumns.join('|')) throw new Error('Unsupported discovery index');
-	return payload.rows.map(row=>Object.fromEntries(payload.columns.map((key,index)=>[key,row[index]])));
+	// carry the same positional row shape, so expansion is shared. Accept both
+	// the current 20-column header and the legacy 16-column header so cached
+	// client payloads stay readable across the deploy window.
+	if (![1,2].includes(payload.schema_version) || !Array.isArray(payload.rows) || !Array.isArray(payload.columns)) throw new Error('Unsupported discovery index');
+	const header = payload.columns.join('|');
+	if (header !== discoveryColumns.join('|') && header !== legacyDiscoveryColumns.join('|')) throw new Error('Unsupported discovery index');
+	const colCount = payload.columns.length;
+	return payload.rows.map(row=>Object.fromEntries(discoveryColumns.map((key,index)=>[key,index < colCount ? (row[index] ?? '') : ''])));
 }
 export function paginateCatalog(rows, requestedPage, size = 100) {
 	const pages = Math.max(1, Math.ceil(rows.length / size));

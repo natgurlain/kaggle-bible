@@ -1,0 +1,204 @@
+name: Scheduled freshness check
+
+on:
+  schedule:
+    - cron: '0 6 1 * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ISSUE_TITLE: 'Monthly freshness check: Meta Kaggle & source links'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.14.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.20.0
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check Meta Kaggle latest version
+        id: meta_kaggle
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' > "$RUNNER_TEMP/meta-kaggle-report.md"
+          import datetime as dt
+          import json
+          import pathlib
+          import re
+          import subprocess
+          import sys
+
+          def sanitize(value: object, max_len: int = 200) -> str:
+              text = "" if value is None else str(value)
+              text = re.sub(r"[\x00-\x1f\x7f`]+", " ", text).strip()
+              text = re.sub(r"\s+", " ", text)
+              if len(text) > max_len:
+                  text = text[: max_len - 3] + "..."
+              return text
+
+          manifest = json.loads(pathlib.Path("data/competition-inventory.manifest.json").read_text("utf-8"))
+          current_version = sanitize((manifest.get("source") or {}).get("version") or "unknown", 64)
+          snapshot_date = sanitize((manifest.get("inventory") or {}).get("snapshot_date") or "unknown", 64)
+          checked_at = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+          lines = [
+              "## Meta Kaggle snapshot status",
+              "",
+              f"- Checked at: `{checked_at}`",
+              f"- Tracked version: `{current_version}`",
+              f"- Tracked snapshot date: `{snapshot_date}`",
+          ]
+
+          proc = subprocess.run(
+              [
+                  "curl",
+                  "-fsSL",
+                  "--max-time",
+                  "30",
+                  "https://www.kaggle.com/api/v1/datasets/view/kaggle/meta-kaggle",
+              ],
+              capture_output=True,
+              text=True,
+          )
+          if proc.returncode != 0:
+              stderr_lines = (proc.stderr or "").strip().splitlines()
+              detail = sanitize(stderr_lines[-1] if stderr_lines else f"curl exited {proc.returncode}")
+              print(f"::warning::Meta Kaggle API check failed: {detail}", file=sys.stderr)
+              lines.append(f"- Latest version check: **warning** (unauthenticated API request failed: `{detail}`)")
+          else:
+              try:
+                  payload = json.loads(proc.stdout)
+              except json.JSONDecodeError as error:
+                  detail = sanitize(error)
+                  print(f"::warning::Meta Kaggle API returned non-JSON response: {detail}", file=sys.stderr)
+                  lines.append("- Latest version check: **warning** (non-JSON response; possible HTTP gate)")
+              else:
+                  if not isinstance(payload, dict):
+                      print(
+                          f"::warning::Meta Kaggle API returned unexpected JSON type: {sanitize(type(payload).__name__, 64)}",
+                          file=sys.stderr,
+                      )
+                      lines.append("- Latest version check: **warning** (unexpected non-object JSON payload)")
+                  else:
+                      raw_version = payload.get("currentVersionNumber")
+                      if raw_version is None:
+                          raw_version = payload.get("versionNumber")
+                      latest_updated = sanitize(payload.get("lastUpdated") or "unknown", 64)
+                      if raw_version is None:
+                          print("::warning::Meta Kaggle API payload did not include a version field", file=sys.stderr)
+                          lines.append(f"- Latest version check: **warning** (missing version field; lastUpdated=`{latest_updated}`)")
+                      else:
+                          candidate = "" if isinstance(raw_version, bool) else str(raw_version).strip()
+                          if not re.fullmatch(r"\d+", candidate):
+                              safe_candidate = sanitize(raw_version, 64)
+                              print(
+                                  f"::warning::Meta Kaggle API returned invalid version value: {safe_candidate}",
+                                  file=sys.stderr,
+                              )
+                              lines.append(
+                                  f"- Latest version check: **warning** (invalid version value: `{safe_candidate}`; lastUpdated=`{latest_updated}`)"
+                              )
+                          else:
+                              lines.append(f"- Latest version: `{candidate}`")
+                              lines.append(f"- Latest updated at: `{latest_updated}`")
+                              if candidate != current_version:
+                                  lines.append(f"- Action needed: **New Meta Kaggle snapshot available** (`{current_version}` -> `{candidate}`).")
+                              else:
+                                  lines.append("- Status: up to date.")
+
+          print("\n".join(lines))
+          PY
+
+      - name: Sweep source URLs (direct only, time-boxed)
+        run: |
+          set -euo pipefail
+          if node scripts/sweep-source-urls.mjs --skip-jina --time-box-min 10 --out "$RUNNER_TEMP/monthly-source-sweep.md" > "$RUNNER_TEMP/monthly-source-sweep.stdout" 2> "$RUNNER_TEMP/monthly-source-sweep.stderr"; then
+            echo "sweep_status=ok" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Source URL sweep exited non-zero; see summary in issue body." >&2
+            echo "sweep_status=warning" >> "$GITHUB_ENV"
+          fi
+
+      - name: Compose freshness report
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' > "$RUNNER_TEMP/freshness-issue-body.md"
+          import os
+          import pathlib
+          import re
+
+          def escape_embedded_markdown(text: str) -> str:
+              escaped = re.sub(r"</\s*details\s*>", "&lt;/details&gt;", text, flags=re.IGNORECASE)
+              return escaped.replace("```", "`\u200b``")
+
+          temp_dir = pathlib.Path(os.environ["RUNNER_TEMP"])
+          parts = [
+              (temp_dir / "meta-kaggle-report.md").read_text("utf-8").strip(),
+              "",
+              "## Source URL sweep",
+              "",
+          ]
+          sweep_status = re.sub(r"[\x00-\x1f\x7f`]+", "", os.environ.get("sweep_status", "unknown")).strip()
+          parts.append(f"- Sweep status: `{sweep_status}` (`--skip-jina --time-box-min 10`)")
+
+          stdout_path = temp_dir / "monthly-source-sweep.stdout"
+          if stdout_path.is_file():
+              summary = escape_embedded_markdown(stdout_path.read_text("utf-8").strip())
+              if summary:
+                  parts.extend(["", "```text", summary[:4000], "```"])
+
+          sweep_path = temp_dir / "monthly-source-sweep.md"
+          if sweep_path.is_file():
+              report = escape_embedded_markdown(sweep_path.read_text("utf-8").strip())
+              max_report_chars = 50000
+              if len(report) > max_report_chars:
+                  report = report[:max_report_chars] + "\n\n...(truncated to fit GitHub issue body limit)..."
+              parts.extend(["", "<details>", "<summary>Full direct source-link sweep report</summary>", "", report, "", "</details>"])
+          else:
+              stderr_path = temp_dir / "monthly-source-sweep.stderr"
+              tail = ""
+              if stderr_path.is_file():
+                  lines = stderr_path.read_text("utf-8").strip().splitlines()
+                  tail = escape_embedded_markdown("\n".join(lines[-20:]))
+              parts.append("- Report file was not written.")
+              if tail:
+                  parts.extend(["", "```text", tail[:4000], "```"])
+
+          footer = "\n\n---\n_Automated report only; this workflow never modifies repository files or merges PRs._"
+          body = "\n".join(parts) + footer
+          max_body_chars = 65000
+          if len(body) > max_body_chars:
+              notice = "\n\n...(truncated to fit GitHub issue body limit)...\n</details>" + footer
+              body = body[: max_body_chars - len(notice)] + notice
+          print(body)
+          PY
+
+      - name: Create or update freshness tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          existing_issue="$(
+            gh issue list --state open --limit 100 --json number,title \
+              | python3 -c 'import json, os, sys; title = os.environ["ISSUE_TITLE"]; items = json.load(sys.stdin); print(next((str(i["number"]) for i in items if isinstance(i, dict) and i.get("title") == title and isinstance(i.get("number"), int)), ""))'
+          )"
+          if [ -n "$existing_issue" ]; then
+            gh issue edit "$existing_issue" --body-file "$RUNNER_TEMP/freshness-issue-body.md"
+            echo "Updated existing freshness issue #${existing_issue}."
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/freshness-issue-body.md"
+            echo "Created new freshness issue."
+          fi
