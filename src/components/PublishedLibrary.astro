@@ -1,32 +1,389 @@
 ---
 import { learningLibrary } from '../content/learning-library';
 import { renderGuideCardDetails } from '../content/guide-card-policy.js';
-interface Props { kind?: 'guides' | 'practices'; slugs?: string[]; }
-const { kind = 'guides', slugs } = Astro.props;
+import { taxonomy } from '../content/taxonomy';
+
+interface Props {
+	kind?: 'guides' | 'practices';
+	slugs?: string[];
+	showCompare?: boolean;
+}
+
+const { kind = 'guides', slugs, showCompare = false } = Astro.props;
 const library = await learningLibrary();
 const allEntries = kind === 'practices' ? library.practices : library.guides;
 const entries = slugs
-  ? slugs
-      .map((slug) => allEntries.find((entry) => entry.data.slug === slug))
-      .filter((entry): entry is (typeof allEntries)[number] => entry !== undefined)
-  : allEntries;
+	? slugs
+			.map((slug) => allEntries.find((entry) => entry.data.slug === slug))
+			.filter((entry): entry is (typeof allEntries)[number] => entry !== undefined)
+	: allEntries;
 
+const isGuideLibrary = kind !== 'practices';
+const solutionsById = new Map(library.solutions.map((entry) => [entry.id, entry]));
+const modalityLabels = new Map<string, string>(taxonomy.modalities.map((item) => [item.id, item.label]));
+const techniqueLabels = new Map<string, string>(taxonomy.techniques.map((item) => [item.id, item.label]));
+
+const getGuideMeta = (entry: (typeof library.guides)[number]) => {
+	const data = entry.data;
+	const level = data.kaggle_bible_completeness_level;
+	const isFull = level === 3;
+	const modalities = (data.modalities ?? []).map((id) => ({
+		id,
+		label: modalityLabels.get(id) ?? id,
+	}));
+	const rawYear = data.end_date?.slice(0, 4);
+	const year = rawYear && /^\d{4}$/.test(rawYear) ? rawYear : null;
+	const metricNames = (data.metrics ?? []).map((metric) => metric.name).filter(Boolean);
+	const fullMetricLabel = metricNames.join(', ');
+	const metricPill = fullMetricLabel.length > 34 ? `${fullMetricLabel.slice(0, 33).trimEnd()}…` : fullMetricLabel;
+
+	const techniqueCounts = new Map<string, number>();
+	for (const ref of data.solution_ids ?? []) {
+		const solution = solutionsById.get(ref.id);
+		if (!solution) continue;
+		const uniqueInSolution = new Set(solution.data.techniques ?? []);
+		for (const tech of uniqueInSolution) {
+			techniqueCounts.set(tech, (techniqueCounts.get(tech) ?? 0) + 1);
+		}
+	}
+	const sortedTechniques = [...techniqueCounts.entries()]
+		.sort((a, b) => {
+			if (b[1] !== a[1]) return b[1] - a[1];
+			const labelA = techniqueLabels.get(a[0]) ?? a[0];
+			const labelB = techniqueLabels.get(b[0]) ?? b[0];
+			return labelA.localeCompare(labelB, 'en', { sensitivity: 'base' });
+		})
+		.map(([id]) => ({
+			id,
+			label: techniqueLabels.get(id) ?? id,
+		}));
+
+	return {
+		level,
+		isFull,
+		levelLabel: isFull ? 'L3 Full Guide' : 'L2 Evidence Map',
+		modalities,
+		year,
+		metricPill,
+		fullMetricLabel,
+		topTechniques: sortedTechniques.slice(0, 3),
+		extraTechniques: sortedTechniques.slice(3),
+	};
+};
 ---
+
 <div class="library-grid">
-  {entries.map(entry => <article class="library-card">
-    <h3><a href={`/${kind === 'practices' ? 'practices' : 'competitions'}/${entry.data.slug}/`}>{entry.data.title}</a></h3>
-    <p>{entry.data.summary}</p>
-    {"metrics" in entry.data && <p><strong>Official metric:</strong> {entry.data.metrics.map(metric => metric.name).join(", ")}</p>}
-    {kind !== 'practices' && <Fragment set:html={renderGuideCardDetails(library.guideCards.find(card=>card.id===entry.id))} />}
-    <a href={`/${kind === 'practices' ? 'practices' : 'competitions'}/${entry.data.slug}/`}>Read {kind === 'practices' ? 'practice' : 'guide'} →</a>
-  </article>)}
+	{entries.map((entry) => {
+		const route = `/${isGuideLibrary ? 'competitions' : 'practices'}/${entry.data.slug}/`;
+		const guideEntry = isGuideLibrary ? (entry as (typeof library.guides)[number]) : null;
+		const guideMeta = guideEntry ? getGuideMeta(guideEntry) : null;
+		const summaryText = guideEntry ? (guideEntry.data.short_summary ?? guideEntry.data.summary) : entry.data.summary;
+		const guideCard = guideEntry ? library.guideCards.find((card) => card.id === guideEntry.id) : undefined;
+
+		return (
+			<article class="library-card">
+				<div class="guide-card-body">
+					{guideMeta && (
+						<div class="guide-card-meta" aria-label="Guide metadata">
+							<span class={`kb-level-badge ${guideMeta.isFull ? 'is-l3' : 'is-l2'}`}>
+								{guideMeta.levelLabel}
+							</span>
+							{guideMeta.modalities.map((mod) => (
+								<span class="kb-meta-pill kb-modality-pill">{mod.label}</span>
+							))}
+							{guideMeta.year && (
+								<span class="kb-meta-pill kb-year-pill">{guideMeta.year}</span>
+							)}
+							{guideMeta.metricPill && (
+								<span class="kb-meta-pill kb-metric-pill" title={`Official metric: ${guideMeta.fullMetricLabel}`}>
+									{guideMeta.metricPill}
+								</span>
+							)}
+						</div>
+					)}
+
+					<h3 class="guide-card-title">
+						<a href={route}>{entry.data.title}</a>
+					</h3>
+
+					<p class="guide-card-summary">{summaryText}</p>
+
+					{guideMeta && guideMeta.topTechniques.length > 0 && (
+						<ul class="guide-card-techniques" aria-label="Key techniques from linked solutions">
+							{guideMeta.topTechniques.map((tech) => (
+								<li class="kb-tech-pill">{tech.label}</li>
+							))}
+							{guideMeta.extraTechniques.length > 0 && (
+								<li
+									class="kb-tech-pill kb-tech-more"
+									title={guideMeta.extraTechniques.map((tech) => tech.label).join(', ')}
+								>
+									+{guideMeta.extraTechniques.length}
+								</li>
+							)}
+						</ul>
+					)}
+
+					{guideEntry && (
+						<div class="guide-card-details">
+							<Fragment set:html={renderGuideCardDetails(guideCard)} />
+						</div>
+					)}
+				</div>
+
+				<div class="guide-card-footer">
+					<a class="guide-card-cta" href={route}>
+						Read {isGuideLibrary ? 'guide' : 'practice'} <span aria-hidden="true">→</span>
+					</a>
+					{showCompare && guideEntry && (
+						<label class="compare-toggle">
+							<input
+								type="checkbox"
+								data-compare-slug={guideEntry.data.slug}
+								data-compare-title={guideEntry.data.title}
+								aria-label={`Compare ${guideEntry.data.title}`}
+							/>
+							<span>Compare</span>
+						</label>
+					)}
+				</div>
+			</article>
+		);
+	})}
 </div>
+
 <style>
-  .library-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:1rem; }
-  .library-card { padding:1.25rem; border:1px solid var(--sl-color-gray-5, #cfc9d8); border-radius:.75rem; }
-  .library-card h3 { margin:0; font-size:1.15rem; }
-  .library-card { line-height:1.55; overflow-wrap:anywhere; }
-  :global(.guide-projects) { padding-left:1.2rem; }
-  :global(.guide-evidence){margin:.5rem 0;font-size:.9rem} :global(.guide-evidence summary){cursor:pointer;font-weight:600} :global(.guide-evidence[open] summary){margin-bottom:.4rem}
-  .library-card p { margin:.75rem 0; }
+	.library-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+		gap: 1.05rem;
+	}
+	.library-card {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		padding: 1.2rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius-lg);
+		background: var(--kb-surface);
+		box-shadow: var(--kb-shadow-sm);
+		line-height: 1.55;
+		overflow-wrap: anywhere;
+		transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+	}
+	.library-card:hover {
+		border-color: color-mix(in srgb, var(--kb-accent) 45%, var(--kb-border-strong));
+		box-shadow: var(--kb-shadow-md);
+		transform: translateY(-1px);
+	}
+	.guide-card-body {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+	.guide-card-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem;
+		margin-bottom: 0.7rem;
+	}
+	.kb-level-badge,
+	.kb-meta-pill {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.16rem 0.52rem;
+		border-radius: var(--kb-radius-pill);
+		font-size: 0.72rem;
+		font-weight: 700;
+		line-height: 1.3;
+		letter-spacing: 0.01em;
+		border: 1px solid transparent;
+	}
+	.kb-level-badge.is-l3 {
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
+		border-color: color-mix(in srgb, var(--kb-accent) 30%, var(--kb-border));
+	}
+	.kb-level-badge.is-l2 {
+		background: color-mix(in srgb, var(--kb-indigo) 14%, transparent);
+		color: var(--kb-indigo);
+		border-color: color-mix(in srgb, var(--kb-indigo) 30%, var(--kb-border));
+	}
+	.kb-meta-pill {
+		background: var(--kb-surface-2);
+		color: var(--kb-text);
+		border-color: var(--kb-border);
+		font-weight: 600;
+	}
+	.kb-year-pill {
+		color: var(--kb-muted);
+		font-variant-numeric: tabular-nums;
+	}
+	.kb-metric-pill {
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-family: var(--kb-font-mono);
+		font-size: 0.69rem;
+		font-weight: 600;
+		color: var(--kb-muted);
+	}
+	.guide-card-title {
+		margin: 0;
+		font-size: 1.12rem;
+		line-height: 1.3;
+		letter-spacing: -0.015em;
+	}
+	.guide-card-title a {
+		color: var(--kb-text);
+		text-decoration: none;
+	}
+	.guide-card-title a:hover {
+		color: var(--kb-accent);
+		text-decoration: underline;
+		text-underline-offset: 0.16em;
+	}
+	.guide-card-summary {
+		margin: 0.55rem 0 0;
+		color: var(--kb-muted);
+		font-size: 0.92rem;
+		line-height: 1.5;
+	}
+	.guide-card-techniques {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.32rem;
+		margin: 0.75rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.kb-tech-pill {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.14rem 0.48rem;
+		border-radius: 6px;
+		background: color-mix(in srgb, var(--kb-surface-2) 85%, transparent);
+		border: 1px solid var(--kb-border);
+		color: var(--kb-muted);
+		font-size: 0.72rem;
+		font-weight: 600;
+		line-height: 1.25;
+	}
+	.kb-tech-more {
+		color: var(--kb-text);
+		font-variant-numeric: tabular-nums;
+	}
+	.guide-card-details {
+		margin-top: 0.7rem;
+		font-size: 0.86rem;
+		color: var(--kb-muted);
+	}
+	.guide-card-details :global(p) {
+		margin: 0.42rem 0;
+	}
+	.guide-card-details :global(strong) {
+		color: var(--kb-text);
+	}
+	.guide-card-details :global(.guide-projects) {
+		margin: 0.35rem 0;
+		padding-left: 1.15rem;
+	}
+	.guide-card-details :global(.guide-only) {
+		font-size: 0.8rem;
+		color: var(--kb-muted);
+	}
+	.guide-card-details :global(.guide-evidence) {
+		margin: 0.45rem 0 0;
+		padding: 0.42rem 0.65rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface-2);
+		font-size: 0.8rem;
+	}
+	.guide-card-details :global(.guide-evidence summary) {
+		cursor: pointer;
+		font-weight: 600;
+		color: var(--kb-text);
+	}
+	.guide-card-details :global(.guide-evidence[open] summary) {
+		margin-bottom: 0.4rem;
+	}
+	.guide-card-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-top: auto;
+		padding-top: 0.9rem;
+		border-top: 1px solid var(--kb-border);
+	}
+	.guide-card-cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		color: var(--kb-accent);
+		font-size: 0.88rem;
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.guide-card-cta:hover {
+		color: var(--kb-accent-hover);
+		text-decoration: underline;
+		text-underline-offset: 0.16em;
+	}
+	.compare-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.25rem 0.58rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface-2);
+		color: var(--kb-text);
+		font-size: 0.78rem;
+		font-weight: 600;
+		line-height: 1.2;
+		cursor: pointer;
+		user-select: none;
+		transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+	}
+	.compare-toggle:hover {
+		border-color: var(--kb-accent);
+	}
+	.compare-toggle:has(input:checked) {
+		border-color: var(--kb-accent);
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
+	}
+	.compare-toggle[data-limit='1'] {
+		opacity: 0.52;
+		cursor: not-allowed;
+	}
+	.compare-toggle input[type='checkbox'] {
+		width: 0.92rem;
+		height: 0.92rem;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+		accent-color: var(--kb-accent);
+		cursor: inherit;
+	}
+	.compare-toggle span {
+		display: inline;
+		margin: 0;
+		color: inherit;
+		font-size: inherit;
+		font-weight: inherit;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.library-card {
+			transition: none;
+		}
+		.library-card:hover {
+			transform: none;
+		}
+	}
 </style>

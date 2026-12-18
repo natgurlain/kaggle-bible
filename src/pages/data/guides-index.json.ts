@@ -11,6 +11,7 @@ type CatalogRow = {
 
 type GuideSolutionEntry = {
 	id: string;
+	scope: string;
 	hardware_class: string;
 	basis: string;
 };
@@ -88,10 +89,11 @@ export async function GET() {
 		// Solutions without resource entries stay explicitly represented as unknown compute.
 		const solutions: GuideSolutionEntry[] = linkedSolutions.flatMap((sol) => {
 			if (!sol.data.resources || sol.data.resources.length === 0) {
-				return [{ id: sol.id, hardware_class: 'unknown', basis: 'unknown' }];
+				return [{ id: sol.id, scope: 'unknown', hardware_class: 'unknown', basis: 'unknown' }];
 			}
 			return sol.data.resources.map((resource) => ({
 				id: sol.id,
+				scope: resource.scope,
 				hardware_class: resource.hardware_class,
 				basis: resource.basis,
 			}));

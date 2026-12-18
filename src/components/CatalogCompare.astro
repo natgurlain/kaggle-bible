@@ -1,0 +1,843 @@
+---
+import { taxonomy } from '../content/taxonomy';
+
+const labelMaps = {
+	modalities: Object.fromEntries(taxonomy.modalities.map((item) => [item.id, item.label])),
+	tasks: Object.fromEntries(taxonomy.tasks.map((item) => [item.id, item.label])),
+	characteristics: Object.fromEntries(taxonomy.datasetCharacteristics.map((item) => [item.id, item.label])),
+	validation_strategies: Object.fromEntries(taxonomy.validationStrategies.map((item) => [item.id, item.label])),
+	techniques: Object.fromEntries(taxonomy.techniques.map((item) => [item.id, item.label])),
+	hardware: {
+		'cpu-only': 'CPU only',
+		'single-gpu': 'Single GPU',
+		'multi-gpu': 'Multi-GPU',
+		tpu: 'TPU',
+		unknown: 'Unknown',
+	},
+};
+---
+
+<script
+	id="compare-labels"
+	type="application/json"
+	set:html={JSON.stringify(labelMaps).replaceAll('<', '\\u003c')}
+/>
+
+<aside id="compare-tray" class="compare-tray" aria-label="Guide comparison tray" hidden>
+	<div class="compare-tray-inner">
+		<div class="compare-tray-summary">
+			<strong id="compare-count" class="compare-count">Comparing 0/3 guides</strong>
+			<span id="compare-hint" class="compare-hint" hidden>Max 3 selected</span>
+			<div id="compare-selected-list" class="compare-selected-list"></div>
+		</div>
+		<div class="compare-tray-actions">
+			<button id="compare-clear" class="compare-btn-secondary" type="button">Clear</button>
+			<button id="compare-open" class="compare-btn-primary" type="button">Compare side by side</button>
+		</div>
+	</div>
+</aside>
+
+<dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-dialog-title">
+	<div class="compare-dialog-shell">
+		<header class="compare-dialog-header">
+			<div>
+				<p class="compare-eyebrow">Side-by-side comparison</p>
+				<h2 id="compare-dialog-title">Compare guides</h2>
+			</div>
+			<button id="compare-close" class="compare-dialog-close" type="button" aria-label="Close comparison dialog">
+				Close
+			</button>
+		</header>
+		<div id="compare-dialog-body" class="compare-dialog-body"></div>
+		<p class="compare-dialog-note">
+			Hardware shows individual documented solution records per guide — never combined across separate solutions.
+		</p>
+	</div>
+</dialog>
+
+<script>
+	type GuideIndexRow = {
+		id: string;
+		slug: string;
+		meta_kaggle_id: string | null;
+		kaggle_slug: string;
+		title: string;
+		short_summary: string;
+		level: number;
+		reviewed_at: string | null;
+		end_year: number | null;
+		total_teams: number | null;
+		reward_quantity: number | null;
+		modalities: string[];
+		tasks: string[];
+		characteristics: string[];
+		metrics: string[];
+		validation_strategies: string[];
+		techniques: string[];
+		solutions: { id: string; scope: string; hardware_class: string; basis: string }[];
+	};
+
+	type LabelMaps = {
+		modalities: Record<string, string>;
+		tasks: Record<string, string>;
+		characteristics: Record<string, string>;
+		validation_strategies: Record<string, string>;
+		techniques: Record<string, string>;
+		hardware: Record<string, string>;
+	};
+
+	const MAX_COMPARE = 3;
+	const tray = document.querySelector<HTMLElement>('#compare-tray');
+	const countEl = document.querySelector<HTMLElement>('#compare-count');
+	const hintEl = document.querySelector<HTMLElement>('#compare-hint');
+	const selectedListEl = document.querySelector<HTMLElement>('#compare-selected-list');
+	const clearBtn = document.querySelector<HTMLButtonElement>('#compare-clear');
+	const openBtn = document.querySelector<HTMLButtonElement>('#compare-open');
+	const dialog = document.querySelector<HTMLDialogElement>('#compare-dialog');
+	const closeBtn = document.querySelector<HTMLButtonElement>('#compare-close');
+	const bodyEl = document.querySelector<HTMLElement>('#compare-dialog-body');
+	const publishedGuides = document.querySelector<HTMLElement>('#published-guides');
+
+	const labelsRaw = document.querySelector('#compare-labels')?.textContent;
+	const labels: LabelMaps = labelsRaw
+		? JSON.parse(labelsRaw)
+		: {
+				modalities: {},
+				tasks: {},
+				characteristics: {},
+				validation_strategies: {},
+				techniques: {},
+				hardware: {},
+			};
+
+	if (tray && dialog && openBtn && clearBtn && closeBtn && bodyEl && countEl && hintEl && selectedListEl) {
+		const selected = new Map<string, string>();
+		let guideIndex: GuideIndexRow[] | null = null;
+		let indexLoad: Promise<GuideIndexRow[] | null> | null = null;
+		let lastTrigger: HTMLElement | null = null;
+
+		const getCheckboxes = () =>
+			Array.from(document.querySelectorAll<HTMLInputElement>('input[type="checkbox"][data-compare-slug]'));
+
+		const formatList = (items: string[] | undefined, map: Record<string, string>): string => {
+			if (!items || items.length === 0) return '—';
+			return items.map((id) => map[id] ?? id).join(', ');
+		};
+
+		const formatPrize = (amount: number | null | undefined): string => {
+			if (amount === null || amount === undefined || !Number.isFinite(amount)) return '—';
+			if (amount === 0) return 'Knowledge / non-cash';
+			return `$${amount.toLocaleString('en-US')}`;
+		};
+
+		// Strictly per-solution hardware summary: never merge hardware across distinct solutions.
+		const hardwareOrder: Record<string, number> = {
+			'cpu-only': 0,
+			'single-gpu': 1,
+			'multi-gpu': 2,
+			tpu: 3,
+			unknown: 4,
+		};
+
+		const scopeOrder: Record<string, number> = {
+			training: 0,
+			'full-pipeline': 1,
+			inference: 2,
+			unknown: 3,
+		};
+
+		const scopeLabels: Record<string, string> = {
+			training: 'training',
+			'full-pipeline': 'full-pipeline',
+			inference: 'inference',
+			unknown: 'scope unknown',
+		};
+
+		// Keep hardware_class, scope, and basis paired per individual solution record.
+		const describePerSolutionHardware = (solutions: GuideIndexRow['solutions']): string[] => {
+			if (!solutions || solutions.length === 0) return ['No linked solution resources documented'];
+			const entriesBySolution = new Map<string, Map<string, { hw: string; scope: string; basis: string }>>();
+			for (const sol of solutions) {
+				const hw = sol.hardware_class || 'unknown';
+				const scope = sol.scope || 'unknown';
+				const basis = sol.basis || 'unknown';
+				const key = `${scope}|${hw}|${basis}`;
+				const solEntries = entriesBySolution.get(sol.id) ?? new Map<string, { hw: string; scope: string; basis: string }>();
+				if (!solEntries.has(key)) solEntries.set(key, { hw, scope, basis });
+				entriesBySolution.set(sol.id, solEntries);
+			}
+			return [...entriesBySolution.entries()].map(([solId, solEntries]) => {
+				const sorted = [...solEntries.values()].sort(
+					(a, b) =>
+						(scopeOrder[a.scope] ?? 99) - (scopeOrder[b.scope] ?? 99) ||
+						(hardwareOrder[a.hw] ?? 99) - (hardwareOrder[b.hw] ?? 99) ||
+						a.basis.localeCompare(b.basis),
+				);
+				const summary = sorted
+					.map((entry) => `${labels.hardware[entry.hw] ?? entry.hw} (${scopeLabels[entry.scope] ?? entry.scope} · ${entry.basis})`)
+					.join('; ');
+				return `${solId}: ${summary}`;
+			});
+		};
+
+		// Headline strictly reflects documented training / full-pipeline hardware (never inference-only CPU).
+		const bestTrainingHardwareHeadline = (solutions: GuideIndexRow['solutions']): string => {
+			if (!solutions || solutions.length === 0) return 'Not reported';
+			const trainingClasses = solutions
+				.filter((s) => s.scope === 'training' || s.scope === 'full-pipeline')
+				.map((s) => s.hardware_class)
+				.filter((hw): hw is string => Boolean(hw && hw !== 'unknown'));
+			if (trainingClasses.length === 0) return 'Not reported';
+			const lowest = [...new Set(trainingClasses)].sort((a, b) => (hardwareOrder[a] ?? 99) - (hardwareOrder[b] ?? 99))[0];
+			return labels.hardware[lowest] ?? lowest;
+		};
+
+		const inferenceOnlyHardwareClasses = (solutions: GuideIndexRow['solutions']): string[] => {
+			if (!solutions || solutions.length === 0) return [];
+			const trainingClasses = new Set(
+				solutions
+					.filter((s) => s.scope === 'training' || s.scope === 'full-pipeline')
+					.map((s) => s.hardware_class)
+					.filter((hw): hw is string => Boolean(hw && hw !== 'unknown')),
+			);
+			const inferenceClasses = new Set(
+				solutions
+					.filter((s) => s.scope === 'inference')
+					.map((s) => s.hardware_class)
+					.filter((hw): hw is string => Boolean(hw && hw !== 'unknown' && !trainingClasses.has(hw))),
+			);
+			return [...inferenceClasses]
+				.sort((a, b) => (hardwareOrder[a] ?? 99) - (hardwareOrder[b] ?? 99))
+				.map((hw) => labels.hardware[hw] ?? hw);
+		};
+
+		const isArchiveHidden = (): boolean => {
+			const params = new URLSearchParams(window.location.search);
+			return params.get('view') === 'all' || params.get('level') === '1';
+		};
+
+		const syncUI = () => {
+			const count = selected.size;
+			const atLimit = count >= MAX_COMPARE;
+			const checkboxes = getCheckboxes();
+
+			for (const box of checkboxes) {
+				const slug = box.dataset.compareSlug ?? '';
+				const isChecked = selected.has(slug);
+				box.checked = isChecked;
+				const shouldDisable = atLimit && !isChecked;
+				box.disabled = shouldDisable;
+				const toggleLabel = box.closest<HTMLElement>('.compare-toggle');
+				if (toggleLabel) {
+					if (shouldDisable) {
+						toggleLabel.dataset.limit = '1';
+						toggleLabel.title = 'Max 3 selected';
+					} else {
+						delete toggleLabel.dataset.limit;
+						toggleLabel.removeAttribute('title');
+					}
+				}
+			}
+
+			countEl.textContent = `Comparing ${count}/${MAX_COMPARE} ${count === 1 ? 'guide' : 'guides'}`;
+			hintEl.hidden = !atLimit;
+			tray.hidden = count === 0 || isArchiveHidden();
+
+			selectedListEl.replaceChildren();
+			for (const [slug, title] of selected.entries()) {
+				const chip = document.createElement('span');
+				chip.className = 'compare-selected-chip';
+
+				const text = document.createElement('span');
+				text.className = 'compare-selected-title';
+				text.textContent = title;
+				chip.append(text);
+
+				const removeBtn = document.createElement('button');
+				removeBtn.type = 'button';
+				removeBtn.className = 'compare-selected-remove';
+				removeBtn.textContent = '×';
+				removeBtn.setAttribute('aria-label', `Remove ${title} from comparison`);
+				removeBtn.addEventListener('click', () => {
+					selected.delete(slug);
+					syncUI();
+				});
+				chip.append(removeBtn);
+
+				selectedListEl.append(chip);
+			}
+		};
+
+		const ensureGuideIndex = (): Promise<GuideIndexRow[] | null> => {
+			if (guideIndex) return Promise.resolve(guideIndex);
+			if (indexLoad) return indexLoad;
+			indexLoad = fetch('/data/guides-index.json')
+				.then((response) => {
+					if (!response.ok) throw new Error('Failed to load guides index');
+					return response.json();
+				})
+				.then((rows: unknown) => {
+					if (!Array.isArray(rows)) throw new Error('Invalid guides index payload');
+					guideIndex = rows as GuideIndexRow[];
+					return guideIndex;
+				})
+				.catch(() => {
+					indexLoad = null;
+					return null;
+				});
+			return indexLoad;
+		};
+
+		const safeGuideHref = (slug: string): string => `/competitions/${encodeURIComponent(slug)}/`;
+
+		const renderComparisonTable = (rows: GuideIndexRow[]) => {
+			if (rows.length === 0) {
+				const empty = document.createElement('p');
+				empty.className = 'compare-status-msg';
+				empty.textContent = 'No selected guides were found in the guide index.';
+				bodyEl.replaceChildren(empty);
+				return;
+			}
+
+			const scroll = document.createElement('div');
+			scroll.className = 'compare-table-wrap';
+
+			const table = document.createElement('table');
+			table.className = 'compare-table';
+
+			const thead = document.createElement('thead');
+			const headRow = document.createElement('tr');
+			const corner = document.createElement('th');
+			corner.scope = 'col';
+			corner.className = 'compare-corner';
+			corner.textContent = 'Attribute';
+			headRow.append(corner);
+
+			for (const row of rows) {
+				const th = document.createElement('th');
+				th.scope = 'col';
+				const titleLink = document.createElement('a');
+				titleLink.href = safeGuideHref(row.slug);
+				titleLink.textContent = row.title;
+				th.append(titleLink);
+				headRow.append(th);
+			}
+			thead.append(headRow);
+			table.append(thead);
+
+			const tbody = document.createElement('tbody');
+
+			const addTextRow = (label: string, getValue: (row: GuideIndexRow) => string) => {
+				const tr = document.createElement('tr');
+				const th = document.createElement('th');
+				th.scope = 'row';
+				th.textContent = label;
+				tr.append(th);
+				for (const row of rows) {
+					const td = document.createElement('td');
+					td.textContent = getValue(row);
+					tr.append(td);
+				}
+				tbody.append(tr);
+			};
+
+			const addLevelRow = () => {
+				const tr = document.createElement('tr');
+				const th = document.createElement('th');
+				th.scope = 'row';
+				th.textContent = 'Level';
+				tr.append(th);
+				for (const row of rows) {
+					const td = document.createElement('td');
+					const badge = document.createElement('span');
+					badge.className = `kb-level-badge ${row.level === 3 ? 'is-l3' : 'is-l2'}`;
+					badge.textContent = row.level === 3 ? 'L3 Full Guide' : 'L2 Evidence Map';
+					td.append(badge);
+					tr.append(td);
+				}
+				tbody.append(tr);
+			};
+
+			const addHardwareRow = () => {
+				const tr = document.createElement('tr');
+				const th = document.createElement('th');
+				th.scope = 'row';
+				th.textContent = 'Best training / full-pipeline hardware (per solution)';
+				tr.append(th);
+				for (const row of rows) {
+					const td = document.createElement('td');
+					const headline = document.createElement('div');
+					headline.className = 'compare-hw-headline';
+					headline.textContent = bestTrainingHardwareHeadline(row.solutions);
+					td.append(headline);
+
+					const inferenceOnly = inferenceOnlyHardwareClasses(row.solutions);
+					if (inferenceOnly.length > 0) {
+						const infNote = document.createElement('div');
+						infNote.className = 'compare-hw-inference';
+						infNote.textContent = `Inference-only documented: ${inferenceOnly.join(', ')}`;
+						td.append(infNote);
+					}
+
+					const breakdown = document.createElement('ul');
+					breakdown.className = 'compare-hw-list';
+					for (const line of describePerSolutionHardware(row.solutions)) {
+						const li = document.createElement('li');
+						li.textContent = line;
+						breakdown.append(li);
+					}
+					td.append(breakdown);
+					tr.append(td);
+				}
+				tbody.append(tr);
+			};
+
+			const addLinkRow = () => {
+				const tr = document.createElement('tr');
+				const th = document.createElement('th');
+				th.scope = 'row';
+				th.textContent = 'Guide';
+				tr.append(th);
+				for (const row of rows) {
+					const td = document.createElement('td');
+					const link = document.createElement('a');
+					link.className = 'compare-open-link';
+					link.href = safeGuideHref(row.slug);
+					link.textContent = 'Open guide →';
+					td.append(link);
+					tr.append(td);
+				}
+				tbody.append(tr);
+			};
+
+			addLevelRow();
+			addTextRow('Year', (row) => (row.end_year ? String(row.end_year) : '—'));
+			addTextRow('Teams', (row) =>
+				row.total_teams !== null && row.total_teams !== undefined ? row.total_teams.toLocaleString('en-US') : '—',
+			);
+			addTextRow('Prize pool', (row) => formatPrize(row.reward_quantity));
+			addTextRow('Modalities', (row) => formatList(row.modalities, labels.modalities));
+			addTextRow('Tasks', (row) => formatList(row.tasks, labels.tasks));
+			addTextRow('Official Metric', (row) => (row.metrics.length ? row.metrics.join(', ') : '—'));
+			addTextRow('Data Characteristics', (row) => formatList(row.characteristics, labels.characteristics));
+			addTextRow('Validation Strategies', (row) =>
+				formatList(row.validation_strategies, labels.validation_strategies),
+			);
+			addTextRow('Techniques', (row) => formatList(row.techniques, labels.techniques));
+			addHardwareRow();
+			addLinkRow();
+
+			table.append(tbody);
+			scroll.append(table);
+			bodyEl.replaceChildren(scroll);
+		};
+
+		const openDialog = async () => {
+			if (selected.size === 0) return;
+			lastTrigger = openBtn;
+
+			const loadingMsg = document.createElement('p');
+			loadingMsg.className = 'compare-status-msg';
+			loadingMsg.textContent = 'Loading guide comparison data…';
+			bodyEl.replaceChildren(loadingMsg);
+
+			if (typeof dialog.showModal === 'function') {
+				if (!dialog.open) dialog.showModal();
+			} else {
+				dialog.setAttribute('open', '');
+			}
+
+			const rows = await ensureGuideIndex();
+			if (!rows) {
+				const err = document.createElement('p');
+				err.className = 'compare-status-msg';
+				err.textContent = 'Guide comparison data could not be loaded. Please try again.';
+				bodyEl.replaceChildren(err);
+				return;
+			}
+
+			const bySlug = new Map(rows.map((row) => [row.slug, row]));
+			const ordered = [...selected.keys()]
+				.map((slug) => bySlug.get(slug))
+				.filter((row): row is GuideIndexRow => row !== undefined);
+			renderComparisonTable(ordered);
+		};
+
+		const closeDialog = () => {
+			if (dialog.open) {
+				dialog.close();
+			} else {
+				dialog.removeAttribute('open');
+			}
+		};
+
+		document.addEventListener('change', (event) => {
+			const target = event.target;
+			if (!(target instanceof HTMLInputElement)) return;
+			if (target.type !== 'checkbox' || !target.dataset.compareSlug) return;
+
+			const slug = target.dataset.compareSlug;
+			const title = target.dataset.compareTitle || slug;
+			if (target.checked) {
+				if (selected.size >= MAX_COMPARE && !selected.has(slug)) {
+					target.checked = false;
+					syncUI();
+					return;
+				}
+				selected.set(slug, title);
+			} else {
+				selected.delete(slug);
+			}
+			syncUI();
+		});
+
+		clearBtn.addEventListener('click', () => {
+			selected.clear();
+			syncUI();
+			document.querySelector<HTMLElement>('#summary')?.focus();
+		});
+
+		openBtn.addEventListener('click', () => {
+			void openDialog();
+		});
+
+		closeBtn.addEventListener('click', () => {
+			closeDialog();
+		});
+
+		dialog.addEventListener('click', (event) => {
+			if (event.target === dialog) {
+				closeDialog();
+			}
+		});
+
+		dialog.addEventListener('close', () => {
+			if (lastTrigger && !tray.hidden) {
+				lastTrigger.focus();
+			}
+		});
+
+		window.addEventListener('popstate', () => syncUI());
+
+		if (publishedGuides && typeof MutationObserver !== 'undefined') {
+			const observer = new MutationObserver(() => syncUI());
+			observer.observe(publishedGuides, { attributes: true, attributeFilter: ['hidden'] });
+		}
+
+		syncUI();
+	}
+</script>
+
+<style is:global>
+	.compare-tray {
+		position: fixed;
+		inset-inline: 1rem;
+		bottom: 1rem;
+		z-index: 40;
+		max-width: 980px;
+		margin: 0 auto;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-lg);
+		background: color-mix(in srgb, var(--kb-surface) 94%, transparent);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+		box-shadow: var(--kb-shadow-md);
+		color: var(--kb-text);
+	}
+	.compare-tray[hidden],
+	.compare-hint[hidden] {
+		display: none;
+	}
+	.compare-tray-inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 1rem;
+		padding: 0.8rem 1rem;
+	}
+	.compare-tray-summary {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 0.75rem;
+		min-width: 0;
+		flex: 1 1 260px;
+	}
+	.compare-count {
+		font-size: 0.9rem;
+		font-weight: 700;
+		color: var(--kb-text);
+		white-space: nowrap;
+	}
+	.compare-hint {
+		padding: 0.14rem 0.5rem;
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-warn-bg);
+		color: var(--kb-warn-text);
+		font-size: 0.74rem;
+		font-weight: 700;
+	}
+	.compare-selected-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		min-width: 0;
+	}
+	.compare-selected-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		max-width: 220px;
+		padding: 0.18rem 0.35rem 0.18rem 0.55rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface-2);
+		color: var(--kb-text);
+		font-size: 0.76rem;
+		font-weight: 600;
+	}
+	.compare-selected-title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.compare-selected-remove {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.15rem;
+		height: 1.15rem;
+		padding: 0;
+		border: 0;
+		border-radius: 999px;
+		background: transparent;
+		color: var(--kb-muted);
+		font-size: 0.95rem;
+		line-height: 1;
+		cursor: pointer;
+	}
+	.compare-selected-remove:hover {
+		background: var(--kb-border);
+		color: var(--kb-text);
+	}
+	.compare-tray-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		flex-shrink: 0;
+	}
+	.compare-btn-primary,
+	.compare-btn-secondary,
+	.compare-dialog-close {
+		padding: 0.5rem 0.9rem;
+		border-radius: var(--kb-radius);
+		font: inherit;
+		font-size: 0.86rem;
+		font-weight: 700;
+		cursor: pointer;
+		transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+	}
+	.compare-btn-primary {
+		border: 1px solid var(--kb-accent);
+		background: var(--kb-accent);
+		color: var(--kb-accent-ink);
+	}
+	.compare-btn-primary:hover {
+		border-color: var(--kb-accent-hover);
+		background: var(--kb-accent-hover);
+	}
+	.compare-btn-secondary,
+	.compare-dialog-close {
+		border: 1px solid var(--kb-border-strong);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+	}
+	.compare-btn-secondary:hover,
+	.compare-dialog-close:hover {
+		border-color: var(--kb-accent);
+		color: var(--kb-accent);
+	}
+
+	.compare-dialog {
+		width: min(96vw, 1080px);
+		max-height: 90vh;
+		padding: 0;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-lg);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		box-shadow: var(--kb-shadow-md);
+	}
+	.compare-dialog::backdrop {
+		background: var(--kb-backdrop);
+		backdrop-filter: blur(4px);
+	}
+	.compare-dialog-shell {
+		display: flex;
+		flex-direction: column;
+		max-height: 90vh;
+	}
+	.compare-dialog-header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 1.1rem 1.25rem;
+		border-bottom: 1px solid var(--kb-border);
+		background: var(--kb-surface);
+	}
+	.compare-eyebrow {
+		margin: 0 0 0.2rem;
+		color: var(--kb-accent);
+		font-size: 0.72rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+	.compare-dialog-header h2 {
+		margin: 0;
+		font-size: 1.35rem;
+		color: var(--kb-text);
+	}
+	.compare-dialog-body {
+		overflow: auto;
+		padding: 1rem 1.25rem;
+		flex: 1 1 auto;
+	}
+	.compare-status-msg {
+		margin: 1rem 0;
+		color: var(--kb-muted);
+		font-size: 0.94rem;
+	}
+	.compare-table-wrap {
+		overflow-x: auto;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius);
+	}
+	.compare-table {
+		width: 100%;
+		min-width: 620px;
+		border-collapse: collapse;
+		font-size: 0.86rem;
+		line-height: 1.45;
+	}
+	.compare-table th,
+	.compare-table td {
+		padding: 0.72rem 0.85rem;
+		border-bottom: 1px solid var(--kb-border);
+		border-right: 1px solid var(--kb-border);
+		text-align: left;
+		vertical-align: top;
+	}
+	.compare-table th:last-child,
+	.compare-table td:last-child {
+		border-right: 0;
+	}
+	.compare-table tbody tr:last-child th,
+	.compare-table tbody tr:last-child td {
+		border-bottom: 0;
+	}
+	.compare-table thead th {
+		background: var(--kb-surface-2);
+		color: var(--kb-text);
+		font-weight: 700;
+	}
+	.compare-table thead th a {
+		color: var(--kb-text);
+		text-decoration: none;
+	}
+	.compare-table thead th a:hover {
+		color: var(--kb-accent);
+		text-decoration: underline;
+	}
+	.compare-table tbody th,
+	.compare-table .compare-corner {
+		position: sticky;
+		left: 0;
+		z-index: 1;
+		width: 190px;
+		min-width: 155px;
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+		font-size: 0.78rem;
+		font-weight: 700;
+	}
+	.compare-hw-headline {
+		font-weight: 700;
+		color: var(--kb-text);
+	}
+	.compare-hw-inference {
+		margin-top: 0.2rem;
+		font-size: 0.78rem;
+		color: var(--kb-muted);
+	}
+	.compare-dialog .kb-level-badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.16rem 0.52rem;
+		border: 1px solid transparent;
+		border-radius: var(--kb-radius-pill);
+		font-size: 0.72rem;
+		font-weight: 700;
+		line-height: 1.3;
+		white-space: nowrap;
+	}
+	.compare-dialog .kb-level-badge.is-l3 {
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
+		border-color: color-mix(in srgb, var(--kb-accent) 30%, var(--kb-border));
+	}
+	.compare-dialog .kb-level-badge.is-l2 {
+		background: color-mix(in srgb, var(--kb-indigo) 14%, transparent);
+		color: var(--kb-indigo);
+		border-color: color-mix(in srgb, var(--kb-indigo) 30%, var(--kb-border));
+	}
+	.compare-hw-list {
+		margin: 0.3rem 0 0;
+		padding-left: 1.05rem;
+		color: var(--kb-muted);
+		font-size: 0.8rem;
+	}
+	.compare-open-link {
+		color: var(--kb-accent);
+		font-weight: 700;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.compare-open-link:hover {
+		color: var(--kb-accent-hover);
+		text-decoration: underline;
+	}
+	.compare-dialog-note {
+		margin: 0;
+		padding: 0.7rem 1.25rem 0.9rem;
+		border-top: 1px solid var(--kb-border);
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+		font-size: 0.79rem;
+	}
+	@media (max-width: 560px) {
+		.compare-tray {
+			inset-inline: 0.6rem;
+			bottom: 0.6rem;
+		}
+		.compare-tray-inner {
+			padding: 0.7rem 0.8rem;
+		}
+		.compare-tray-actions {
+			width: 100%;
+			justify-content: flex-end;
+		}
+		.compare-dialog-header,
+		.compare-dialog-body,
+		.compare-dialog-note {
+			padding-inline: 0.85rem;
+		}
+		.compare-table tbody th,
+		.compare-table .compare-corner {
+			width: 130px;
+			min-width: 120px;
+		}
+	}
+</style>

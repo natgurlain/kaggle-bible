@@ -15,7 +15,22 @@ const taskLabels = labelOf(taxonomy.tasks);
 const charLabels = labelOf(taxonomy.datasetCharacteristics);
 const valLabels = labelOf(taxonomy.validationStrategies);
 
-const usedModalities = [...new Set(library.guides.flatMap((g) => g.data.modalities))].sort();
+const modalityCounts = new Map<string, number>();
+for (const guide of library.guides) {
+	for (const mod of new Set(guide.data.modalities ?? [])) {
+		modalityCounts.set(mod, (modalityCounts.get(mod) ?? 0) + 1);
+	}
+}
+const modalityPills = taxonomy.modalities
+	.filter((item) => (modalityCounts.get(item.id) ?? 0) > 0)
+	.map((item) => ({
+		id: item.id,
+		label: item.label,
+		count: modalityCounts.get(item.id) ?? 0,
+	}));
+const usedModalities = modalityPills.map((item) => item.id);
+const totalGuideCount = library.guides.length;
+
 const usedTasks = [...new Set(library.guides.flatMap((g) => g.data.tasks))].sort();
 const usedChars = [...new Set(library.guides.flatMap((g) => g.data.dataset_characteristics))].sort();
 const usedVals = [
@@ -44,8 +59,32 @@ const hardwareOptions = [
 ---
 
 <details id="guide-facets" class="guide-facets" open>
-	<summary>Refine guides by modality, task, validation &amp; compute</summary>
-	<div class="facet-grid">
+	<summary>Filter workbench — modality, task, validation &amp; compute</summary>
+
+	<div class="modality-bar" role="group" aria-label="Quick modality filter">
+		<button
+			type="button"
+			class="modality-pill"
+			data-modality-pill=""
+			aria-pressed="true"
+		>
+			<span>All</span>
+			<span class="modality-count">{totalGuideCount}</span>
+		</button>
+		{modalityPills.map((pill) => (
+			<button
+				type="button"
+				class="modality-pill"
+				data-modality-pill={pill.id}
+				aria-pressed="false"
+			>
+				<span>{pill.label}</span>
+				<span class="modality-count">{pill.count}</span>
+			</button>
+		))}
+	</div>
+
+	<div class="facet-modality-sync" hidden>
 		<label>
 			<span>Modality</span>
 			<select id="facet-modality">
@@ -53,6 +92,9 @@ const hardwareOptions = [
 				{usedModalities.map((id) => <option value={id}>{modalityLabels.get(id) ?? id}</option>)}
 			</select>
 		</label>
+	</div>
+
+	<div class="facet-grid">
 		<label>
 			<span>Task</span>
 			<select id="facet-task">
@@ -61,7 +103,7 @@ const hardwareOptions = [
 			</select>
 		</label>
 		<label>
-			<span>Characteristic</span>
+			<span>Data characteristic</span>
 			<select id="facet-char">
 				<option value="">All characteristics</option>
 				{usedChars.map((id) => <option value={id}>{charLabels.get(id) ?? id}</option>)}
@@ -99,6 +141,7 @@ const hardwareOptions = [
 			</select>
 		</label>
 	</div>
+
 	<div class="facet-footer">
 		<label class="checkbox-control">
 			<input id="facet-hw-unknown" type="checkbox" />
@@ -107,6 +150,9 @@ const hardwareOptions = [
 		<button id="facet-clear" class="facet-clear" type="button" hidden>Clear guide filters</button>
 		<span id="facet-status" class="facet-status" role="status" aria-live="polite"></span>
 	</div>
+
+	<div id="active-chips" class="active-chips" aria-label="Active guide filters" hidden></div>
+
 	<p class="facet-note">Hardware filters match individual documented solution configurations — never combined across solutions.</p>
 </details>
 
@@ -158,11 +204,13 @@ const hardwareOptions = [
 		metrics: string[];
 		validation_strategies: string[];
 		techniques: string[];
-		solutions: { id: string; hardware_class: string; basis: string }[];
+		solutions: { id: string; scope?: string; hardware_class: string; basis: string }[];
 	};
 
 	const guideFacets = document.querySelector<HTMLDetailsElement>('#guide-facets');
 	const archiveControls = document.querySelector<HTMLElement>('#archive-controls');
+	const modalityPillButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-modality-pill]'));
+	const activeChipsEl = document.querySelector<HTMLElement>('#active-chips');
 	const facetModality = document.querySelector<HTMLSelectElement>('#facet-modality');
 	const facetTask = document.querySelector<HTMLSelectElement>('#facet-task');
 	const facetChar = document.querySelector<HTMLSelectElement>('#facet-char');
@@ -181,8 +229,20 @@ const hardwareOptions = [
 	const summary = document.querySelector<HTMLElement>('#summary');
 	const categorySelect = document.querySelector<HTMLSelectElement>('#category');
 
+	const extractSlugFromCard = (card: HTMLElement): string | null => {
+		const href = card.querySelector('a')?.getAttribute('href') ?? '';
+		const match = href.match(/\/competitions\/([^/?#]+)\/?$/);
+		return match ? decodeURIComponent(match[1]) : null;
+	};
+
 	const initialGrid = publishedGuides?.querySelector<HTMLElement>('.library-grid') ?? null;
 	const initialCards = initialGrid ? Array.from(initialGrid.querySelectorAll<HTMLElement>('.library-card')) : [];
+	const initialOrder = new Map<string, number>();
+	initialCards.forEach((card, index) => {
+		const slug = extractSlugFromCard(card);
+		if (slug && !initialOrder.has(slug)) initialOrder.set(slug, index);
+	});
+
 	let guideIndex: GuideIndexRow[] | null = null;
 	let indexLoad: Promise<GuideIndexRow[] | null> | null = null;
 	let requestRender: ((mode?: 'push' | 'replace') => void) | null = null;
@@ -200,6 +260,165 @@ const hardwareOptions = [
 		sort: facetSort?.value ?? DEFAULT_GUIDE_SORT,
 	});
 
+	const optionLabel = (select: HTMLSelectElement | null, value: string): string => {
+		if (!select || !value) return value;
+		const match = Array.from(select.options).find((opt) => opt.value === value);
+		return match?.textContent?.trim() || value;
+	};
+
+	const syncModalityPills = (activeModality: string) => {
+		for (const pill of modalityPillButtons) {
+			const isActive = (pill.dataset.modalityPill ?? '') === activeModality;
+			pill.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+		}
+	};
+
+	const triggerGuideUpdate = (mode: 'push' | 'replace' = 'push') => {
+		syncWorkbenchChrome();
+		if (!hasActiveGuideFacets(currentGuideFilters())) {
+			requestRender?.(mode);
+			return;
+		}
+		if (!guideIndex) {
+			ensureGuideIndex().then((loaded) => {
+				if (loaded && !lastArchiveView) requestRender?.(mode);
+			});
+			return;
+		}
+		requestRender?.(mode);
+	};
+
+	const renderActiveChips = (filters: ReturnType<typeof readGuideFilters>) => {
+		if (!activeChipsEl) return;
+		const chips: { text: string; ariaLabel: string; onClear: () => void }[] = [];
+
+		if (filters.modality) {
+			const label = optionLabel(facetModality, filters.modality);
+			chips.push({
+				text: `Modality: ${label}`,
+				ariaLabel: `Remove modality filter ${label}`,
+				onClear: () => {
+					if (facetModality) facetModality.value = '';
+				},
+			});
+		}
+		if (filters.task) {
+			const label = optionLabel(facetTask, filters.task);
+			chips.push({
+				text: `Task: ${label}`,
+				ariaLabel: `Remove task filter ${label}`,
+				onClear: () => {
+					if (facetTask) facetTask.value = '';
+				},
+			});
+		}
+		if (filters.char) {
+			const label = optionLabel(facetChar, filters.char);
+			chips.push({
+				text: `Characteristic: ${label}`,
+				ariaLabel: `Remove data characteristic filter ${label}`,
+				onClear: () => {
+					if (facetChar) facetChar.value = '';
+				},
+			});
+		}
+		if (filters.val) {
+			const label = optionLabel(facetVal, filters.val);
+			chips.push({
+				text: `Validation: ${label}`,
+				ariaLabel: `Remove validation filter ${label}`,
+				onClear: () => {
+					if (facetVal) facetVal.value = '';
+				},
+			});
+		}
+		if (filters.hw) {
+			const label = optionLabel(facetHw, filters.hw);
+			chips.push({
+				text: `Hardware: ${label}`,
+				ariaLabel: `Remove hardware filter ${label}`,
+				onClear: () => {
+					if (facetHw) facetHw.value = '';
+				},
+			});
+		}
+		if (filters.hw && filters.includeUnknownHw) {
+			chips.push({
+				text: 'Unknown compute: Included',
+				ariaLabel: 'Exclude unknown compute from hardware filter',
+				onClear: () => {
+					if (facetHwUnknown) facetHwUnknown.checked = false;
+				},
+			});
+		}
+		if (filters.year) {
+			chips.push({
+				text: `Year: ${filters.year}`,
+				ariaLabel: `Remove year filter ${filters.year}`,
+				onClear: () => {
+					if (facetYear) facetYear.value = '';
+				},
+			});
+		}
+		if (filters.sort && filters.sort !== DEFAULT_GUIDE_SORT) {
+			const label = optionLabel(facetSort, filters.sort);
+			chips.push({
+				text: `Sort: ${label}`,
+				ariaLabel: `Reset sort from ${label} to default`,
+				onClear: () => {
+					if (facetSort) facetSort.value = DEFAULT_GUIDE_SORT;
+				},
+			});
+		}
+
+		if (chips.length === 0) {
+			activeChipsEl.hidden = true;
+			activeChipsEl.replaceChildren();
+			return;
+		}
+
+		activeChipsEl.replaceChildren();
+		for (const item of chips) {
+			const btn = document.createElement('button');
+			btn.type = 'button';
+			btn.className = 'active-chip';
+			btn.setAttribute('aria-label', item.ariaLabel);
+
+			const labelSpan = document.createElement('span');
+			labelSpan.textContent = item.text;
+			btn.append(labelSpan);
+
+			const closeSpan = document.createElement('span');
+			closeSpan.className = 'active-chip-x';
+			closeSpan.setAttribute('aria-hidden', 'true');
+			closeSpan.textContent = '×';
+			btn.append(closeSpan);
+
+			btn.addEventListener('click', () => {
+				item.onClear();
+				triggerGuideUpdate('push');
+				summary?.focus();
+			});
+			activeChipsEl.append(btn);
+		}
+
+		const clearAllBtn = document.createElement('button');
+		clearAllBtn.type = 'button';
+		clearAllBtn.className = 'active-chip-clear';
+		clearAllBtn.textContent = 'Clear all';
+		clearAllBtn.addEventListener('click', () => clearGuideFilters('push'));
+		activeChipsEl.append(clearAllBtn);
+
+		activeChipsEl.hidden = false;
+	};
+
+	const syncWorkbenchChrome = () => {
+		const filters = currentGuideFilters();
+		syncModalityPills(filters.modality);
+		if (facetClear) facetClear.hidden = !hasActiveGuideFacets(filters);
+		renderActiveChips(filters);
+	};
+
 	const applyGuideFiltersToControls = (filters: ReturnType<typeof readGuideFilters>) => {
 		if (facetModality) facetModality.value = filters.modality;
 		if (facetTask) facetTask.value = filters.task;
@@ -209,7 +428,9 @@ const hardwareOptions = [
 		if (facetHwUnknown) facetHwUnknown.checked = filters.includeUnknownHw;
 		if (facetYear) facetYear.value = filters.year;
 		if (facetSort) facetSort.value = filters.sort;
+		syncModalityPills(filters.modality);
 		if (facetClear) facetClear.hidden = !hasActiveGuideFacets(filters);
+		renderActiveChips(filters);
 	};
 
 	const applyArchiveExtrasToControls = () => {
@@ -246,10 +467,6 @@ const hardwareOptions = [
 		return indexLoad;
 	};
 
-	const syncClearButton = () => {
-		if (facetClear) facetClear.hidden = !hasActiveGuideFacets(currentGuideFilters());
-	};
-
 	const clearGuideFilters = (mode: 'push' | 'replace' = 'push') => {
 		applyGuideFiltersToControls({
 			modality: '',
@@ -275,12 +492,6 @@ const hardwareOptions = [
 	lastArchiveView = initialArchive;
 	if (guideFacets) guideFacets.hidden = initialArchive;
 	if (archiveControls) archiveControls.hidden = !initialArchive;
-
-	const extractSlugFromCard = (card: HTMLElement): string | null => {
-		const href = card.querySelector('a')?.getAttribute('href') ?? '';
-		const match = href.match(/\/competitions\/([^/?#]+)\/?$/);
-		return match ? decodeURIComponent(match[1]) : null;
-	};
 
 	// Register hooks consumed by src/pages/competitions/index.astro without touching
 	// the core 4-filter catalog-policy contract or its VM test harness.
@@ -342,7 +553,7 @@ const hardwareOptions = [
 		},
 		applyGuideFacets(baseVisible: { guide_slug?: string; slug: string }[]) {
 			const filters = currentGuideFilters();
-			syncClearButton();
+			syncWorkbenchChrome();
 			const active = hasActiveGuideFacets(filters);
 			if (!active) {
 				if (initialGrid && initialCards.length > 0) {
@@ -360,6 +571,16 @@ const hardwareOptions = [
 
 			const allowedSlugs = new Set(baseVisible.map((row) => row.guide_slug || row.slug));
 			const candidates = guideIndex.filter((row) => allowedSlugs.has(row.slug));
+			// PR #270 polish: preserve the initial card order when Default sort is active
+			// instead of inheriting guides-index.json's reviewed_at-descending order.
+			if (!filters.sort) {
+				candidates.sort((a, b) => {
+					const orderA = initialOrder.get(a.slug) ?? Number.MAX_SAFE_INTEGER;
+					const orderB = initialOrder.get(b.slug) ?? Number.MAX_SAFE_INTEGER;
+					if (orderA !== orderB) return orderA - orderB;
+					return String(a.title ?? a.slug).localeCompare(String(b.title ?? b.slug), 'en', { sensitivity: 'base' });
+				});
+			}
 			const matched = sortGuides(filterGuides(candidates, filters), filters.sort);
 			const grid = publishedGuides?.querySelector<HTMLElement>('.library-grid');
 			const cards = Array.from(publishedGuides?.querySelectorAll<HTMLElement>('.library-card') ?? []);
@@ -448,17 +669,18 @@ const hardwareOptions = [
 		});
 	}
 
+	for (const pill of modalityPillButtons) {
+		pill.addEventListener('click', () => {
+			const nextValue = pill.dataset.modalityPill ?? '';
+			if (facetModality) facetModality.value = nextValue;
+			triggerGuideUpdate('push');
+		});
+	}
+
 	const guideControls = [facetModality, facetTask, facetChar, facetVal, facetHw, facetHwUnknown, facetYear, facetSort];
 	for (const control of guideControls) {
 		control?.addEventListener('change', () => {
-			syncClearButton();
-			if (!guideIndex) {
-				ensureGuideIndex().then((loaded) => {
-					if (loaded && !lastArchiveView) requestRender?.('push');
-				});
-				return;
-			}
-			requestRender?.('push');
+			triggerGuideUpdate('push');
 		});
 	}
 
@@ -475,7 +697,7 @@ const hardwareOptions = [
 <style is:global>
 	.guide-facets {
 		margin-top: 1rem;
-		padding: .85rem 1rem;
+		padding: 0.95rem 1.05rem;
 		border: 1px solid var(--kb-border);
 		border-radius: var(--kb-radius);
 		background: var(--kb-surface-2);
@@ -483,54 +705,166 @@ const hardwareOptions = [
 	.guide-facets[hidden],
 	.archive-controls[hidden],
 	.facet-clear[hidden],
-	.community-note[hidden] {
+	.community-note[hidden],
+	.active-chips[hidden],
+	.facet-modality-sync[hidden] {
 		display: none;
 	}
 	.guide-facets summary {
 		cursor: pointer;
 		font-weight: 700;
-		font-size: .92rem;
+		font-size: 0.9rem;
 		color: var(--kb-text);
+	}
+	.modality-bar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		margin-top: 0.85rem;
+		padding-bottom: 0.85rem;
+		border-bottom: 1px solid var(--kb-border);
+	}
+	.modality-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.36rem 0.78rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		font: inherit;
+		font-size: 0.83rem;
+		font-weight: 650;
+		line-height: 1.2;
+		cursor: pointer;
+		transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+	}
+	.modality-pill:hover {
+		border-color: var(--kb-accent);
+		color: var(--kb-accent);
+	}
+	.modality-pill[aria-pressed='true'] {
+		border-color: var(--kb-accent);
+		background: var(--kb-accent);
+		color: var(--kb-accent-ink);
+	}
+	.modality-count {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 1.35rem;
+		padding: 0.06rem 0.34rem;
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+		font-size: 0.72rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	.modality-pill[aria-pressed='true'] .modality-count {
+		background: var(--kb-accent-hover);
+		color: var(--kb-accent-ink);
 	}
 	.facet-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-		gap: .85rem;
-		margin-top: .85rem;
+		gap: 0.75rem;
+		margin-top: 0.85rem;
+	}
+	.guide-facets .facet-grid select {
+		min-height: 2.35rem;
+		padding: 0.42rem 0.62rem;
+		font-size: 0.88rem;
 	}
 	.facet-footer {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: .75rem 1.25rem;
-		margin-top: .85rem;
+		gap: 0.75rem 1.2rem;
+		margin-top: 0.85rem;
 	}
+	.catalog-shell label.checkbox-control,
 	.checkbox-control {
 		display: inline-flex;
 		align-items: center;
-		gap: .45rem;
-		font-size: .88rem;
+		gap: 0.45rem;
+		font-size: 0.86rem;
 		font-weight: 600;
 		color: var(--kb-text);
 		cursor: pointer;
 	}
-	.checkbox-control input[type="checkbox"] {
-		width: 1.05rem;
-		height: 1.05rem;
+	.catalog-shell .checkbox-control span {
+		display: inline;
+		margin: 0;
+		color: inherit;
+		font-size: inherit;
+		font-weight: inherit;
+	}
+	.catalog-shell .checkbox-control input[type='checkbox'],
+	.checkbox-control input[type='checkbox'] {
+		width: 1rem;
+		height: 1rem;
 		min-height: 0;
 		margin: 0;
 		padding: 0;
 		accent-color: var(--kb-accent);
 	}
+	.active-chips {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.45rem;
+		margin-top: 0.85rem;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--kb-border);
+	}
+	.active-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.25rem 0.58rem;
+		border: 1px solid color-mix(in srgb, var(--kb-accent) 35%, var(--kb-border));
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
+		font: inherit;
+		font-size: 0.78rem;
+		font-weight: 650;
+		cursor: pointer;
+	}
+	.active-chip:hover {
+		border-color: var(--kb-accent);
+	}
+	.active-chip-x {
+		font-weight: 800;
+		line-height: 1;
+	}
+	.active-chip-clear {
+		padding: 0.22rem 0.55rem;
+		border: 0;
+		border-radius: var(--kb-radius-pill);
+		background: transparent;
+		color: var(--kb-muted);
+		font: inherit;
+		font-size: 0.78rem;
+		font-weight: 700;
+		text-decoration: underline;
+		text-underline-offset: 0.16em;
+		cursor: pointer;
+	}
+	.active-chip-clear:hover {
+		color: var(--kb-accent);
+	}
 	.facet-clear,
 	.empty-action-btn {
-		padding: .45rem .8rem;
+		padding: 0.42rem 0.8rem;
 		border: 1px solid var(--kb-border-strong);
 		border-radius: var(--kb-radius);
 		background: var(--kb-surface);
 		color: var(--kb-text);
 		font: inherit;
-		font-size: .85rem;
+		font-size: 0.84rem;
 		font-weight: 700;
 		cursor: pointer;
 	}
@@ -541,12 +875,12 @@ const hardwareOptions = [
 		color: var(--kb-accent-soft-ink);
 	}
 	.facet-status {
-		font-size: .84rem;
+		font-size: 0.83rem;
 		color: var(--kb-muted);
 	}
 	.facet-note {
-		margin: .6rem 0 0;
-		font-size: .8rem;
+		margin: 0.6rem 0 0;
+		font-size: 0.79rem;
 		color: var(--kb-muted);
 	}
 	.archive-controls {
@@ -555,7 +889,7 @@ const hardwareOptions = [
 		align-items: flex-end;
 		gap: 1rem 1.5rem;
 		margin-top: 1rem;
-		padding: .85rem 1rem;
+		padding: 0.85rem 1rem;
 		border: 1px solid var(--kb-border);
 		border-radius: var(--kb-radius);
 		background: var(--kb-surface-2);
@@ -565,20 +899,20 @@ const hardwareOptions = [
 	}
 	.community-note {
 		margin: 0;
-		font-size: .86rem;
+		font-size: 0.86rem;
 		color: var(--kb-muted);
 	}
 	.empty-actions {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: .6rem;
-		margin-top: .85rem;
+		gap: 0.6rem;
+		margin-top: 0.85rem;
 	}
 	.skip-to-results {
 		display: inline-block;
-		margin-top: .75rem;
-		font-size: .86rem;
+		margin-top: 0.75rem;
+		font-size: 0.86rem;
 		font-weight: 700;
 		color: var(--kb-accent);
 	}
