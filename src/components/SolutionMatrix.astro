@@ -1,0 +1,696 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { isHttpUrl } from '../content/url-validation.js';
+
+interface Props {
+	solutions: CollectionEntry<'solutions'>[];
+	metrics: CollectionEntry<'competitions'>['data']['metrics'];
+}
+
+const { solutions, metrics } = Astro.props;
+
+type ResourceRecord = CollectionEntry<'solutions'>['data']['resources'][number];
+type RankRecord = CollectionEntry<'solutions'>['data']['rank'];
+type BestSolutionResource = {
+	hardwareClass: ResourceRecord['hardware_class'];
+	hardwareLabel: string;
+	details: string;
+};
+
+const statusLabel = (value: string | number | null | undefined) =>
+	value === 'unknown' || value == null ? 'Not reported' : String(value).replaceAll('-', ' ');
+
+const metricById = new Map(metrics.map((metric) => [metric.id, metric]));
+
+const hardwareClassLabel = (value: ResourceRecord['hardware_class']) =>
+	({
+		'cpu-only': 'CPU only',
+		'single-gpu': 'Single GPU',
+		'multi-gpu': 'Multi-GPU',
+		tpu: 'TPU',
+		unknown: 'Not reported',
+	} as Record<string, string>)[value] ?? statusLabel(value);
+
+const hardwareOrder = (value: ResourceRecord['hardware_class']) =>
+	({
+		'cpu-only': 0,
+		'single-gpu': 1,
+		'multi-gpu': 2,
+		tpu: 3,
+		unknown: 4,
+	} as Record<string, number>)[value] ?? 4;
+
+const scopeRank = (scope: ResourceRecord['scope']) =>
+	({
+		'full-pipeline': 2,
+		training: 1,
+		inference: 0,
+	} as Record<string, number>)[scope] ?? 0;
+
+// STRICT per-resource invariant: evaluate each resource entry on a solution
+// independently so hardware class, accelerator count/model, and wall time are
+// always drawn from ONE single record and never merged across entries.
+function pickBestResourceForSolution(solution: CollectionEntry<'solutions'>): BestSolutionResource | null {
+	let best: { score: number; scopeRank: number; resource: ResourceRecord } | null = null;
+	for (const resource of solution.data.resources) {
+		if (resource.hardware_class === 'unknown') continue;
+		const rank = scopeRank(resource.scope);
+		const score =
+			rank +
+			(resource.accelerator_model ? 2 : 0) +
+			(resource.accelerator_count != null ? 1 : 0) +
+			(resource.wall_hours != null ? 1 : 0) +
+			(resource.accelerator_hours != null ? 1 : 0) +
+			(resource.vram_gb_per_device != null ? 1 : 0) +
+			(resource.ram_gb != null ? 1 : 0);
+		if (!best || score > best.score || (score === best.score && rank > best.scopeRank)) {
+			best = { score, scopeRank: rank, resource };
+		}
+	}
+	if (!best) return null;
+	const { resource } = best;
+	const detailParts = [statusLabel(resource.scope)];
+	if (resource.accelerator_count != null && resource.accelerator_model) {
+		detailParts.push(`${resource.accelerator_count}× ${resource.accelerator_model}`);
+	} else if (resource.accelerator_model) {
+		detailParts.push(resource.accelerator_model);
+	} else if (resource.accelerator_count != null) {
+		detailParts.push(`${resource.accelerator_count} accelerator${resource.accelerator_count === 1 ? '' : 's'}`);
+	}
+	if (resource.wall_hours != null) {
+		detailParts.push(`${resource.wall_hours} h wall`);
+	}
+	return {
+		hardwareClass: resource.hardware_class,
+		hardwareLabel: hardwareClassLabel(resource.hardware_class),
+		details: detailParts.join(' · '),
+	};
+}
+
+const shortSplitLabel = (value: string) =>
+	({
+		'local-cv': 'Local CV',
+		'public-lb': 'Public LB',
+		'private-lb': 'Private LB',
+		'final-leaderboard': 'Final LB',
+	} as Record<string, string>)[value] ?? statusLabel(value);
+
+const rankBadgeInfo = (basis: RankRecord['basis']) => {
+	if (basis === 'official-final-private') {
+		return { label: 'Official private', title: 'Official final private leaderboard', tone: 'verified' as const };
+	}
+	if (basis === 'official-final') {
+		return { label: 'Official final', title: 'Official final leaderboard', tone: 'verified' as const };
+	}
+	if (basis === 'author-report') {
+		return { label: 'Author report', title: 'Reported by solution author', tone: 'author' as const };
+	}
+	return { label: 'Basis unknown', title: 'Rank basis not recorded', tone: 'unknown' as const };
+};
+
+const matrixRows = solutions.map((solution, index) => {
+	const bestResource = pickBestResourceForSolution(solution);
+	const topScore = solution.data.scores[0] ?? null;
+	const topMetric = topScore ? metricById.get(topScore.metric_id) : undefined;
+	const techniques = solution.data.techniques;
+	const visibleTechniques = techniques.slice(0, 5);
+	const extraTechniques = techniques.slice(5);
+	const rankInfo = rankBadgeInfo(solution.data.rank.basis);
+	const hwClass = bestResource?.hardwareClass ?? 'unknown';
+
+	return {
+		id: solution.id,
+		originalIndex: index,
+		rankValue: solution.data.rank.value,
+		rankInfo,
+		team: solution.data.team,
+		title: solution.data.title,
+		validationStrategy: solution.data.validation.strategy ? statusLabel(solution.data.validation.strategy) : 'Not reported',
+		visibleTechniques,
+		extraTechniques,
+		topScore: topScore
+			? {
+					value: topScore.value,
+					metricName: topMetric?.name ?? topScore.metric_id,
+					split: shortSplitLabel(topScore.split),
+				}
+			: null,
+		bestResource,
+		hwClass,
+		hwOrder: hardwareOrder(hwClass),
+		codeUrl: solution.data.reproducibility.code_url && isHttpUrl(solution.data.reproducibility.code_url)
+			? solution.data.reproducibility.code_url
+			: null,
+	};
+});
+
+const filterOptions: Array<{ value: string; label: string }> = [
+	{ value: 'all', label: 'All' },
+	{ value: 'single-gpu', label: 'Single GPU' },
+	{ value: 'multi-gpu', label: 'Multi-GPU' },
+	{ value: 'cpu-only', label: 'CPU only' },
+	{ value: 'tpu', label: 'TPU' },
+];
+const countsByHw = new Map<string, number>();
+for (const row of matrixRows) {
+	countsByHw.set(row.hwClass, (countsByHw.get(row.hwClass) ?? 0) + 1);
+}
+---
+
+<section class="solution-matrix" data-solution-matrix aria-labelledby="approach-table">
+	<div class="matrix-header">
+		<div>
+			<p class="matrix-eyebrow">Side-by-side matrix</p>
+			<h2 id="approach-table">Compare approaches</h2>
+			<p class="matrix-note">Reports use different splits and validation setups. Scores are not a shared benchmark.</p>
+		</div>
+	</div>
+
+	<div class="matrix-controls" data-matrix-controls hidden>
+		<div class="matrix-filter-group" role="group" aria-label="Filter solutions by documented hardware">
+			{filterOptions.map((option) => {
+				const count = option.value === 'all' ? matrixRows.length : (countsByHw.get(option.value) ?? 0);
+				return (
+					<button
+						type="button"
+						class="matrix-pill"
+						data-matrix-filter={option.value}
+						aria-pressed={option.value === 'all' ? 'true' : 'false'}
+					>
+						<span>{option.label}</span>
+						<span class="matrix-pill-count">{count}</span>
+					</button>
+				);
+			})}
+		</div>
+		<div class="matrix-sort-group" role="group" aria-label="Sort solutions">
+			<span class="matrix-sort-label">Sort:</span>
+			<button type="button" class="matrix-sort-btn" data-matrix-sort="rank" aria-pressed="true">Rank</button>
+			<button type="button" class="matrix-sort-btn" data-matrix-sort="hardware" aria-pressed="false">Hardware</button>
+		</div>
+	</div>
+
+	<p class="visually-hidden" data-matrix-status role="status" aria-live="polite"></p>
+
+	<div class="matrix-scroll" tabindex="0" role="region" aria-label="Solution comparison matrix">
+		<table class="matrix-table">
+			<thead>
+				<tr>
+					<th scope="col">Rank</th>
+					<th scope="col">Team</th>
+					<th scope="col">Validation split</th>
+					<th scope="col">Key techniques</th>
+					<th scope="col">Top reported score</th>
+					<th scope="col">Best documented hardware</th>
+					<th scope="col">Code</th>
+				</tr>
+			</thead>
+			<tbody data-matrix-tbody>
+				{matrixRows.map((row) => (
+					<tr
+						data-matrix-row
+						data-hw-class={row.hwClass}
+						data-hw-order={String(row.hwOrder)}
+						data-rank={row.rankValue != null ? String(row.rankValue) : '999999'}
+						data-original-index={String(row.originalIndex)}
+					>
+						<td class="cell-rank">
+							<div class="rank-stack">
+								<span class="rank-num">{row.rankValue != null ? `#${row.rankValue}` : '—'}</span>
+								<span class={`rank-badge rank-${row.rankInfo.tone}`} title={row.rankInfo.title}>
+									{row.rankInfo.label}
+								</span>
+							</div>
+						</td>
+						<th scope="row" class="cell-team">
+							<span class="team-name">{row.team}</span>
+							<a class="matrix-details-link" href={`#solution-${row.id}`}>Details</a>
+						</th>
+						<td class="cell-validation">{row.validationStrategy}</td>
+						<td class="cell-techniques">
+							{row.visibleTechniques.length > 0 ? (
+								<div class="tech-pills">
+									{row.visibleTechniques.map((tech) => (
+										<span class="tech-pill">{statusLabel(tech)}</span>
+									))}
+									{row.extraTechniques.length > 0 && (
+										<span
+											class="tech-pill tech-pill-more"
+											title={row.extraTechniques.map(statusLabel).join(', ')}
+										>
+											+{row.extraTechniques.length}
+										</span>
+									)}
+								</div>
+							) : (
+								<span class="matrix-muted">Not reported</span>
+							)}
+						</td>
+						<td class="cell-score">
+							{row.topScore ? (
+								<div class="score-stack">
+									<strong class="score-val">{row.topScore.value}</strong>
+									<span class="score-meta">{row.topScore.metricName} · {row.topScore.split}</span>
+								</div>
+							) : (
+								<span class="matrix-muted">Not reported</span>
+							)}
+						</td>
+						<td class="cell-hardware">
+							{row.bestResource ? (
+								<div class="hw-stack">
+									<strong class="hw-label">{row.bestResource.hardwareLabel}</strong>
+									<span class="hw-meta">{row.bestResource.details}</span>
+								</div>
+							) : (
+								<span class="matrix-muted">Not reported</span>
+							)}
+						</td>
+						<td class="cell-code">
+							{row.codeUrl ? (
+								<a
+									class="code-link"
+									href={row.codeUrl}
+									target="_blank"
+									rel="noreferrer"
+									aria-label={`View source code for ${row.team} (opens in new tab)`}
+								>
+									Code ↗
+								</a>
+							) : (
+								<span class="matrix-muted">Not reported</span>
+							)}
+						</td>
+					</tr>
+				))}
+				<tr class="matrix-empty-row" data-matrix-empty hidden>
+					<td colspan="7">
+						<span>No solutions document this hardware class.</span>
+						<button type="button" class="matrix-reset-btn" data-matrix-reset>Show all</button>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</section>
+
+<script>
+	const matrices = document.querySelectorAll<HTMLElement>('[data-solution-matrix]');
+	for (const root of matrices) {
+		const controls = root.querySelector<HTMLElement>('[data-matrix-controls]');
+		const tbody = root.querySelector<HTMLTableSectionElement>('[data-matrix-tbody]');
+		const status = root.querySelector<HTMLElement>('[data-matrix-status]');
+		const emptyRow = root.querySelector<HTMLTableRowElement>('[data-matrix-empty]');
+		const resetBtn = root.querySelector<HTMLButtonElement>('[data-matrix-reset]');
+		if (!controls || !tbody) continue;
+
+		const filterBtns = Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-matrix-filter]'));
+		const sortBtns = Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-matrix-sort]'));
+		const rows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>('[data-matrix-row]'));
+
+		let activeFilter = 'all';
+		let activeSort: 'rank' | 'hardware' = 'rank';
+
+		const applyState = () => {
+			const sorted = [...rows].sort((a, b) => {
+				const aRank = Number(a.dataset.rank ?? '999999');
+				const bRank = Number(b.dataset.rank ?? '999999');
+				const aHw = Number(a.dataset.hwOrder ?? '4');
+				const bHw = Number(b.dataset.hwOrder ?? '4');
+				const aIdx = Number(a.dataset.originalIndex ?? '0');
+				const bIdx = Number(b.dataset.originalIndex ?? '0');
+
+				if (activeSort === 'hardware') {
+					if (aHw !== bHw) return aHw - bHw;
+					if (aRank !== bRank) return aRank - bRank;
+					return aIdx - bIdx;
+				}
+				if (aRank !== bRank) return aRank - bRank;
+				return aIdx - bIdx;
+			});
+
+			let visibleCount = 0;
+			for (const row of sorted) {
+				const matches = activeFilter === 'all' || row.dataset.hwClass === activeFilter;
+				row.hidden = !matches;
+				if (matches) visibleCount += 1;
+				tbody.appendChild(row);
+			}
+			if (emptyRow) {
+				emptyRow.hidden = visibleCount > 0;
+				tbody.appendChild(emptyRow);
+			}
+			if (status) {
+				status.textContent = `Showing ${visibleCount} of ${rows.length} solution${rows.length === 1 ? '' : 's'}, sorted by ${activeSort}.`;
+			}
+		};
+
+		for (const btn of filterBtns) {
+			btn.addEventListener('click', () => {
+				activeFilter = btn.dataset.matrixFilter ?? 'all';
+				for (const other of filterBtns) {
+					other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
+				}
+				applyState();
+			});
+		}
+
+		for (const btn of sortBtns) {
+			btn.addEventListener('click', () => {
+				activeSort = btn.dataset.matrixSort === 'hardware' ? 'hardware' : 'rank';
+				for (const other of sortBtns) {
+					other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
+				}
+				applyState();
+			});
+		}
+
+		resetBtn?.addEventListener('click', () => {
+			activeFilter = 'all';
+			for (const btn of filterBtns) {
+				btn.setAttribute('aria-pressed', btn.dataset.matrixFilter === 'all' ? 'true' : 'false');
+			}
+			applyState();
+			filterBtns[0]?.focus();
+		});
+
+		controls.hidden = false;
+	}
+</script>
+
+<style>
+	.solution-matrix {
+		margin: 0 0 2rem;
+	}
+	.matrix-header {
+		margin-bottom: .9rem;
+	}
+	.matrix-eyebrow {
+		margin: 0 0 .35rem;
+		color: var(--kb-accent);
+		font-size: .74rem;
+		font-weight: 800;
+		letter-spacing: .12em;
+		text-transform: uppercase;
+	}
+	.matrix-header h2 {
+		margin: 0;
+		font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+		letter-spacing: -.025em;
+		color: var(--kb-text);
+		scroll-margin-top: calc(var(--kb-nav-height, 4.25rem) + 1rem);
+	}
+	.matrix-note {
+		margin: .35rem 0 0;
+		color: var(--kb-muted);
+		font-size: .9rem;
+		line-height: 1.5;
+	}
+	.matrix-controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: .75rem 1rem;
+		margin: 0 0 .85rem;
+		padding: .7rem .85rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface-2);
+	}
+	.matrix-controls[hidden] {
+		display: none;
+	}
+	.matrix-filter-group {
+		display: flex;
+		flex-wrap: wrap;
+		gap: .4rem;
+	}
+	.matrix-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: .35rem;
+		padding: .3rem .65rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		font: inherit;
+		font-size: .8rem;
+		font-weight: 600;
+		line-height: 1.2;
+		cursor: pointer;
+		transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+	}
+	.matrix-pill:hover {
+		border-color: var(--kb-accent);
+		color: var(--kb-accent);
+	}
+	.matrix-pill[aria-pressed="true"] {
+		border-color: var(--kb-accent);
+		background: var(--kb-accent);
+		color: var(--kb-accent-ink);
+	}
+	.matrix-pill-count {
+		padding: .05rem .35rem;
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+		font-size: .72rem;
+		font-weight: 700;
+	}
+	.matrix-pill[aria-pressed="true"] .matrix-pill-count {
+		background: var(--kb-accent-hover);
+		color: var(--kb-accent-ink);
+	}
+	.matrix-sort-group {
+		display: inline-flex;
+		align-items: center;
+		gap: .3rem;
+	}
+	.matrix-sort-label {
+		color: var(--kb-muted);
+		font-size: .8rem;
+		font-weight: 700;
+		margin-right: .15rem;
+	}
+	.matrix-sort-btn {
+		padding: .28rem .65rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		font: inherit;
+		font-size: .8rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+	}
+	.matrix-sort-btn:hover {
+		border-color: var(--kb-accent);
+		color: var(--kb-accent);
+	}
+	.matrix-sort-btn[aria-pressed="true"] {
+		border-color: var(--kb-accent);
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
+		font-weight: 700;
+	}
+	.matrix-scroll {
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius-lg);
+		background: var(--kb-surface);
+		box-shadow: var(--kb-shadow-sm);
+	}
+	.matrix-table {
+		width: 100%;
+		min-width: 820px;
+		border-collapse: collapse;
+		font-size: .86rem;
+		line-height: 1.45;
+	}
+	.matrix-table thead th {
+		position: sticky;
+		top: 0;
+		padding: .7rem .8rem;
+		border-bottom: 1px solid var(--kb-border-strong);
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+		font-size: .74rem;
+		font-weight: 800;
+		letter-spacing: .06em;
+		text-transform: uppercase;
+		text-align: left;
+		white-space: nowrap;
+	}
+	.matrix-table tbody th,
+	.matrix-table tbody td {
+		padding: .75rem .8rem;
+		border-bottom: 1px solid var(--kb-border);
+		vertical-align: top;
+		text-align: left;
+	}
+	.matrix-table tbody tr:last-child th,
+	.matrix-table tbody tr:last-child td {
+		border-bottom: 0;
+	}
+	.matrix-table tbody tr:hover {
+		background: color-mix(in srgb, var(--kb-surface-2) 60%, transparent);
+	}
+	.rank-stack {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: .28rem;
+	}
+	.rank-num {
+		font-family: var(--kb-font-mono);
+		font-size: .92rem;
+		font-weight: 700;
+		color: var(--kb-text);
+	}
+	.rank-badge {
+		display: inline-block;
+		padding: .12rem .45rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius-pill);
+		font-size: .68rem;
+		font-weight: 700;
+		white-space: nowrap;
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+	}
+	.rank-verified {
+		border-color: var(--kb-repro-border);
+		background: var(--kb-repro-bg);
+		color: var(--kb-repro-text);
+	}
+	.rank-author {
+		border-color: var(--kb-infer-border);
+		background: var(--kb-infer-bg);
+		color: var(--kb-infer-text);
+	}
+	.cell-team {
+		min-width: 120px;
+		max-width: 180px;
+		font-weight: 700;
+		color: var(--kb-text);
+	}
+	.team-name {
+		display: block;
+		overflow-wrap: anywhere;
+	}
+	.matrix-details-link {
+		display: inline-block;
+		margin-top: .25rem;
+		color: var(--kb-accent);
+		font-size: .78rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.matrix-details-link:hover {
+		color: var(--kb-accent-hover);
+		text-decoration: underline;
+	}
+	.cell-validation {
+		color: var(--kb-text);
+		text-transform: capitalize;
+		min-width: 105px;
+	}
+	.cell-techniques {
+		min-width: 180px;
+		max-width: 260px;
+	}
+	.tech-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: .28rem;
+	}
+	.tech-pill {
+		display: inline-block;
+		padding: .14rem .48rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface-2);
+		color: var(--kb-text);
+		font-size: .72rem;
+		font-weight: 600;
+		line-height: 1.25;
+		text-transform: capitalize;
+	}
+	.tech-pill-more {
+		border-color: color-mix(in srgb, var(--kb-accent) 30%, var(--kb-border));
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
+		font-weight: 700;
+	}
+	.score-stack,
+	.hw-stack {
+		display: flex;
+		flex-direction: column;
+		gap: .15rem;
+	}
+	.score-val {
+		font-family: var(--kb-font-mono);
+		font-size: .88rem;
+		color: var(--kb-text);
+	}
+	.score-meta,
+	.hw-meta {
+		color: var(--kb-muted);
+		font-size: .76rem;
+		line-height: 1.35;
+	}
+	.hw-label {
+		color: var(--kb-text);
+		font-size: .84rem;
+	}
+	.cell-code {
+		white-space: nowrap;
+	}
+	.code-link {
+		display: inline-flex;
+		align-items: center;
+		padding: .24rem .55rem;
+		border: 1px solid color-mix(in srgb, var(--kb-accent) 35%, var(--kb-border));
+		border-radius: var(--kb-radius);
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
+		font-size: .78rem;
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.code-link:hover {
+		background: var(--kb-accent);
+		color: var(--kb-accent-ink);
+		border-color: var(--kb-accent);
+	}
+	.matrix-muted {
+		color: var(--kb-muted);
+		font-size: .8rem;
+	}
+	.matrix-empty-row td {
+		padding: 1.25rem;
+		text-align: center;
+		color: var(--kb-muted);
+	}
+	.matrix-empty-row span {
+		margin-right: .6rem;
+	}
+	.matrix-reset-btn {
+		padding: .25rem .65rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface);
+		color: var(--kb-accent);
+		font: inherit;
+		font-size: .8rem;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.matrix-reset-btn:hover {
+		border-color: var(--kb-accent);
+	}
+</style>

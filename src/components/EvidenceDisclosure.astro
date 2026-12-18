@@ -1,8 +1,17 @@
 <script>
-  const revealById = (id: string) => {
+  const revealById = (id: string, options: { focus?: boolean; updateHash?: boolean } = {}) => {
     if (!id) return;
     const target = document.getElementById(id);
     if (!target) return;
+
+    // Ask any tabbed workbench to reveal the panel containing this target first.
+    const tabPanel = target.closest<HTMLElement>('[data-tab-panel]');
+    if (tabPanel?.dataset.tabPanel) {
+      window.dispatchEvent(
+        new CustomEvent('kb:select-tab', { detail: { tab: tabPanel.dataset.tabPanel, preserveScroll: true } }),
+      );
+    }
+
     let opened = false;
     let ancestor: HTMLElement | null = target;
     while (ancestor) {
@@ -17,21 +26,42 @@
         details.open = true;
       });
     }
-    if (opened) target.scrollIntoView({ block: 'start' });
+    if (options.updateHash) {
+      try {
+        history.replaceState(null, '', `#${encodeURIComponent(id)}`);
+      } catch {}
+    }
+    if (opened || options.focus || tabPanel) {
+      target.scrollIntoView({ block: 'start' });
+    }
+    if (options.focus) {
+      target.focus({ preventScroll: true });
+    }
   };
 
   const revealFromHash = () => {
     let id: string;
     try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    if (!id) return;
     revealById(id);
   };
 
+  window.addEventListener('kb:reveal-evidence', (event) => {
+    const detail = (event as CustomEvent<{ id?: string; focus?: boolean }>).detail;
+    if (!detail?.id) return;
+    revealById(detail.id, { focus: detail.focus ?? true, updateHash: true });
+  });
+
   // Delegated click handler so clicking a same-hash #evidence-* link still
   // re-opens any collapsed drawer (hashchange does not fire when the hash is unchanged).
+  // Popover-intercepted citation chips preventDefault() in capture phase and skip this.
   document.addEventListener('click', (event) => {
+    if (event.defaultPrevented) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (!(event.target instanceof Element)) return;
     const link = event.target.closest('a[href^="#evidence-"]');
     if (!(link instanceof HTMLAnchorElement)) return;
+    if (link.closest('#evidence-popover')) return;
     const href = link.getAttribute('href');
     if (!href) return;
     let id: string;
