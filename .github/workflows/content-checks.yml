@@ -42,7 +42,7 @@ jobs:
       - name: Catalog freshness gate
         run: |
           set -euo pipefail
-          regenerate_command='python3 scripts/build_competition_inventory.py --existing-inventory data/competition-inventory.csv --snapshot-date 2026-09-22 --editorial-overlay data/competition-editorial.csv --source-version 2322 --source-updated-at 2026-09-22T07:59:00.503Z --manifest data/competition-inventory.manifest.json --output data/competition-inventory.csv --catalog-json-output public/data/competition-catalog.json'
+          regenerate_command='python3 scripts/build_competition_inventory.py --existing-inventory data/competition-inventory.csv --snapshot-date 2026-09-22 --editorial-overlay data/competition-editorial.csv --source-version 2322 --source-updated-at 2026-09-22T07:59:00.503Z --manifest data/competition-inventory.manifest.json --output data/competition-inventory.csv'
           tmpdir="$(mktemp -d)"
           trap 'rm -rf "$tmpdir"' EXIT
           cp data/competition-inventory.csv "$tmpdir/source-inventory.csv"
@@ -53,25 +53,17 @@ jobs:
             --source-version 2322 \
             --source-updated-at 2026-09-22T07:59:00.503Z \
             --manifest "$tmpdir/competition-inventory.manifest.json" \
-            --output "$tmpdir/competition-inventory.csv" \
-            --catalog-json-output "$tmpdir/competition-catalog.json"
-          stale=0
+            --output "$tmpdir/competition-inventory.csv"
           if ! cmp -s "$tmpdir/competition-inventory.csv" data/competition-inventory.csv; then
             echo "::error::Regenerated inventory CSV differs from committed data/competition-inventory.csv." >&2
-            stale=1
-          fi
-          if ! cmp -s "$tmpdir/competition-catalog.json" public/data/competition-catalog.json; then
-            echo "::error::Regenerated catalog JSON differs from committed public/data/competition-catalog.json." >&2
-            stale=1
-          fi
-          if [ "$stale" -ne 0 ]; then
-            echo "The committed outputs are stale. Regenerate them and commit the result:" >&2
+            echo "The committed inventory is stale. Regenerate it and commit the result:" >&2
             echo "$regenerate_command" >&2
             echo "(The documented command lives in docs/competition-inventory.md under 'Regeneration'.)" >&2
             exit 1
           fi
-          echo "Catalog freshness gate passed: committed outputs match regeneration."
+          echo "Catalog freshness gate passed: committed inventory CSV matches regeneration."
       - run: pnpm install --frozen-lockfile
+      - run: pnpm gen:catalog
       - run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - run: pnpm check-content
       - run: pnpm check

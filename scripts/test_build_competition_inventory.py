@@ -79,6 +79,93 @@ class BuildCompetitionInventoryTests(unittest.TestCase):
         self.assertEqual(published["reviewed_by"], "GPT-6 Luna Max")
         self.assertEqual(published["reviewed_at"], "2026-09-23")
 
+    def test_catalog_json_includes_extended_fields_and_title_fallback(self):
+        row = build_row(
+            {
+                "Id": "42",
+                "Slug": "empty-title-comp",
+                "Title": "Non-empty",
+                "HasKernels": "True",
+                "RewardType": "USD",
+                "RewardQuantity": "50000",
+                "NumPrizes": "3",
+                "TotalTeams": "1234",
+                "EnabledDate": "",
+                "DeadlineDate": "",
+            },
+            date(2026, 9, 23),
+        )
+        row["title"] = "   "
+        with tempfile.TemporaryDirectory() as directory:
+            output = pathlib.Path(directory) / "catalog.json"
+            write_catalog_json(output, [row])
+            published = json.loads(output.read_text(encoding="utf-8"))[0]
+
+        self.assertEqual(published["title"], "empty-title-comp")
+        self.assertEqual(published["total_teams"], "1234")
+        self.assertEqual(published["reward_type"], "USD")
+        self.assertEqual(published["reward_quantity"], "50000")
+        self.assertEqual(published["num_prizes"], "3")
+        self.assertEqual(published["has_public_notebooks"], "True")
+
+    def test_catalog_only_writes_only_catalog_json(self):
+        row = build_row(
+            {
+                "Id": "9120",
+                "Slug": "home-credit-default-risk",
+                "Title": "Home Credit",
+                "TotalTeams": "7198",
+                "RewardType": "USD",
+                "RewardQuantity": "70000",
+                "NumPrizes": "5",
+                "HasKernels": "True",
+                "EnabledDate": "",
+                "DeadlineDate": "",
+            },
+            date(2026, 9, 23),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            inventory_path = root / "inventory.csv"
+            write_inventory(inventory_path, [row])
+            original_csv = inventory_path.read_bytes()
+            overlay_path = root / "overlay.csv"
+            write_overlay_file(overlay_path, [overlay_row(competition_id="9120")])
+            catalog_path = root / "catalog.json"
+            argv = [
+                "build_competition_inventory.py",
+                "--existing-inventory", str(inventory_path),
+                "--editorial-overlay", str(overlay_path),
+                "--catalog-only",
+                "--catalog-json-output", str(catalog_path),
+            ]
+            with mock.patch.object(sys, "argv", argv):
+                exit_code = main()
+
+            self.assertEqual(exit_code, 0)
+            self.assertEqual(inventory_path.read_bytes(), original_csv)
+            self.assertFalse((root / "manifest.json").exists())
+            catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+            self.assertEqual(len(catalog), 1)
+            self.assertEqual(catalog[0]["guide_slug"], "home-credit-default-risk")
+            self.assertEqual(catalog[0]["total_teams"], "7198")
+            self.assertEqual(catalog[0]["has_public_notebooks"], "True")
+
+    def test_catalog_only_rejects_missing_catalog_output_and_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            for extra in ([], ["--catalog-json-output", str(root / "c.json"), "--manifest", str(root / "m.json")]):
+                argv = [
+                    "build_competition_inventory.py",
+                    "--existing-inventory", str(root / "inventory.csv"),
+                    "--catalog-only",
+                    *extra,
+                ]
+                with mock.patch.object(sys, "argv", argv):
+                    with self.assertRaises(SystemExit) as caught:
+                        main()
+                self.assertEqual(caught.exception.code, 2)
+
     def test_missing_source_title_falls_back_to_stable_slug(self):
         row = build_row(
             {

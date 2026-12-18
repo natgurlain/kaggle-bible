@@ -76,6 +76,11 @@ CATALOG_FIELDS = [
     "metric_abbreviation",
     "metric_name",
     "metric_direction",
+    "has_public_notebooks",
+    "reward_type",
+    "reward_quantity",
+    "num_prizes",
+    "total_teams",
     "completeness_level",
     "completeness_label",
     "editorial_status",
@@ -314,7 +319,17 @@ def write_inventory(output: pathlib.Path, rows: list[dict[str, str]]) -> None:
 
 def write_catalog_json(output: pathlib.Path, rows: list[dict[str, str]]) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
-    catalog_rows = [{field: row[field] for field in CATALOG_FIELDS} for row in rows]
+    catalog_rows = [
+        {
+            field: (
+                (row[field] if row[field].strip() else row["slug"].strip())
+                if field == "title"
+                else row[field]
+            )
+            for field in CATALOG_FIELDS
+        }
+        for row in rows
+    ]
     output.write_text(json.dumps(catalog_rows, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
@@ -352,14 +367,32 @@ def parse_args() -> argparse.Namespace:
     source_group = parser.add_mutually_exclusive_group(required=True)
     source_group.add_argument("--source", type=pathlib.Path, help="Meta Kaggle Competitions.csv")
     source_group.add_argument("--existing-inventory", type=pathlib.Path, help="Refresh overlay using the checked-in normalized inventory")
-    parser.add_argument("--output", type=pathlib.Path, required=True, help="Normalized inventory CSV")
-    parser.add_argument("--snapshot-date", type=dt.date.fromisoformat, required=True)
+    parser.add_argument("--output", type=pathlib.Path, help="Normalized inventory CSV (required unless --catalog-only)")
+    parser.add_argument("--snapshot-date", type=dt.date.fromisoformat, help="Snapshot date YYYY-MM-DD (required unless --catalog-only)")
     parser.add_argument("--editorial-overlay", type=pathlib.Path, help="Sparse editorial state CSV")
     parser.add_argument("--source-version", default="", help="Meta Kaggle dataset version")
     parser.add_argument("--source-updated-at", default="", help="Source dataset update timestamp")
     parser.add_argument("--manifest", type=pathlib.Path, help="Optional JSON provenance manifest")
     parser.add_argument("--catalog-json-output", type=pathlib.Path, help="Optional compact JSON asset for the website")
-    return parser.parse_args()
+    parser.add_argument(
+        "--catalog-only",
+        action="store_true",
+        help="Read --existing-inventory and --editorial-overlay and write only --catalog-json-output",
+    )
+    args = parser.parse_args()
+    if args.catalog_only:
+        if not args.existing_inventory:
+            parser.error("--catalog-only requires --existing-inventory")
+        if not args.catalog_json_output:
+            parser.error("--catalog-only requires --catalog-json-output")
+        if args.manifest:
+            parser.error("--catalog-only cannot be combined with --manifest")
+    else:
+        if not args.output:
+            parser.error("--output is required unless --catalog-only is specified")
+        if not args.snapshot_date:
+            parser.error("--snapshot-date is required unless --catalog-only is specified")
+    return args
 
 
 def main() -> int:
@@ -376,6 +409,10 @@ def main() -> int:
     unknown_ids = sorted(set(editorial_overlay).difference(inventory_ids))
     if unknown_ids:
         raise ValueError(f"Editorial overlay refers to unknown competition IDs: {unknown_ids[:5]}")
+    if args.catalog_only:
+        write_catalog_json(args.catalog_json_output, rows)
+        print(f"Wrote {len(rows):,} catalog records to {args.catalog_json_output}")
+        return 0
     write_inventory(args.output, rows)
     if args.catalog_json_output:
         write_catalog_json(args.catalog_json_output, rows)
