@@ -4,12 +4,17 @@
     try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
     const target = document.getElementById(id);
     if (!target) return;
+    let openedAncestor = false;
     let ancestor: HTMLElement | null = target;
     while (ancestor) {
-      if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
+      if (ancestor instanceof HTMLDetailsElement && !ancestor.open) {
+        ancestor.open = true;
+        openedAncestor = true;
+      }
       ancestor = ancestor.parentElement;
     }
     target.querySelectorAll('details').forEach(details => details.open = true);
+    if (openedAncestor) target.scrollIntoView({ block: 'start' });
   };
   window.addEventListener('hashchange', revealEvidence);
   revealEvidence();

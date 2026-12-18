@@ -1,10 +1,10 @@
 ---
 // Open Graph and X card tags for pages that render their own <head> outside Starlight.
-interface Props { title: string; description: string; type?: 'website' | 'article' }
-const { title, description, type = 'article' } = Astro.props;
+interface Props { title: string; description: string; type?: 'website' | 'article'; image?: string }
+const { title, description, type = 'article', image: imageProp } = Astro.props;
 const site = Astro.site ?? new URL('https://kaggle-bible.vercel.app');
 const url = new URL(Astro.url.pathname, site).href;
-const image = new URL('/og-image.png', site).href;
+const image = imageProp ?? new URL('/og-image.png', site).href;
 const imageAlt = 'Kaggle Bible: learn from what Kaggle competitors actually tried.';
 ---
 <link rel="canonical" href={url} />

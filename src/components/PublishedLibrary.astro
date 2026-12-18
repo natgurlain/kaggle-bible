@@ -1,9 +1,15 @@
 ---
 import { learningLibrary } from '../content/learning-library';
 import { renderGuideCardDetails } from '../content/guide-card-policy.js';
-const { kind = 'guides' } = Astro.props;
+interface Props { kind?: 'guides' | 'practices'; slugs?: string[]; }
+const { kind = 'guides', slugs } = Astro.props;
 const library = await learningLibrary();
-const entries = kind === 'practices' ? library.practices : library.guides;
+const allEntries = kind === 'practices' ? library.practices : library.guides;
+const entries = slugs
+  ? slugs
+      .map((slug) => allEntries.find((entry) => entry.data.slug === slug))
+      .filter((entry): entry is (typeof allEntries)[number] => entry !== undefined)
+  : allEntries;
 
 ---
 <div class="library-grid">

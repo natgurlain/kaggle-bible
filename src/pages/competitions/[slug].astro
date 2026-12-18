@@ -114,6 +114,64 @@ const levelLabel = {
 const statusLabel = (value: string | number | null | undefined) => value === 'unknown' || value == null
 	? 'Not reported'
 	: String(value).replaceAll('-', ' ');
+
+type ResourceRecord = CollectionEntry<'solutions'>['data']['resources'][number];
+type BestResource = {
+	hardwareLabel: string;
+	details: string;
+	solutionTitle: string;
+	solutionId: string;
+};
+
+// Evaluate each solution's resource entry individually so hardware class,
+// accelerator count/model, and wall time are always drawn from ONE record.
+function pickBestDocumentedResource(solutions: CollectionEntry<'solutions'>[]): BestResource | null {
+	let best: { score: number; resource: ResourceRecord; solution: CollectionEntry<'solutions'> } | null = null;
+	for (const solution of solutions) {
+		for (const resource of solution.data.resources) {
+			if (resource.hardware_class === 'unknown') continue;
+			const score =
+				(resource.scope === 'full-pipeline' ? 2 : resource.scope === 'training' ? 1 : 0) +
+				(resource.accelerator_model ? 2 : 0) +
+				(resource.accelerator_count != null ? 1 : 0) +
+				(resource.wall_hours != null ? 1 : 0) +
+				(resource.accelerator_hours != null ? 1 : 0) +
+				(resource.vram_gb_per_device != null ? 1 : 0) +
+				(resource.ram_gb != null ? 1 : 0);
+			if (!best || score > best.score) {
+				best = { score, resource, solution };
+			}
+		}
+	}
+	if (!best) return null;
+	const { resource, solution } = best;
+	const detailParts = [statusLabel(resource.scope)];
+	if (resource.accelerator_count != null && resource.accelerator_model) {
+		detailParts.push(`${resource.accelerator_count}× ${resource.accelerator_model}`);
+	} else if (resource.accelerator_model) {
+		detailParts.push(resource.accelerator_model);
+	} else if (resource.accelerator_count != null) {
+		detailParts.push(`${resource.accelerator_count} accelerator${resource.accelerator_count === 1 ? '' : 's'}`);
+	}
+	if (resource.wall_hours != null) {
+		detailParts.push(`${resource.wall_hours} h wall`);
+	}
+	return {
+		hardwareLabel: statusLabel(resource.hardware_class),
+		details: detailParts.join(' · '),
+		solutionTitle: solution.data.title,
+		solutionId: solution.id,
+	};
+}
+
+const bestHardware = pickBestDocumentedResource(linkedSolutions);
+const primarySourceCount = new Set(
+	claims.flatMap(({ claim }) => claim.evidence.map((item) => idOf(item.source_id)).filter((id): id is string => id !== null)),
+).size;
+const decisionGoals = competition.data.learning_goals.slice(0, 3);
+const extraGoals = competition.data.learning_goals.slice(3);
+const ogSite = Astro.site ?? new URL('https://kaggle-bible.vercel.app');
+const ogImageUrl = new URL(`/og/${encodeURIComponent(competition.data.slug)}.png`, ogSite).href;
 // Issue #153: display data for the sibling block — route, title, and the
 // shared task/metric labels that qualified the sibling (empty when only a
 // category overlap qualified, which no published guide has today). The cast
@@ -166,15 +224,14 @@ const citationSource = (reference: unknown) => {
 		<meta name="description" content={cardSummary} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<title>{competition.data.title} · Kaggle Bible</title>
-		<SocialMeta title={`${competition.data.title} · Kaggle Bible`} description={cardSummary} />
-		{/* Issue #186: JSON-LD (Article + BreadcrumbList) from frontmatter only;
-			datePublished is the record's reviewed_at, and fields the record lacks
-			(dateModified, author, image) are omitted by the component. */}
+		<SocialMeta title={`${competition.data.title} · Kaggle Bible`} description={cardSummary} image={ogImageUrl} />
+		{/* Issue #186 / #262: JSON-LD (TechArticle + BreadcrumbList) from frontmatter only. */}
 		<GuideJsonLd
 			title={competition.data.title}
 			description={cardSummary}
 			slug={competition.data.slug}
 			reviewedAt={competition.data.reviewed_at}
+			dateModified={competition.data.reviewed_at}
 		/>
 	</head>
 	<body>
@@ -198,26 +255,105 @@ const citationSource = (reference: unknown) => {
 				<p class="review-note">Coverage: {statusLabel(competition.data.coverage)}.</p>
 				<a class="official-link" href={competition.data.competition_url} target="_blank" rel="noreferrer">Open official Kaggle competition ↗</a>
 			</header>
+			<section class="decision-box" aria-label="At-a-glance guide summary">
+				<div class="decision-grid">
+					<div class="decision-item">
+						<span class="decision-label">Modality</span>
+						<div class="pill-row">
+							{competition.data.modalities.length > 0
+								? competition.data.modalities.map((m) => <span class="pill">{statusLabel(m)}</span>)
+								: <span class="decision-muted">Not reported</span>}
+						</div>
+					</div>
+					<div class="decision-item">
+						<span class="decision-label">Task</span>
+						<div class="pill-row">
+							{competition.data.tasks.length > 0
+								? competition.data.tasks.map((t) => <span class="pill">{statusLabel(t)}</span>)
+								: <span class="decision-muted">Not reported</span>}
+						</div>
+					</div>
+					<div class="decision-item">
+						<span class="decision-label">Official metric</span>
+						<div class="decision-value">
+							{competition.data.metrics.length > 0
+								? competition.data.metrics.map((metric, index) => (
+										<span>{index > 0 && ' · '}<strong>{metric.name}</strong> ({statusLabel(metric.direction)})</span>
+									))
+								: <span class="decision-muted">Not reported</span>}
+						</div>
+					</div>
+					<div class="decision-item">
+						<span class="decision-label">Best documented hardware</span>
+						<div class="decision-value">
+							{bestHardware ? (
+								<>
+									<strong class="hw-class">{bestHardware.hardwareLabel}</strong>
+									<span class="decision-meta">{bestHardware.details} (<a href={`#solution-${bestHardware.solutionId}-title`}>{bestHardware.solutionTitle}</a>)</span>
+								</>
+							) : (
+								<span class="decision-muted">Not reported</span>
+							)}
+						</div>
+					</div>
+				</div>
+				{decisionGoals.length > 0 && (
+					<div class="decision-goals">
+						<span class="decision-label">Key takeaways</span>
+						<ul>{decisionGoals.map((goal) => <li>{goal}</li>)}</ul>
+					</div>
+				)}
+				<div class="decision-actions">
+					{firstExperimentId && <a class="decision-cta" href={`#${firstExperimentId}`}>First experiment →</a>}
+					<a href="#approach-table">Compare approaches</a>
+				</div>
+			</section>
+
 			<LearningExercises competitionId={competition.id} />
 
-			<section class="quick-start" aria-labelledby="learn-heading">
-        <h2 id="learn-heading">What you’ll learn</h2>
-        <ul>{competition.data.learning_goals.map(goal => <li>{goal}</li>)}</ul>
-        <p>{firstExperimentId ? <><a href={`#${firstExperimentId}`}>Try the first experiment →</a> · <a href="#approach-table">Compare approaches</a></> : <a href="#approach-table">Compare approaches</a>}</p>
-        {firstExperimentHTML && <div class="prose" set:html={firstExperimentHTML} />}
-      </section>
-      <nav class="section-nav" aria-label="On this page"><details><summary>On this page</summary><ul>
-        {firstExperimentId && <li><a href={`#${firstExperimentId}`}>First experiment</a></li>}<li><a href="#approach-table">Compare approaches</a></li>
-        {guideSections.map(section => <li><a href={`#${section.id}`}>{section.title}</a></li>)}
-        <li><a href="#solutions-heading">Detailed solution records</a></li>{linkedPractices.length > 0 && <li><a href="#practices-heading">Related practices</a></li>}<li><a href="#evidence-heading">Evidence and sources</a></li>{siblingLinks.length > 0 && <li><a href="#sibling-guides-heading">More guides in this area</a></li>}
-      </ul></details></nav>
-      <section class="content-section" aria-labelledby="approach-table">
-        <h2 id="approach-table">Compare approaches</h2>
-        <p>These reports use different evaluations. Their scores are not a shared benchmark.</p>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Approach comparison"><table><thead><tr><th scope="col">Approach</th><th scope="col">Validation</th><th scope="col">Techniques</th><th scope="col">Resources / execution</th></tr></thead><tbody>
-          {linkedSolutions.map(solution => <tr><th scope="row"><a href={`#solution-${solution.id}-title`}>{solution.data.title}</a></th><td>{statusLabel(solution.data.validation.strategy)}<br/><a href={`#solution-${solution.id}-title`}>Read split details</a></td><td>{solution.data.techniques.map(statusLabel).join(', ')}</td><td>{solution.data.resources.every(resource => resource.basis === 'unknown') ? 'Final-system resources unknown' : 'See scoped resource records'} · {statusLabel(solution.data.reproducibility.status)}</td></tr>)}
-        </tbody></table></div>
-      </section>
+			<div class="guide-layout">
+				<aside class="toc-rail">
+					<nav class="section-nav" aria-label="On this page">
+						<details class="toc-details">
+							<summary>On this page</summary>
+							<ul>
+								{firstExperimentId && <li><a href={`#${firstExperimentId}`}>First experiment</a></li>}
+								<li><a href="#approach-table">Compare approaches</a></li>
+								{guideSections.map((section) => <li><a href={`#${section.id}`}>{section.title}</a></li>)}
+								<li><a href="#solutions-heading">Detailed solution records</a></li>
+								{linkedPractices.length > 0 && <li><a href="#practices-heading">Related practices</a></li>}
+								<li><a href="#evidence-heading">Evidence and sources</a></li>
+								{siblingLinks.length > 0 && <li><a href="#sibling-guides-heading">More guides in this area</a></li>}
+							</ul>
+						</details>
+					</nav>
+					<script is:inline>
+						(() => {
+							const toc = document.querySelector('.toc-details');
+							if (!toc) return;
+							const mq = window.matchMedia('(min-width: 1024px)');
+							const sync = () => { toc.open = mq.matches; };
+							sync();
+							mq.addEventListener('change', sync);
+						})();
+					</script>
+				</aside>
+
+				<div class="guide-main">
+					{(firstExperimentHTML || extraGoals.length > 0) && (
+						<section class="quick-start" aria-labelledby="learn-heading">
+							<h2 id="learn-heading">{firstExperimentHTML ? 'First experiment' : 'More learning goals'}</h2>
+							{extraGoals.length > 0 && <ul>{extraGoals.map((goal) => <li>{goal}</li>)}</ul>}
+							{firstExperimentHTML && <div class="prose" set:html={firstExperimentHTML} />}
+						</section>
+					)}
+					<section class="content-section approach-section" aria-labelledby="approach-table">
+						<h2 id="approach-table">Compare approaches</h2>
+						<p>These reports use different evaluations. Their scores are not a shared benchmark.</p>
+						<div class="table-scroll" tabindex="0" role="region" aria-label="Approach comparison"><table><thead><tr><th scope="col">Approach</th><th scope="col">Validation</th><th scope="col">Techniques</th><th scope="col">Resources / execution</th></tr></thead><tbody>
+							{linkedSolutions.map(solution => <tr><th scope="row"><a href={`#solution-${solution.id}-title`}>{solution.data.title}</a></th><td>{statusLabel(solution.data.validation.strategy)}<br/><a href={`#solution-${solution.id}-title`}>Read split details</a></td><td>{solution.data.techniques.map(statusLabel).join(', ')}</td><td>{solution.data.resources.every(resource => resource.basis === 'unknown') ? 'Final-system resources unknown' : 'See scoped resource records'} · {statusLabel(solution.data.reproducibility.status)}</td></tr>)}
+						</tbody></table></div>
+					</section>
       <section class="overview-grid" aria-label="Competition summary">
 				<article class="panel">
 					<h2>Task and data</h2>
@@ -350,54 +486,57 @@ const citationSource = (reference: unknown) => {
 					</div>
 					<p>Labels describe the evidence basis, not confidence or correctness.</p>
 				</div>
-				<div class="evidence-list">
-					{claims.map(({ claim, ownerId, owner }) => (
-						<article class="evidence-card" id={evidenceAnchor(claim.id, ownerId)} tabindex="-1" aria-labelledby={`claim-${ownerId}-${claim.id}`}>
-							<div class="claim-meta">
-								<span class={`claim-kind kind-${claim.kind}`}>{statusLabel(claim.kind)}</span>
-								<span>{ownerId === competition.data.id ? 'Guide claim' : `Solution record · ${owner}`}</span>
-							</div>
-							<h3 id={`claim-${ownerId}-${claim.id}`}>{claim.statement}</h3>
-							<p class="visible-limit"><strong>Limit:</strong> {claim.limitations || "Not reported"}</p>
-							<details><summary>Sources and conditions</summary>
-							{claim.evidence.length > 0 ? (
-								<ul class="citations">
-									{claim.evidence.map((item) => {
-										const source = citationSource(item.source_id);
-										return (
-											<li>
-												{source ? <a href={source.data.url} target="_blank" rel="noreferrer">{source.data.title} ↗</a> : <span>Source not available</span>}
-												<strong>Locator:</strong> {item.locator}
-												<p>{item.support_summary}</p>
-												{source && <p class="source-meta">{source.data.authors.join(', ') || 'Author not reported'} · source reviewed {source.data.accessed_at} · {statusLabel(source.data.access_status)}</p>}
-											</li>
-										);
-									})}
-								</ul>
-							) : <p class="unknown-note">No direct source is attached; follow the supporting claim or reproduction record.</p>}
-							{claim.supports_claim_refs.length > 0 && (
-								<p class="claim-links">Builds on: {claim.supports_claim_refs.map((reference, index) => (
-									<span>{index > 0 && ', '}{claimReferenceHref(reference, ownerId)
-										? <a href={claimReferenceHref(reference, ownerId) ?? undefined}>{reference}</a>
-										: <span>{reference} (not shown on this guide)</span>}</span>
-								))}</p>
-							)}
-							{claim.reproduction_ids.length > 0 && (
-								<ul class="reproduction-list" aria-label="Reproduction records">
-									{claim.reproduction_ids.map((reference) => {
-										const reproductionId = idOf(reference);
-										const reproduction = reproductionId ? reproductionsById.get(reproductionId) : undefined;
-										return <li>Reproduction {reproduction?.data.id ?? reproductionId ?? 'Not found'} · {statusLabel(reproduction?.data.status)}</li>;
-									})}
-								</ul>
-							)}
-							<dl class="claim-conditions">
-								<div><dt>Conditions</dt><dd>{claim.conditions || 'Not reported'}</dd></div>
-							</dl>
-							</details>
-						</article>
-					))}
-				</div>
+				<details id="evidence-drawer" class="evidence-drawer">
+					<summary>Inspect {claims.length} traceable claim{claims.length === 1 ? '' : 's'} and {primarySourceCount} primary source{primarySourceCount === 1 ? '' : 's'}</summary>
+					<div class="evidence-list">
+						{claims.map(({ claim, ownerId, owner }) => (
+							<article class="evidence-card" id={evidenceAnchor(claim.id, ownerId)} tabindex="-1" aria-labelledby={`claim-${ownerId}-${claim.id}`}>
+								<div class="claim-meta">
+									<span class={`claim-kind kind-${claim.kind}`}>{statusLabel(claim.kind)}</span>
+									<span>{ownerId === competition.data.id ? 'Guide claim' : `Solution record · ${owner}`}</span>
+								</div>
+								<h3 id={`claim-${ownerId}-${claim.id}`}>{claim.statement}</h3>
+								<p class="visible-limit"><strong>Limit:</strong> {claim.limitations || "Not reported"}</p>
+								<details><summary>Sources and conditions</summary>
+								{claim.evidence.length > 0 ? (
+									<ul class="citations">
+										{claim.evidence.map((item) => {
+											const source = citationSource(item.source_id);
+											return (
+												<li>
+													{source ? <a href={source.data.url} target="_blank" rel="noreferrer">{source.data.title} ↗</a> : <span>Source not available</span>}
+													<strong>Locator:</strong> {item.locator}
+													<p>{item.support_summary}</p>
+													{source && <p class="source-meta">{source.data.authors.join(', ') || 'Author not reported'} · source reviewed {source.data.accessed_at} · {statusLabel(source.data.access_status)}</p>}
+												</li>
+											);
+										})}
+									</ul>
+								) : <p class="unknown-note">No direct source is attached; follow the supporting claim or reproduction record.</p>}
+								{claim.supports_claim_refs.length > 0 && (
+									<p class="claim-links">Builds on: {claim.supports_claim_refs.map((reference, index) => (
+										<span>{index > 0 && ', '}{claimReferenceHref(reference, ownerId)
+											? <a href={claimReferenceHref(reference, ownerId) ?? undefined}>{reference}</a>
+											: <span>{reference} (not shown on this guide)</span>}</span>
+									))}</p>
+								)}
+								{claim.reproduction_ids.length > 0 && (
+									<ul class="reproduction-list" aria-label="Reproduction records">
+										{claim.reproduction_ids.map((reference) => {
+											const reproductionId = idOf(reference);
+											const reproduction = reproductionId ? reproductionsById.get(reproductionId) : undefined;
+											return <li>Reproduction {reproduction?.data.id ?? reproductionId ?? 'Not found'} · {statusLabel(reproduction?.data.status)}</li>;
+										})}
+									</ul>
+								)}
+								<dl class="claim-conditions">
+									<div><dt>Conditions</dt><dd>{claim.conditions || 'Not reported'}</dd></div>
+								</dl>
+								</details>
+							</article>
+						))}
+					</div>
+				</details>
 			</section>
 
 			{/* Issue #153: guide-to-guide related navigation. Rendered only when at
@@ -414,6 +553,9 @@ const citationSource = (reference: unknown) => {
 				</section>
 			)}
 
+				</div>
+			</div>
+
 			<footer class="guide-footer">
 				<a href="/competitions/">← Back to the competition catalog</a>
 				<p>This is a Level {competition.data.kaggle_bible_completeness_level} · {levelLabel} guide; it does not imply that any approach has been reproduced.</p>
@@ -424,14 +566,63 @@ const citationSource = (reference: unknown) => {
 </html>
 
 <style>
-  .quick-start { margin:1rem 0 2rem; padding:1.5rem; border:1px solid #d8c9f0; border-radius:1rem; background:#fff; line-height:1.7; }
-  .section-nav { margin:1rem 0; padding:1rem; border:1px solid #d8c9f0; border-radius:.7rem; }
-  .section-nav ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:.6rem; padding-left:1.2rem; }
-  summary { cursor:pointer; font-weight:700; padding:.4rem 0; }
-  .table-scroll { overflow-x:auto; margin:1rem 0; }
-  table { border-collapse:collapse; width:100%; min-width:660px; font-size:.9rem; line-height:1.5; }
-  th,td { padding:.8rem; text-align:left; vertical-align:top; border:1px solid #d8d0e2; }
-  .visible-limit { line-height:1.5; }
+  .decision-box { margin: 0 0 1.5rem; padding: 1.25rem; border: 1px solid #d8c9f0; border-radius: 1rem; background: #fff; box-shadow: 0 8px 24px #24104408; }
+  .decision-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .decision-item { min-width: 0; }
+  .decision-label { display: block; margin-bottom: .35rem; color: #7250a7; font-size: .72rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .pill { display: inline-block; padding: .2rem .6rem; border: 1px solid #d8c9f0; border-radius: 999px; background: #f3eefb; color: #3f226d; font-size: .82rem; font-weight: 600; text-transform: capitalize; }
+  .decision-value { line-height: 1.45; overflow-wrap: anywhere; }
+  .hw-class { text-transform: capitalize; }
+  .decision-meta { display: block; color: #5b5266; font-size: .86rem; margin-top: .15rem; }
+  .decision-muted { color: #6b6274; font-size: .9rem; }
+  .decision-goals { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid #eeeaf2; }
+  .decision-goals ul { margin: .35rem 0 0; padding-left: 1.2rem; display: grid; gap: .3rem; color: #3b3345; line-height: 1.5; }
+  .decision-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1rem; padding-top: .85rem; border-top: 1px solid #eeeaf2; font-size: .92rem; font-weight: 700; }
+  .decision-cta { display: inline-block; padding: .4rem .85rem; border-radius: .5rem; background: #56309d; color: #fff; text-decoration: none; }
+  .decision-cta:hover { background: #3f2178; color: #fff; }
+  .guide-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-top: 1rem; }
+  .guide-main { min-width: 0; }
+  .guide-main > :first-child { margin-top: 0; }
+  .toc-rail { min-width: 0; }
+  .quick-start { margin: 0 0 2rem; padding: 1.5rem; border: 1px solid #d8c9f0; border-radius: 1rem; background: #fff; line-height: 1.7; }
+  .quick-start h2 { margin-top: 0; }
+  .section-nav { margin: 0; padding: .85rem 1rem; border: 1px solid #d8c9f0; border-radius: .75rem; background: #fff; }
+  .section-nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .45rem .8rem; margin: .6rem 0 0; padding-left: 1.1rem; font-size: .9rem; line-height: 1.4; }
+  .section-nav a { text-decoration: none; }
+  .section-nav a:hover { text-decoration: underline; }
+  summary { cursor: pointer; font-weight: 700; padding: .4rem 0; }
+  .evidence-drawer > summary { padding: .6rem .9rem; border: 1px solid #d8cde7; border-radius: .65rem; background: #fff; color: #3f226d; list-style-position: inside; }
+  .evidence-drawer[open] > summary { margin-bottom: 1rem; }
+  .table-scroll { overflow-x: auto; margin: 1rem 0; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: .9rem; line-height: 1.5; }
+  th, td { padding: .75rem; text-align: left; vertical-align: top; border: 1px solid #d8d0e2; }
+  .visible-limit { line-height: 1.5; }
+  .prose :global(pre) { overflow-x: auto; padding: .95rem 1rem; border: 1px solid #ddd6e8; border-radius: .6rem; background: #f4f1f8; color: #241d2e; font-size: .86rem; line-height: 1.55; max-width: 100%; }
+  .prose :global(code) { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .88em; padding: .1em .3em; border-radius: .25rem; background: #f1edf7; overflow-wrap: anywhere; }
+  .prose :global(pre code) { padding: 0; border-radius: 0; background: transparent; overflow-wrap: normal; }
+  .prose :global(svg) { max-width: 100%; height: auto; display: block; margin: 1rem auto; }
+  @media (min-width: 1024px) {
+    .guide-layout { grid-template-columns: 230px minmax(0, 1fr); gap: 2rem; }
+    .toc-rail { position: sticky; top: 1.25rem; max-height: calc(100vh - 2.5rem); overflow-y: auto; }
+    .section-nav ul { grid-template-columns: 1fr; padding-left: 1rem; }
+  }
+  :global(:root[data-theme="dark"]) .decision-box,
+  :global(:root[data-theme="dark"]) .section-nav,
+  :global(:root[data-theme="dark"]) .evidence-drawer > summary { background: #24232b; border-color: #45414e; color: #e8e5ed; }
+  :global(:root[data-theme="dark"]) .decision-goals,
+  :global(:root[data-theme="dark"]) .decision-actions { border-color: #3a3642; }
+  :global(:root[data-theme="dark"]) .decision-label { color: #c4b5fd; }
+  :global(:root[data-theme="dark"]) .decision-meta,
+  :global(:root[data-theme="dark"]) .decision-muted,
+  :global(:root[data-theme="dark"]) .decision-goals ul { color: #c8c3d1; }
+  :global(:root[data-theme="dark"]) .decision-cta { background: #7c3aed; color: #fff; }
+  :global(:root[data-theme="dark"]) .decision-cta:hover { background: #6d28d9; color: #fff; }
+  :global(:root[data-theme="dark"]) .pill { background: #302c3a; border-color: #554c66; color: #e8e5ed; }
+  :global(:root[data-theme="dark"]) .prose :global(pre) { background: #1d1b24; border-color: #3e384b; color: #e8e5ed; }
+  :global(:root[data-theme="dark"]) .prose :global(code) { background: #2c2836; color: #e8e5ed; }
+  :global(:root[data-theme="dark"]) .prose :global(pre code) { background: transparent; }
+  :global(:root[data-theme="dark"]) th, :global(:root[data-theme="dark"]) td { border-color: #45414e; }
 
 	:root { font-family: system-ui, sans-serif; color: #211b2b; background: #faf9fc; }
 	* { box-sizing: border-box; }
@@ -522,7 +713,7 @@ const citationSource = (reference: unknown) => {
 	.guide-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid #e3dce9; color: #716879; font-size: .88rem; }
 	.guide-footer p { margin: 0; }
 	@media (max-width: 760px) {
-		.overview-grid, .solution-grid { grid-template-columns: 1fr; }
+		.decision-grid, .overview-grid, .solution-grid { grid-template-columns: 1fr; }
 		.section-heading { align-items: flex-start; flex-direction: column; }
 		.section-heading > p { max-width: 100%; }
 		.solution-header { flex-direction: column; }
