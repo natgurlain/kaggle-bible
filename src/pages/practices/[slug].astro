@@ -8,6 +8,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import claimReferenceLinks from '../../markdown/claim-reference-links.js';
 import { removeMatchingLeadingTitle } from '../../markdown/guide-body.js';
 import { filterPublicContent, filterPublicGuides, isPubliclyPublishable } from '../../content/publication-policy.js';
+import { collectTaxonomyAliases } from '../../content/taxonomy-aliases';
 
 const idOf = (value: unknown): string | null => {
 	if (typeof value === 'string') return value;
@@ -88,6 +89,11 @@ const citationSource = (reference: unknown) => {
 	return id ? sourcesById.get(id) : undefined;
 };
 const topicLabel = practice.data.topic.replaceAll('-', ' ');
+const searchAliases = collectTaxonomyAliases({
+	modalities: practice.data.modalities,
+	tasks: practice.data.tasks,
+	techniques: practice.data.techniques,
+});
 ---
 
 <!doctype html>
@@ -114,6 +120,12 @@ const topicLabel = practice.data.topic.replaceAll('-', ' ');
 	<body>
 		<SiteNav />
 		<main id="main-content" tabindex="-1" class="practice-shell" data-pagefind-body>
+			<div class="visually-hidden" aria-hidden="true">
+				<span data-pagefind-filter="type:practice"></span>
+				{practice.data.modalities.map((m) => <span data-pagefind-filter={`modality:${m}`}></span>)}
+				{practice.data.tasks.map((t) => <span data-pagefind-filter={`task:${t}`}></span>)}
+				{searchAliases.length > 0 && <span data-pagefind-weight="0.5">{searchAliases.join(' ')}</span>}
+			</div>
 			<nav class="breadcrumbs" aria-label="Breadcrumb">
 				<a href="/">Kaggle Bible</a><span aria-hidden="true">/</span><a href="/practices/">Best practices</a><span aria-hidden="true">/</span><span aria-current="page">{practice.data.title}</span>
 			</nav>
@@ -216,6 +228,7 @@ summary { cursor:pointer; font-weight:700; padding:.4rem 0; }
 	body { margin: 0; }
 	* { box-sizing: border-box; }
 	.practice-shell { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 0 5rem; }
+	.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; clip-path: inset(50%); }
 	.breadcrumbs { display: flex; flex-wrap: wrap; gap: .55rem; color: #625e6b; font-size: .9rem; }
 	a { color: #5b21b6; }
 	.practice-header { max-width: 780px; padding: 2.5rem 0 1.5rem; }

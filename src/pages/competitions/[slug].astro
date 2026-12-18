@@ -10,6 +10,7 @@ import claimReferenceLinks from '../../markdown/claim-reference-links.js';
 import { removeMatchingLeadingTitle } from '../../markdown/guide-body.js';
 import { filterPublicGuides, isPubliclyPublishable } from '../../content/publication-policy.js';
 import { deriveSiblingGuides } from '../../content/sibling-guides.js';
+import { collectTaxonomyAliases } from '../../content/taxonomy-aliases';
 
 const idOf = (value: unknown): string | null => {
 	if (typeof value === 'string') return value;
@@ -180,6 +181,11 @@ function pickBestDocumentedResource(solutions: CollectionEntry<'solutions'>[]): 
 }
 
 const bestHardware = pickBestDocumentedResource(linkedSolutions);
+const searchAliases = collectTaxonomyAliases({
+	modalities: competition.data.modalities,
+	tasks: competition.data.tasks,
+	techniques: linkedSolutions.flatMap((solution) => solution.data.techniques),
+});
 const primarySourceCount = new Set(
 	claims.flatMap(({ claim }) => claim.evidence.map((item) => idOf(item.source_id)).filter((id): id is string => id !== null)),
 ).size;
@@ -252,6 +258,13 @@ const citationSource = (reference: unknown) => {
 	<body>
 		<SiteNav />
 			<main data-learning-guide={competition.data.slug} id="main-content" tabindex="-1" class="guide-shell" data-pagefind-body>
+			<div class="visually-hidden" aria-hidden="true">
+				<span data-pagefind-filter="type:guide"></span>
+				<span data-pagefind-filter={`level:${competition.data.kaggle_bible_completeness_level}`}></span>
+				{competition.data.modalities.map((m) => <span data-pagefind-filter={`modality:${m}`}></span>)}
+				{competition.data.tasks.map((t) => <span data-pagefind-filter={`task:${t}`}></span>)}
+				{searchAliases.length > 0 && <span data-pagefind-weight="0.5">{searchAliases.join(' ')}</span>}
+			</div>
 			<nav class="breadcrumbs" aria-label="Breadcrumb">
 				<a href="/">Kaggle Bible</a>
 				<span aria-hidden="true">/</span>
@@ -646,6 +659,7 @@ const citationSource = (reference: unknown) => {
 	a:hover { color: #321568; }
 	a:focus-visible { outline: 3px solid #7c3aed; outline-offset: 3px; border-radius: .2rem; }
 	.guide-shell { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; padding: 1.25rem 0 4rem; }
+	.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; clip-path: inset(50%); }
 	.breadcrumbs { display: flex; flex-wrap: wrap; gap: .55rem; color: #6d6478; font-size: .9rem; }
 	.breadcrumbs [aria-current="page"] { color: #43384f; }
 	.guide-header { padding: 3.25rem 0 2rem; max-width: 860px; }

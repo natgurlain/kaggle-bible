@@ -2,11 +2,11 @@
 // Problem-oriented search form + quick-link chips for the homepage (issue #262).
 // Works with zero JavaScript via native GET form submission to /search/?q=...
 const chips = [
-	{ label: 'Tabular', href: '/search/?q=tabular' },
-	{ label: 'Time series', href: '/search/?q=forecasting' },
-	{ label: 'NLP / LLM', href: '/search/?q=LLM' },
-	{ label: 'Computer vision', href: '/search/?q=vision' },
-	{ label: 'Audio', href: '/search/?q=audio' },
+	{ label: 'Tabular', href: '/competitions/?modality=tabular' },
+	{ label: 'Time series', href: '/competitions/?task=forecasting' },
+	{ label: 'NLP / LLM', href: '/competitions/?modality=text' },
+	{ label: 'Computer vision', href: '/competitions/?modality=image' },
+	{ label: 'Audio', href: '/competitions/?modality=audio' },
 	{ label: 'Beginner path →', href: '/path/', accent: true },
 ];
 ---
