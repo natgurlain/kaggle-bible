@@ -1,0 +1,63 @@
+<script is:inline>
+	(() => {
+		const wireCopyButtons = () => {
+			const blocks = document.querySelectorAll('pre');
+			for (const pre of blocks) {
+				if (pre.dataset.copyWired === '1') continue;
+				if (pre.closest('.expressive-code') || pre.closest('.kb-code-wrap')) continue;
+				pre.dataset.copyWired = '1';
+				const wrapper = document.createElement('div');
+				wrapper.className = 'kb-code-wrap';
+				const parent = pre.parentNode;
+				if (!parent) continue;
+				parent.insertBefore(wrapper, pre);
+				wrapper.appendChild(pre);
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.className = 'kb-copy-btn';
+				button.setAttribute('aria-label', 'Copy code');
+				button.textContent = 'Copy';
+				let resetTimer;
+				button.addEventListener('click', async () => {
+					const text = (pre.querySelector('code') || pre).textContent || '';
+					let copied = false;
+					try {
+						if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+							await navigator.clipboard.writeText(text);
+							copied = true;
+						}
+					} catch {}
+					if (!copied) {
+						try {
+							const area = document.createElement('textarea');
+							area.value = text;
+							area.setAttribute('readonly', '');
+							area.style.position = 'fixed';
+							area.style.opacity = '0';
+							document.body.appendChild(area);
+							area.select();
+							copied = document.execCommand('copy');
+							area.remove();
+						} catch {}
+					}
+					if (!copied) return;
+					button.textContent = 'Copied ✓';
+					button.dataset.copied = '1';
+					button.setAttribute('aria-label', 'Code copied');
+					if (resetTimer) clearTimeout(resetTimer);
+					resetTimer = setTimeout(() => {
+						button.textContent = 'Copy';
+						delete button.dataset.copied;
+						button.setAttribute('aria-label', 'Copy code');
+					}, 1800);
+				});
+				wrapper.appendChild(button);
+			}
+		};
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', wireCopyButtons, { once: true });
+		} else {
+			wireCopyButtons();
+		}
+	})();
+</script>

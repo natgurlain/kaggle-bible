@@ -1,0 +1,158 @@
+---
+const footerGroups = [
+	{
+		heading: 'Library',
+		links: [
+			{ href: '/competitions/', label: 'Guides' },
+			{ href: '/practices/', label: 'Practices' },
+			{ href: '/guides/when-public-lb-lies/', label: 'Syntheses' },
+		],
+	},
+	{
+		heading: 'Learn',
+		links: [
+			{ href: '/path/', label: 'Learning path' },
+			{ href: '/exercises/', label: 'Learning projects' },
+			{ href: '/milestones/', label: 'Milestones' },
+		],
+	},
+	{
+		heading: 'Project',
+		links: [
+			{ href: '/contribute/', label: 'Contribute' },
+			{ href: '/privacy/', label: 'Privacy' },
+			{ href: 'https://github.com/natgurlain/kaggle-bible', label: 'GitHub', external: true },
+		],
+	},
+];
+---
+
+<footer class="kb-footer site-footer" data-pagefind-ignore>
+	<div class="site-footer-inner">
+		<div class="site-footer-brand">
+			<a class="site-footer-logo" href="/">
+				<svg class="kb-logo-mark" aria-hidden="true" width="22" height="22" viewBox="0 0 32 32" fill="none">
+					<rect width="32" height="32" rx="8" fill="currentColor" fill-opacity="0.12" />
+					<rect x="6" y="6" width="4.5" height="20" rx="2.25" fill="currentColor" />
+					<path d="M13.5 14.5 22.5 6.8a1.7 1.7 0 0 1 2.2 2.6L17 16l7.7 6.6a1.7 1.7 0 0 1-2.2 2.6l-9-7.7a1.9 1.9 0 0 1 0-3Z" fill="currentColor" />
+					<circle cx="24" cy="16" r="2.2" fill="var(--kb-indigo)" />
+				</svg>
+				<span>Kaggle Bible</span>
+			</a>
+			<p class="site-footer-tagline">
+				Source-reported results, editorial inference, and reproductions stay visibly separate.
+			</p>
+		</div>
+		<div class="site-footer-links">
+			{footerGroups.map((group) => (
+				<div class="site-footer-group">
+					<p class="site-footer-heading">{group.heading}</p>
+					<ul>
+						{group.links.map((link) => (
+							<li>
+								{link.external ? (
+									<a href={link.href} target="_blank" rel="noreferrer">{link.label} ↗</a>
+								) : (
+									<a href={link.href}>{link.label}</a>
+								)}
+							</li>
+						))}
+					</ul>
+				</div>
+			))}
+		</div>
+	</div>
+</footer>
+
+<style is:global>
+	.site-footer {
+		width: 100%;
+		padding: 2.25rem 1.25rem 2.5rem;
+		font-family: var(--kb-font-sans);
+	}
+	.site-footer-inner {
+		width: min(1120px, 100%);
+		margin: 0 auto;
+		display: grid;
+		grid-template-columns: minmax(220px, 1.4fr) minmax(0, 2fr);
+		gap: 2rem;
+		align-items: start;
+	}
+	.site-footer-logo {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		color: var(--kb-text);
+		font-weight: 800;
+		font-size: 1rem;
+		letter-spacing: -0.02em;
+		text-decoration: none;
+	}
+	.site-footer-logo .kb-logo-mark {
+		color: var(--kb-accent);
+	}
+	.site-footer-logo:hover {
+		color: var(--kb-accent);
+	}
+	.site-footer-tagline {
+		margin: 0.65rem 0 0;
+		max-width: 34ch;
+		color: var(--kb-muted);
+		font-size: 0.875rem;
+		line-height: 1.55;
+	}
+	.site-footer-links {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.25rem 1.5rem;
+	}
+	.site-footer-heading {
+		margin: 0 0 0.55rem;
+		color: var(--kb-text);
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.site-footer-group ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.4rem;
+	}
+	.site-footer-group a {
+		color: var(--kb-muted);
+		font-size: 0.875rem;
+		text-decoration: none;
+	}
+	.site-footer-group a:hover {
+		color: var(--kb-accent);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	/* Compact layout inside Starlight's content footer column */
+	footer.sl-flex .site-footer {
+		margin-top: 1.5rem;
+		padding: 1.75rem 0 0;
+		background: transparent;
+	}
+	footer.sl-flex .site-footer-inner {
+		grid-template-columns: 1fr;
+		gap: 1.25rem;
+	}
+	@media (max-width: 720px) {
+		.site-footer-inner {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+		.site-footer-links {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 420px) {
+		.site-footer-links {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

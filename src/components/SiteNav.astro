@@ -16,7 +16,15 @@ const currentPath = normalizePath(Astro.url.pathname);
 ---
 {showSkip && <a class="skip-link" href={`#${skipTarget}`}>Skip to content</a>}
 <header class="site-nav" data-pagefind-ignore>
-  <a class="site-brand" href="/">Kaggle Bible</a>
+  <a class="site-brand" href="/">
+    <svg class="kb-logo-mark" aria-hidden="true" width="24" height="24" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="8" fill="currentColor" fill-opacity="0.12" />
+      <rect x="6" y="6" width="4.5" height="20" rx="2.25" fill="currentColor" />
+      <path d="M13.5 14.5 22.5 6.8a1.7 1.7 0 0 1 2.2 2.6L17 16l7.7 6.6a1.7 1.7 0 0 1-2.2 2.6l-9-7.7a1.9 1.9 0 0 1 0-3Z" fill="currentColor" />
+      <circle cx="24" cy="16" r="2.2" fill="var(--kb-indigo)" />
+    </svg>
+    <span>Kaggle Bible</span>
+  </a>
   <nav aria-label="Main">
     {navLinks.map(({ href, label }) => (
       <a href={href} aria-current={normalizePath(href) === currentPath ? 'page' : undefined}>{label}</a>
@@ -24,7 +32,14 @@ const currentPath = normalizePath(Astro.url.pathname);
   </nav>
   <div class="site-nav-actions">
     <SearchModal />
-    <label>Theme <select id="site-theme"><option value="">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <label class="site-theme-label">
+      <span class="visually-hidden">Theme</span>
+      <select id="site-theme" aria-label="Theme">
+        <option value="">Auto</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
   </div>
 </header>
 <LearningEvents />
@@ -47,29 +62,137 @@ const currentPath = normalizePath(Astro.url.pathname);
   })();
 </script>
 <style is:global>
-  :root { font-family:system-ui,sans-serif; }
-  body { margin:0; }
-  .skip-link { position:absolute; top:-5rem; left:1rem; padding:.75rem; z-index:10; background:#fff; color:#56309d; }
-  .skip-link:focus { top:1rem; }
-  .site-nav { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; padding:1rem max(1rem,calc((100% - 1120px)/2)); border-bottom:1px solid #d8d0e2; background:#fff; }
-  .site-brand { font-weight:800; text-decoration:none; }
-  .site-nav nav { display:flex; flex-wrap:wrap; gap:.9rem; }
-  .site-nav nav a[aria-current="page"] { font-weight:700; text-underline-offset:.2em; }
-  .site-nav-actions { margin-left:auto; display:flex; align-items:center; gap:.75rem; }
-  .site-nav label { font-size:.85rem; }
-  .site-nav select { min-height:2rem; width:auto; padding:.3rem; font:inherit; }
-  :is(a,button,input,select,summary):focus-visible { outline:3px solid #8b5cf6; outline-offset:3px; }
-  :root[data-theme="dark"] { color-scheme:dark; background:#17171b; color:#e8e5ed; }
-  :root[data-theme="dark"] body { background:#17171b; color:#e8e5ed; }
-  :root[data-theme="dark"] :is(.site-nav,.panel,.solution-card,.evidence-card,.guide-body,.practice-content,.content-section,.controls,.card,.quick-start) { background:#24232b; border-color:#45414e; color:#e8e5ed; }
-  :root[data-theme="dark"] :is(p,dd,li,dt,.lede,.review-note,.breadcrumbs,.summary,.prose p,.prose li,.solution-card p,.practice-list span) { color:#c8c3d1; }
-  :root[data-theme="dark"] :is(.claim-meta,.source-meta,.eyebrow,.slug,.card-topline,.breadcrumbs [aria-current="page"]) { color:#c8c3d1; }
-  :root[data-theme="dark"] .resource-block li > strong { color:#e8e5ed; }
-  :root[data-theme="dark"] :is(.claim-kind,.pill,.state) { background:#302c3a; color:#e8e5ed; }
-  /* Starlight buttons own their foreground/background pair in every variant. */
-  :root[data-theme="dark"] :is(a,.official-link):not(.sl-link-button,.decision-cta) { color:#c4b5fd; }
-  :root[data-theme="dark"] .sidebar-pane a[aria-current="page"] { color:var(--sl-color-text-invert); }
-  :root[data-theme="dark"] :is(input,select,.unknown-note,.rank,.evidence-section,.level-badge) { background:#302c3a; color:#e8e5ed; border-color:#635775; }
-  :root[data-theme="dark"] .site-nav a:hover { color:#e4dbff; }
-  @media(max-width:520px) { .site-nav { gap:.75rem; } .site-nav nav { order:3; width:100%; font-size:.85rem; gap:.8rem; } }
+  .skip-link {
+    position: absolute;
+    top: -5rem;
+    left: 1rem;
+    padding: 0.65rem 0.95rem;
+    z-index: 60;
+    border: 1px solid var(--kb-accent);
+    border-radius: var(--kb-radius);
+    background: var(--kb-surface);
+    color: var(--kb-accent);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: var(--kb-shadow-md);
+  }
+  .skip-link:focus { top: 0.75rem; }
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1.15rem;
+    min-height: var(--kb-nav-height, 4rem);
+    padding: 0.6rem max(1rem, calc((100% - 1180px) / 2));
+    border-bottom: 1px solid var(--kb-border);
+    background: var(--kb-nav-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-family: var(--kb-font-sans);
+  }
+  .site-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--kb-text);
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .site-brand .kb-logo-mark { color: var(--kb-accent); flex-shrink: 0; }
+  .site-brand:hover { color: var(--kb-accent); }
+  .site-nav nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem;
+  }
+  .site-nav nav a {
+    padding: 0.35rem 0.65rem;
+    border-radius: var(--kb-radius-pill);
+    color: var(--kb-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 140ms ease, background-color 140ms ease;
+    white-space: nowrap;
+  }
+  .site-nav nav a:hover {
+    color: var(--kb-text);
+    background: var(--kb-surface-2);
+  }
+  .site-nav nav a[aria-current="page"] {
+    color: var(--kb-accent-soft-ink);
+    background: var(--kb-accent-soft);
+    font-weight: 700;
+  }
+  .site-nav-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .site-theme-label {
+    display: inline-flex;
+    align-items: center;
+  }
+  .site-nav select {
+    min-height: 2.05rem;
+    width: auto;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--kb-border-strong);
+    border-radius: var(--kb-radius);
+    background: var(--kb-surface);
+    color: var(--kb-text);
+    font-family: var(--kb-font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .site-nav select:hover { border-color: var(--kb-accent); }
+  :root[data-theme="dark"] :is(.panel, .solution-card, .evidence-card, .guide-body, .practice-content, .content-section, .controls, .card, .quick-start) {
+    background: var(--kb-surface);
+    border-color: var(--kb-border);
+    color: var(--kb-text);
+  }
+  :root[data-theme="dark"] :is(p, dd, li, dt, .lede, .review-note, .breadcrumbs, .summary, .prose p, .prose li, .solution-card p, .practice-list span) {
+    color: var(--kb-muted);
+  }
+  :root[data-theme="dark"] :is(.claim-meta, .source-meta, .eyebrow, .slug, .card-topline, .breadcrumbs [aria-current="page"]) {
+    color: var(--kb-muted);
+  }
+  :root[data-theme="dark"] .resource-block li > strong { color: var(--kb-text); }
+  :root[data-theme="dark"] :is(.claim-kind, .pill, .state) {
+    background: var(--kb-surface-2);
+    color: var(--kb-text);
+  }
+  /* Primary actions and controls own their foreground/background pair in every variant. */
+  :root[data-theme="dark"] :is(a, .official-link):not(.sl-link-button, .decision-cta, .kb-btn-primary, .search-chip, .search-trigger, .kb-copy-btn, .site-brand, .site-footer-logo) {
+    color: var(--kb-accent);
+  }
+  :root[data-theme="dark"] .site-nav nav a { color: var(--kb-muted); }
+  :root[data-theme="dark"] .site-nav nav a:hover { color: var(--kb-text); background: var(--kb-surface-2); }
+  :root[data-theme="dark"] .site-nav nav a[aria-current="page"] { color: var(--kb-accent-soft-ink); background: var(--kb-accent-soft); }
+  :root[data-theme="dark"] .sidebar-pane a[aria-current="page"] { color: var(--sl-color-text-invert); }
+  :root[data-theme="dark"] :is(input, select, .unknown-note, .rank, .evidence-section, .level-badge) {
+    background: var(--kb-surface-2);
+    color: var(--kb-text);
+    border-color: var(--kb-border-strong);
+  }
+  :root[data-theme="dark"] .site-brand { color: var(--kb-text); }
+  :root[data-theme="dark"] .site-brand:hover { color: var(--kb-accent); }
+  :root[data-theme="dark"] .site-footer-group a { color: var(--kb-muted); }
+  :root[data-theme="dark"] .site-footer-group a:hover { color: var(--kb-accent); }
+  @media (max-width: 900px) {
+    .site-nav { gap: 0.55rem 0.85rem; }
+    .site-nav nav { order: 3; width: 100%; overflow-x: auto; padding-bottom: 0.1rem; }
+  }
+  @media (max-width: 520px) {
+    .site-nav nav a { font-size: 0.82rem; padding: 0.3rem 0.55rem; }
+  }
 </style>

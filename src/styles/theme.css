@@ -1,0 +1,348 @@
+/* Kaggle Bible — Unified ML Field-Guide Design System (Ticket #271)
+ * Loaded by both Starlight docs (via astro.config.mjs customCss) and custom
+ * Astro pages (via src/layouts/AppLayout.astro).
+ */
+
+:root,
+:root[data-theme="light"] {
+	color-scheme: light;
+
+	/* Surface & border tokens */
+	--kb-bg: #fafaf9;
+	--kb-surface: #ffffff;
+	--kb-surface-2: #f4f4f2;
+	--kb-border: #e4e4e7;
+	--kb-border-strong: #d4d4d8;
+
+	/* Ink tokens */
+	--kb-text: #18181b;
+	--kb-muted: #52525b;
+
+	/* Accent tokens (teal primary, indigo secondary) */
+	--kb-accent: #0f766e;
+	--kb-accent-hover: #0d5f59;
+	--kb-accent-soft: #ccfbf1;
+	--kb-accent-ink: #ffffff;
+	--kb-accent-soft-ink: #0d5f59;
+	--kb-indigo: #4f46e5;
+
+	/* Code & semantic tokens */
+	--kb-code-bg: #f4f4f2;
+	--kb-code-text: #18181b;
+	--kb-code-border: #e4e4e7;
+	--kb-success-bg: #dcfce7;
+	--kb-success-text: #166534;
+	--kb-warn-bg: #fef3c7;
+	--kb-warn-text: #92400e;
+	--kb-repro-border: #86efac;
+	--kb-repro-bg: #f0fdf4;
+	--kb-repro-text: #14532d;
+	--kb-infer-border: #fcd34d;
+	--kb-infer-bg: #fffbeb;
+	--kb-infer-text: #78350f;
+
+	/* Chrome, elevation, geometry */
+	--kb-nav-height: 4rem;
+	--kb-nav-bg: color-mix(in srgb, var(--kb-surface) 88%, transparent);
+	--kb-backdrop: rgba(12, 13, 17, 0.56);
+	--kb-shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.05), 0 1px 3px rgba(24, 24, 27, 0.04);
+	--kb-shadow-md: 0 10px 28px rgba(24, 24, 27, 0.08), 0 2px 8px rgba(24, 24, 27, 0.04);
+	--kb-radius: 10px;
+	--kb-radius-lg: 14px;
+	--kb-radius-pill: 999px;
+
+	/* Typography */
+	--kb-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+	--kb-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	/* Starlight token bridge (light) */
+	--sl-font: var(--kb-font-sans);
+	--sl-font-mono: var(--kb-font-mono);
+	--sl-color-bg: var(--kb-bg);
+	--sl-color-bg-nav: var(--kb-surface);
+	--sl-color-bg-sidebar: var(--kb-surface);
+	--sl-color-bg-inline-code: var(--kb-surface-2);
+	--sl-color-bg-accent: var(--kb-accent);
+	--sl-color-hairline: var(--kb-border);
+	--sl-color-hairline-light: var(--kb-border);
+	--sl-color-hairline-shade: var(--kb-border);
+	--sl-color-text: var(--kb-text);
+	--sl-color-text-accent: var(--kb-accent);
+	--sl-color-text-invert: var(--kb-accent-ink);
+	--sl-color-accent: var(--kb-accent);
+	--sl-color-accent-high: var(--kb-accent-hover);
+	--sl-color-accent-low: var(--kb-accent-soft);
+	--sl-color-gray-1: #18181b;
+	--sl-color-gray-2: #3f3f46;
+	--sl-color-gray-3: #52525b;
+	--sl-color-gray-4: #a1a1aa;
+	--sl-color-gray-5: #e4e4e7;
+	--sl-color-gray-6: #f4f4f2;
+	--sl-color-gray-7: #fafaf9;
+	--sl-color-white: #18181b;
+	--sl-color-black: #ffffff;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+
+	/* Surface & border tokens */
+	--kb-bg: #0c0d11;
+	--kb-surface: #14161d;
+	--kb-surface-2: #1c1f29;
+	--kb-border: #2a2f3e;
+	--kb-border-strong: #394054;
+
+	/* Ink tokens */
+	--kb-text: #f1f5f9;
+	--kb-muted: #a1adc2;
+
+	/* Accent tokens (electric teal primary, indigo secondary) */
+	--kb-accent: #2dd4bf;
+	--kb-accent-hover: #5eead4;
+	--kb-accent-soft: rgba(45, 212, 191, 0.14);
+	--kb-accent-ink: #072624;
+	--kb-accent-soft-ink: #99f6e4;
+	--kb-indigo: #818cf8;
+
+	/* Code & semantic tokens */
+	--kb-code-bg: #10131a;
+	--kb-code-text: #e2e8f0;
+	--kb-code-border: #2a2f3e;
+	--kb-success-bg: rgba(34, 197, 94, 0.16);
+	--kb-success-text: #86efac;
+	--kb-warn-bg: rgba(245, 158, 11, 0.16);
+	--kb-warn-text: #fcd34d;
+	--kb-repro-border: #22c55e;
+	--kb-repro-bg: rgba(34, 197, 94, 0.12);
+	--kb-repro-text: #bbf7d0;
+	--kb-infer-border: #f59e0b;
+	--kb-infer-bg: rgba(245, 158, 11, 0.12);
+	--kb-infer-text: #fde68a;
+
+	/* Chrome & elevation */
+	--kb-nav-bg: color-mix(in srgb, var(--kb-surface) 88%, transparent);
+	--kb-backdrop: rgba(4, 5, 8, 0.72);
+	--kb-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.36), 0 1px 3px rgba(0, 0, 0, 0.28);
+	--kb-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.3);
+
+	/* Starlight token bridge (dark) */
+	--sl-color-bg: var(--kb-bg);
+	--sl-color-bg-nav: var(--kb-surface);
+	--sl-color-bg-sidebar: var(--kb-surface);
+	--sl-color-bg-inline-code: var(--kb-surface-2);
+	--sl-color-bg-accent: var(--kb-accent);
+	--sl-color-hairline: var(--kb-border);
+	--sl-color-hairline-light: var(--kb-border);
+	--sl-color-hairline-shade: #07080b;
+	--sl-color-text: var(--kb-text);
+	--sl-color-text-accent: var(--kb-accent);
+	--sl-color-text-invert: var(--kb-accent-ink);
+	--sl-color-accent: var(--kb-accent);
+	--sl-color-accent-high: var(--kb-accent-hover);
+	--sl-color-accent-low: var(--kb-accent-soft);
+	--sl-color-gray-1: #f1f5f9;
+	--sl-color-gray-2: #cbd5e1;
+	--sl-color-gray-3: #a1adc2;
+	--sl-color-gray-4: #4b556b;
+	--sl-color-gray-5: #2a2f3e;
+	--sl-color-gray-6: #14161d;
+	--sl-color-gray-7: #0c0d11;
+	--sl-color-white: #f1f5f9;
+	--sl-color-black: #0c0d11;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	font-family: var(--kb-font-sans);
+	background: var(--kb-bg);
+	color: var(--kb-text);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+}
+
+body {
+	margin: 0;
+	background: var(--kb-bg);
+	color: var(--kb-text);
+	font-family: var(--kb-font-sans);
+}
+
+code,
+kbd,
+pre,
+samp {
+	font-family: var(--kb-font-mono);
+}
+
+:is(a, button, input, select, summary, textarea):focus-visible {
+	outline: 2px solid var(--kb-accent);
+	outline-offset: 2px;
+}
+
+/* Primary action contrast guarantees in both light and dark modes */
+.sl-link-button.primary,
+.kb-btn-primary,
+.decision-cta {
+	background: var(--kb-accent);
+	border-color: var(--kb-accent);
+	color: var(--kb-accent-ink);
+	text-decoration: none;
+}
+
+.sl-link-button.primary:hover,
+.kb-btn-primary:hover,
+.decision-cta:hover {
+	background: var(--kb-accent-hover);
+	border-color: var(--kb-accent-hover);
+	color: var(--kb-accent-ink);
+}
+
+/* Shared Starlight chrome alignment */
+.header {
+	background: var(--kb-nav-bg);
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+	border-bottom: 1px solid var(--kb-border);
+}
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+.hero h1 {
+	letter-spacing: -0.025em;
+}
+
+.sl-markdown-content a {
+	text-underline-offset: 0.18em;
+}
+
+.card-grid .card {
+	border-color: var(--kb-border);
+	border-radius: var(--kb-radius-lg);
+	background: var(--kb-surface);
+	box-shadow: var(--kb-shadow-sm);
+}
+
+/* Shared utility primitives */
+.kb-card {
+	border: 1px solid var(--kb-border);
+	border-radius: var(--kb-radius-lg);
+	background: var(--kb-surface);
+	box-shadow: var(--kb-shadow-sm);
+}
+
+.kb-pill,
+.kb-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.2rem 0.6rem;
+	border: 1px solid var(--kb-border);
+	border-radius: var(--kb-radius-pill);
+	background: var(--kb-surface-2);
+	color: var(--kb-text);
+	font-size: 0.78rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.kb-badge {
+	border-color: color-mix(in srgb, var(--kb-accent) 30%, var(--kb-border));
+	background: var(--kb-accent-soft);
+	color: var(--kb-accent-soft-ink);
+	font-weight: 700;
+}
+
+.kb-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	padding: 0.5rem 0.95rem;
+	border: 1px solid var(--kb-border-strong);
+	border-radius: var(--kb-radius);
+	background: var(--kb-surface);
+	color: var(--kb-text);
+	font: inherit;
+	font-size: 0.9rem;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+	transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.kb-btn:hover {
+	border-color: var(--kb-accent);
+	color: var(--kb-accent);
+}
+
+.kb-btn-primary {
+	border-width: 1px;
+	border-style: solid;
+}
+
+/* Enhanced code blocks with accessible copy button */
+.kb-code-wrap {
+	position: relative;
+	margin: 1rem 0;
+}
+
+.kb-code-wrap > pre {
+	margin: 0;
+	padding-right: 4.5rem;
+}
+
+.kb-copy-btn {
+	position: absolute;
+	top: 0.55rem;
+	right: 0.55rem;
+	z-index: 2;
+	padding: 0.25rem 0.6rem;
+	border: 1px solid var(--kb-border-strong);
+	border-radius: 6px;
+	background: var(--kb-surface);
+	color: var(--kb-text);
+	font-family: var(--kb-font-sans);
+	font-size: 0.74rem;
+	font-weight: 600;
+	line-height: 1.25;
+	cursor: pointer;
+	box-shadow: var(--kb-shadow-sm);
+	transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.kb-copy-btn:hover {
+	border-color: var(--kb-accent);
+	color: var(--kb-accent);
+}
+
+.kb-copy-btn[data-copied="1"] {
+	border-color: var(--kb-accent);
+	background: var(--kb-accent);
+	color: var(--kb-accent-ink);
+}
+
+/* Footer surface (used by SiteFooter on both custom pages and Starlight docs) */
+.kb-footer {
+	margin-top: 3.5rem;
+	border-top: 1px solid var(--kb-border);
+	background: var(--kb-surface);
+	color: var(--kb-muted);
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	clip-path: inset(50%);
+}
