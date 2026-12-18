@@ -26,3 +26,13 @@ If a guide does not say how a result was obtained, treat it as a lead rather tha
 Level 1 is enough to discover competitions and decide whether one fits your goal. Level 2 helps you form hypotheses from several sources. Level 3 is the reference page to revisit while implementing a solution.
 
 Start with the [catalog](/competitions/) when you need a broad search. Start with [best practices](/practices/) when you already have a competition and need to diagnose an experiment.
+
+## Ready-to-adapt tabular starter
+
+When starting your own binary classification competition, download this modular baseline kit:
+
+- [tabular-gbdt-starter.py](/exercises/tabular-gbdt-starter.py) — inside-fold preprocessing, `StratifiedKFold` or `StratifiedGroupKFold`, `HistGradientBoostingClassifier` (optional `--backend lightgbm`), OOF AUC/log-loss, permutation importance, and submission checks
+- [tabular-gbdt-starter.ipynb](/exercises/tabular-gbdt-starter.ipynb) — minimal notebook wrapper (nbformat 4)
+- [tabular-gbdt-starter-requirements.txt](/exercises/tabular-gbdt-starter-requirements.txt) — pinned-family dependencies
+
+*Starter template — bring your own Kaggle CSV; not a verified execution receipt.*
