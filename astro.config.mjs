@@ -50,6 +50,7 @@ export default defineConfig({
 					label: 'Browse',
 					items: [
 						{ label: 'Competition catalog', link: '/competitions/' },
+						{ label: 'What didn’t work', link: '/failed-experiments/' },
 						{ label: 'Best practices', slug: 'practices' },
 						{ label: 'Learning projects', slug: 'exercises' },
 						{ label: 'Milestones', slug: 'milestones' },
