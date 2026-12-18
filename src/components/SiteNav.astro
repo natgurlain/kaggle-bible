@@ -1,5 +1,6 @@
 ---
 import LearningEvents from './LearningEvents.astro';
+import SearchModal from './SearchModal.astro';
 const { skipTarget = 'main-content', showSkip = true } = Astro.props;
 const navLinks = [
   { href: '/competitions/', label: 'Guides' },
@@ -21,7 +22,10 @@ const currentPath = normalizePath(Astro.url.pathname);
       <a href={href} aria-current={normalizePath(href) === currentPath ? 'page' : undefined}>{label}</a>
     ))}
   </nav>
-  <label>Theme <select id="site-theme"><option value="">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <div class="site-nav-actions">
+    <SearchModal />
+    <label>Theme <select id="site-theme"><option value="">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  </div>
 </header>
 <LearningEvents />
 <script is:inline>
@@ -51,7 +55,8 @@ const currentPath = normalizePath(Astro.url.pathname);
   .site-brand { font-weight:800; text-decoration:none; }
   .site-nav nav { display:flex; flex-wrap:wrap; gap:.9rem; }
   .site-nav nav a[aria-current="page"] { font-weight:700; text-underline-offset:.2em; }
-  .site-nav label { margin-left:auto; font-size:.85rem; }
+  .site-nav-actions { margin-left:auto; display:flex; align-items:center; gap:.75rem; }
+  .site-nav label { font-size:.85rem; }
   .site-nav select { min-height:2rem; width:auto; padding:.3rem; font:inherit; }
   :is(a,button,input,select,summary):focus-visible { outline:3px solid #8b5cf6; outline-offset:3px; }
   :root[data-theme="dark"] { color-scheme:dark; background:#17171b; color:#e8e5ed; }

@@ -3,10 +3,11 @@ import SocialMeta from '../components/SocialMeta.astro';
 import SiteNav from '../components/SiteNav.astro';
 import PublishedLibrary from '../components/PublishedLibrary.astro';
 import { learningLibrary } from '../content/learning-library';
+import { taxonomy } from '../content/taxonomy';
 import catalog from '../../public/data/competition-catalog.json';
 import { getCatalogCardPresentation } from '../content/catalog-policy.js';
-const {guideCards}=await learningLibrary();
-const cardsByPath=Object.fromEntries(guideCards.map(card=>[card.guide_href,card]));
+const { guideCards } = await learningLibrary();
+const cardsByPath = Object.fromEntries(guideCards.map((card) => [card.guide_href, card]));
 // Guide-route completeness metadata is derived from the checked-in catalog with
 // the same presentation policy the catalog page uses, so search results show
 // exactly the level/label the catalog shows. The Pagefind index carries only the
@@ -19,88 +20,212 @@ for (const row of catalog) {
 		completenessByGuideRoute[presentation.guideHref] = `Level ${presentation.completenessLevel} · ${presentation.completenessLabel}`;
 	}
 }
+const modalityOptions = taxonomy.modalities.map((m) => ({ id: m.id, label: m.label }));
 ---
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width"/><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><title>Search · Kaggle Bible</title><meta name="robots" content="noindex"/><SocialMeta title="Search · Kaggle Bible" description="Search competition guides, practices, and learning projects." type="website"/></head>
-<body><SiteNav/><main data-guide-cards={JSON.stringify(cardsByPath)} data-guide-completeness={JSON.stringify(completenessByGuideRoute)} id="main-content" tabindex="-1"><h1>Search the learning library</h1><label for="library-query">Find a guide, practice, or lesson</label><input id="library-query" type="search" autocomplete="off"/><p id="search-status" role="status">Enter a topic to search.</p><button id="search-retry" type="button" hidden>Retry search</button><ul id="search-results" aria-busy="false"></ul><noscript><h2>Published guide projects</h2><PublishedLibrary /></noscript></main></body></html>
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<title>Search · Kaggle Bible</title>
+		<meta name="robots" content="noindex" />
+		<SocialMeta title="Search · Kaggle Bible" description="Search competition guides, practices, and learning projects." type="website" />
+	</head>
+	<body>
+		<SiteNav />
+		<main data-guide-cards={JSON.stringify(cardsByPath)} data-guide-completeness={JSON.stringify(completenessByGuideRoute)} id="main-content" tabindex="-1">
+			<h1>Search the learning library</h1>
+			<label for="library-query">Find a guide, practice, or lesson</label>
+			<input id="library-query" type="search" placeholder="Search by competition, metric, leakage trap, or alias (e.g. OOF, LoRA, GBDT)…" autocomplete="off" />
+			<div class="search-filters">
+				<div class="search-type-chips" role="group" aria-label="Filter by content type">
+					<button type="button" class="search-filter-chip" data-search-type="" aria-pressed="true">All</button>
+					<button type="button" class="search-filter-chip" data-search-type="guide" aria-pressed="false">Guides</button>
+					<button type="button" class="search-filter-chip" data-search-type="practice" aria-pressed="false">Practices</button>
+				</div>
+				<label class="search-modality-label">
+					<span>Modality</span>
+					<select id="search-modality">
+						<option value="">All modalities</option>
+						{modalityOptions.map((option) => <option value={option.id}>{option.label}</option>)}
+					</select>
+				</label>
+			</div>
+			<p id="search-status" role="status" aria-live="polite">Enter a topic to search.</p>
+			<button id="search-retry" type="button" hidden>Retry search</button>
+			<ul id="search-results" aria-busy="false"></ul>
+			<noscript>
+				<h2>Published guide projects</h2>
+				<PublishedLibrary />
+			</noscript>
+		</main>
+	</body>
+</html>
 <script>
-  import { renderGuideCardDetails } from '../content/guide-card-policy.js';
-  import { createLatestTask } from '../content/loading-policy.js';
-  const input = document.querySelector<HTMLInputElement>('#library-query')!;
-  const status = document.querySelector<HTMLElement>('#search-status')!;
-  const results = document.querySelector<HTMLElement>('#search-results')!;
-  const retry = document.querySelector<HTMLButtonElement>('#search-retry')!;
-  type SearchPage = { url: string; meta: { title: string }; excerpt: string };
-  type SearchResult = { data: () => Promise<SearchPage> };
-  const guideCards = JSON.parse(document.querySelector<HTMLElement>('[data-guide-cards]')!.dataset.guideCards!);
-  const completenessByGuideRoute: Record<string, string> = JSON.parse(document.querySelector<HTMLElement>('[data-guide-completeness]')!.dataset.guideCompleteness!);
-  const updates = createLatestTask();
-  async function search() {
-    const query = input.value.trim();
-    history.replaceState({}, '', query ? `?q=${encodeURIComponent(query)}` : location.pathname);
-    if (!query) {
-      updates.invalidate(); results.replaceChildren(); results.setAttribute('aria-busy', 'false');
-      status.textContent = 'Enter a topic to search.'; retry.hidden = true; return;
-    }
-    await updates.run(async () => {
-      const moduleUrl = '/pagefind/pagefind.js';
-      const pagefind = await import(/* @vite-ignore */ moduleUrl);
-      const found: { results: SearchResult[] } = await pagefind.search(query);
-      const pages = await Promise.all(found.results.slice(0, 20).map(result => result.data()));
-      return { found, pages };
-    }, {
-      pending: () => { status.textContent = 'Searching…'; results.setAttribute('aria-busy', 'true'); retry.hidden = true; },
-      complete: ({ found, pages }) => {
-        const items = pages.map(page => {
-          const item = document.createElement('li');
-          const link = document.createElement('a');
-          link.href = page.url; link.textContent = page.meta.title;
-          const excerpt = document.createElement('p'); excerpt.textContent = page.excerpt.replace(/<[^>]*>/g, '');
-          item.append(link, excerpt);
-          const path = new URL(page.url, location.origin).pathname.replace(/\/?$/, '/');
-          // Guide routes carry catalog-derived completeness (level/label); the
-          // Pagefind index only carries the title meta, so this comes from the
-          // build-time catalog map rather than the excerpt.
-          const completeness = completenessByGuideRoute[path];
-          if(completeness) {
-            const meta = document.createElement('p');
-            meta.className = 'result-completeness';
-            meta.textContent = `Catalog completeness: ${completeness}`;
-            item.append(meta);
-          }
-          if(guideCards[path]) {
-            const details=document.createElement('div'); details.innerHTML=renderGuideCardDetails(guideCards[path]); item.append(details);
-          }
-          return item;
-        });
-        results.replaceChildren(...items);
-        status.textContent = `${found.results.length} results${found.results.length > 20 ? '; showing the first 20. Refine your search for more.' : '.'}`;
-      },
-      failed: () => { status.textContent = 'Search is unavailable. Your current results are still available. Try again.'; retry.hidden = false; },
-      settled: () => results.setAttribute('aria-busy', 'false'),
-    });
-  }
-  // Pre-fill wiring for the catalog cross-links: /competitions/ empty states
-  // link to /search/?q=<query>; reading the q param here pre-fills the box and
-  // the search() call below runs the query on load, announcing via role="status".
-  input.value = new URLSearchParams(location.search).get('q') || '';
-  let timer: ReturnType<typeof setTimeout>;
-  input.addEventListener('input', () => { updates.invalidate(); clearTimeout(timer); timer = setTimeout(search, 150); });
-  retry.addEventListener('click', () => {
-    clearTimeout(timer);
-    const query = input.value.trim();
-    history.replaceState({}, '', query ? `?q=${encodeURIComponent(query)}` : location.pathname);
-    location.reload();
-  });
-  search();
-</script>
-<style>main{max-width:850px;margin:2rem auto;padding:0 1.2rem;font-family:system-ui;line-height:1.6}input{display:block;width:100%;padding:.8rem;margin:.6rem 0;font:inherit}li{padding:1rem 0;overflow-wrap:anywhere} :global(.result-completeness){margin:.2rem 0;color:#6d6478;font-size:.85rem} :global(.guide-learning-details){line-height:1.55} :global(.guide-projects){padding-left:1.2rem} :global(.guide-evidence){margin:.5rem 0;font-size:.9rem} :global(.guide-evidence summary){cursor:pointer;font-weight:600} :global(.guide-evidence[open] summary){margin-bottom:.4rem}a{color:#56309d}</style>
+	import { renderGuideCardDetails } from '../content/guide-card-policy.js';
+	import { createLatestTask } from '../content/loading-policy.js';
+	const input = document.querySelector<HTMLInputElement>('#library-query')!;
+	const modalitySelect = document.querySelector<HTMLSelectElement>('#search-modality')!;
+	const typeChips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-search-type]'));
+	const status = document.querySelector<HTMLElement>('#search-status')!;
+	const results = document.querySelector<HTMLElement>('#search-results')!;
+	const retry = document.querySelector<HTMLButtonElement>('#search-retry')!;
+	type SearchPage = { url: string; meta: { title: string }; excerpt: string; filters?: Record<string, string[]> };
+	type SearchResult = { data: () => Promise<SearchPage> };
+	const guideCards = JSON.parse(document.querySelector<HTMLElement>('[data-guide-cards]')!.dataset.guideCards!);
+	const completenessByGuideRoute: Record<string, string> = JSON.parse(document.querySelector<HTMLElement>('[data-guide-completeness]')!.dataset.guideCompleteness!);
+	const updates = createLatestTask();
 
+	const initialParams = new URLSearchParams(location.search);
+	let activeType = initialParams.get('type') ?? '';
+	if (!['', 'guide', 'practice'].includes(activeType)) activeType = '';
+	const syncTypeChips = () => {
+		for (const chip of typeChips) {
+			chip.setAttribute('aria-pressed', (chip.dataset.searchType ?? '') === activeType ? 'true' : 'false');
+		}
+	};
+
+	const syncUrl = () => {
+		const params = new URLSearchParams();
+		const query = input.value.trim();
+		if (query) params.set('q', query);
+		if (activeType) params.set('type', activeType);
+		if (modalitySelect.value) params.set('modality', modalitySelect.value);
+		const qs = params.toString();
+		history.replaceState({}, '', qs ? `?${qs}` : location.pathname);
+	};
+
+	async function search() {
+		const query = input.value.trim();
+		const modality = modalitySelect.value;
+		syncUrl();
+
+		const filters: Record<string, string[]> = {};
+		if (activeType) filters.type = [activeType];
+		if (modality) filters.modality = [modality];
+		const hasFilters = Object.keys(filters).length > 0;
+
+		if (!query && !hasFilters) {
+			updates.invalidate();
+			results.replaceChildren();
+			results.setAttribute('aria-busy', 'false');
+			status.textContent = 'Enter a topic to search.';
+			retry.hidden = true;
+			return;
+		}
+		await updates.run(async () => {
+			const moduleUrl = '/pagefind/pagefind.js';
+			const pagefind = await import(/* @vite-ignore */ moduleUrl);
+			const found: { results: SearchResult[] } = hasFilters
+				? await pagefind.search(query || null, { filters })
+				: await pagefind.search(query);
+			const pages = await Promise.all(found.results.slice(0, 20).map((result) => result.data()));
+			return { found, pages };
+		}, {
+			pending: () => { status.textContent = 'Searching…'; results.setAttribute('aria-busy', 'true'); retry.hidden = true; },
+			complete: ({ found, pages }) => {
+				const items = pages.map((page) => {
+					const item = document.createElement('li');
+					const link = document.createElement('a');
+					const safeUrl = page.url.startsWith('/') && !page.url.startsWith('//') ? page.url : '/';
+					link.href = safeUrl;
+					link.textContent = page.meta.title;
+					const excerpt = document.createElement('p');
+					excerpt.textContent = page.excerpt.replace(/<[^>]*>/g, '');
+					item.append(link);
+					const typeTag = page.filters?.type?.[0];
+					if (typeTag) {
+						const badge = document.createElement('span');
+						badge.className = 'result-type-badge';
+						badge.textContent = typeTag === 'guide' ? 'Guide' : typeTag === 'practice' ? 'Practice' : typeTag;
+						item.append(' ', badge);
+					}
+					item.append(excerpt);
+					const path = new URL(page.url, location.origin).pathname.replace(/\/?$/, '/');
+					// Guide routes carry catalog-derived completeness (level/label); the
+					// Pagefind index only carries the title meta, so this comes from the
+					// build-time catalog map rather than the excerpt.
+					const completeness = completenessByGuideRoute[path];
+					if (completeness) {
+						const meta = document.createElement('p');
+						meta.className = 'result-completeness';
+						meta.textContent = `Catalog completeness: ${completeness}`;
+						item.append(meta);
+					}
+					if (guideCards[path]) {
+						const details = document.createElement('div');
+						details.innerHTML = renderGuideCardDetails(guideCards[path]);
+						item.append(details);
+					}
+					return item;
+				});
+				results.replaceChildren(...items);
+				status.textContent = `${found.results.length} results${found.results.length > 20 ? '; showing the first 20. Refine your search for more.' : '.'}`;
+			},
+			failed: () => { status.textContent = 'Search is unavailable. Your current results are still available. Try again.'; retry.hidden = false; },
+			settled: () => results.setAttribute('aria-busy', 'false'),
+		});
+	}
+	// Pre-fill wiring for the catalog cross-links: /competitions/ empty states
+	// link to /search/?q=<query>; reading the q param here pre-fills the box and
+	// the search() call below runs the query on load, announcing via role="status".
+	input.value = initialParams.get('q') || '';
+	modalitySelect.value = initialParams.get('modality') || '';
+	syncTypeChips();
+	let timer: ReturnType<typeof setTimeout>;
+	input.addEventListener('input', () => { updates.invalidate(); clearTimeout(timer); timer = setTimeout(search, 150); });
+	modalitySelect.addEventListener('change', () => { clearTimeout(timer); search(); });
+	for (const chip of typeChips) {
+		chip.addEventListener('click', () => {
+			clearTimeout(timer);
+			activeType = chip.dataset.searchType ?? '';
+			syncTypeChips();
+			search();
+		});
+	}
+	retry.addEventListener('click', () => {
+		clearTimeout(timer);
+		syncUrl();
+		location.reload();
+	});
+	search();
+</script>
 <style>
-  #search-status { min-height:3em; }
-  #search-results { min-height:24rem; padding-left:1.5rem; transition:opacity 140ms ease-out; }
-  #search-results[aria-busy="true"] { opacity:.65; }
-  #search-results[aria-busy="true"]:empty::before { content:""; display:block; height:20rem; border-radius:.5rem; background:repeating-linear-gradient(to bottom,#e4dfec 0 1rem,transparent 1rem 3rem); }
-  :global(:root[data-theme="dark"]) #search-results[aria-busy="true"]:empty::before { background:repeating-linear-gradient(to bottom,#45414e 0 1rem,transparent 1rem 3rem); }
-  input { box-sizing:border-box; }
-  @media(prefers-reduced-motion:reduce) { #search-results { transition:none; } }
+	main { max-width: 850px; margin: 2rem auto; padding: 0 1.2rem 4rem; font-family: system-ui, sans-serif; line-height: 1.6; }
+	label { font-weight: 600; }
+	input { display: block; width: 100%; padding: .8rem; margin: .6rem 0; border: 1px solid #cfc9d8; border-radius: .55rem; background: #fff; color: #1c1b22; font: inherit; box-sizing: border-box; }
+	.search-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.25rem; margin: .75rem 0 1rem; }
+	.search-type-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+	.search-filter-chip { padding: .35rem .85rem; border: 1px solid #cfc9d8; border-radius: 999px; background: #fff; color: #3b3345; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+	.search-filter-chip[aria-pressed="true"] { border-color: #56309d; background: #56309d; color: #fff; }
+	.search-modality-label { display: inline-flex; align-items: center; gap: .5rem; font-size: .88rem; }
+	.search-modality-label select { padding: .4rem .6rem; border: 1px solid #cfc9d8; border-radius: .45rem; background: #fff; color: #1c1b22; font: inherit; }
+	li { padding: 1rem 0; border-bottom: 1px solid #eeeaf2; overflow-wrap: anywhere; }
+	a { color: #56309d; font-weight: 600; }
+	:global(.result-type-badge) { display: inline-block; padding: .1rem .5rem; border-radius: 999px; background: #ede9fe; color: #4c1d95; font-size: .74rem; font-weight: 700; vertical-align: middle; }
+	:global(.result-completeness) { margin: .2rem 0; color: #6d6478; font-size: .85rem; }
+	:global(.guide-learning-details) { line-height: 1.55; }
+	:global(.guide-projects) { padding-left: 1.2rem; }
+	:global(.guide-evidence) { margin: .5rem 0; font-size: .9rem; }
+	:global(.guide-evidence summary) { cursor: pointer; font-weight: 600; }
+	:global(.guide-evidence[open] summary) { margin-bottom: .4rem; }
+	#search-retry { padding: .5rem .9rem; border: 1px solid #cfc9d8; border-radius: .5rem; background: #fff; color: #3f226d; font: inherit; font-weight: 600; cursor: pointer; }
+	#search-status { min-height: 2.2em; color: #55525f; }
+	#search-results { min-height: 24rem; padding-left: 1.5rem; transition: opacity 140ms ease-out; }
+	#search-results[aria-busy="true"] { opacity: .65; }
+	#search-results[aria-busy="true"]:empty::before { content: ""; display: block; height: 20rem; border-radius: .5rem; background: repeating-linear-gradient(to bottom, #e4dfec 0 1rem, transparent 1rem 3rem); }
+	:global(:root[data-theme="dark"]) main { color: #e8e5ed; }
+	:global(:root[data-theme="dark"]) input,
+	:global(:root[data-theme="dark"]) .search-modality-label select,
+	:global(:root[data-theme="dark"]) .search-filter-chip,
+	:global(:root[data-theme="dark"]) #search-retry { background: #302c3a; border-color: #635775; color: #e8e5ed; }
+	:global(:root[data-theme="dark"]) .search-filter-chip[aria-pressed="true"] { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+	:global(:root[data-theme="dark"]) li { border-color: #3a3642; }
+	:global(:root[data-theme="dark"]) #search-status,
+	:global(:root[data-theme="dark"] .result-completeness) { color: #c8c3d1; }
+	:global(:root[data-theme="dark"] .result-type-badge) { background: #3f2e63; color: #e9d5ff; }
+	:global(:root[data-theme="dark"]) a { color: #c4b5fd; }
+	:global(:root[data-theme="dark"]) #search-results[aria-busy="true"]:empty::before { background: repeating-linear-gradient(to bottom, #45414e 0 1rem, transparent 1rem 3rem); }
+	@media (prefers-reduced-motion: reduce) { #search-results { transition: none; } }
 </style>

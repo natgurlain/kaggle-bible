@@ -1,0 +1,608 @@
+---
+import { learningLibrary } from '../content/learning-library';
+import { taxonomy } from '../content/taxonomy';
+
+// Build-time option derivation strictly from publicly publishable guides so no
+// filter option is dead or leaks draft metadata.
+const library = await learningLibrary();
+const solutionsById = new Map(library.solutions.map((entry) => [entry.id, entry]));
+
+const labelOf = (items: readonly { id: string; label: string }[]) =>
+	new Map(items.map((item) => [item.id, item.label]));
+
+const modalityLabels = labelOf(taxonomy.modalities);
+const taskLabels = labelOf(taxonomy.tasks);
+const charLabels = labelOf(taxonomy.datasetCharacteristics);
+const valLabels = labelOf(taxonomy.validationStrategies);
+
+const usedModalities = [...new Set(library.guides.flatMap((g) => g.data.modalities))].sort();
+const usedTasks = [...new Set(library.guides.flatMap((g) => g.data.tasks))].sort();
+const usedChars = [...new Set(library.guides.flatMap((g) => g.data.dataset_characteristics))].sort();
+const usedVals = [
+	...new Set(
+		library.guides.flatMap((g) =>
+			g.data.solution_ids
+				.map((ref) => solutionsById.get(ref.id)?.data.validation?.strategy)
+				.filter((strategy): strategy is NonNullable<typeof strategy> => Boolean(strategy)),
+		),
+	),
+].sort();
+const usedYears = [
+	...new Set(
+		library.guides
+			.map((g) => g.data.end_date?.slice(0, 4))
+			.filter((year): year is string => Boolean(year && /^\d{4}$/.test(year))),
+	),
+].sort((a, b) => Number(b) - Number(a));
+
+const hardwareOptions = [
+	{ value: 'cpu-only', label: 'CPU only' },
+	{ value: 'single-gpu', label: 'Single GPU' },
+	{ value: 'multi-gpu', label: 'Multi-GPU' },
+	{ value: 'tpu', label: 'TPU' },
+];
+---
+
+<details id="guide-facets" class="guide-facets" open>
+	<summary>Refine guides by modality, task, validation &amp; compute</summary>
+	<div class="facet-grid">
+		<label>
+			<span>Modality</span>
+			<select id="facet-modality">
+				<option value="">All modalities</option>
+				{usedModalities.map((id) => <option value={id}>{modalityLabels.get(id) ?? id}</option>)}
+			</select>
+		</label>
+		<label>
+			<span>Task</span>
+			<select id="facet-task">
+				<option value="">All tasks</option>
+				{usedTasks.map((id) => <option value={id}>{taskLabels.get(id) ?? id}</option>)}
+			</select>
+		</label>
+		<label>
+			<span>Characteristic</span>
+			<select id="facet-char">
+				<option value="">All characteristics</option>
+				{usedChars.map((id) => <option value={id}>{charLabels.get(id) ?? id}</option>)}
+			</select>
+		</label>
+		<label>
+			<span>Validation</span>
+			<select id="facet-val">
+				<option value="">All strategies</option>
+				{usedVals.map((id) => <option value={id}>{valLabels.get(id) ?? id}</option>)}
+			</select>
+		</label>
+		<label>
+			<span>Hardware class</span>
+			<select id="facet-hw">
+				<option value="">Any hardware</option>
+				{hardwareOptions.map((opt) => <option value={opt.value}>{opt.label}</option>)}
+			</select>
+		</label>
+		<label>
+			<span>Year closed</span>
+			<select id="facet-year">
+				<option value="">All years</option>
+				{usedYears.map((year) => <option value={year}>{year}</option>)}
+			</select>
+		</label>
+		<label>
+			<span>Sort guides</span>
+			<select id="facet-sort">
+				<option value="">Default (A–Z)</option>
+				<option value="recently-reviewed">Recently reviewed</option>
+				<option value="year-desc">Year (newest first)</option>
+				<option value="teams-desc">Most teams</option>
+				<option value="title-asc">Title (A–Z)</option>
+			</select>
+		</label>
+	</div>
+	<div class="facet-footer">
+		<label class="checkbox-control">
+			<input id="facet-hw-unknown" type="checkbox" />
+			<span>Include unknown compute</span>
+		</label>
+		<button id="facet-clear" class="facet-clear" type="button" hidden>Clear guide filters</button>
+		<span id="facet-status" class="facet-status" role="status" aria-live="polite"></span>
+	</div>
+	<p class="facet-note">Hardware filters match individual documented solution configurations — never combined across solutions.</p>
+</details>
+
+<div id="archive-controls" class="archive-controls" hidden>
+	<label class="checkbox-control">
+		<input id="hide-community" type="checkbox" checked />
+		<span>Hide Community competitions</span>
+	</label>
+	<label class="archive-sort-label">
+		<span>Sort archive</span>
+		<select id="archive-sort">
+			<option value="">Default order</option>
+			<option value="popular">Most popular (teams)</option>
+			<option value="newest">Newest deadline</option>
+			<option value="title">Title (A–Z)</option>
+		</select>
+	</label>
+	<p id="community-note" class="community-note" role="status" aria-live="polite" hidden></p>
+</div>
+
+<script>
+	import {
+		DEFAULT_GUIDE_SORT,
+		filterCommunityRows,
+		filterGuides,
+		hasActiveGuideFacets,
+		readArchiveExtras,
+		readGuideFilters,
+		serializeGuideFilters,
+		sortArchiveRows,
+		sortGuides,
+	} from '../content/guide-facets.js';
+
+	type GuideIndexRow = {
+		id: string;
+		slug: string;
+		meta_kaggle_id: string | null;
+		kaggle_slug: string;
+		title: string;
+		short_summary: string;
+		level: number;
+		reviewed_at: string | null;
+		end_year: number | null;
+		total_teams: number | null;
+		reward_quantity: number | null;
+		modalities: string[];
+		tasks: string[];
+		characteristics: string[];
+		metrics: string[];
+		validation_strategies: string[];
+		techniques: string[];
+		solutions: { id: string; hardware_class: string; basis: string }[];
+	};
+
+	const guideFacets = document.querySelector<HTMLDetailsElement>('#guide-facets');
+	const archiveControls = document.querySelector<HTMLElement>('#archive-controls');
+	const facetModality = document.querySelector<HTMLSelectElement>('#facet-modality');
+	const facetTask = document.querySelector<HTMLSelectElement>('#facet-task');
+	const facetChar = document.querySelector<HTMLSelectElement>('#facet-char');
+	const facetVal = document.querySelector<HTMLSelectElement>('#facet-val');
+	const facetHw = document.querySelector<HTMLSelectElement>('#facet-hw');
+	const facetHwUnknown = document.querySelector<HTMLInputElement>('#facet-hw-unknown');
+	const facetYear = document.querySelector<HTMLSelectElement>('#facet-year');
+	const facetSort = document.querySelector<HTMLSelectElement>('#facet-sort');
+	const facetClear = document.querySelector<HTMLButtonElement>('#facet-clear');
+	const facetStatus = document.querySelector<HTMLElement>('#facet-status');
+	const hideCommunityInput = document.querySelector<HTMLInputElement>('#hide-community');
+	const archiveSortSelect = document.querySelector<HTMLSelectElement>('#archive-sort');
+	const communityNote = document.querySelector<HTMLElement>('#community-note');
+	const publishedGuides = document.querySelector<HTMLElement>('#published-guides');
+	const results = document.querySelector<HTMLElement>('#results');
+	const summary = document.querySelector<HTMLElement>('#summary');
+	const categorySelect = document.querySelector<HTMLSelectElement>('#category');
+
+	const initialGrid = publishedGuides?.querySelector<HTMLElement>('.library-grid') ?? null;
+	const initialCards = initialGrid ? Array.from(initialGrid.querySelectorAll<HTMLElement>('.library-card')) : [];
+	let guideIndex: GuideIndexRow[] | null = null;
+	let indexLoad: Promise<GuideIndexRow[] | null> | null = null;
+	let requestRender: ((mode?: 'push' | 'replace') => void) | null = null;
+	let lastArchiveView = false;
+	let userHideCommunity = true;
+
+	const currentGuideFilters = () => ({
+		modality: facetModality?.value ?? '',
+		task: facetTask?.value ?? '',
+		char: facetChar?.value ?? '',
+		val: facetVal?.value ?? '',
+		hw: facetHw?.value ?? '',
+		includeUnknownHw: Boolean(facetHwUnknown?.checked),
+		year: facetYear?.value ?? '',
+		sort: facetSort?.value ?? DEFAULT_GUIDE_SORT,
+	});
+
+	const applyGuideFiltersToControls = (filters: ReturnType<typeof readGuideFilters>) => {
+		if (facetModality) facetModality.value = filters.modality;
+		if (facetTask) facetTask.value = filters.task;
+		if (facetChar) facetChar.value = filters.char;
+		if (facetVal) facetVal.value = filters.val;
+		if (facetHw) facetHw.value = filters.hw;
+		if (facetHwUnknown) facetHwUnknown.checked = filters.includeUnknownHw;
+		if (facetYear) facetYear.value = filters.year;
+		if (facetSort) facetSort.value = filters.sort;
+		if (facetClear) facetClear.hidden = !hasActiveGuideFacets(filters);
+	};
+
+	const applyArchiveExtrasToControls = () => {
+		const cat = categorySelect?.value ?? '';
+		const extras = readArchiveExtras(window.location.search, cat);
+		const urlHasCommunity = new URLSearchParams(window.location.search).get('community') === '1';
+		userHideCommunity = cat === 'Community' ? !urlHasCommunity : extras.hideCommunity;
+		if (hideCommunityInput) {
+			hideCommunityInput.checked = cat === 'Community' ? false : userHideCommunity;
+			hideCommunityInput.disabled = cat === 'Community';
+		}
+		if (archiveSortSelect) archiveSortSelect.value = extras.archiveSort;
+	};
+
+	const ensureGuideIndex = (): Promise<GuideIndexRow[] | null> => {
+		if (guideIndex) return Promise.resolve(guideIndex);
+		if (indexLoad) return indexLoad;
+		if (facetStatus) facetStatus.textContent = 'Loading guide filters…';
+		indexLoad = fetch('/data/guides-index.json')
+			.then((response) => {
+				if (!response.ok) throw new Error('Failed to load guides index');
+				return response.json();
+			})
+			.then((rows: GuideIndexRow[]) => {
+				guideIndex = rows;
+				if (facetStatus) facetStatus.textContent = '';
+				return rows;
+			})
+			.catch(() => {
+				indexLoad = null;
+				if (facetStatus) facetStatus.textContent = 'Guide filters could not be loaded.';
+				return null;
+			});
+		return indexLoad;
+	};
+
+	const syncClearButton = () => {
+		if (facetClear) facetClear.hidden = !hasActiveGuideFacets(currentGuideFilters());
+	};
+
+	const clearGuideFilters = (mode: 'push' | 'replace' = 'push') => {
+		applyGuideFiltersToControls({
+			modality: '',
+			task: '',
+			char: '',
+			val: '',
+			hw: '',
+			includeUnknownHw: false,
+			year: '',
+			sort: DEFAULT_GUIDE_SORT,
+		});
+		requestRender?.(mode);
+		summary?.focus();
+	};
+
+	// Initialize controls from URL before the catalog script runs its first render().
+	const initialGuideFilters = readGuideFilters(window.location.search);
+	applyGuideFiltersToControls(initialGuideFilters);
+	applyArchiveExtrasToControls();
+
+	const initialParams = new URLSearchParams(window.location.search);
+	const initialArchive = initialParams.get('view') === 'all' || initialParams.get('level') === '1';
+	lastArchiveView = initialArchive;
+	if (guideFacets) guideFacets.hidden = initialArchive;
+	if (archiveControls) archiveControls.hidden = !initialArchive;
+
+	const extractSlugFromCard = (card: HTMLElement): string | null => {
+		const href = card.querySelector('a')?.getAttribute('href') ?? '';
+		const match = href.match(/\/competitions\/([^/?#]+)\/?$/);
+		return match ? decodeURIComponent(match[1]) : null;
+	};
+
+	// Register hooks consumed by src/pages/competitions/index.astro without touching
+	// the core 4-filter catalog-policy contract or its VM test harness.
+	const hooks = {
+		registerRender(fn: (mode?: 'push' | 'replace') => void) {
+			requestRender = fn;
+		},
+		syncView(archiveView: boolean) {
+			lastArchiveView = archiveView;
+			if (guideFacets) guideFacets.hidden = archiveView;
+			if (archiveControls) archiveControls.hidden = !archiveView;
+			if (archiveView && hideCommunityInput && categorySelect) {
+				const isCommunity = categorySelect.value === 'Community';
+				hideCommunityInput.disabled = isCommunity;
+				hideCommunityInput.checked = isCommunity ? false : userHideCommunity;
+			}
+			if (!archiveView && communityNote) {
+				communityNote.hidden = true;
+				communityNote.textContent = '';
+			}
+		},
+		extraParams(archiveView: boolean) {
+			const params = new URLSearchParams();
+			if (archiveView) {
+				const cat = categorySelect?.value ?? '';
+				if (!userHideCommunity && cat !== 'Community') {
+					params.set('community', '1');
+				}
+				if (archiveSortSelect?.value) {
+					params.set('asort', archiveSortSelect.value);
+				}
+			} else {
+				const serialized = serializeGuideFilters(currentGuideFilters());
+				if (serialized) {
+					for (const [key, value] of new URLSearchParams(serialized).entries()) {
+						params.set(key, value);
+					}
+				}
+			}
+			return params.toString();
+		},
+		transformArchiveRows<T extends { category?: string; total_teams?: string | number; deadline_at?: string; title?: string; slug?: string; id?: string }>(
+			rows: T[],
+			cat: string,
+		) {
+			const hideCommunity = Boolean(hideCommunityInput?.checked);
+			const filtered = filterCommunityRows(rows, { category: cat, hideCommunity });
+			const sorted = sortArchiveRows(filtered.rows, archiveSortSelect?.value ?? '') as T[];
+			if (communityNote) {
+				if (filtered.hiddenCommunityCount > 0) {
+					communityNote.textContent = `Hiding ${filtered.hiddenCommunityCount.toLocaleString()} Community rows — uncheck to include`;
+					communityNote.hidden = false;
+				} else {
+					communityNote.textContent = '';
+					communityNote.hidden = true;
+				}
+			}
+			return sorted;
+		},
+		applyGuideFacets(baseVisible: { guide_slug?: string; slug: string }[]) {
+			const filters = currentGuideFilters();
+			syncClearButton();
+			const active = hasActiveGuideFacets(filters);
+			if (!active) {
+				if (initialGrid && initialCards.length > 0) {
+					for (const card of initialCards) initialGrid.append(card);
+				}
+				return false;
+			}
+
+			if (!guideIndex) {
+				ensureGuideIndex().then((loaded) => {
+					if (loaded && !lastArchiveView) requestRender?.('replace');
+				});
+				return false;
+			}
+
+			const allowedSlugs = new Set(baseVisible.map((row) => row.guide_slug || row.slug));
+			const candidates = guideIndex.filter((row) => allowedSlugs.has(row.slug));
+			const matched = sortGuides(filterGuides(candidates, filters), filters.sort);
+			const grid = publishedGuides?.querySelector<HTMLElement>('.library-grid');
+			const cards = Array.from(publishedGuides?.querySelectorAll<HTMLElement>('.library-card') ?? []);
+			const cardBySlug = new Map<string, HTMLElement>();
+			for (const card of cards) {
+				const slug = extractSlugFromCard(card);
+				if (slug) cardBySlug.set(slug, card);
+				card.hidden = true;
+			}
+
+			if (matched.length === 0) {
+				if (publishedGuides) publishedGuides.hidden = true;
+				if (summary) summary.textContent = 'No available guides match these filters.';
+				if (results) {
+					const container = document.createElement('div');
+					container.className = 'empty';
+					const message = document.createElement('p');
+					message.textContent = filters.hw && !filters.includeUnknownHw
+						? 'No available guides document a matching solution on that hardware class. Include unknown compute or relax a filter.'
+						: 'No available guides match these filters. Try clearing one or more guide filters.';
+					container.append(message);
+					const actions = document.createElement('div');
+					actions.className = 'empty-actions';
+					if (filters.hw && !filters.includeUnknownHw) {
+						const includeBtn = document.createElement('button');
+						includeBtn.type = 'button';
+						includeBtn.className = 'empty-action-btn';
+						includeBtn.textContent = 'Include unknown compute';
+						includeBtn.addEventListener('click', () => {
+							if (facetHwUnknown) facetHwUnknown.checked = true;
+							requestRender?.('push');
+							summary?.focus();
+						});
+						actions.append(includeBtn);
+					}
+					const clearBtn = document.createElement('button');
+					clearBtn.type = 'button';
+					clearBtn.className = 'empty-action-btn';
+					clearBtn.textContent = 'Clear guide filters';
+					clearBtn.addEventListener('click', () => clearGuideFilters('push'));
+					actions.append(clearBtn);
+					container.append(actions);
+					results.replaceChildren(container);
+				}
+				return true;
+			}
+
+			const orderedSlugs = matched.map((row) => row.slug);
+			for (const slug of orderedSlugs) {
+				const card = cardBySlug.get(slug);
+				if (card) {
+					card.hidden = false;
+					if (grid) grid.append(card);
+				}
+			}
+			if (publishedGuides) publishedGuides.hidden = false;
+			if (results) results.replaceChildren();
+			if (summary) {
+				summary.textContent = `Showing 1–${matched.length.toLocaleString()} of ${matched.length.toLocaleString()} available guides.`;
+			}
+			return true;
+		},
+		onPopState() {
+			applyGuideFiltersToControls(readGuideFilters(window.location.search));
+			applyArchiveExtrasToControls();
+			if (hasActiveGuideFacets(currentGuideFilters()) && !guideIndex) {
+				ensureGuideIndex().then((loaded) => {
+					if (loaded && !lastArchiveView) requestRender?.('replace');
+				});
+			}
+		},
+	};
+
+	(window as unknown as Record<string, unknown>).__kbCatalogHooks = hooks;
+
+	// Lazy-load the guide index only when a guide facet is active in the URL or on interaction.
+	if (!initialArchive && hasActiveGuideFacets(initialGuideFilters)) {
+		ensureGuideIndex().then((loaded) => {
+			if (loaded && !lastArchiveView) requestRender?.('replace');
+		});
+	}
+
+	if (guideFacets) {
+		guideFacets.addEventListener('focusin', () => {
+			if (!lastArchiveView && !guideIndex) ensureGuideIndex();
+		});
+	}
+
+	const guideControls = [facetModality, facetTask, facetChar, facetVal, facetHw, facetHwUnknown, facetYear, facetSort];
+	for (const control of guideControls) {
+		control?.addEventListener('change', () => {
+			syncClearButton();
+			if (!guideIndex) {
+				ensureGuideIndex().then((loaded) => {
+					if (loaded && !lastArchiveView) requestRender?.('push');
+				});
+				return;
+			}
+			requestRender?.('push');
+		});
+	}
+
+	facetClear?.addEventListener('click', () => clearGuideFilters('push'));
+	hideCommunityInput?.addEventListener('change', () => {
+		if (categorySelect?.value !== 'Community') {
+			userHideCommunity = Boolean(hideCommunityInput.checked);
+		}
+		requestRender?.('push');
+	});
+	archiveSortSelect?.addEventListener('change', () => requestRender?.('push'));
+</script>
+
+<style is:global>
+	.guide-facets {
+		margin-top: 1rem;
+		padding: .85rem 1rem;
+		border: 1px solid #e4e0ea;
+		border-radius: .75rem;
+		background: #faf9fc;
+	}
+	.guide-facets[hidden],
+	.archive-controls[hidden],
+	.facet-clear[hidden],
+	.community-note[hidden] {
+		display: none;
+	}
+	.guide-facets summary {
+		cursor: pointer;
+		font-weight: 700;
+		font-size: .92rem;
+		color: #3f226d;
+	}
+	.facet-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+		gap: .85rem;
+		margin-top: .85rem;
+	}
+	.facet-footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: .75rem 1.25rem;
+		margin-top: .85rem;
+	}
+	.checkbox-control {
+		display: inline-flex;
+		align-items: center;
+		gap: .45rem;
+		font-size: .88rem;
+		font-weight: 600;
+		color: #3b3345;
+		cursor: pointer;
+	}
+	.checkbox-control input[type="checkbox"] {
+		width: 1.05rem;
+		height: 1.05rem;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+		accent-color: #5b21b6;
+	}
+	.facet-clear,
+	.empty-action-btn {
+		padding: .45rem .8rem;
+		border: 1px solid #cfc9d8;
+		border-radius: .5rem;
+		background: #fff;
+		color: #3f226d;
+		font: inherit;
+		font-size: .85rem;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.facet-clear:hover,
+	.empty-action-btn:hover {
+		border-color: #5b21b6;
+		background: #f3eefb;
+	}
+	.facet-status {
+		font-size: .84rem;
+		color: #625e6b;
+	}
+	.facet-note {
+		margin: .6rem 0 0;
+		font-size: .8rem;
+		color: #625e6b;
+	}
+	.archive-controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 1rem 1.5rem;
+		margin-top: 1rem;
+		padding: .85rem 1rem;
+		border: 1px solid #e4e0ea;
+		border-radius: .75rem;
+		background: #faf9fc;
+	}
+	.archive-sort-label {
+		min-width: 190px;
+	}
+	.community-note {
+		margin: 0;
+		font-size: .86rem;
+		color: #55525f;
+	}
+	.empty-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: .6rem;
+		margin-top: .85rem;
+	}
+	.skip-to-results {
+		display: inline-block;
+		margin-top: .75rem;
+		font-size: .86rem;
+		font-weight: 700;
+	}
+	:root[data-theme="dark"] .guide-facets,
+	:root[data-theme="dark"] .archive-controls {
+		background: #1d1b24;
+		border-color: #45414e;
+	}
+	:root[data-theme="dark"] .guide-facets summary,
+	:root[data-theme="dark"] .checkbox-control {
+		color: #e8e5ed;
+	}
+	:root[data-theme="dark"] .facet-note,
+	:root[data-theme="dark"] .facet-status,
+	:root[data-theme="dark"] .community-note {
+		color: #c8c3d1;
+	}
+	:root[data-theme="dark"] .facet-clear,
+	:root[data-theme="dark"] .empty-action-btn {
+		background: #302c3a;
+		border-color: #635775;
+		color: #e8e5ed;
+	}
+	:root[data-theme="dark"] .facet-clear:hover,
+	:root[data-theme="dark"] .empty-action-btn:hover {
+		background: #3f3850;
+		border-color: #c4b5fd;
+	}
+</style>

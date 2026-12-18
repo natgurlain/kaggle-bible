@@ -2,6 +2,7 @@
 import SocialMeta from '../../components/SocialMeta.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import PublishedLibrary from '../../components/PublishedLibrary.astro';
+import CatalogFacets from '../../components/CatalogFacets.astro';
 import manifest from '../../../data/competition-inventory.manifest.json';
 import catalog from '../../../public/data/competition-catalog.json';
 import { getCatalogCardPresentation } from '../../content/catalog-policy.js';
@@ -93,8 +94,10 @@ const bootstrapMeta = JSON.stringify(bootstrapFacets);
 						</select>
 					</label>
 				</div>
+				<CatalogFacets />
 				<p id="catalog-freshness" class="freshness-note">Catalog data as of <time datetime={manifest.inventory.snapshot_date}>{manifest.inventory.snapshot_date}</time> — the checked-in Meta Kaggle snapshot, not live data. States, deadlines and metric names describe that snapshot and may differ from official definitions. Published guides state their sourced official metric; check Kaggle for current availability.</p>
-				<p id="summary" class="summary" role="status">Browse the available reviewed guides below.</p>
+				<p id="summary" class="summary" role="status" aria-live="polite" tabindex="-1">Browse the available reviewed guides below.</p>
+				<a class="skip-to-results" href="#result-region">Skip to results</a>
 				<button id="retry" type="button" hidden>Retry loading archive</button>
 			</section>
 
@@ -225,7 +228,9 @@ const bootstrapMeta = JSON.stringify(bootstrapFacets);
 					state: state.value,
 					level: level.value,
 				}, archiveView, page);
-				const effectiveSearch = search;
+				const hooks = (window as unknown as { __kbCatalogHooks?: { extraParams?: (archive: boolean) => string } }).__kbCatalogHooks;
+				const extra = hooks?.extraParams?.(archiveView) ?? '';
+				const effectiveSearch = [search, extra].filter(Boolean).join('&');
 				updateViewLinks();
 				const next = effectiveSearch
 					? `?${effectiveSearch}${window.location.hash}`
@@ -237,7 +242,20 @@ const bootstrapMeta = JSON.stringify(bootstrapFacets);
 			};
 
 			const render = (historyMode: 'push' | 'replace' = 'replace') => {
-				const filtered = filterCatalog(archiveView ? competitions : guideRows, currentFilters(), archiveView);
+				const hooks = (window as unknown as {
+					__kbCatalogHooks?: {
+						syncView?: (archive: boolean) => void;
+						transformArchiveRows?: (rows: CatalogCompetition[], cat: string) => CatalogCompetition[];
+						applyGuideFacets?: (rows: CatalogCompetition[]) => boolean;
+						registerRender?: (fn: (mode?: 'push' | 'replace') => void) => void;
+						onPopState?: () => void;
+					};
+				}).__kbCatalogHooks;
+				hooks?.syncView?.(archiveView);
+				let filtered = filterCatalog(archiveView ? competitions : guideRows, currentFilters(), archiveView);
+				if (archiveView && hooks?.transformArchiveRows) {
+					filtered = hooks.transformArchiveRows(filtered, currentFilters().category);
+				}
 				published.hidden = true;
 
 				const paginationResult = paginateCatalog(filtered, page);
@@ -265,6 +283,11 @@ const bootstrapMeta = JSON.stringify(bootstrapFacets);
 				}
 
 				if (!archiveView) {
+					if (hooks?.applyGuideFacets?.(filtered)) {
+						pagination.hidden = true;
+						updateUrl(historyMode);
+						return;
+					}
 					const visibleRoutes = new Set(visible.map((row: CatalogCompetition) => getCatalogCardPresentation(row).guideHref));
 					published.querySelectorAll<HTMLElement>('.library-card').forEach(card => {
 						const route = card.querySelector('a')?.getAttribute('href');
@@ -377,9 +400,9 @@ const bootstrapMeta = JSON.stringify(bootstrapFacets);
 				updateResults('push');
 			});
 			retry.addEventListener('click', () => { clearTimeout(timer); updateResults('push'); });
-			previous.addEventListener('click', () => { clearTimeout(timer); updates.invalidate(); page--; render('push'); });
-			next.addEventListener('click', () => { clearTimeout(timer); updates.invalidate(); page++; render('push'); });
-			last.addEventListener('click', () => { clearTimeout(timer); updates.invalidate(); page = pages; render('push'); });
+			previous.addEventListener('click', () => { clearTimeout(timer); updates.invalidate(); page--; render('push'); summary.focus?.(); });
+			next.addEventListener('click', () => { clearTimeout(timer); updates.invalidate(); page++; render('push'); summary.focus?.(); });
+			last.addEventListener('click', () => { clearTimeout(timer); updates.invalidate(); page = pages; render('push'); summary.focus?.(); });
 			window.addEventListener('popstate', () => {
 				clearTimeout(timer); updates.invalidate();
 				const restored = readCatalogFilters(window.location.search);
@@ -387,7 +410,13 @@ const bootstrapMeta = JSON.stringify(bootstrapFacets);
 				state.value = restored.state; level.value = restored.level;
 				archiveView = resolveCatalogView(restored, usesArchiveView(window.location.search));
 				page = Math.max(1, Math.floor(Number(new URLSearchParams(location.search).get('page')) || 1));
+				(window as unknown as { __kbCatalogHooks?: { onPopState?: () => void } }).__kbCatalogHooks?.onPopState?.();
 				updateResults();
+			});
+			(window as unknown as { __kbCatalogHooks?: { registerRender?: (fn: (mode?: 'push' | 'replace') => void) => void } }).__kbCatalogHooks?.registerRender?.((mode = 'replace') => {
+				clearTimeout(timer);
+				page = 1;
+				updateResults(mode);
 			});
 			updateResults();
 
