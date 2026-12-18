@@ -69,3 +69,60 @@ The candidates require independent privacy, source/access and exact-head review 
 | Submission identity/shape/value mismatch | Validate against the declared test CSV locally; correct without uploading. |
 
 Next experiment: freeze a duplicate-aware grouped split before fitting and compare these same methods as a separate sensitivity analysis. Its result requires separate authorized data and execution evidence.
+
+## Duplicate-aware v2 policy
+
+To resolve the collision blocker without modifying or silently deleting rows in the pinned v1 package (`nlp-actual-data.py`), a standalone standard-library runner is provided at `/exercises/nlp-actual-data-v2.py` (Python 3.12+, zero external dependencies). The v1 package and `exercise-nlp-actual-data.json` remain `draft` and `blocked` until an authorized v2 run is executed and independently reviewed.
+
+### Supported `--duplicate-policy` options
+
+- **`group` (default):** keeps every row and assigns normalized-text groups (lowercase ASCII alphanumeric tokens) deterministically to the same fold (`GroupKFold`-style largest-group-first assignment balancing dominant class and fold size). Identical normalized texts never cross train/validation boundaries.
+- **`dedup-drop-conflicts`:** drops every row belonging to a normalized-text group with conflicting labels, collapses consistent duplicate groups to one deterministic representative row (first occurrence in file order), records exact `rows_dropped` and `rows_deduped` counts, and then runs deterministic target-stratified splitting.
+
+Both policies compare the same inside-fold `unigrams` Naive Bayes baseline against `unigrams-and-pairs` (adjacent bigrams) with identical add-one smoothing and strict `>` decision threshold.
+
+### Exact CLI commands
+
+Run against your private, authorized Kaggle `train.csv` (kept outside Git, `public/`, and `dist/`):
+
+```sh
+# 1. Audit duplicates and verify zero normalized-text overlap without fitting models
+python3 public/exercises/nlp-actual-data-v2.py \
+  --input-csv /private/learner-data/tweets/train.csv \
+  --duplicate-policy group \
+  --verify-only
+
+# 2. Evaluate with grouped folds (default policy)
+python3 public/exercises/nlp-actual-data-v2.py \
+  --input-csv /private/learner-data/tweets/train.csv \
+  --output-json /private/learner-runs/nlp-v2-group.json \
+  --duplicate-policy group \
+  --seed 17 \
+  --acknowledge-authorized-data
+
+# 3. Evaluate with conflict dropping + consistent deduplication
+python3 public/exercises/nlp-actual-data-v2.py \
+  --input-csv /private/learner-data/tweets/train.csv \
+  --output-json /private/learner-runs/nlp-v2-dedup.json \
+  --duplicate-policy dedup-drop-conflicts \
+  --seed 17 \
+  --acknowledge-authorized-data
+```
+
+### Emitted sanitized diagnostics
+
+The emitted JSON contains aggregate diagnostics only — **zero raw tweet text, zero tweet IDs, zero token vocabularies, and zero input/output file paths**:
+
+- Fingerprints & metadata: `script_sha256`, `input_sha256`, `duplicate_policy`, `seed`, `n_folds`, `python_version`, `platform`, `authorized_input_acknowledged`.
+- Duplicate & row accounting: `raw_row_count`, `unique_normalized_text_count`, `collision_group_count`, `conflicting_label_group_count`, `rows_dropped`, `rows_deduped`, `evaluated_row_count`.
+- Validation integrity: `zero_train_val_text_overlap` (asserted `true`), `fold_sizes` (train/val sizes and positive counts), per-fold integer-only `split_sha256`.
+- Metrics: per-fold `tp`, `fp`, `fn`, `tn`, `precision`, `recall`, `f1`, and `f1_delta`; fold `mean` and sample `std` across folds per method; `pooled_oof_diagnostic`.
+- Resources & limits: `runtime_seconds`, `memory_scope` (`process-peak-rss` or `traced-python-allocations`), `peak_memory_bytes`, and `limitations`.
+
+### Unblocking `exercise-nlp-actual-data.json`
+
+To promote `exercise-nlp-actual-data.json` from `draft`/`blocked` in a future PR, the maintainer should:
+
+1. Run both `--duplicate-policy group` and `--duplicate-policy dedup-drop-conflicts` on the authorized private `train.csv`.
+2. Inspect the two sanitized JSON reports locally and verify zero train/val overlap, row accounting, and absence of any private strings.
+3. Submit a separate reviewed PR pinning the v2 script SHA-256, attaching the sanitized diagnostic artifact(s), updating the exercise record and review receipts, and flipping readiness only after independent exact-head `APPROVE`.
