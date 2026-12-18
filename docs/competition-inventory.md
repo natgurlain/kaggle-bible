@@ -30,7 +30,7 @@ python3 scripts/build_competition_inventory.py \
 
 The generator uses Python’s standard library, handles embedded newlines and NUL bytes in the source export, rejects duplicate IDs/slugs, sorts by enabled date and ID, and initializes every row to Level 1. The optional JSON output contains the fields needed by the public catalog, including evidence-review metadata. A published Level 2+ guide link requires valid evidence-review metadata and must match the inventory row's Meta Kaggle ID, Kaggle slug, and guide slug. The overlay is sparse: rows absent from it stay at Level 1 / `unstarted`; rows in it carry the explicit editorial state into the generated CSV and JSON. Unknown IDs, invalid levels, duplicate overlay rows, and invalid work orders fail the build.
 
-For editorial-state changes against the current snapshot, do not download Meta Kaggle again. Reapply the overlay to the checked-in inventory and regenerate both derived outputs locally:
+For editorial-state changes against the current snapshot, do not download Meta Kaggle again. Reapply the overlay to the checked-in inventory and regenerate the tracked CSV and manifest:
 
 ```bash
 python3 scripts/build_competition_inventory.py \
@@ -40,9 +40,16 @@ python3 scripts/build_competition_inventory.py \
   --source-version 2322 \
   --source-updated-at 2026-09-22T07:59:00.503Z \
   --manifest data/competition-inventory.manifest.json \
-  --output data/competition-inventory.csv \
-  --catalog-json-output public/data/competition-catalog.json
+  --output data/competition-inventory.csv
 ```
+
+The derived website asset `public/data/competition-catalog.json` is gitignored and generated on demand from `data/competition-inventory.csv` and `data/competition-editorial.csv` using the zero-dependency Node script (aliased as `gen:catalog` and run automatically before `dev`, `start`, `build`, `check`, and `test:content`):
+
+```bash
+node scripts/generate-catalog-json.mjs
+```
+
+For parity checks against the Python generator, `scripts/build_competition_inventory.py` also supports `--catalog-only` (reading `--existing-inventory` and `--editorial-overlay` and writing only `--catalog-json-output` without rewriting the CSV or manifest). `scripts/generate-catalog-json.test.mjs` verifies row-for-row, key-for-key equality between the two generators.
 
 ## Fields
 

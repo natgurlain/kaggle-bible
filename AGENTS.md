@@ -92,12 +92,18 @@ review affected pages at 1280px desktop and 390px narrow width.
 
 ### Catalog and inventory regeneration
 
-Regenerate `data/competition-inventory.csv` and the competition catalog ONLY
-via the documented command in `docs/competition-inventory.md`:
-`python3 scripts/build_competition_inventory.py` among its documented flags
-(`--source` or `--existing-inventory`, `--output`, `--snapshot-date`,
-`--editorial-overlay`, plus the CI freshness gate's `--source-version`,
-`--source-updated-at`, `--manifest`, `--catalog-json-output`). Never hand-edit generated inventory or catalog output.
+Regenerate `data/competition-inventory.csv` ONLY via the documented command in
+`docs/competition-inventory.md`: `python3 scripts/build_competition_inventory.py`
+among its documented flags (`--source` or `--existing-inventory`, `--output`,
+`--snapshot-date`, `--editorial-overlay`, plus the CI freshness gate's
+`--source-version`, `--source-updated-at`, `--manifest`, `--catalog-json-output`,
+and `--catalog-only`).
+
+`public/data/competition-catalog.json` is derived and gitignored (not committed).
+Generate it locally or in CI via `node scripts/generate-catalog-json.mjs`
+(aliased as `gen:catalog` in `package.json`, and run automatically before `dev`,
+`start`, `build`, `check`, and `test:content`). Never hand-edit generated
+inventory or catalog output.
 
 ### Ticket references: Closes vs Refs
 

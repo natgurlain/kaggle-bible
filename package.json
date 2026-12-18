@@ -3,12 +3,13 @@
   "type": "module",
   "version": "0.1.0",
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro build && node scripts/normalize-built-catalog.mjs && node scripts/strip-sitemap-noindex.mjs",
+    "gen:catalog": "node scripts/generate-catalog-json.mjs",
+    "dev": "node scripts/generate-catalog-json.mjs && astro dev",
+    "start": "node scripts/generate-catalog-json.mjs && astro dev",
+    "build": "node scripts/generate-catalog-json.mjs && astro build && node scripts/normalize-built-catalog.mjs && node scripts/strip-sitemap-noindex.mjs",
     "preview": "astro preview",
-    "check": "astro check",
-    "test:content": "node --test scripts/check-content.test.mjs scripts/catalog-policy.test.mjs scripts/discovery-index.test.mjs scripts/exercise-policy.test.mjs scripts/learning-events.test.mjs scripts/loading-policy.test.mjs scripts/guide-card-policy.test.mjs scripts/learning-path-policy.test.mjs scripts/learning-roles.test.mjs scripts/first-project-policy.test.mjs scripts/check-built-routes.test.mjs scripts/audit-review-dispositions.test.mjs scripts/ticket-links.test.mjs scripts/pin-consistency.test.mjs scripts/strip-sitemap-noindex.test.mjs",
+    "check": "node scripts/generate-catalog-json.mjs && astro check",
+    "test:content": "node scripts/generate-catalog-json.mjs && node --test scripts/check-content.test.mjs scripts/catalog-policy.test.mjs scripts/discovery-index.test.mjs scripts/exercise-policy.test.mjs scripts/learning-events.test.mjs scripts/loading-policy.test.mjs scripts/guide-card-policy.test.mjs scripts/learning-path-policy.test.mjs scripts/learning-roles.test.mjs scripts/first-project-policy.test.mjs scripts/check-built-routes.test.mjs scripts/audit-review-dispositions.test.mjs scripts/ticket-links.test.mjs scripts/pin-consistency.test.mjs scripts/strip-sitemap-noindex.test.mjs scripts/generate-catalog-json.test.mjs",
     "astro": "astro",
     "check-content": "node scripts/check-content.mjs && node scripts/check-exercises.mjs"
   },

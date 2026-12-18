@@ -1,6 +1,6 @@
 /** Compact positional payload; canonical full records remain available separately. */
 import { getCatalogCardPresentation } from './catalog-policy.js';
-export const discoveryColumns = ['id','slug','title','subtitle','competition_url','category','record_state','metric_abbreviation','metric_name','completeness_level','completeness_label','editorial_status','guide_slug','reviewed_by','reviewed_at','deadline_at'];
+export const discoveryColumns = ['id','slug','title','subtitle','competition_url','category','record_state','metric_abbreviation','metric_name','completeness_level','completeness_label','editorial_status','guide_slug','reviewed_by','reviewed_at','deadline_at','total_teams','reward_type','reward_quantity','num_prizes'];
 export const bootstrapCatalogAsset = '/data/competition-discovery.json';
 export const fullCatalogAsset = '/data/competition-discovery-full.json';
 export function compactCatalog(rows, snapshotDate) {
