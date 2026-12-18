@@ -61,9 +61,21 @@ const publicGuideIds = new Set(filterPublicGuides(competitions, {
 	...publicationContext,
 	practices: new Map(practices.map((entry) => [entry.id, entry])),
 }).map((entry: CollectionEntry<'competitions'>) => entry.data.id));
+const levelLabels: Record<number, string> = {
+	1: 'Catalog',
+	2: 'Evidence map',
+	3: 'Full guide',
+};
 const evidenceLink = (reference: string) => {
 	const { ownerId, claimId } = claimParts(reference, practice.data.id);
-	if (ownerId === practice.data.id) return { href: `#evidence-${claimId}`, label: `Practice claim ${claimId}` };
+	if (ownerId === practice.data.id) {
+		return {
+			href: `#evidence-${claimId}`,
+			label: `Practice claim ${claimId}`,
+			isCompetition: false as const,
+			claimId,
+		};
+	}
 	const solution = solutionsById.get(ownerId);
 	const competitionId = idOf(solution?.data.competition_id);
 	const competition = solution
@@ -71,7 +83,19 @@ const evidenceLink = (reference: string) => {
 		: competitionsById.get(ownerId);
 	if (!competition || !publicGuideIds.has(competition.data.id)) return null;
 	const anchor = ownerId === competition.data.id ? `evidence-${claimId}` : `evidence-${ownerId}-${claimId}`;
-	return { href: `/competitions/${encodeURIComponent(competition.data.slug)}/#${anchor}`, label: `${competition.data.title} · ${claimId}` };
+	const firstMetric = competition.data.metrics[0] ?? null;
+	const level = competition.data.kaggle_bible_completeness_level;
+	return {
+		href: `/competitions/${encodeURIComponent(competition.data.slug)}/#${anchor}`,
+		label: `${competition.data.title} · ${claimId}`,
+		isCompetition: true as const,
+		competitionTitle: competition.data.title,
+		summary: competition.data.short_summary ?? competition.data.summary,
+		metricLabel: firstMetric ? `${firstMetric.name} (${firstMetric.direction === 'maximize' ? '↑ maximize' : '↓ minimize'})` : null,
+		level,
+		levelLabel: levelLabels[level] ?? 'Guide',
+		claimId,
+	};
 };
 const markdown = await satteri({ mdastPlugins: [claimReferenceLinks] }).createRenderer({});
 const practiceBody = removeMatchingLeadingTitle(practice.body ?? '', practice.data.title);
@@ -126,10 +150,12 @@ const searchAliases = collectTaxonomyAliases({
 				<a href="/">Kaggle Bible</a><span aria-hidden="true">/</span><a href="/practices/">Best practices</a><span aria-hidden="true">/</span><span aria-current="page">{practice.data.title}</span>
 			</nav>
 			<header class="practice-header">
-				<p class="eyebrow">Reviewed practice · {topicLabel}</p>
+				<div class="practice-badge-strip">
+					<span class="kb-badge practice-topic-badge">{topicLabel}</span>
+					<span class="kb-pill practice-scope-pill">Scope: {practice.data.evidence_scope.replaceAll('-', ' ')}</span>
+				</div>
 				<h1 data-pagefind-meta="title">{practice.data.title}</h1>
 				<p class="lede">{practice.data.summary}</p>
-				<p class="review-note">Evidence scope: {practice.data.evidence_scope.replaceAll('-', ' ')}</p>
 			</header>
 
 			<div class="practice-layout">
@@ -162,13 +188,45 @@ const searchAliases = collectTaxonomyAliases({
 
 					{practice.data.evidence_claim_refs.length > 0 && (
 						<section class="content-section" aria-labelledby="linked-evidence-heading">
-							<h2 id="linked-evidence-heading">Linked competition evidence</h2>
-							<ul class="evidence-links">
+							<div class="linked-header">
+								<p class="eyebrow">Supporting guides</p>
+								<h2 id="linked-evidence-heading">Linked competition evidence</h2>
+							</div>
+							<div class="evidence-card-grid">
 								{practice.data.evidence_claim_refs.map((reference) => {
 									const link = evidenceLink(reference);
-									return <li>{link ? <a href={link.href}>{link.label}</a> : <span>{reference} (not publicly available)</span>}</li>;
+									if (!link) {
+										return (
+											<article class="linked-comp-card linked-comp-unavailable">
+												<span class="linked-claim-id">{reference}</span>
+												<p class="linked-comp-summary">Evidence record is not publicly available.</p>
+											</article>
+										);
+									}
+									if (!link.isCompetition) {
+										return (
+											<article class="linked-comp-card">
+												<div class="linked-comp-meta">
+													<span class="kb-pill">Practice claim</span>
+													<span class="linked-claim-id">{link.claimId}</span>
+												</div>
+												<h3 class="linked-comp-title"><a href={link.href}>{link.label}</a></h3>
+											</article>
+										);
+									}
+									return (
+										<article class="linked-comp-card">
+											<div class="linked-comp-meta">
+												<span class="kb-badge">Level {link.level} · {link.levelLabel}</span>
+												<span class="linked-claim-id">{link.claimId}</span>
+											</div>
+											<h3 class="linked-comp-title"><a href={link.href}>{link.competitionTitle}</a></h3>
+											<p class="linked-comp-summary">{link.summary}</p>
+											{link.metricLabel && <p class="linked-comp-metric">{link.metricLabel}</p>}
+										</article>
+									);
 								})}
-							</ul>
+							</div>
 						</section>
 					)}
 
@@ -223,15 +281,17 @@ const searchAliases = collectTaxonomyAliases({
 	.breadcrumbs [aria-current="page"] { color: var(--kb-text); font-weight: 600; }
 	.practice-shell a { color: var(--kb-accent); text-underline-offset: .18em; }
 	.practice-shell a:hover { color: var(--kb-accent-hover); }
-	.practice-header { max-width: 780px; padding: 2.5rem 0 1.5rem; }
-	.eyebrow { color: var(--kb-accent); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+	.practice-header { max-width: 820px; padding: 2.5rem 0 1.5rem; }
+	.practice-badge-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .9rem; }
+	.practice-topic-badge, .practice-scope-pill { text-transform: capitalize; }
+	.eyebrow { margin: 0 0 .35rem; color: var(--kb-accent); font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 	.practice-shell h1 { margin: 0; font-size: clamp(2.25rem, 6vw, 4.25rem); letter-spacing: -.045em; line-height: 1.05; color: var(--kb-text); }
-	.lede { color: var(--kb-muted); font-size: 1.15rem; line-height: 1.6; }
-	.review-note { color: var(--kb-muted); font-size: .9rem; }
+	.lede { margin: 1.1rem 0 0; color: var(--kb-muted); font-size: 1.15rem; line-height: 1.6; }
 	.practice-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-top: .5rem; }
 	.toc-rail, .practice-main { min-width: 0; }
-	.section-nav { margin: 0; padding: .85rem 1rem; border: 1px solid var(--kb-border); border-radius: var(--kb-radius); background: var(--kb-surface); box-shadow: var(--kb-shadow-sm); }
-	.section-nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .45rem .8rem; margin: .6rem 0 0; padding-left: 1.1rem; font-size: .9rem; line-height: 1.4; }
+	.section-nav { margin: 0; padding: .9rem 1rem; border: 1px solid var(--kb-border); border-radius: var(--kb-radius-lg); background: var(--kb-surface); box-shadow: var(--kb-shadow-sm); }
+	.section-nav summary { color: var(--kb-text); font-size: .86rem; letter-spacing: .01em; }
+	.section-nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .42rem .8rem; margin: .6rem 0 0; padding-left: 1rem; font-size: .88rem; line-height: 1.4; }
 	.section-nav a { text-decoration: none; }
 	.section-nav a:hover { text-decoration: underline; }
 	.practice-content, .content-section { margin-top: 1.5rem; padding: clamp(1.1rem, 3vw, 2rem); border: 1px solid var(--kb-border); border-radius: var(--kb-radius-lg); background: var(--kb-surface); box-shadow: var(--kb-shadow-sm); line-height: 1.65; overflow-wrap: anywhere; scroll-margin-top: calc(var(--kb-nav-height, 4rem) + 1rem); }
@@ -239,9 +299,25 @@ const searchAliases = collectTaxonomyAliases({
 	.practice-content :is(h2,h3,h4) { line-height: 1.25; color: var(--kb-text); scroll-margin-top: calc(var(--kb-nav-height, 4rem) + 1rem); }
 	.practice-content h2, .content-section h2 { margin-top: 0; color: var(--kb-text); }
 	.practice-content pre { overflow-x: auto; padding: .95rem 1rem; border: 1px solid var(--kb-code-border); border-radius: var(--kb-radius); background: var(--kb-code-bg); color: var(--kb-code-text); font-family: var(--kb-font-mono); font-size: .86rem; line-height: 1.55; max-width: 100%; }
+	.practice-content .kb-code-wrap > pre { margin: 0; border: 0; border-radius: 0; }
 	.practice-content code { font-family: var(--kb-font-mono); font-size: .88em; padding: .12em .35em; border-radius: 5px; background: var(--kb-surface-2); color: var(--kb-text); overflow-wrap: anywhere; }
 	.practice-content pre code { padding: 0; border-radius: 0; background: transparent; color: inherit; overflow-wrap: normal; }
-	.practice-content svg { max-width: 100%; height: auto; display: block; margin: 1rem auto; }
+	.practice-content figure { margin: 1.4rem 0; padding: .9rem; border: 1px solid var(--kb-border); border-radius: var(--kb-radius-lg); background: var(--kb-surface-2); box-shadow: var(--kb-shadow-sm); }
+	.practice-content figcaption { margin-top: .65rem; color: var(--kb-muted); font-size: .85rem; line-height: 1.45; }
+	.practice-content svg { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--kb-border); border-radius: var(--kb-radius); background: var(--kb-surface); }
+	.practice-content figure svg { margin: 0 auto; border: 0; border-radius: 0; background: transparent; }
+	.linked-header { margin-bottom: 1rem; }
+	.evidence-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .9rem; }
+	.linked-comp-card { display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding: 1rem 1.05rem; border: 1px solid var(--kb-border); border-radius: var(--kb-radius-lg); background: var(--kb-bg); transition: border-color 140ms ease, box-shadow 140ms ease; }
+	.linked-comp-card:hover { border-color: color-mix(in srgb, var(--kb-accent) 45%, var(--kb-border)); box-shadow: var(--kb-shadow-sm); }
+	.linked-comp-unavailable { opacity: .82; }
+	.linked-comp-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
+	.linked-claim-id { font-family: var(--kb-font-mono); font-size: .72rem; font-weight: 600; color: var(--kb-muted); overflow-wrap: anywhere; }
+	.linked-comp-title { margin: 0; font-size: 1rem; line-height: 1.35; }
+	.linked-comp-title a { text-decoration: none; font-weight: 700; }
+	.linked-comp-title a:hover { text-decoration: underline; }
+	.linked-comp-summary { margin: 0; color: var(--kb-muted); font-size: .86rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+	.linked-comp-metric { margin: auto 0 0; padding-top: .45rem; border-top: 1px solid var(--kb-border); color: var(--kb-text); font-family: var(--kb-font-mono); font-size: .76rem; font-weight: 600; }
 	.evidence-links, .citations { display: grid; gap: .75rem; padding-left: 1.25rem; }
 	.evidence-section { background: var(--kb-surface-2); }
 	.evidence-list { display: grid; gap: .85rem; }

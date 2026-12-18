@@ -1,0 +1,507 @@
+---
+// Non-disruptive claim-evidence slide-over drawer (bottom sheet on <768px).
+// Uses native <dialog> and extracts fields strictly via DOM APIs (zero innerHTML).
+---
+
+<dialog
+	id="evidence-popover"
+	class="ev-popover"
+	aria-labelledby="ev-popover-title"
+	data-pagefind-ignore
+>
+	<div class="ev-popover-shell">
+		<header class="ev-popover-header">
+			<div class="ev-popover-heading">
+				<span id="ev-popover-title" class="ev-popover-title">Claim evidence</span>
+				<span id="ev-popover-kind" class="ev-popover-kind" hidden></span>
+			</div>
+			<button
+				type="button"
+				id="ev-popover-close"
+				class="ev-popover-close"
+				aria-label="Close claim evidence"
+			>
+				Close
+			</button>
+		</header>
+		<div id="ev-popover-body" class="ev-popover-body"></div>
+		<footer class="ev-popover-footer">
+			<button type="button" id="ev-popover-jump" class="kb-btn kb-btn-primary ev-popover-jump">
+				Jump to full evidence ledger →
+			</button>
+		</footer>
+	</div>
+</dialog>
+
+<script>
+	const dialog = document.querySelector<HTMLDialogElement>('#evidence-popover');
+	const kindBadge = document.querySelector<HTMLElement>('#ev-popover-kind');
+	const body = document.querySelector<HTMLElement>('#ev-popover-body');
+	const closeBtn = document.querySelector<HTMLButtonElement>('#ev-popover-close');
+	const jumpBtn = document.querySelector<HTMLButtonElement>('#ev-popover-jump');
+
+	const POPOVER_LINK_SELECTOR =
+		'a.claim-reference[href^="#evidence-"], .prose a[href^="#evidence-"], .solution-card a[href^="#evidence-"]';
+
+	let lastTrigger: HTMLElement | null = null;
+	let activeClaimId: string | null = null;
+	let suppressFocusRestore = false;
+
+	const isSafeExternalUrl = (raw: string | null): raw is string => {
+		if (!raw) return false;
+		try {
+			const parsed = new URL(raw, location.origin);
+			return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+		} catch {
+			return false;
+		}
+	};
+
+	const renderClaimIntoDrawer = (card: HTMLElement) => {
+		if (!body || !kindBadge) return;
+
+		// Kind badge
+		const kindEl = card.querySelector<HTMLElement>('.claim-kind');
+		const kindText = kindEl?.textContent?.trim() ?? '';
+		kindBadge.className = 'ev-popover-kind';
+		if (kindText) {
+			kindBadge.textContent = kindText;
+			if (kindEl?.classList.contains('kind-reproduced')) {
+				kindBadge.classList.add('kind-reproduced');
+			} else if (kindEl?.classList.contains('kind-editorial-inference')) {
+				kindBadge.classList.add('kind-editorial-inference');
+			}
+			kindBadge.hidden = false;
+		} else {
+			kindBadge.textContent = '';
+			kindBadge.hidden = true;
+		}
+
+		const fragment = document.createDocumentFragment();
+
+		// Owner label (e.g. Guide claim / Solution record · Team)
+		const metaSpans = card.querySelectorAll<HTMLElement>('.claim-meta > span:not(.claim-kind)');
+		if (metaSpans.length > 0) {
+			const owner = document.createElement('p');
+			owner.className = 'ev-owner';
+			owner.textContent = Array.from(metaSpans).map((el) => el.textContent?.trim() ?? '').filter(Boolean).join(' · ');
+			fragment.appendChild(owner);
+		}
+
+		// Statement
+		const statementEl = card.querySelector<HTMLElement>('h3');
+		if (statementEl) {
+			const stmt = document.createElement('p');
+			stmt.className = 'ev-statement';
+			stmt.textContent = statementEl.textContent?.trim() ?? '';
+			fragment.appendChild(stmt);
+		}
+
+		// Limitations
+		const limitEl = card.querySelector<HTMLElement>('.visible-limit');
+		if (limitEl) {
+			const limitBox = document.createElement('div');
+			limitBox.className = 'ev-limit-box';
+			const limitLabel = document.createElement('span');
+			limitLabel.className = 'ev-section-label';
+			limitLabel.textContent = 'Limit';
+			const limitText = document.createElement('p');
+			limitText.className = 'ev-limit-text';
+			const raw = limitEl.textContent?.trim() ?? '';
+			limitText.textContent = raw.replace(/^Limit:\s*/i, '') || 'Not reported';
+			limitBox.append(limitLabel, limitText);
+			fragment.appendChild(limitBox);
+		}
+
+		// Conditions
+		const conditionsDd = card.querySelector<HTMLElement>('.claim-conditions dd');
+		if (conditionsDd) {
+			const condBox = document.createElement('div');
+			condBox.className = 'ev-block';
+			const condLabel = document.createElement('span');
+			condLabel.className = 'ev-section-label';
+			condLabel.textContent = 'Conditions';
+			const condText = document.createElement('p');
+			condText.className = 'ev-text';
+			condText.textContent = conditionsDd.textContent?.trim() || 'Not reported';
+			condBox.append(condLabel, condText);
+			fragment.appendChild(condBox);
+		}
+
+		// Primary sources
+		const sourceItems = card.querySelectorAll<HTMLLIElement>('.citations > li');
+		const sourcesBlock = document.createElement('div');
+		sourcesBlock.className = 'ev-block';
+		const sourcesLabel = document.createElement('span');
+		sourcesLabel.className = 'ev-section-label';
+		sourcesLabel.textContent = sourceItems.length === 1 ? 'Primary source' : `Primary sources (${sourceItems.length})`;
+		sourcesBlock.appendChild(sourcesLabel);
+
+		if (sourceItems.length > 0) {
+			const list = document.createElement('ul');
+			list.className = 'ev-source-list';
+			for (const item of sourceItems) {
+				const li = document.createElement('li');
+				li.className = 'ev-source-item';
+				const anchor = item.querySelector<HTMLAnchorElement>('a[href]');
+				const href = anchor?.getAttribute('href') ?? null;
+				if (anchor && isSafeExternalUrl(href)) {
+					const link = document.createElement('a');
+					link.href = href;
+					link.target = '_blank';
+					link.rel = 'noreferrer';
+					link.className = 'ev-source-link';
+					link.textContent = anchor.textContent?.trim() ?? href;
+					li.appendChild(link);
+				} else {
+					const fallbackSpan = item.querySelector('span');
+					const label = document.createElement('span');
+					label.className = 'ev-source-missing';
+					label.textContent = fallbackSpan?.textContent?.trim() || 'Source not available';
+					li.appendChild(label);
+				}
+
+				const paras = item.querySelectorAll<HTMLParagraphElement>('p');
+				for (const para of paras) {
+					const p = document.createElement('p');
+					p.className = para.classList.contains('source-meta') ? 'ev-source-meta' : 'ev-source-summary';
+					p.textContent = para.textContent?.trim() ?? '';
+					if (p.textContent) li.appendChild(p);
+				}
+				list.appendChild(li);
+			}
+			sourcesBlock.appendChild(list);
+		} else {
+			const note = document.createElement('p');
+			note.className = 'ev-text ev-muted';
+			note.textContent = 'No direct source is attached; follow the supporting claim or reproduction record.';
+			sourcesBlock.appendChild(note);
+		}
+		fragment.appendChild(sourcesBlock);
+
+		// Builds on (linked claims)
+		const claimLinksEl = card.querySelector<HTMLElement>('.claim-links');
+		if (claimLinksEl) {
+			const buildsBlock = document.createElement('div');
+			buildsBlock.className = 'ev-block';
+			const buildsLabel = document.createElement('span');
+			buildsLabel.className = 'ev-section-label';
+			buildsLabel.textContent = 'Builds on';
+			const buildsText = document.createElement('p');
+			buildsText.className = 'ev-text';
+			buildsText.textContent = (claimLinksEl.textContent?.trim() ?? '').replace(/^Builds on:\s*/i, '');
+			buildsBlock.append(buildsLabel, buildsText);
+			fragment.appendChild(buildsBlock);
+		}
+
+		// Reproductions
+		const reproItems = card.querySelectorAll<HTMLLIElement>('.reproduction-list > li');
+		if (reproItems.length > 0) {
+			const reproBlock = document.createElement('div');
+			reproBlock.className = 'ev-block';
+			const reproLabel = document.createElement('span');
+			reproLabel.className = 'ev-section-label';
+			reproLabel.textContent = 'Reproduction records';
+			const reproList = document.createElement('ul');
+			reproList.className = 'ev-repro-list';
+			for (const item of reproItems) {
+				const li = document.createElement('li');
+				li.textContent = item.textContent?.trim() ?? '';
+				reproList.appendChild(li);
+			}
+			reproBlock.append(reproLabel, reproList);
+			fragment.appendChild(reproBlock);
+		}
+
+		body.replaceChildren(fragment);
+	};
+
+	const openPopover = (claimId: string, card: HTMLElement, trigger: HTMLElement) => {
+		if (!dialog) return;
+		lastTrigger = trigger;
+		activeClaimId = claimId;
+		suppressFocusRestore = false;
+		renderClaimIntoDrawer(card);
+		if (!dialog.open) dialog.showModal();
+		body?.scrollTo({ top: 0 });
+		closeBtn?.focus();
+	};
+
+	const closePopover = () => {
+		if (dialog?.open) dialog.close();
+	};
+
+	if (dialog) {
+		document.addEventListener(
+			'click',
+			(event) => {
+				if (event.defaultPrevented) return;
+				if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+				if (!(event.target instanceof Element)) return;
+
+				const link = event.target.closest<HTMLAnchorElement>(POPOVER_LINK_SELECTOR);
+				if (!(link instanceof HTMLAnchorElement)) return;
+				if (link.closest('#evidence-drawer') || link.closest('#evidence-popover')) return;
+
+				const href = link.getAttribute('href');
+				if (!href) return;
+				let claimId: string;
+				try {
+					claimId = decodeURIComponent(href.slice(1));
+				} catch {
+					return;
+				}
+				const card = document.getElementById(claimId);
+				if (!card || !card.classList.contains('evidence-card')) return;
+
+				event.preventDefault();
+				openPopover(claimId, card, link);
+			},
+			true,
+		);
+
+		closeBtn?.addEventListener('click', closePopover);
+
+		dialog.addEventListener('click', (event) => {
+			if (event.target === dialog) closePopover();
+		});
+
+		jumpBtn?.addEventListener('click', () => {
+			const targetId = activeClaimId;
+			suppressFocusRestore = true;
+			closePopover();
+			if (targetId) {
+				window.dispatchEvent(new CustomEvent('kb:reveal-evidence', { detail: { id: targetId, focus: true } }));
+			}
+		});
+
+		dialog.addEventListener('close', () => {
+			const triggerToRestore = lastTrigger;
+			const shouldRestore = !suppressFocusRestore;
+			lastTrigger = null;
+			suppressFocusRestore = false;
+			if (shouldRestore && triggerToRestore && triggerToRestore.isConnected) {
+				triggerToRestore.focus();
+			}
+		});
+	}
+</script>
+
+<style is:global>
+	.ev-popover {
+		position: fixed;
+		inset: 0 0 0 auto;
+		margin: 0;
+		padding: 0;
+		width: min(460px, 100vw);
+		max-width: 100vw;
+		height: 100dvh;
+		max-height: 100dvh;
+		border: 0;
+		border-left: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-lg) 0 0 var(--kb-radius-lg);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		box-shadow: var(--kb-shadow-md);
+	}
+	.ev-popover::backdrop {
+		background: var(--kb-backdrop);
+		backdrop-filter: blur(3px);
+	}
+	.ev-popover-shell {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		max-height: 100%;
+	}
+	.ev-popover-header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: .75rem;
+		padding: 1rem 1.2rem;
+		border-bottom: 1px solid var(--kb-border);
+		background: var(--kb-surface-2);
+	}
+	.ev-popover-heading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: .5rem;
+		min-width: 0;
+	}
+	.ev-popover-title {
+		font-size: 1rem;
+		font-weight: 800;
+		letter-spacing: -.015em;
+		color: var(--kb-text);
+	}
+	.ev-popover-kind {
+		display: inline-block;
+		padding: .16rem .52rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		font-size: .72rem;
+		font-weight: 700;
+		text-transform: capitalize;
+	}
+	.ev-popover-kind.kind-reproduced {
+		border-color: var(--kb-repro-border);
+		background: var(--kb-repro-bg);
+		color: var(--kb-repro-text);
+	}
+	.ev-popover-kind.kind-editorial-inference {
+		border-color: var(--kb-infer-border);
+		background: var(--kb-infer-bg);
+		color: var(--kb-infer-text);
+	}
+	.ev-popover-close {
+		flex-shrink: 0;
+		padding: .28rem .6rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: 6px;
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		font: inherit;
+		font-size: .8rem;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.ev-popover-close:hover {
+		border-color: var(--kb-accent);
+		color: var(--kb-accent);
+	}
+	.ev-popover-body {
+		flex: 1 1 auto;
+		overflow-y: auto;
+		padding: 1.15rem 1.2rem;
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+	.ev-owner {
+		margin: 0;
+		color: var(--kb-accent);
+		font-size: .74rem;
+		font-weight: 800;
+		letter-spacing: .09em;
+		text-transform: uppercase;
+	}
+	.ev-statement {
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.5;
+		color: var(--kb-text);
+	}
+	.ev-limit-box {
+		padding: .75rem .9rem;
+		border-left: 3px solid var(--kb-accent);
+		border-radius: 0 var(--kb-radius) var(--kb-radius) 0;
+		background: var(--kb-surface-2);
+	}
+	.ev-limit-text {
+		margin: .25rem 0 0;
+		color: var(--kb-text);
+		font-size: .88rem;
+		line-height: 1.5;
+	}
+	.ev-block {
+		display: flex;
+		flex-direction: column;
+		gap: .3rem;
+		padding-top: .85rem;
+		border-top: 1px solid var(--kb-border);
+	}
+	.ev-section-label {
+		color: var(--kb-muted);
+		font-size: .72rem;
+		font-weight: 800;
+		letter-spacing: .08em;
+		text-transform: uppercase;
+	}
+	.ev-text {
+		margin: 0;
+		color: var(--kb-text);
+		font-size: .88rem;
+		line-height: 1.5;
+	}
+	.ev-muted {
+		color: var(--kb-muted);
+	}
+	.ev-source-list,
+	.ev-repro-list {
+		margin: .2rem 0 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: .65rem;
+	}
+	.ev-source-item {
+		padding: .65rem .8rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius);
+		background: var(--kb-bg);
+	}
+	.ev-source-link {
+		color: var(--kb-accent);
+		font-size: .88rem;
+		font-weight: 700;
+		text-decoration: none;
+		overflow-wrap: anywhere;
+	}
+	.ev-source-link:hover {
+		color: var(--kb-accent-hover);
+		text-decoration: underline;
+	}
+	.ev-source-missing {
+		color: var(--kb-muted);
+		font-size: .86rem;
+		font-weight: 600;
+	}
+	.ev-source-summary {
+		margin: .3rem 0 0;
+		color: var(--kb-text);
+		font-size: .84rem;
+		line-height: 1.45;
+	}
+	.ev-source-meta {
+		margin: .25rem 0 0;
+		color: var(--kb-muted);
+		font-size: .76rem;
+		line-height: 1.4;
+	}
+	.ev-repro-list li {
+		padding: .45rem .65rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius);
+		background: var(--kb-bg);
+		font-size: .84rem;
+	}
+	.ev-popover-footer {
+		padding: .9rem 1.2rem;
+		border-top: 1px solid var(--kb-border);
+		background: var(--kb-surface-2);
+	}
+	.ev-popover-jump {
+		width: 100%;
+		justify-content: center;
+	}
+	@media (max-width: 767px) {
+		.ev-popover {
+			inset: auto 0 0 0;
+			width: 100vw;
+			height: auto;
+			max-height: 82dvh;
+			border-left: 0;
+			border-top: 1px solid var(--kb-border-strong);
+			border-radius: var(--kb-radius-lg) var(--kb-radius-lg) 0 0;
+		}
+		.ev-popover-shell {
+			max-height: 82dvh;
+		}
+	}
+</style>
