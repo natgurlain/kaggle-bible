@@ -2,6 +2,7 @@
 import AppLayout from '../../layouts/AppLayout.astro';
 import PublishedLibrary from '../../components/PublishedLibrary.astro';
 import CatalogFacets from '../../components/CatalogFacets.astro';
+import CatalogCompare from '../../components/CatalogCompare.astro';
 import manifest from '../../../data/competition-inventory.manifest.json';
 import catalog from '../../../public/data/competition-catalog.json';
 import { getCatalogCardPresentation } from '../../content/catalog-policy.js';
@@ -60,7 +61,10 @@ const bootstrapMeta = JSON.stringify(bootstrapFacets);
 			</header>
 
 			<section class="controls" aria-labelledby="filter-heading">
-				<nav aria-label="Catalog view"><a id="guide-view" href="/competitions/" aria-current="page">Available guides</a> · <a id="archive-view" href="/competitions/?view=all">Search all competitions in the archive</a></nav>
+				<nav class="view-switcher" aria-label="Catalog view">
+					<a id="guide-view" class="view-tab" href="/competitions/" aria-current="page">Available guides</a>
+					<a id="archive-view" class="view-tab" href="/competitions/?view=all">Search all competitions in the archive</a>
+				</nav>
 				<h2 id="filter-heading">Filter the catalog</h2>
 				<div class="control-grid">
 					<label>
@@ -101,12 +105,13 @@ const bootstrapMeta = JSON.stringify(bootstrapFacets);
 			<section id="result-region" aria-labelledby="results-heading" aria-busy="false">
 				<h2 id="results-heading" class="visually-hidden">Competition results</h2>
 				<script id="guide-records" type="application/json" set:html={JSON.stringify(publishedRows).replaceAll("<", "\\u003c")} />
-				<div id="published-guides"><PublishedLibrary /></div>
+				<div id="published-guides"><PublishedLibrary showCompare={true} /></div>
 				<div id="archive-placeholder" class="results" aria-hidden="true">{Array.from({length: 12}, () => <div class="loading-card"><span></span><span></span><span></span></div>)}</div>
 				<div id="results" class="results"></div>
 				<nav id="pagination" aria-label="Result pages" hidden><button id="previous" type="button">Previous page</button> <span id="page-label"></span> <button id="next" type="button">Next page</button> <button id="last" type="button">Last page</button></nav>
 				<noscript><p>The reviewed guides above work without JavaScript. Archive filtering requires JavaScript; you can also <a href="/data/competition-catalog.json">download the complete snapshot</a>.</p></noscript>
 			</section>
+			<CatalogCompare />
 		<script>
 			import { createLatestTask } from '../../content/loading-policy.js';
 			import { bootstrapCovers, expandCatalog, paginateCatalog } from '../../content/discovery-index.js';
@@ -420,20 +425,25 @@ const bootstrapMeta = JSON.stringify(bootstrapFacets);
 
 <style is:global>
 	.catalog-shell { max-width: 1180px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
-	.catalog-header { max-width: 760px; padding: 1rem 0 2.5rem; }
+	.catalog-header { max-width: 780px; padding: .75rem 0 2rem; }
 	.catalog-shell a { color: var(--kb-accent); }
-	.back-link { font-weight: 650; text-decoration: none; }
-	.eyebrow { margin: 2.25rem 0 .5rem; color: var(--kb-accent); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-	.catalog-shell h1 { margin: 0; font-size: clamp(2.5rem, 6vw, 4.5rem); letter-spacing: -.045em; line-height: 1.02; color: var(--kb-text); }
-	.catalog-shell h2 { margin: 0; font-size: 1.35rem; color: var(--kb-text); }
-	.lede { color: var(--kb-muted); font-size: 1.1rem; line-height: 1.65; }
-	.controls { margin-bottom: 2rem; padding: 1.25rem; border: 1px solid var(--kb-border); border-radius: var(--kb-radius-lg); background: var(--kb-surface); box-shadow: var(--kb-shadow-sm); }
-	.control-grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 1rem; margin-top: 1rem; }
-	.catalog-shell label span { display: block; margin-bottom: .4rem; color: var(--kb-muted); font-size: .82rem; font-weight: 700; }
-	.catalog-shell input, .catalog-shell select { width: 100%; min-height: 2.65rem; padding: .6rem .7rem; border: 1px solid var(--kb-border-strong); border-radius: var(--kb-radius); background: var(--kb-surface); color: var(--kb-text); font: inherit; }
-	.catalog-shell input:focus, .catalog-shell select:focus { outline: 2px solid var(--kb-accent); outline-offset: 1px; }
+	.back-link { display: inline-flex; align-items: center; gap: .3rem; font-size: .9rem; font-weight: 650; text-decoration: none; }
+	.back-link:hover { color: var(--kb-accent-hover); text-decoration: underline; text-underline-offset: .18em; }
+	.eyebrow { display: inline-block; margin: 1.75rem 0 .65rem; padding: .22rem .68rem; border: 1px solid color-mix(in srgb, var(--kb-accent) 28%, var(--kb-border)); border-radius: var(--kb-radius-pill); background: var(--kb-accent-soft); color: var(--kb-accent-soft-ink); font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+	.catalog-shell h1 { margin: 0; font-size: clamp(2.4rem, 5.6vw, 4.1rem); letter-spacing: -.04em; line-height: 1.04; color: var(--kb-text); }
+	.catalog-shell h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.015em; color: var(--kb-text); }
+	.lede { margin: .85rem 0 0; color: var(--kb-muted); font-size: 1.06rem; line-height: 1.65; }
+	.controls { margin-bottom: 1.75rem; padding: 1.25rem; border: 1px solid var(--kb-border); border-radius: var(--kb-radius-lg); background: var(--kb-surface); box-shadow: var(--kb-shadow-sm); }
+	.view-switcher { display: inline-flex; flex-wrap: wrap; gap: .35rem; margin-bottom: 1.15rem; padding: .28rem; border: 1px solid var(--kb-border); border-radius: var(--kb-radius-pill); background: var(--kb-surface-2); }
+	.view-tab { display: inline-flex; align-items: center; padding: .42rem .9rem; border-radius: var(--kb-radius-pill); color: var(--kb-muted); font-size: .86rem; font-weight: 650; text-decoration: none; transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease; }
+	.view-tab:hover { color: var(--kb-text); }
+	.view-tab[aria-current="page"] { background: var(--kb-surface); color: var(--kb-accent); box-shadow: var(--kb-shadow-sm); }
+	.control-grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: .85rem; margin-top: .85rem; }
+	.catalog-shell .control-grid label span, .catalog-shell .facet-grid label span, .catalog-shell .archive-sort-label span { display: block; margin-bottom: .35rem; color: var(--kb-muted); font-size: .8rem; font-weight: 700; }
+	.catalog-shell input[type="search"], .catalog-shell select { width: 100%; min-height: 2.55rem; padding: .52rem .7rem; border: 1px solid var(--kb-border-strong); border-radius: var(--kb-radius); background: var(--kb-surface); color: var(--kb-text); font: inherit; }
+	.catalog-shell input[type="search"]:focus, .catalog-shell select:focus { outline: 2px solid var(--kb-accent); outline-offset: 1px; }
 	.summary { margin: 1rem 0 0; color: var(--kb-muted); font-size: .9rem; }
-	.freshness-note { margin: 1rem 0 0; color: var(--kb-muted); font-size: .9rem; }
+	.freshness-note { margin: 1rem 0 0; color: var(--kb-muted); font-size: .84rem; line-height: 1.5; }
 	.results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
 	.card { display: flex; min-height: 295px; flex-direction: column; padding: 1.15rem; border: 1px solid var(--kb-border); border-radius: var(--kb-radius-lg); background: var(--kb-surface); box-shadow: var(--kb-shadow-sm); }
 	.card-topline, .card-links { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
@@ -455,7 +465,7 @@ const bootstrapMeta = JSON.stringify(bootstrapFacets);
 	.pending { color: var(--kb-muted); font-size: .82rem; font-weight: 600; }
 	.empty { padding: 2rem; border: 1px dashed var(--kb-border-strong); border-radius: var(--kb-radius-lg); color: var(--kb-muted); text-align: center; }
 	@media (max-width: 800px) { .control-grid { grid-template-columns: 1fr 1fr; } }
-	@media (max-width: 520px) { .catalog-shell { padding-inline: .9rem; } .control-grid { grid-template-columns: 1fr; } .catalog-shell dl { gap: .35rem; } }
+	@media (max-width: 520px) { .catalog-shell { padding-inline: .9rem; } .view-switcher { display: flex; width: 100%; } .view-tab { flex: 1 1 auto; justify-content: center; text-align: center; } .control-grid { grid-template-columns: 1fr; } .catalog-shell dl { gap: .35rem; } }
 </style>
 
 <style is:global> #pagination { margin-top:1.5rem; } #pagination button { padding:.55rem .85rem; border:1px solid var(--kb-border-strong); border-radius:var(--kb-radius); background:var(--kb-surface); color:var(--kb-text); font:inherit; cursor:pointer; } #pagination button:disabled { opacity:.5; cursor:not-allowed; } #pagination[hidden], #published-guides[hidden], #published-guides .library-card[hidden] { display:none; } .guide-evidence { margin:.5rem 0; font-size:.9rem; } .guide-evidence summary { cursor:pointer; font-weight:600; } .guide-evidence[open] summary { margin-bottom:.4rem; } </style>
