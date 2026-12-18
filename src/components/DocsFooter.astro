@@ -1,6 +1,35 @@
 ---
-import DefaultFooter from '@astrojs/starlight/components/Footer.astro';
+import EditLink from '@astrojs/starlight/components/EditLink.astro';
+import LastUpdated from '@astrojs/starlight/components/LastUpdated.astro';
+import Pagination from '@astrojs/starlight/components/Pagination.astro';
 import SiteFooter from './SiteFooter.astro';
 ---
-<DefaultFooter />
-<SiteFooter />
+
+<footer class="sl-flex docs-footer">
+	<div class="meta sl-flex">
+		<EditLink />
+		<LastUpdated />
+	</div>
+	<Pagination />
+	<SiteFooter as="div" embedded />
+</footer>
+
+<style>
+	@layer starlight.core {
+		.docs-footer {
+			flex-direction: column;
+			gap: 1.5rem;
+		}
+		.meta {
+			gap: 0.75rem 3rem;
+			justify-content: space-between;
+			flex-wrap: wrap;
+			margin-top: 3rem;
+			font-size: var(--sl-text-sm);
+			color: var(--sl-color-gray-3);
+		}
+		.meta > :global(p:only-child) {
+			margin-inline-start: auto;
+		}
+	}
+</style>

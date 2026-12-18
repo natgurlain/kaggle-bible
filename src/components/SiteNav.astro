@@ -34,7 +34,7 @@ const currentPath = normalizePath(Astro.url.pathname);
     <SearchModal />
     <label class="site-theme-label">
       <span class="visually-hidden">Theme</span>
-      <select id="site-theme" aria-label="Theme">
+      <select id="site-theme">
         <option value="">Auto</option>
         <option value="light">Light</option>
         <option value="dark">Dark</option>
@@ -155,40 +155,7 @@ const currentPath = normalizePath(Astro.url.pathname);
     cursor: pointer;
   }
   .site-nav select:hover { border-color: var(--kb-accent); }
-  :root[data-theme="dark"] :is(.panel, .solution-card, .evidence-card, .guide-body, .practice-content, .content-section, .controls, .card, .quick-start) {
-    background: var(--kb-surface);
-    border-color: var(--kb-border);
-    color: var(--kb-text);
-  }
-  :root[data-theme="dark"] :is(p, dd, li, dt, .lede, .review-note, .breadcrumbs, .summary, .prose p, .prose li, .solution-card p, .practice-list span) {
-    color: var(--kb-muted);
-  }
-  :root[data-theme="dark"] :is(.claim-meta, .source-meta, .eyebrow, .slug, .card-topline, .breadcrumbs [aria-current="page"]) {
-    color: var(--kb-muted);
-  }
-  :root[data-theme="dark"] .resource-block li > strong { color: var(--kb-text); }
-  :root[data-theme="dark"] :is(.claim-kind, .pill, .state) {
-    background: var(--kb-surface-2);
-    color: var(--kb-text);
-  }
-  /* Primary actions and controls own their foreground/background pair in every variant. */
-  :root[data-theme="dark"] :is(a, .official-link):not(.sl-link-button, .decision-cta, .kb-btn-primary, .search-chip, .search-trigger, .kb-copy-btn, .site-brand, .site-footer-logo) {
-    color: var(--kb-accent);
-  }
-  :root[data-theme="dark"] .site-nav nav a { color: var(--kb-muted); }
-  :root[data-theme="dark"] .site-nav nav a:hover { color: var(--kb-text); background: var(--kb-surface-2); }
-  :root[data-theme="dark"] .site-nav nav a[aria-current="page"] { color: var(--kb-accent-soft-ink); background: var(--kb-accent-soft); }
-  :root[data-theme="dark"] .sidebar-pane a[aria-current="page"] { color: var(--sl-color-text-invert); }
-  :root[data-theme="dark"] :is(input, select, .unknown-note, .rank, .evidence-section, .level-badge) {
-    background: var(--kb-surface-2);
-    color: var(--kb-text);
-    border-color: var(--kb-border-strong);
-  }
-  :root[data-theme="dark"] .site-brand { color: var(--kb-text); }
-  :root[data-theme="dark"] .site-brand:hover { color: var(--kb-accent); }
-  :root[data-theme="dark"] .site-footer-group a { color: var(--kb-muted); }
-  :root[data-theme="dark"] .site-footer-group a:hover { color: var(--kb-accent); }
-  @media (max-width: 900px) {
+  @media (max-width: 1080px) {
     .site-nav { gap: 0.55rem 0.85rem; }
     .site-nav nav { order: 3; width: 100%; overflow-x: auto; padding-bottom: 0.1rem; }
   }

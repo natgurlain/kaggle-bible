@@ -1,4 +1,12 @@
 ---
+interface Props {
+	as?: 'footer' | 'div';
+	embedded?: boolean;
+}
+
+const { as = 'footer', embedded = false } = Astro.props;
+const Tag = as;
+
 const footerGroups = [
 	{
 		heading: 'Library',
@@ -27,7 +35,7 @@ const footerGroups = [
 ];
 ---
 
-<footer class="kb-footer site-footer" data-pagefind-ignore>
+<Tag class:list={['site-footer', embedded ? 'site-footer--embedded' : 'kb-footer']} data-pagefind-ignore>
 	<div class="site-footer-inner">
 		<div class="site-footer-brand">
 			<a class="site-footer-logo" href="/">
@@ -62,7 +70,7 @@ const footerGroups = [
 			))}
 		</div>
 	</div>
-</footer>
+</Tag>
 
 <style is:global>
 	.site-footer {
@@ -131,13 +139,15 @@ const footerGroups = [
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}
-	/* Compact layout inside Starlight's content footer column */
-	footer.sl-flex .site-footer {
+	/* Compact layout when embedded inside Starlight's single <footer> element */
+	.site-footer--embedded {
 		margin-top: 1.5rem;
 		padding: 1.75rem 0 0;
+		border-top: 1px solid var(--kb-border);
 		background: transparent;
+		color: var(--kb-muted);
 	}
-	footer.sl-flex .site-footer-inner {
+	.site-footer--embedded .site-footer-inner {
 		grid-template-columns: 1fr;
 		gap: 1.25rem;
 	}
