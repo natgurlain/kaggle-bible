@@ -1,7 +1,7 @@
 # Minimal dependencies for tabular-gbdt-starter.py (bring-your-own-CSV starter template)
 numpy>=1.26,<3.0
-pandas>=2.1,<3.0
-scikit-learn>=1.4,<2.0
+pandas>=2.2.2,<3.0
+scikit-learn>=1.4.2,<2.0
 
 # Optional backend (--backend lightgbm):
 # lightgbm>=4.3,<5.0

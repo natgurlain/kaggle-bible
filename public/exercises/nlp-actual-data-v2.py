@@ -24,7 +24,10 @@ import math
 import platform
 import random
 import re
-import resource
+try:
+    import resource
+except ImportError:  # Windows fallback
+    resource = None  # type: ignore[assignment]
 import statistics
 import sys
 import time
@@ -76,6 +79,16 @@ class DuplicateAudit:
     rows_dropped: int
     rows_deduped: int
     evaluated_row_count: int
+
+
+def private_path(path: Path) -> Path:
+    """Reject inputs/outputs located inside Git checkouts or static web roots."""
+    resolved = path.expanduser().resolve()
+    if any((parent / ".git").exists() for parent in (resolved, *resolved.parents)):
+        raise ValueError("Inputs and outputs must be outside every Git checkout.")
+    if any(parent.name in ("public", "dist") for parent in (resolved, *resolved.parents)):
+        raise ValueError("Inputs and outputs must be outside public/dist directories.")
+    return resolved
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -279,16 +292,22 @@ def assert_valid_folds(
     fold_indices: list[list[int]],
     n_folds: int,
 ) -> bool:
-    """Verify complete partition coverage and zero normalized-text train/val overlap."""
+    """Verify complete partition coverage, class presence, and zero text overlap."""
     if len(fold_indices) != n_folds:
         raise AssertionError(f"Expected {n_folds} folds, got {len(fold_indices)}.")
     all_assigned = sorted(idx for fold in fold_indices for idx in fold)
     if all_assigned != list(range(len(rows))):
         raise AssertionError("Folds must validate every evaluated row exactly once.")
+    total_pos = sum(row.target for row in rows)
     for fold_num, val_indices in enumerate(fold_indices, 1):
         if not val_indices:
             raise AssertionError(f"Fold {fold_num} is empty.")
         val_set = set(val_indices)
+        train_size = len(rows) - len(val_indices)
+        val_pos = sum(rows[i].target for i in val_indices)
+        train_pos = total_pos - val_pos
+        if train_pos == 0 or train_pos == train_size:
+            raise ValueError(f"Training fold {fold_num} must contain both binary classes.")
         train_texts = {rows[i].normalized for i in range(len(rows)) if i not in val_set}
         val_texts = {rows[i].normalized for i in val_indices}
         overlap = train_texts.intersection(val_texts)
@@ -366,14 +385,15 @@ def _mean_std(values: list[float]) -> dict[str, float]:
 
 
 def _measure_peak_memory(traced_peak_bytes: int) -> tuple[str, int]:
-    try:
-        ru_maxrss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        if ru_maxrss > 0:
-            # Darwin reports bytes; Linux reports kilobytes.
-            rss_bytes = ru_maxrss if platform.system() == "Darwin" else ru_maxrss * 1024
-            return "process-peak-rss", int(rss_bytes)
-    except OSError:
-        pass
+    if resource is not None:
+        try:
+            ru_maxrss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            if ru_maxrss > 0:
+                # Darwin reports bytes; Linux reports kilobytes.
+                rss_bytes = ru_maxrss if platform.system() == "Darwin" else ru_maxrss * 1024
+                return "process-peak-rss", int(rss_bytes)
+        except OSError:
+            pass
     return "traced-python-allocations", int(traced_peak_bytes)
 
 
@@ -382,6 +402,7 @@ def evaluate_rows(
     fold_indices: list[list[int]],
 ) -> dict[str, Any]:
     """Run baseline vs bigram change inside each fold and emit sanitized metrics."""
+    assert_valid_folds(rows, fold_indices, len(fold_indices))
     fold_sizes: list[dict[str, int]] = []
     fold_metrics: list[dict[str, Any]] = []
     per_method_values: dict[str, dict[str, list[float]]] = {
@@ -466,10 +487,11 @@ def run_v2(
     acknowledged: bool = False,
 ) -> dict[str, Any]:
     """Execute duplicate-aware audit (and optional cross-validated comparison)."""
+    resolved_input = private_path(input_csv)
     tracemalloc.start()
     start = time.perf_counter()
     try:
-        snapshot = input_csv.read_bytes()
+        snapshot = resolved_input.read_bytes()
         input_sha256 = sha256_bytes(snapshot)
         script_sha256 = sha256_file(Path(__file__).resolve())
 
@@ -478,7 +500,7 @@ def run_v2(
         fold_indices = build_folds(evaluated_rows, policy, n_folds=n_folds, seed=seed)
 
         # Ensure input file did not mutate during reading/evaluation.
-        if sha256_file(input_csv) != input_sha256:
+        if sha256_file(resolved_input) != input_sha256:
             raise ValueError("Input file changed during execution; rerun with a frozen file.")
 
         payload: dict[str, Any] = {
@@ -508,20 +530,20 @@ def run_v2(
         }
 
         if verify_only:
-            payload["fold_sizes"] = [
-                {
-                    "fold": fold_num,
-                    "train_size": len(evaluated_rows) - len(val_indices),
-                    "validation_size": len(val_indices),
-                    "train_positive": sum(
-                        evaluated_rows[i].target
-                        for i in range(len(evaluated_rows))
-                        if i not in set(val_indices)
-                    ),
-                    "validation_positive": sum(evaluated_rows[i].target for i in val_indices),
-                }
-                for fold_num, val_indices in enumerate(fold_indices, 1)
-            ]
+            total_pos = sum(row.target for row in evaluated_rows)
+            fold_sizes: list[dict[str, int]] = []
+            for fold_num, val_indices in enumerate(fold_indices, 1):
+                val_pos = sum(evaluated_rows[i].target for i in val_indices)
+                fold_sizes.append(
+                    {
+                        "fold": fold_num,
+                        "train_size": len(evaluated_rows) - len(val_indices),
+                        "validation_size": len(val_indices),
+                        "train_positive": total_pos - val_pos,
+                        "validation_positive": val_pos,
+                    }
+                )
+            payload["fold_sizes"] = fold_sizes
         else:
             payload.update(evaluate_rows(evaluated_rows, fold_indices))
 
@@ -589,9 +611,16 @@ def main(argv: list[str] | None = None) -> int:
     if not args.verify_only and args.output_json is None:
         raise SystemExit("--output-json is required unless --verify-only is specified.")
 
+    output_path: Path | None = None
     try:
+        resolved_input = private_path(args.input_csv)
+        if args.output_json is not None:
+            output_path = private_path(args.output_json)
+            if output_path.exists():
+                raise ValueError("Output file already exists; choose a new path without overwriting.")
+
         report = run_v2(
-            input_csv=args.input_csv,
+            input_csv=resolved_input,
             policy=DuplicatePolicy(args.duplicate_policy),
             n_folds=args.folds,
             seed=args.seed,
@@ -605,9 +634,15 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(message) from None
 
     serialized = json.dumps(report, indent=2, sort_keys=True) + "\n"
-    if args.output_json is not None:
-        args.output_json.parent.mkdir(parents=True, exist_ok=True)
-        args.output_json.write_text(serialized, encoding="utf-8")
+    if output_path is not None:
+        try:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            with output_path.open("x", encoding="utf-8") as handle:
+                handle.write(serialized)
+        except FileExistsError:
+            raise SystemExit("Output file already exists; choose a new path without overwriting.") from None
+        except OSError:
+            raise SystemExit("Output write failed; check path and permissions.") from None
     else:
         sys.stdout.write(serialized)
     return 0

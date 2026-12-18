@@ -115,9 +115,11 @@ The emitted JSON contains aggregate diagnostics only — **zero raw tweet text, 
 
 - Fingerprints & metadata: `script_sha256`, `input_sha256`, `duplicate_policy`, `seed`, `n_folds`, `python_version`, `platform`, `authorized_input_acknowledged`.
 - Duplicate & row accounting: `raw_row_count`, `unique_normalized_text_count`, `collision_group_count`, `conflicting_label_group_count`, `rows_dropped`, `rows_deduped`, `evaluated_row_count`.
-- Validation integrity: `zero_train_val_text_overlap` (asserted `true`), `fold_sizes` (train/val sizes and positive counts), per-fold integer-only `split_sha256`.
+- Validation integrity: `zero_train_val_text_overlap` (asserted `true`), `fold_sizes` (train/val sizes and positive counts), and evaluate-mode-only per-fold integer-only `split_sha256` (omitted in `--verify-only`).
 - Metrics: per-fold `tp`, `fp`, `fn`, `tn`, `precision`, `recall`, `f1`, and `f1_delta`; fold `mean` and sample `std` across folds per method; `pooled_oof_diagnostic`.
 - Resources & limits: `runtime_seconds`, `memory_scope` (`process-peak-rss` or `traced-python-allocations`), `peak_memory_bytes`, and `limitations`.
+
+Note: unlike v1 (which restricts `id` to canonical non-negative decimal integers), v2 accepts any unique non-empty `id` string for validation while never emitting IDs in diagnostic JSON. Both `--input-csv` and `--output-json` enforce v1's symlink-resolved private-path guard (outside `.git`, `public`, and `dist`) and v2 refuses to overwrite an existing `--output-json`.
 
 ### Unblocking `exercise-nlp-actual-data.json`
 

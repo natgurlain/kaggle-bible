@@ -258,6 +258,83 @@ class NLPActualDataV2Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "non-empty and unique"):
             v2.run_v2(bad_dup_id, policy=v2.DuplicatePolicy.GROUP)
 
+    def test_private_path_and_no_overwrite_guards_without_leaking_paths(self) -> None:
+        repo_dir = self.base / "mock-repo"
+        (repo_dir / ".git").mkdir(parents=True)
+        public_dir = self.base / "public"
+        public_dir.mkdir()
+        link_to_public = self.base / "sym-public"
+        link_to_public.symlink_to(public_dir, target_is_directory=True)
+
+        for bad_out in (repo_dir / "out.json", public_dir / "out.json", link_to_public / "out.json"):
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--input-csv",
+                    str(self.csv_path),
+                    "--output-json",
+                    str(bad_out),
+                    "--duplicate-policy",
+                    "group",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(res.returncode, 0)
+            combined = res.stdout + res.stderr
+            self.assertNotIn(str(self.base), combined)
+            self.assertNotIn("mock-repo", combined)
+            self.assertFalse(bad_out.exists())
+
+        existing = self.base / "existing.json"
+        existing.write_text("{\"keep\": true}\n", encoding="utf-8")
+        res = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--input-csv",
+                str(self.csv_path),
+                "--output-json",
+                str(existing),
+                "--duplicate-policy",
+                "group",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(res.returncode, 0)
+        combined = res.stdout + res.stderr
+        self.assertIn("already exists", combined)
+        self.assertNotIn(str(self.base), combined)
+        self.assertEqual(existing.read_text(encoding="utf-8"), "{\"keep\": true}\n")
+
+    def test_malformed_csv_and_single_class_dataset_rejected(self) -> None:
+        bad_schema = self.base / "missing-col.csv"
+        bad_schema.write_text("id,text\n1,hello world\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "id, text, and target"):
+            v2.run_v2(bad_schema, policy=v2.DuplicatePolicy.GROUP)
+
+        bad_target = self.base / "bad-target.csv"
+        bad_target.write_text("id,text,target\n1,hello world,2\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "binary 0 or 1"):
+            v2.run_v2(bad_target, policy=v2.DuplicatePolicy.GROUP)
+
+        bad_width = self.base / "bad-width.csv"
+        bad_width.write_text("id,text,target\n1,hello world,0,extra\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "field count"):
+            v2.run_v2(bad_width, policy=v2.DuplicatePolicy.GROUP)
+
+        single_class = self.base / "single-class.csv"
+        write_csv(
+            single_class,
+            [{"id": f"id-{i}", "text": f"unique sample sentence {i}", "target": "1"} for i in range(15)],
+        )
+        for policy in (v2.DuplicatePolicy.GROUP, v2.DuplicatePolicy.DEDUP_DROP_CONFLICTS):
+            for verify_only in (True, False):
+                with self.assertRaises(ValueError):
+                    v2.run_v2(single_class, policy=policy, verify_only=verify_only)
+
 
 if __name__ == "__main__":
     unittest.main()

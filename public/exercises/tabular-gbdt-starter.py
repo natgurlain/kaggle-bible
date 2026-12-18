@@ -119,6 +119,7 @@ def build_estimator(backend: ModelBackend, seed: int) -> Any:
             learning_rate=0.05,
             num_leaves=31,
             subsample=0.8,
+            subsample_freq=1,
             colsample_bytree=0.8,
             random_state=seed,
             verbose=-1,
@@ -146,6 +147,7 @@ def validate_inputs(
     target_col: str,
     id_col: str,
     group_col: str | None,
+    n_folds: int,
 ) -> tuple[list[str], list[str], list[str]]:
     """Validate schema, target values, and return feature column lists."""
     for name, df in (("train", train_df), ("test", test_df)):
@@ -164,16 +166,22 @@ def validate_inputs(
     unique_targets = set(train_df[target_col].dropna().unique().tolist())
     if unique_targets != {0, 1}:
         raise ValueError(
-            f"This starter template expects binary 0/1 targets; found {sorted(unique_targets)}."
+            f"This starter template expects binary 0/1 targets; found {sorted(unique_targets, key=str)}."
         )
     if train_df[target_col].isna().any():
         raise ValueError(f"Target column '{target_col}' contains missing values.")
 
     if group_col is not None:
+        if group_col == target_col:
+            raise ValueError(f"Group column '{group_col}' must differ from target column '{target_col}'.")
         if group_col not in train_df.columns:
             raise ValueError(f"Group column '{group_col}' not found in train CSV.")
         if train_df[group_col].isna().any():
             raise ValueError(f"Group column '{group_col}' contains missing values.")
+        if int(train_df[group_col].nunique()) < n_folds:
+            raise ValueError(
+                f"Group column '{group_col}' has fewer unique groups ({int(train_df[group_col].nunique())}) than --folds ({n_folds})."
+            )
 
     excluded = {target_col, id_col}
     if group_col is not None:
@@ -206,7 +214,7 @@ def validate_submission(
         raise ValueError(
             f"Submission columns must be [{id_col}, {target_col}], got {list(submission.columns)}."
         )
-    if not (submission[id_col].values == expected_ids.values).all():
+    if not np.array_equal(submission[id_col].to_numpy(), expected_ids.to_numpy()):
         raise ValueError("Submission IDs do not match test CSV order/values.")
     preds = submission[target_col].to_numpy(dtype=float)
     if not np.isfinite(preds).all():
@@ -230,7 +238,7 @@ def train_and_evaluate(
 ) -> tuple[np.ndarray, np.ndarray, list[FoldMetric], pd.DataFrame]:
     """Run cross-validated training with inside-fold preprocessing and OOF diagnostics."""
     feature_cols, numeric_cols, categorical_cols = validate_inputs(
-        train_df, test_df, target_col, id_col, group_col
+        train_df, test_df, target_col, id_col, group_col, n_folds
     )
     x_train = train_df[feature_cols]
     y_train = train_df[target_col].to_numpy(dtype=int)
