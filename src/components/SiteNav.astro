@@ -62,7 +62,7 @@ const currentPath = normalizePath(Astro.url.pathname);
   :root[data-theme="dark"] .resource-block li > strong { color:#e8e5ed; }
   :root[data-theme="dark"] :is(.claim-kind,.pill,.state) { background:#302c3a; color:#e8e5ed; }
   /* Starlight buttons own their foreground/background pair in every variant. */
-  :root[data-theme="dark"] :is(a,.official-link):not(.sl-link-button) { color:#c4b5fd; }
+  :root[data-theme="dark"] :is(a,.official-link):not(.sl-link-button,.decision-cta) { color:#c4b5fd; }
   :root[data-theme="dark"] .sidebar-pane a[aria-current="page"] { color:var(--sl-color-text-invert); }
   :root[data-theme="dark"] :is(input,select,.unknown-note,.rank,.evidence-section,.level-badge) { background:#302c3a; color:#e8e5ed; border-color:#635775; }
   :root[data-theme="dark"] .site-nav a:hover { color:#e4dbff; }

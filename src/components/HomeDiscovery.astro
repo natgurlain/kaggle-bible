@@ -1,0 +1,153 @@
+---
+// Problem-oriented search form + quick-link chips for the homepage (issue #262).
+// Works with zero JavaScript via native GET form submission to /search/?q=...
+const chips = [
+	{ label: 'Tabular', href: '/search/?q=tabular' },
+	{ label: 'Time series', href: '/search/?q=forecasting' },
+	{ label: 'NLP / LLM', href: '/search/?q=LLM' },
+	{ label: 'Computer vision', href: '/search/?q=vision' },
+	{ label: 'Audio', href: '/search/?q=audio' },
+	{ label: 'Beginner path →', href: '/path/', accent: true },
+];
+---
+
+<section class="home-discovery" aria-label="Search guides and explore by modality">
+	<form class="home-search" action="/search/" method="get" role="search">
+		<label for="home-search-input" class="sr-only">Search guides, practices, and learning projects</label>
+		<input
+			id="home-search-input"
+			name="q"
+			type="search"
+			placeholder="Search a competition, metric, leakage trap, or technique (e.g. AUC, time series, DeBERTa)…"
+			autocomplete="off"
+		/>
+		<button type="submit">Search</button>
+	</form>
+	<nav class="modality-chips" aria-label="Explore by topic">
+		{chips.map((chip) => (
+			<a class={chip.accent ? 'chip chip-accent' : 'chip'} href={chip.href}>{chip.label}</a>
+		))}
+	</nav>
+</section>
+
+<style>
+	.home-discovery {
+		margin: 0.5rem 0 1.75rem;
+		padding: 1.25rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.9rem;
+		background: var(--sl-color-bg-nav);
+	}
+	.home-search {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		margin: 0;
+	}
+	.home-search input {
+		flex: 1 1 240px;
+		min-width: 0;
+		padding: 0.7rem 0.9rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 0.55rem;
+		background: var(--sl-color-bg);
+		color: var(--sl-color-text);
+		font: inherit;
+	}
+	.home-search button {
+		padding: 0.7rem 1.25rem;
+		border: 1px solid var(--sl-color-accent);
+		border-radius: 0.55rem;
+		background: var(--sl-color-accent);
+		color: var(--sl-color-text-invert);
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.home-search button:hover {
+		background: var(--sl-color-accent-high);
+		border-color: var(--sl-color-accent-high);
+	}
+	.modality-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 0.9rem;
+	}
+	.chip {
+		display: inline-block;
+		padding: 0.35rem 0.85rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 999px;
+		background: var(--sl-color-bg);
+		color: var(--sl-color-text);
+		font-size: 0.88rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.chip:hover {
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-text-accent);
+	}
+	.chip-accent {
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-text-accent);
+	}
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+	:global(.home-browse-all-wrap) {
+		margin: 1.25rem 0 2rem;
+	}
+	:global(.home-browse-all-link) {
+		display: inline-block;
+		padding: 0.65rem 1.2rem;
+		border: 1px solid var(--sl-color-accent);
+		border-radius: 0.6rem;
+		background: var(--sl-color-bg-nav);
+		color: var(--sl-color-text-accent);
+		font-weight: 700;
+		text-decoration: none;
+	}
+	:global(.home-browse-all-link:hover) {
+		background: var(--sl-color-accent);
+		color: var(--sl-color-text-invert);
+	}
+	:global(.home-decision-table-wrap) {
+		overflow-x: auto;
+		margin: 1rem 0 2rem;
+	}
+	:global(.home-decision-table) {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.95rem;
+	}
+	:global(.home-decision-table th),
+	:global(.home-decision-table td) {
+		padding: 0.75rem 0.85rem;
+		text-align: left;
+		vertical-align: top;
+		border-bottom: 1px solid var(--sl-color-gray-5);
+	}
+	:global(.home-decision-table thead th) {
+		color: var(--sl-color-gray-2);
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+	}
+	:global(.home-decision-table tbody th) {
+		white-space: nowrap;
+	}
+	:global(.home-decision-table a) {
+		white-space: nowrap;
+		font-weight: 600;
+	}
+</style>

@@ -1,5 +1,6 @@
 ---
 import SocialMeta from '../../components/SocialMeta.astro';
+import GuideJsonLd from '../../components/GuideJsonLd.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import EvidenceDisclosure from '../../components/EvidenceDisclosure.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
@@ -75,6 +76,13 @@ const evidenceLink = (reference: string) => {
 const markdown = await satteri({ mdastPlugins: [claimReferenceLinks] }).createRenderer({});
 const practiceBody = removeMatchingLeadingTitle(practice.body ?? '', practice.data.title);
 const { code: practiceBodyHTML } = await markdown.render(practiceBody, { frontmatter: practice.data });
+const practiceSections = [...practiceBodyHTML.matchAll(/<h2[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map((match) => ({
+	id: match[1],
+	title: match[2].replace(/<[^>]*>/g, ''),
+}));
+const routePath = `/practices/${encodeURIComponent(practice.data.slug)}/`;
+const ogSite = Astro.site ?? new URL('https://kaggle-bible.vercel.app');
+const ogImageUrl = new URL(`/og/${encodeURIComponent(practice.data.slug)}.png`, ogSite).href;
 const citationSource = (reference: unknown) => {
 	const id = idOf(reference);
 	return id ? sourcesById.get(id) : undefined;
@@ -90,7 +98,18 @@ const topicLabel = practice.data.topic.replaceAll('-', ' ');
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<title>{practice.data.title} · Kaggle Bible</title>
 		<meta name="description" content={practice.data.summary} />
-		<SocialMeta title={`${practice.data.title} · Kaggle Bible`} description={practice.data.summary} />
+		<SocialMeta title={`${practice.data.title} · Kaggle Bible`} description={practice.data.summary} image={ogImageUrl} />
+		<GuideJsonLd
+			title={practice.data.title}
+			description={practice.data.summary}
+			slug={practice.data.slug}
+			reviewedAt={practice.data.reviewed_at}
+			dateModified={practice.data.reviewed_at}
+			schemaType="Article"
+			routePath={routePath}
+			breadcrumbLabel="Best practices"
+			breadcrumbHref="/practices/"
+		/>
 	</head>
 	<body>
 		<SiteNav />
@@ -105,54 +124,87 @@ const topicLabel = practice.data.topic.replaceAll('-', ' ');
 				<p class="review-note">Evidence scope: {practice.data.evidence_scope.replaceAll('-', ' ')}</p>
 			</header>
 
-			<article class="practice-content" aria-label="Practice guidance" set:html={practiceBodyHTML} />
+			<div class="practice-layout">
+				<aside class="toc-rail">
+					<nav class="section-nav" aria-label="On this page">
+						<details class="toc-details">
+							<summary>On this page</summary>
+							<ul>
+								{practiceSections.map((section) => <li><a href={`#${section.id}`}>{section.title}</a></li>)}
+								{practice.data.evidence_claim_refs.length > 0 && <li><a href="#linked-evidence-heading">Linked competition evidence</a></li>}
+								{practice.data.claims.length > 0 && <li><a href="#evidence-heading">Evidence and sources</a></li>}
+								{practice.data.source_ids.length > 0 && <li><a href="#sources-heading">Sources</a></li>}
+							</ul>
+						</details>
+					</nav>
+					<script is:inline>
+						(() => {
+							const toc = document.querySelector('.toc-details');
+							if (!toc) return;
+							const mq = window.matchMedia('(min-width: 1024px)');
+							const sync = () => { toc.open = mq.matches; };
+							sync();
+							mq.addEventListener('change', sync);
+						})();
+					</script>
+				</aside>
 
-			{practice.data.evidence_claim_refs.length > 0 && (
-				<section class="content-section" aria-labelledby="linked-evidence-heading">
-					<h2 id="linked-evidence-heading">Linked competition evidence</h2>
-					<ul class="evidence-links">
-						{practice.data.evidence_claim_refs.map((reference) => {
-							const link = evidenceLink(reference);
-							return <li>{link ? <a href={link.href}>{link.label}</a> : <span>{reference} (not publicly available)</span>}</li>;
-						})}
-					</ul>
-				</section>
-			)}
+				<div class="practice-main">
+					<article class="practice-content" aria-label="Practice guidance" set:html={practiceBodyHTML} />
 
-			{practice.data.claims.length > 0 && (
-				<section class="content-section evidence-section" aria-labelledby="evidence-heading">
-					<h2 id="evidence-heading">Evidence and sources</h2>
-					<div class="evidence-list">
-						{practice.data.claims.map((claim) => (
-							<article class="evidence-card" id={`evidence-${claim.id}`} tabindex="-1" aria-labelledby={`claim-${claim.id}`}>
-								<p class="claim-kind">Practice claim</p>
-								<h3 id={`claim-${claim.id}`}>{claim.statement}</h3>
-<p><strong>Limit:</strong> {claim.limitations || "Not reported"}</p><details><summary>Sources and conditions</summary>
-								{claim.evidence.length > 0 && <ul class="citations">{claim.evidence.map((item) => {
-									const source = citationSource(item.source_id);
-									return <li>{source ? <a href={source.data.url} target="_blank" rel="noreferrer">{source.data.title} ↗</a> : <span>Source not available</span>}<p>Locator: {item.locator}. {item.support_summary}</p></li>;
-								})}</ul>}
-								{claim.supports_claim_refs.length > 0 && <ul class="citations">{claim.supports_claim_refs.map((reference) => {
+					{practice.data.evidence_claim_refs.length > 0 && (
+						<section class="content-section" aria-labelledby="linked-evidence-heading">
+							<h2 id="linked-evidence-heading">Linked competition evidence</h2>
+							<ul class="evidence-links">
+								{practice.data.evidence_claim_refs.map((reference) => {
 									const link = evidenceLink(reference);
-									return <li>{link ? <a href={link.href}>Builds on {link.label}</a> : <span>{reference} (not publicly available)</span>}</li>;
-								})}</ul>}
-								<dl class="claim-conditions"><div><dt>Conditions</dt><dd>{claim.conditions || 'Not reported'}</dd></div></dl>
-</details>
-							</article>
-						))}
-					</div>
-				</section>
-			)}
+									return <li>{link ? <a href={link.href}>{link.label}</a> : <span>{reference} (not publicly available)</span>}</li>;
+								})}
+							</ul>
+						</section>
+					)}
 
-			{practice.data.source_ids.length > 0 && (
-				<section class="content-section" aria-labelledby="sources-heading">
-					<h2 id="sources-heading">Sources</h2>
-					<ul class="evidence-links">{practice.data.source_ids.map((reference) => {
-						const source = citationSource(reference);
-						return <li>{source ? <a href={source.data.url} target="_blank" rel="noreferrer">{source.data.title} ↗</a> : <span>Source not available</span>}</li>;
-					})}</ul>
-				</section>
-			)}
+					{practice.data.claims.length > 0 && (
+						<section class="content-section evidence-section" aria-labelledby="evidence-heading">
+							<h2 id="evidence-heading">Evidence and sources</h2>
+							<div class="evidence-list">
+								{practice.data.claims.map((claim) => (
+									<article class="evidence-card" id={`evidence-${claim.id}`} tabindex="-1" aria-labelledby={`claim-${claim.id}`}>
+										<p class="claim-kind">Practice claim</p>
+										<h3 id={`claim-${claim.id}`}>{claim.statement}</h3>
+										<p><strong>Limit:</strong> {claim.limitations || "Not reported"}</p>
+										<details><summary>Sources and conditions</summary>
+											{claim.evidence.length > 0 && <ul class="citations">{claim.evidence.map((item) => {
+												const source = citationSource(item.source_id);
+												return <li>{source ? <a href={source.data.url} target="_blank" rel="noreferrer">{source.data.title} ↗</a> : <span>Source not available</span>}<p>Locator: {item.locator}. {item.support_summary}</p></li>;
+											})}</ul>}
+											{claim.supports_claim_refs.length > 0 && <ul class="citations">{claim.supports_claim_refs.map((reference) => {
+												const link = evidenceLink(reference);
+												return <li>{link ? <a href={link.href}>Builds on {link.label}</a> : <span>{reference} (not publicly available)</span>}</li>;
+											})}</ul>}
+											<dl class="claim-conditions"><div><dt>Conditions</dt><dd>{claim.conditions || 'Not reported'}</dd></div></dl>
+										</details>
+									</article>
+								))}
+							</div>
+						</section>
+					)}
+
+					{practice.data.source_ids.length > 0 && (
+						<section class="content-section" aria-labelledby="sources-heading">
+							<h2 id="sources-heading">Sources</h2>
+							<ul class="evidence-links">{practice.data.source_ids.map((reference) => {
+								const source = citationSource(reference);
+								return <li>{source ? <a href={source.data.url} target="_blank" rel="noreferrer">{source.data.title} ↗</a> : <span>Source not available</span>}</li>;
+							})}</ul>
+						</section>
+					)}
+				</div>
+			</div>
+
+			<footer class="practice-footer">
+				<a href="/practices/">← Back to best practices</a>
+			</footer>
 		</main>
 		<EvidenceDisclosure />
 	</body>
@@ -162,22 +214,47 @@ const topicLabel = practice.data.topic.replaceAll('-', ' ');
 summary { cursor:pointer; font-weight:700; padding:.4rem 0; }
 	:root { color: #1c1b22; background: #f7f7f8; font-family: system-ui, sans-serif; }
 	body { margin: 0; }
-	.practice-shell { max-width: 980px; margin: 0 auto; padding: 1.5rem 1.25rem 5rem; }
+	* { box-sizing: border-box; }
+	.practice-shell { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 0 5rem; }
 	.breadcrumbs { display: flex; flex-wrap: wrap; gap: .55rem; color: #625e6b; font-size: .9rem; }
 	a { color: #5b21b6; }
-	.practice-header { max-width: 760px; padding: 2.5rem 0 1.5rem; }
+	.practice-header { max-width: 780px; padding: 2.5rem 0 1.5rem; }
 	.eyebrow { color: #6b21a8; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-	h1 { margin: 0; font-size: clamp(2.5rem, 6vw, 4.5rem); letter-spacing: -.05em; line-height: 1; }
+	h1 { margin: 0; font-size: clamp(2.25rem, 6vw, 4.25rem); letter-spacing: -.045em; line-height: 1.05; }
 	.lede { color: #55525f; font-size: 1.15rem; line-height: 1.6; }
 	.review-note { color: #625e6b; font-size: .9rem; }
-	.practice-content, .content-section { margin-top: 1.5rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid #e4e0ea; border-radius: 1rem; background: #fff; line-height: 1.65; }
-	.practice-content :is(h2,h3,h4) { line-height: 1.25; }
+	.practice-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-top: .5rem; }
+	.toc-rail, .practice-main { min-width: 0; }
+	.section-nav { margin: 0; padding: .85rem 1rem; border: 1px solid #d8c9f0; border-radius: .75rem; background: #fff; }
+	.section-nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .45rem .8rem; margin: .6rem 0 0; padding-left: 1.1rem; font-size: .9rem; line-height: 1.4; }
+	.section-nav a { text-decoration: none; }
+	.section-nav a:hover { text-decoration: underline; }
+	.practice-content, .content-section { margin-top: 1.5rem; padding: clamp(1.1rem, 3vw, 2rem); border: 1px solid #e4e0ea; border-radius: 1rem; background: #fff; line-height: 1.65; overflow-wrap: anywhere; }
+	.practice-main > :first-child { margin-top: 0; }
+	.practice-content :is(h2,h3,h4) { line-height: 1.25; scroll-margin-top: 1rem; }
 	.practice-content h2, .content-section h2 { margin-top: 0; }
+	.practice-content pre { overflow-x: auto; padding: .95rem 1rem; border: 1px solid #ddd6e8; border-radius: .6rem; background: #f4f1f8; color: #241d2e; font-size: .86rem; line-height: 1.55; max-width: 100%; }
+	.practice-content code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .88em; padding: .1em .3em; border-radius: .25rem; background: #f1edf7; overflow-wrap: anywhere; }
+	.practice-content pre code { padding: 0; border-radius: 0; background: transparent; overflow-wrap: normal; }
+	.practice-content svg { max-width: 100%; height: auto; display: block; margin: 1rem auto; }
 	.evidence-links, .citations { display: grid; gap: .75rem; padding-left: 1.25rem; }
-	.evidence-card { padding: 1.25rem; border: 1px solid #e4e0ea; border-radius: .8rem; }
+	.evidence-list { display: grid; gap: .85rem; }
+	.evidence-card { padding: 1.25rem; border: 1px solid #e4e0ea; border-radius: .8rem; scroll-margin-top: 1rem; }
+	.evidence-card:target { outline: 3px solid #72519a; outline-offset: 3px; }
 	.claim-kind { color: #625e6b; font-size: .8rem; font-weight: 700; text-transform: uppercase; }
 	.claim-conditions { display: grid; gap: .75rem; }
 	dt { color: #625e6b; font-size: .82rem; font-weight: 700; }
 	dd { margin: .2rem 0 0; }
-	@media (max-width: 520px) { .practice-shell { padding-inline: .9rem; } .breadcrumbs { gap: .35rem; font-size: .82rem; } }
+	.practice-footer { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid #e3dce9; font-weight: 600; }
+	@media (min-width: 1024px) {
+		.practice-layout { grid-template-columns: 230px minmax(0, 1fr); gap: 2rem; }
+		.toc-rail { position: sticky; top: 1.25rem; max-height: calc(100vh - 2.5rem); overflow-y: auto; }
+		.section-nav ul { grid-template-columns: 1fr; padding-left: 1rem; }
+	}
+	:root[data-theme="dark"] .section-nav { background: #24232b; border-color: #45414e; color: #e8e5ed; }
+	:root[data-theme="dark"] .practice-content pre { background: #1d1b24; border-color: #3e384b; color: #e8e5ed; }
+	:root[data-theme="dark"] .practice-content code { background: #2c2836; color: #e8e5ed; }
+	:root[data-theme="dark"] .practice-content pre code { background: transparent; }
+	:root[data-theme="dark"] .practice-footer { border-color: #3a3642; }
+	@media (max-width: 520px) { .practice-shell { width: min(100% - 1.1rem, 1120px); } .breadcrumbs { gap: .35rem; font-size: .82rem; } }
 </style>

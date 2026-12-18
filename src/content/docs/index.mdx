@@ -5,7 +5,7 @@ template: splash
 hero:
   tagline: Learn from what Kaggle competitors actually tried.
   actions:
-    - text: Explore the guides
+    - text: Browse all 32 guides
       link: /competitions/
       icon: right-arrow
     - text: Try a first project
@@ -15,20 +15,77 @@ hero:
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
+import HomeDiscovery from '../../components/HomeDiscovery.astro';
 import PublishedLibrary from '../../components/PublishedLibrary.astro';
 import LibraryMilestones from '../../components/LibraryMilestones.astro';
 import FirstProject from '../../components/FirstProject.astro';
 
+<HomeDiscovery />
+
 <FirstProject />
 <LibraryMilestones />
 
-Kaggle Bible is a practical, searchable knowledge base for turning past competition evidence into better decisions in a new competition.
+## Featured guides
 
-## Available guides
+Start with six representative competitions spanning tabular classification, credit risk, hierarchical forecasting, LLM preference ranking, weak-label audio, and financial time series.
 
-Start with a reviewed account of a real competition. Each guide explains the decisions, evidence, and a first experiment.
+<PublishedLibrary
+	slugs={[
+		'titanic',
+		'home-credit-default-risk',
+		'm5-forecasting-accuracy',
+		'lmsys-chatbot-arena',
+		'birdsong-recognition',
+		'hull-tactical-market-prediction',
+	]}
+/>
 
-<PublishedLibrary />
+<p class="home-browse-all-wrap">
+	<a class="home-browse-all-link" href="/competitions/">Browse all 32 guides →</a>
+</p>
+
+## Jump by decision
+
+Stuck on a modeling decision? Jump straight to the cross-competition evidence and checklist.
+
+<div class="home-decision-table-wrap">
+	<table class="home-decision-table">
+		<thead>
+			<tr>
+				<th scope="col">Decision</th>
+				<th scope="col">When to read it</th>
+				<th scope="col">Practice guide</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<th scope="row">Validation design</th>
+				<td>Choosing splits that match test structure before tuning models.</td>
+				<td><a href="/practices/validation-checks/">Validation checks →</a></td>
+			</tr>
+			<tr>
+				<th scope="row">Leakage boundaries</th>
+				<td>Verifying scalers, encoders, and target statistics stay strictly inside folds.</td>
+				<td><a href="/practices/leakage-fit-boundaries/">Leakage fit boundaries →</a></td>
+			</tr>
+			<tr>
+				<th scope="row">Ensembling</th>
+				<td>Blending diverse models from aligned out-of-fold predictions.</td>
+				<td><a href="/practices/ensemble-from-oof/">Ensemble from OOF →</a></td>
+			</tr>
+			<tr>
+				<th scope="row">Compute planning</th>
+				<td>Separating training, inference, and full-pipeline resource budgets.</td>
+				<td><a href="/practices/compute-resource-planning/">Compute resource planning →</a></td>
+			</tr>
+			<tr>
+				<th scope="row">Submission sanity</th>
+				<td>Catching schema, ordering, probability, and post-processing bugs early.</td>
+				<td><a href="/practices/submission-checks/">Submission checks →</a></td>
+			</tr>
+		</tbody>
+	</table>
+</div>
 
 <CardGrid stagger>
 	<Card title="Find the next competition" icon="open-book">
