@@ -244,7 +244,7 @@ export const LEAKAGE_DRILLS = [
 			'X_scaled = scaler.fit_transform(X)',
 			'X_tr, X_va, y_tr, y_va = train_test_split(X_scaled, y, test_size=0.2, random_state=42)',
 			'model = LogisticRegression().fit(X_tr, y_tr)',
-			'print("Val AUC:", model.score(X_va, y_va))',
+			'print("Val acc:", model.score(X_va, y_va))',
 		],
 		leakyLines: [9],
 		hint: 'Look at which rows contribute to the mean and standard deviation before the validation split exists.',

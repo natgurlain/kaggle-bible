@@ -250,12 +250,41 @@ test('built /playgrounds/ route exists and avoids contrast anti-pattern and SVG 
 	assert.match(html, /kb-drills-solved/);
 	assert.match(html, /Synthetic illustrative/i);
 
-	// Guard against prohibited inline SVG patterns and light-mode contrast anti-pattern.
-	assert.ok(!html.includes('xlink:href'), 'playgrounds SVG must not use xlink:href');
-	assert.ok(!/<use\b/i.test(html), 'playgrounds SVG must not use <use href>');
-	assert.ok(!/url\(#/.test(html), 'playgrounds SVG must not use url(#...)');
+	// Guard against prohibited inline SVG patterns, innerHTML, and low-contrast contrast anti-patterns
+	// across built HTML and all referenced /_astro/ JS & CSS bundles (whitespace-independent for LightningCSS).
+	const assertSafeScriptOrHtml = (content, label) => {
+		assert.ok(!content.includes('innerHTML'), `${label} must not use innerHTML`);
+		assert.ok(!content.includes('xlink:href'), `${label} must not use xlink:href`);
+		assert.ok(!/<use\b/i.test(content), `${label} must not use <use href>`);
+		assert.ok(!/url\(#/.test(content), `${label} must not use url(#...)`);
+	};
+	assertSafeScriptOrHtml(html, 'dist/playgrounds/index.html');
 	assert.ok(
-		!html.includes('color-mix(in srgb, var(--kb-accent-ink) 20%, transparent)'),
-		'must not use low-contrast translucent accent-ink pill background',
+		!/color-mix\([^)]*--kb-accent-ink/.test(html),
+		'dist/playgrounds/index.html must not use low-contrast translucent accent-ink pill background',
 	);
+
+	const distDir = path.join(root, 'dist');
+	const scriptAssets = [...new Set(
+		[...html.matchAll(/<script\b[^>]*\bsrc="(\/_astro\/[^"]+\.js)"/g)].map((match) => match[1]),
+	)];
+	assert.ok(scriptAssets.length > 0, 'expected at least one built /_astro/*.js bundle referenced by /playgrounds/');
+	for (const assetUrl of scriptAssets) {
+		const js = await readFile(path.join(distDir, assetUrl.replace(/^\/+/, '')), 'utf8');
+		assertSafeScriptOrHtml(js, `built script bundle ${assetUrl}`);
+	}
+
+	const styleAssets = [...new Set(
+		[...html.matchAll(/<link\b[^>]*\bhref="(\/_astro\/[^"]+\.css)"[^>]*>/g)]
+			.filter((match) => /\brel="stylesheet"/.test(match[0]))
+			.map((match) => match[1]),
+	)];
+	assert.ok(styleAssets.length > 0, 'expected at least one built /_astro/*.css bundle referenced by /playgrounds/');
+	for (const assetUrl of styleAssets) {
+		const css = await readFile(path.join(distDir, assetUrl.replace(/^\/+/, '')), 'utf8');
+		assert.ok(
+			!/color-mix\([^)]*--kb-accent-ink/.test(css),
+			`built stylesheet ${assetUrl} must not use low-contrast color-mix with --kb-accent-ink`,
+		);
+	}
 });

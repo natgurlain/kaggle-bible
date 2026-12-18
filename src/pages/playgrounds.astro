@@ -139,16 +139,16 @@ const firstDrill = LEAKAGE_DRILLS[0];
 			</div>
 
 			<p class="pg-strategy-note" id="pg-strategy-note" role="status" aria-live="polite">
-				{SPLIT_STRATEGIES[0].summary}
+				{`${SPLIT_STRATEGIES[0].summary} (Embargo gap applies only to Walk-Forward + Embargo.)`}
 			</p>
 
 			<div class="pg-kpi-grid" aria-live="polite">
-				<div class="pg-kpi-card" id="pg-kpi-entity-card">
+				<div class:list={['pg-kpi-card', initialSplit.summary.entityOverlapCount > 0 ? 'pg-kpi-alert' : 'pg-kpi-good']} id="pg-kpi-entity-card">
 					<span class="pg-kpi-label">Entity overlap leaks</span>
 					<strong class="pg-kpi-value" id="pg-kpi-entity">{initialSplit.summary.entityOverlapCount}</strong>
 					<span class="pg-kpi-sub" id="pg-kpi-entity-sub">{(initialSplit.summary.entityOverlapRate * 100).toFixed(0)}% of val rows share a train entity</span>
 				</div>
-				<div class="pg-kpi-card" id="pg-kpi-future-card">
+				<div class:list={['pg-kpi-card', initialSplit.summary.futureLeakCount > 0 ? 'pg-kpi-alert' : 'pg-kpi-good']} id="pg-kpi-future-card">
 					<span class="pg-kpi-label">Future-to-past leaks</span>
 					<strong class="pg-kpi-value" id="pg-kpi-future">{initialSplit.summary.futureLeakCount}</strong>
 					<span class="pg-kpi-sub" id="pg-kpi-future-sub">{(initialSplit.summary.futureLeakRate * 100).toFixed(0)}% of train rows occur after earliest val</span>
@@ -513,7 +513,10 @@ const firstDrill = LEAKAGE_DRILLS[0];
 				</div>
 
 				<p class="pg-strategy-note" id="pg-blend-callout" role="status" aria-live="polite">
-					At equal weights (0.50 / 0.50), rank averaging rescues Model B’s signal because both models are converted to uniform percentile ranks first. Try sliding w<sub>A</sub> to 0.25 to see that carefully down-weighting the wider-scale model can also recover calibration.
+					{`At wA=0.50, rank averaging beats raw probability blending by +${initialBlend.deltaAuc?.toFixed(4)} ROC-AUC because percentile ranking neutralizes Model A’s wider probability scale.`}
+				</p>
+				<p class="pg-cm-note">
+					Tip: try sliding w<sub>A</sub> to 0.25 to see how down-weighting the wider-scale model offsets the scale imbalance in the linear blend (ROC-AUC itself is invariant to monotone rescaling of a single model).
 				</p>
 			</section>
 		</section>
@@ -792,7 +795,7 @@ const firstDrill = LEAKAGE_DRILLS[0];
 			splitSvgHost.appendChild(svg);
 		};
 
-		const renderSplit = () => {
+		const renderSplit = (announce = true) => {
 			const sim = computeSplitSimulation({
 				strategy: currentStrategy,
 				nFolds: currentFolds,
@@ -808,25 +811,26 @@ const firstDrill = LEAKAGE_DRILLS[0];
 			embargoInput.disabled = !isWalkForward;
 			embargoVal.textContent = String(currentEmbargo);
 
-			const meta = SPLIT_STRATEGIES.find((s) => s.id === currentStrategy);
-			strategyNote.textContent = meta
-				? isWalkForward
-					? `${meta.summary} Currently purging ${currentEmbargo} row(s) before each validation block.`
-					: `${meta.summary} (Embargo gap applies only to Walk-Forward + Embargo.)`
-				: '';
+			if (announce) {
+				const meta = SPLIT_STRATEGIES.find((s) => s.id === currentStrategy);
+				strategyNote.textContent = meta
+					? isWalkForward
+						? `${meta.summary} Currently purging ${currentEmbargo} row(s) before each validation block.`
+						: `${meta.summary} (Embargo gap applies only to Walk-Forward + Embargo.)`
+					: '';
 
-			kpiEntity.textContent = String(sim.summary.entityOverlapCount);
-			kpiEntitySub.textContent = `${(sim.summary.entityOverlapRate * 100).toFixed(0)}% of val rows share a train entity`;
+				kpiEntity.textContent = String(sim.summary.entityOverlapCount);
+				kpiEntitySub.textContent = `${(sim.summary.entityOverlapRate * 100).toFixed(0)}% of val rows share a train entity`;
+				kpiFuture.textContent = String(sim.summary.futureLeakCount);
+				kpiFutureSub.textContent = `${(sim.summary.futureLeakRate * 100).toFixed(0)}% of train rows occur after earliest val`;
+				kpiEmbargo.textContent = String(sim.summary.embargoedCount);
+				kpiPosGap.textContent = `${(sim.summary.maxPosRateGap * 100).toFixed(1)}%`;
+			}
+
 			kpiEntityCard.classList.toggle('pg-kpi-alert', sim.summary.entityOverlapCount > 0);
 			kpiEntityCard.classList.toggle('pg-kpi-good', sim.summary.entityOverlapCount === 0);
-
-			kpiFuture.textContent = String(sim.summary.futureLeakCount);
-			kpiFutureSub.textContent = `${(sim.summary.futureLeakRate * 100).toFixed(0)}% of train rows occur after earliest val`;
 			kpiFutureCard.classList.toggle('pg-kpi-alert', sim.summary.futureLeakCount > 0);
 			kpiFutureCard.classList.toggle('pg-kpi-good', sim.summary.futureLeakCount === 0);
-
-			kpiEmbargo.textContent = String(sim.summary.embargoedCount);
-			kpiPosGap.textContent = `${(sim.summary.maxPosRateGap * 100).toFixed(1)}%`;
 
 			renderSplitMatrixSvg(sim);
 
@@ -860,19 +864,19 @@ const firstDrill = LEAKAGE_DRILLS[0];
 			btn.addEventListener('click', () => {
 				if (btn.dataset.splitStrategy) {
 					currentStrategy = btn.dataset.splitStrategy;
-					renderSplit();
+					renderSplit(true);
 				}
 			});
 		}
 		nFoldsSelect.addEventListener('change', () => {
 			currentFolds = Number(nFoldsSelect.value) || 4;
-			renderSplit();
+			renderSplit(true);
 		});
 		embargoInput.addEventListener('input', () => {
 			currentEmbargo = Number(embargoInput.value) || 0;
-			renderSplit();
+			renderSplit(true);
 		});
-		renderSplit();
+		renderSplit(false);
 
 		// -----------------------------------------------------------------------
 		// Tab 2: 6 "Spot the Leakage" Code Drills
@@ -1241,20 +1245,22 @@ const firstDrill = LEAKAGE_DRILLS[0];
 		const cmTn = document.getElementById('pg-cm-tn')!;
 		const thrSvgHost = document.getElementById('pg-thr-svg-host')!;
 
-		const renderThreshold = () => {
+		const renderThreshold = (announce = true) => {
 			const thr = Number(thrSlider.value);
-			const res = evaluateThreshold(thrDataset.probs, thrDataset.labels, thr);
-			thrVal.textContent = thr.toFixed(2);
-			thrF1.textContent = res.f1.toFixed(3);
-			thrPrec.textContent = res.precision.toFixed(3);
-			thrRec.textContent = res.recall.toFixed(3);
-			thrAcc.textContent = res.accuracy.toFixed(3);
-			thrMcc.textContent = res.mcc.toFixed(3);
-			thrPosRate.textContent = `${(res.positiveRate * 100).toFixed(1)}%`;
-			cmTp.textContent = String(res.tp);
-			cmFn.textContent = String(res.fn);
-			cmFp.textContent = String(res.fp);
-			cmTn.textContent = String(res.tn);
+			if (announce) {
+				const res = evaluateThreshold(thrDataset.probs, thrDataset.labels, thr);
+				thrVal.textContent = thr.toFixed(2);
+				thrF1.textContent = res.f1.toFixed(3);
+				thrPrec.textContent = res.precision.toFixed(3);
+				thrRec.textContent = res.recall.toFixed(3);
+				thrAcc.textContent = res.accuracy.toFixed(3);
+				thrMcc.textContent = res.mcc.toFixed(3);
+				thrPosRate.textContent = `${(res.positiveRate * 100).toFixed(1)}%`;
+				cmTp.textContent = String(res.tp);
+				cmFn.textContent = String(res.fn);
+				cmFp.textContent = String(res.fp);
+				cmTn.textContent = String(res.tn);
+			}
 
 			renderLineChart(thrSvgHost, {
 				series: [
@@ -1273,8 +1279,8 @@ const firstDrill = LEAKAGE_DRILLS[0];
 				yTickFormat: (v) => v.toFixed(2),
 			});
 		};
-		thrSlider.addEventListener('input', renderThreshold);
-		renderThreshold();
+		thrSlider.addEventListener('input', () => renderThreshold(true));
+		renderThreshold(false);
 
 		// 3B: LogLoss Clipping Simulator
 		const llDataset = createSyntheticLogLossDataset();
@@ -1294,15 +1300,17 @@ const firstDrill = LEAKAGE_DRILLS[0];
 		const llDeltaEl = document.getElementById('pg-ll-delta')!;
 		const llSvgHost = document.getElementById('pg-ll-svg-host')!;
 
-		const renderLogLoss = () => {
+		const renderLogLoss = (announce = true) => {
 			const exp = Number(llSlider.value);
-			const eps = 10 ** exp;
-			const res = evaluateLogLossClipping(llDataset.probs, llDataset.labels, eps);
-			llEpsLabel.textContent = exp % 1 === 0 ? `1e${exp}` : eps.toExponential(2);
-			llLossEl.textContent = res.logLoss.toFixed(4);
-			llMaxEl.textContent = res.maxSampleLoss.toFixed(3);
-			llShareEl.textContent = `${(res.worstErrorShare * 100).toFixed(1)}%`;
-			llDeltaEl.textContent = res.deltaFromBaseline.toFixed(4);
+			if (announce) {
+				const eps = 10 ** exp;
+				const res = evaluateLogLossClipping(llDataset.probs, llDataset.labels, eps);
+				llEpsLabel.textContent = exp % 1 === 0 ? `1e${exp}` : eps.toExponential(2);
+				llLossEl.textContent = res.logLoss.toFixed(4);
+				llMaxEl.textContent = res.maxSampleLoss.toFixed(3);
+				llShareEl.textContent = `${(res.worstErrorShare * 100).toFixed(1)}%`;
+				llDeltaEl.textContent = res.deltaFromBaseline.toFixed(4);
+			}
 
 			renderLineChart(llSvgHost, {
 				series: [
@@ -1318,8 +1326,8 @@ const firstDrill = LEAKAGE_DRILLS[0];
 				yTickFormat: (v) => v.toFixed(1),
 			});
 		};
-		llSlider.addEventListener('input', renderLogLoss);
-		renderLogLoss();
+		llSlider.addEventListener('input', () => renderLogLoss(true));
+		renderLogLoss(false);
 
 		// 3C: Probability Blend vs Rank Average Simulator
 		const blendDataset = createSyntheticBlendDataset();
@@ -1335,23 +1343,25 @@ const firstDrill = LEAKAGE_DRILLS[0];
 		const blendCallout = document.getElementById('pg-blend-callout')!;
 		const blendSvgHost = document.getElementById('pg-blend-svg-host')!;
 
-		const renderBlend = () => {
+		const renderBlend = (announce = true) => {
 			const wA = Number(blendSlider.value);
-			const res = evaluateBlendVsRank(blendDataset.predsA, blendDataset.predsB, blendDataset.labels, wA);
-			blendW.textContent = wA.toFixed(2);
-			blendWb.textContent = (1 - wA).toFixed(2);
-			blendAucA.textContent = res.aucA?.toFixed(4) ?? '—';
-			blendAucB.textContent = res.aucB?.toFixed(4) ?? '—';
-			blendProb.textContent = res.probBlendAuc?.toFixed(4) ?? '—';
-			blendRank.textContent = res.rankBlendAuc?.toFixed(4) ?? '—';
-			blendDelta.textContent = res.deltaAuc !== null ? `${res.deltaAuc >= 0 ? '+' : ''}${res.deltaAuc.toFixed(4)}` : '—';
+			if (announce) {
+				const res = evaluateBlendVsRank(blendDataset.predsA, blendDataset.predsB, blendDataset.labels, wA);
+				blendW.textContent = wA.toFixed(2);
+				blendWb.textContent = (1 - wA).toFixed(2);
+				blendAucA.textContent = res.aucA?.toFixed(4) ?? '—';
+				blendAucB.textContent = res.aucB?.toFixed(4) ?? '—';
+				blendProb.textContent = res.probBlendAuc?.toFixed(4) ?? '—';
+				blendRank.textContent = res.rankBlendAuc?.toFixed(4) ?? '—';
+				blendDelta.textContent = res.deltaAuc !== null ? `${res.deltaAuc >= 0 ? '+' : ''}${res.deltaAuc.toFixed(4)}` : '—';
 
-			if (res.winner === 'rank') {
-				blendCallout.textContent = `At wA=${wA.toFixed(2)}, rank averaging beats raw probability blending by +${res.deltaAuc?.toFixed(4)} ROC-AUC because percentile ranking neutralizes Model A’s wider probability scale.`;
-			} else if (res.winner === 'prob') {
-				blendCallout.textContent = `At wA=${wA.toFixed(2)}, raw probability blending edges rank averaging by +${Math.abs(res.deltaAuc ?? 0).toFixed(4)} ROC-AUC — down-weighting the wider-scale model manually compensates for scale mismatch.`;
-			} else {
-				blendCallout.textContent = `At wA=${wA.toFixed(2)}, both methods tie because a single model receives all the weight.`;
+				if (res.winner === 'rank') {
+					blendCallout.textContent = `At wA=${wA.toFixed(2)}, rank averaging beats raw probability blending by +${res.deltaAuc?.toFixed(4)} ROC-AUC because percentile ranking neutralizes Model A’s wider probability scale.`;
+				} else if (res.winner === 'prob') {
+					blendCallout.textContent = `At wA=${wA.toFixed(2)}, raw probability blending edges rank averaging by +${Math.abs(res.deltaAuc ?? 0).toFixed(4)} ROC-AUC — down-weighting the wider-scale model reduces its dominance in the linear blend.`;
+				} else {
+					blendCallout.textContent = `At wA=${wA.toFixed(2)}, both methods tie because a single model receives all the weight.`;
+				}
 			}
 
 			renderLineChart(blendSvgHost, {
@@ -1369,8 +1379,8 @@ const firstDrill = LEAKAGE_DRILLS[0];
 				yTickFormat: (v) => v.toFixed(2),
 			});
 		};
-		blendSlider.addEventListener('input', renderBlend);
-		renderBlend();
+		blendSlider.addEventListener('input', () => renderBlend(true));
+		renderBlend(false);
 	}
 </script>
 

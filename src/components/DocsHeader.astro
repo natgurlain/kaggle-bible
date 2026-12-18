@@ -17,5 +17,18 @@ import CodeEnhancer from './CodeEnhancer.astro';
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
+  .header:has([data-toolkit-menu][open]) {
+    height: auto;
+    min-height: var(--sl-nav-height);
+    max-height: 100dvh;
+    overflow-y: auto;
+    background: var(--kb-nav-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .header:has([data-toolkit-menu][open]) .site-nav {
+    height: auto;
+    align-content: flex-start;
+  }
   @media (min-width: 1081px) { :root { --sl-nav-height: 4.25rem; } }
 </style>
