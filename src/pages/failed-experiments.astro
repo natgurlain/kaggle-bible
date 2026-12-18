@@ -1,0 +1,972 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import { buildFailedExperimentsPayload } from './data/failed-experiments.json';
+import { taxonomy } from '../content/taxonomy';
+
+const payload = await buildFailedExperimentsPayload(Astro.site);
+const { counts, modalities, competitions, attempts } = payload;
+
+const modalityLabel = new Map<string, string>(
+	taxonomy.modalities.map((item) => [item.id, item.label]),
+);
+const techniqueLabel = new Map<string, string>(
+	taxonomy.techniques.map((item) => [item.id, item.label]),
+);
+
+const shortCompTitle = (title: string): string => {
+	const colonIdx = title.indexOf(': ');
+	if (colonIdx > 0 && colonIdx <= 60) return title.slice(0, colonIdx);
+	if (title.length > 68) return `${title.slice(0, 65)}…`;
+	return title;
+};
+
+const claimKindLabel = (kind: string): string => {
+	if (kind === 'reproduced') return 'Reproduced';
+	if (kind === 'editorial-inference') return 'Editorial inference';
+	return 'Source-reported';
+};
+
+const initialSummary = `Showing ${counts.total_attempts.toLocaleString()} documented failed experiments across ${counts.total_solutions.toLocaleString()} solutions in ${counts.total_competitions.toLocaleString()} competitions.`;
+---
+
+<AppLayout
+	title="What didn’t work · Kaggle Bible"
+	description="Search and filter documented unsuccessful attempts across published Kaggle Bible solutions, linked directly to their supporting evidence."
+	ogType="website"
+	mainClass="fe-shell"
+>
+	<header class="fe-header">
+		<a class="fe-back-link" href="/competitions/">← Competition catalog</a>
+		<p class="fe-eyebrow">Field-guide toolkit</p>
+		<h1>What didn’t work</h1>
+		<p class="fe-lede">
+			Documented dead ends, regressions, and abandoned experiments reported across published
+			Kaggle solutions. Every entry links straight to the exact claim and source on its
+			competition guide.
+		</p>
+		<dl class="fe-stats" aria-label="Dataset summary">
+			<div class="fe-stat">
+				<dt>Failed attempts</dt>
+				<dd>{counts.total_attempts.toLocaleString()}</dd>
+			</div>
+			<div class="fe-stat">
+				<dt>Solutions</dt>
+				<dd>{counts.total_solutions.toLocaleString()}</dd>
+			</div>
+			<div class="fe-stat">
+				<dt>Competitions</dt>
+				<dd>{counts.total_competitions.toLocaleString()}</dd>
+			</div>
+			<div class="fe-stat fe-stat-json">
+				<dt>Data export</dt>
+				<dd><a href="/data/failed-experiments.json">JSON endpoint</a></dd>
+			</div>
+		</dl>
+	</header>
+
+	<section class="fe-controls" aria-labelledby="fe-filter-heading">
+		<h2 id="fe-filter-heading" class="visually-hidden">Filter failed experiments</h2>
+
+		<div class="fe-modality-bar" role="group" aria-label="Filter by modality">
+			<button
+				type="button"
+				class="fe-pill"
+				data-modality-pill=""
+				aria-pressed="true"
+			>
+				<span>All</span>
+				<span class="fe-pill-count" data-modality-count="">{counts.total_attempts}</span>
+			</button>
+			{modalities.map((mod) => (
+				<button
+					type="button"
+					class="fe-pill"
+					data-modality-pill={mod.id}
+					aria-pressed="false"
+				>
+					<span>{mod.label}</span>
+					<span class="fe-pill-count" data-modality-count={mod.id}>{mod.count}</span>
+				</button>
+			))}
+		</div>
+
+		<div class="fe-control-grid">
+			<label class="fe-field fe-field-search">
+				<span>Search</span>
+				<input
+					id="fe-query"
+					type="search"
+					placeholder="Model, loss, feature, team, or competition"
+					autocomplete="off"
+				/>
+			</label>
+			<label class="fe-field">
+				<span>Competition</span>
+				<select id="fe-comp">
+					<option value="">All competitions ({counts.total_competitions})</option>
+					{competitions.map((comp) => (
+						<option value={comp.slug}>
+							{shortCompTitle(comp.title)} ({comp.count})
+						</option>
+					))}
+				</select>
+			</label>
+			<label class="fe-field">
+				<span>Sort</span>
+				<select id="fe-sort">
+					<option value="competition">Competition (A–Z)</option>
+					<option value="modality">Modality</option>
+					<option value="recent">Most recent competition</option>
+					<option value="solution">Solution rank</option>
+				</select>
+			</label>
+		</div>
+
+		<div class="fe-status-row">
+			<p id="failed-summary" class="fe-summary" role="status" aria-live="polite" tabindex="-1">
+				{initialSummary}
+			</p>
+			<button id="fe-clear-btn" class="fe-clear-btn" type="button" hidden>Clear all filters</button>
+		</div>
+
+		<div id="fe-active-chips" class="fe-active-chips" aria-label="Active filters" hidden></div>
+	</section>
+
+	<section class="fe-results-section" aria-labelledby="fe-results-heading">
+		<h2 id="fe-results-heading" class="visually-hidden">Documented failed experiments</h2>
+
+		<script
+			id="failed-experiments-data"
+			type="application/json"
+			set:html={JSON.stringify(attempts).replaceAll('<', '\\u003c')}
+		/>
+
+		<div id="fe-empty" class="fe-empty" hidden>
+			<p>No documented failed experiments match your current filters.</p>
+			<button id="fe-empty-clear" class="kb-btn" type="button">Clear all filters</button>
+		</div>
+
+		<div id="fe-list" class="fe-list">
+			{attempts.map((item) => (
+				<article class="fe-card" data-fe-id={item.id}>
+					<header class="fe-card-head">
+						<div class="fe-card-meta">
+							<a class="fe-comp-link" href={item.competition_url}>
+								{shortCompTitle(item.competition_title)}
+							</a>
+							{item.year && <span class="fe-year">{item.year}</span>}
+							{item.modalities.map((mod) => (
+								<span class="kb-pill fe-mod-tag">{modalityLabel.get(mod) ?? mod}</span>
+							))}
+						</div>
+						<div class="fe-solution-meta">
+							{item.rank_label && (
+								<span class="kb-badge fe-rank-badge">{item.rank_label}</span>
+							)}
+							<span class="fe-team">{item.team}</span>
+							<span class="fe-kind-tag">{claimKindLabel(item.claim_kind)}</span>
+						</div>
+					</header>
+
+					<p class="fe-description">{item.description}</p>
+
+					{item.conditions && (
+						<p class="fe-conditions">
+							<span class="fe-conditions-label">Context &amp; limits:</span> {item.conditions}
+						</p>
+					)}
+
+					<footer class="fe-card-foot">
+						<div class="fe-techniques">
+							{item.techniques.slice(0, 5).map((tech) => (
+								<span class="fe-tech-pill">{techniqueLabel.get(tech) ?? tech}</span>
+							))}
+							{item.techniques.length > 5 && (
+								<span class="fe-tech-more">+{item.techniques.length - 5}</span>
+							)}
+						</div>
+						<div class="fe-links">
+							<a class="fe-evidence-link" href={item.evidence_href}>
+								View evidence
+							</a>
+							<a class="fe-guide-link" href={item.competition_url}>
+								Guide
+							</a>
+						</div>
+					</footer>
+				</article>
+			))}
+		</div>
+
+		<noscript>
+			<p class="fe-noscript">
+				All {counts.total_attempts.toLocaleString()} documented failed experiments are listed above
+				and work without JavaScript. Live search and filtering require JavaScript; you can also
+				<a href="/data/failed-experiments.json">download the JSON dataset</a>.
+			</p>
+		</noscript>
+	</section>
+</AppLayout>
+
+<script>
+	import {
+		DEFAULT_SORT,
+		computeFacetCounts,
+		filterFailedExperiments,
+		hasActiveFilters,
+		parseFilterState,
+		serializeFilterState,
+		sortFailedExperiments,
+	} from '../content/failed-experiments.js';
+
+	type AttemptRecord = {
+		id: string;
+		attempt_index: number;
+		competition_slug: string;
+		competition_title: string;
+		modalities: string[];
+		end_date: string | null;
+		solution_id: string;
+		solution_title: string;
+		team: string;
+		rank: { value: number | null; basis: string };
+		description: string;
+		conditions: string;
+		claim_id: string;
+		techniques: string[];
+	};
+
+	const dataEl = document.querySelector<HTMLScriptElement>('#failed-experiments-data');
+	const queryInput = document.querySelector<HTMLInputElement>('#fe-query');
+	const compSelect = document.querySelector<HTMLSelectElement>('#fe-comp');
+	const sortSelect = document.querySelector<HTMLSelectElement>('#fe-sort');
+	const modalityPills = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-modality-pill]'));
+	const modalityCountEls = Array.from(document.querySelectorAll<HTMLElement>('[data-modality-count]'));
+	const summaryEl = document.querySelector<HTMLElement>('#failed-summary');
+	const clearBtn = document.querySelector<HTMLButtonElement>('#fe-clear-btn');
+	const activeChipsEl = document.querySelector<HTMLElement>('#fe-active-chips');
+	const emptyEl = document.querySelector<HTMLElement>('#fe-empty');
+	const emptyClearBtn = document.querySelector<HTMLButtonElement>('#fe-empty-clear');
+	const listEl = document.querySelector<HTMLElement>('#fe-list');
+
+	let items: AttemptRecord[] = [];
+	try {
+		items = dataEl?.textContent ? (JSON.parse(dataEl.textContent) as AttemptRecord[]) : [];
+	} catch {
+		items = [];
+	}
+
+	const cardsById = new Map<string, HTMLElement>();
+	for (const card of Array.from(listEl?.querySelectorAll<HTMLElement>('[data-fe-id]') ?? [])) {
+		const id = card.dataset.feId;
+		if (id) cardsById.set(id, card);
+	}
+
+	const totalCount = items.length;
+	let selectedModality = '';
+	let selectedComp = '';
+	let searchTimer: number | undefined;
+
+	const cancelPendingSearch = () => {
+		window.clearTimeout(searchTimer);
+		searchTimer = undefined;
+	};
+
+	const getState = () => ({
+		q: queryInput?.value ?? '',
+		modality: selectedModality,
+		comp: selectedComp,
+		sort: sortSelect?.value ?? DEFAULT_SORT,
+	});
+
+	const getOptionLabel = (select: HTMLSelectElement | null, value: string): string => {
+		if (!select || !value) return value;
+		const match = Array.from(select.options).find((opt) => opt.value === value);
+		const raw = match?.textContent?.trim() ?? value;
+		return raw.replace(/\s+\(\d+\)$/, '');
+	};
+
+	const getModalityLabel = (modId: string): string => {
+		const pill = modalityPills.find((el) => (el.dataset.modalityPill ?? '') === modId);
+		const labelSpan = pill?.querySelector('span');
+		return labelSpan?.textContent?.trim() || modId;
+	};
+
+	const syncUrl = (state: ReturnType<typeof getState>) => {
+		const serialized = serializeFilterState(state);
+		const nextUrl = serialized ? `${window.location.pathname}?${serialized}` : window.location.pathname;
+		if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+			window.history.replaceState(null, '', nextUrl);
+		}
+	};
+
+	const syncControls = (state: ReturnType<typeof getState>, syncQueryInput = true) => {
+		selectedModality = state.modality;
+		selectedComp = state.comp;
+		if (syncQueryInput && queryInput && queryInput.value !== state.q) queryInput.value = state.q;
+		if (compSelect) compSelect.value = state.comp;
+		if (sortSelect) sortSelect.value = state.sort;
+		for (const pill of modalityPills) {
+			const isActive = (pill.dataset.modalityPill ?? '') === state.modality;
+			pill.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+		}
+	};
+
+	const renderChips = (state: ReturnType<typeof getState>) => {
+		if (!activeChipsEl) return;
+		const chips: { text: string; ariaLabel: string; onRemove: () => void }[] = [];
+
+		if (state.q.trim()) {
+			chips.push({
+				text: `Search: “${state.q.trim()}”`,
+				ariaLabel: `Remove search filter ${state.q.trim()}`,
+				onRemove: () => {
+					if (queryInput) queryInput.value = '';
+				},
+			});
+		}
+		if (state.modality) {
+			const label = getModalityLabel(state.modality);
+			chips.push({
+				text: `Modality: ${label}`,
+				ariaLabel: `Remove modality filter ${label}`,
+				onRemove: () => {
+					selectedModality = '';
+				},
+			});
+		}
+		if (state.comp) {
+			const label = getOptionLabel(compSelect, state.comp);
+			chips.push({
+				text: `Competition: ${label}`,
+				ariaLabel: `Remove competition filter ${label}`,
+				onRemove: () => {
+					selectedComp = '';
+					if (compSelect) compSelect.value = '';
+				},
+			});
+		}
+		if (state.sort && state.sort !== DEFAULT_SORT) {
+			const label = getOptionLabel(sortSelect, state.sort);
+			chips.push({
+				text: `Sort: ${label}`,
+				ariaLabel: `Reset sort from ${label} to default`,
+				onRemove: () => {
+					if (sortSelect) sortSelect.value = DEFAULT_SORT;
+				},
+			});
+		}
+
+		if (chips.length === 0) {
+			activeChipsEl.hidden = true;
+			activeChipsEl.replaceChildren();
+			return;
+		}
+
+		activeChipsEl.replaceChildren();
+		for (const chip of chips) {
+			const btn = document.createElement('button');
+			btn.type = 'button';
+			btn.className = 'fe-chip';
+			btn.setAttribute('aria-label', chip.ariaLabel);
+
+			const textSpan = document.createElement('span');
+			textSpan.textContent = chip.text;
+			btn.append(textSpan);
+
+			const xSpan = document.createElement('span');
+			xSpan.className = 'fe-chip-x';
+			xSpan.setAttribute('aria-hidden', 'true');
+			xSpan.textContent = '×';
+			btn.append(xSpan);
+
+			btn.addEventListener('click', () => {
+				cancelPendingSearch();
+				chip.onRemove();
+				applyState(getState(), { updateUrl: true, updateSummary: true });
+				summaryEl?.focus();
+			});
+			activeChipsEl.append(btn);
+		}
+
+		const clearAll = document.createElement('button');
+		clearAll.type = 'button';
+		clearAll.className = 'fe-chip-clear';
+		clearAll.textContent = 'Clear all';
+		clearAll.addEventListener('click', () => clearFilters());
+		activeChipsEl.append(clearAll);
+
+		activeChipsEl.hidden = false;
+	};
+
+	const applyState = (
+		rawState: ReturnType<typeof parseFilterState>,
+		{ updateUrl = true, updateSummary = true, syncQueryInput = true } = {},
+	) => {
+		cancelPendingSearch();
+		const state = parseFilterState(serializeFilterState(rawState));
+		syncControls(state, syncQueryInput);
+
+		const facetCounts = computeFacetCounts(items, state);
+		for (const countEl of modalityCountEls) {
+			const modId = countEl.dataset.modalityCount ?? '';
+			const count = modId ? (facetCounts.modalities[modId] ?? 0) : facetCounts.all;
+			countEl.textContent = count.toLocaleString();
+		}
+
+		const matched = sortFailedExperiments(filterFailedExperiments(items, state), state.sort);
+		const matchedIds = new Set(matched.map((item) => item.id));
+
+		for (const [id, card] of cardsById.entries()) {
+			card.hidden = !matchedIds.has(id);
+		}
+		if (listEl) {
+			const fragment = document.createDocumentFragment();
+			for (const item of matched) {
+				const card = cardsById.get(item.id);
+				if (card) fragment.append(card);
+			}
+			listEl.append(fragment);
+		}
+
+		const isFiltered = hasActiveFilters(state);
+		if (clearBtn) clearBtn.hidden = !isFiltered;
+		renderChips(state);
+
+		if (emptyEl) emptyEl.hidden = matched.length > 0;
+		if (listEl) listEl.hidden = matched.length === 0;
+
+		if (updateSummary && summaryEl) {
+			if (matched.length === 0) {
+				summaryEl.textContent = 'No documented failed experiments match your current filters.';
+			} else if (isFiltered) {
+				const comps = new Set(matched.map((item) => item.competition_slug)).size;
+				const sols = new Set(matched.map((item) => item.solution_id)).size;
+				summaryEl.textContent = `Showing ${matched.length.toLocaleString()} of ${totalCount.toLocaleString()} failed experiments (${sols.toLocaleString()} ${sols === 1 ? 'solution' : 'solutions'}, ${comps.toLocaleString()} ${comps === 1 ? 'competition' : 'competitions'}).`;
+			} else {
+				const comps = new Set(items.map((item) => item.competition_slug)).size;
+				const sols = new Set(items.map((item) => item.solution_id)).size;
+				summaryEl.textContent = `Showing ${totalCount.toLocaleString()} documented failed experiments across ${sols.toLocaleString()} solutions in ${comps.toLocaleString()} competitions.`;
+			}
+		}
+
+		if (updateUrl) syncUrl(state);
+	};
+
+	const clearFilters = () => {
+		cancelPendingSearch();
+		applyState(
+			{ q: '', modality: '', comp: '', sort: DEFAULT_SORT },
+			{ updateUrl: true, updateSummary: true },
+		);
+		summaryEl?.focus();
+	};
+
+	// Initialize from URL query parameters; do NOT mutate aria-live summary on unfiltered initial load.
+	const initialState = parseFilterState(window.location.search);
+	if (hasActiveFilters(initialState)) {
+		applyState(initialState, { updateUrl: false, updateSummary: true });
+	}
+
+	queryInput?.addEventListener('input', () => {
+		cancelPendingSearch();
+		searchTimer = window.setTimeout(() => {
+			applyState(getState(), { updateUrl: true, updateSummary: true, syncQueryInput: false });
+		}, 90);
+	});
+
+	compSelect?.addEventListener('change', () => {
+		cancelPendingSearch();
+		selectedComp = compSelect.value;
+		applyState(getState(), { updateUrl: true, updateSummary: true });
+	});
+
+	sortSelect?.addEventListener('change', () => {
+		cancelPendingSearch();
+		applyState(getState(), { updateUrl: true, updateSummary: true });
+	});
+
+	for (const pill of modalityPills) {
+		pill.addEventListener('click', () => {
+			cancelPendingSearch();
+			selectedModality = pill.dataset.modalityPill ?? '';
+			applyState(getState(), { updateUrl: true, updateSummary: true });
+		});
+	}
+
+	clearBtn?.addEventListener('click', () => clearFilters());
+	emptyClearBtn?.addEventListener('click', () => clearFilters());
+
+	window.addEventListener('popstate', () => {
+		cancelPendingSearch();
+		applyState(parseFilterState(window.location.search), { updateUrl: false, updateSummary: true });
+	});
+</script>
+
+<style is:global>
+	.fe-shell {
+		width: min(1120px, calc(100% - 2rem));
+		margin: 0 auto;
+		padding: 2rem 0 3rem;
+		min-width: 0;
+	}
+	.fe-shell [hidden] {
+		display: none !important;
+	}
+	.fe-header {
+		margin-bottom: 1.5rem;
+	}
+	.fe-back-link {
+		display: inline-flex;
+		align-items: center;
+		color: var(--kb-muted);
+		font-size: 0.88rem;
+		font-weight: 600;
+		text-decoration: none;
+		margin-bottom: 0.85rem;
+	}
+	.fe-back-link:hover {
+		color: var(--kb-accent);
+	}
+	.fe-eyebrow {
+		margin: 0 0 0.35rem;
+		color: var(--kb-accent);
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.fe-header h1 {
+		margin: 0;
+		font-size: clamp(1.9rem, 4vw, 2.75rem);
+		line-height: 1.1;
+		letter-spacing: -0.03em;
+		color: var(--kb-text);
+	}
+	.fe-lede {
+		margin: 0.8rem 0 0;
+		max-width: 68ch;
+		color: var(--kb-muted);
+		font-size: 1.03rem;
+		line-height: 1.6;
+	}
+	.fe-stats {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin: 1.25rem 0 0;
+	}
+	.fe-stat {
+		display: flex;
+		flex-direction: column;
+		gap: 0.12rem;
+		min-width: 118px;
+		padding: 0.65rem 0.9rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface);
+		box-shadow: var(--kb-shadow-sm);
+	}
+	.fe-stat dt {
+		color: var(--kb-muted);
+		font-size: 0.74rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+	.fe-stat dd {
+		margin: 0;
+		color: var(--kb-text);
+		font-size: 1.18rem;
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
+	}
+	.fe-stat-json dd {
+		font-size: 0.92rem;
+		font-weight: 700;
+		margin-top: 0.15rem;
+	}
+	.fe-stat-json a {
+		color: var(--kb-accent);
+		text-decoration: none;
+	}
+	.fe-stat-json a:hover {
+		text-decoration: underline;
+	}
+
+	.fe-controls {
+		padding: 1.05rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius-lg);
+		background: var(--kb-surface-2);
+		box-shadow: var(--kb-shadow-sm);
+		margin-bottom: 1.5rem;
+	}
+	.fe-modality-bar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		padding-bottom: 0.9rem;
+		border-bottom: 1px solid var(--kb-border);
+	}
+	.fe-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.36rem 0.78rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		font: inherit;
+		font-size: 0.84rem;
+		font-weight: 650;
+		line-height: 1.2;
+		cursor: pointer;
+		transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+	}
+	.fe-pill:hover {
+		border-color: var(--kb-accent);
+		color: var(--kb-accent);
+	}
+	.fe-pill[aria-pressed='true'] {
+		border-color: var(--kb-accent);
+		background: var(--kb-accent);
+		color: var(--kb-accent-ink);
+	}
+	.fe-pill-count {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 1.45rem;
+		padding: 0.08rem 0.36rem;
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+		font-size: 0.72rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	.fe-pill[aria-pressed='true'] .fe-pill-count {
+		background: var(--kb-accent-hover);
+		color: var(--kb-accent-ink);
+	}
+
+	.fe-control-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.2fr) minmax(0, 0.9fr);
+		gap: 0.8rem;
+		margin-top: 0.9rem;
+	}
+	.fe-field {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		min-width: 0;
+	}
+	.fe-field span {
+		color: var(--kb-muted);
+		font-size: 0.78rem;
+		font-weight: 700;
+	}
+	.fe-field input,
+	.fe-field select {
+		width: 100%;
+		min-width: 0;
+		min-height: 2.45rem;
+		padding: 0.45rem 0.65rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		font: inherit;
+		font-size: 0.9rem;
+	}
+	.fe-field input:hover,
+	.fe-field select:hover {
+		border-color: var(--kb-accent);
+	}
+
+	.fe-status-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem 1rem;
+		margin-top: 0.9rem;
+	}
+	.fe-summary {
+		margin: 0;
+		color: var(--kb-muted);
+		font-size: 0.88rem;
+		font-weight: 600;
+	}
+	.fe-summary:focus-visible {
+		outline: 2px solid var(--kb-accent);
+		outline-offset: 4px;
+		border-radius: 4px;
+	}
+	.fe-clear-btn {
+		padding: 0.3rem 0.7rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		font: inherit;
+		font-size: 0.8rem;
+		font-weight: 650;
+		cursor: pointer;
+	}
+	.fe-clear-btn:hover {
+		border-color: var(--kb-accent);
+		color: var(--kb-accent);
+	}
+
+	.fe-active-chips {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.45rem;
+		margin-top: 0.75rem;
+	}
+	.fe-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.26rem 0.62rem;
+		border: 1px solid color-mix(in srgb, var(--kb-accent) 35%, var(--kb-border));
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
+		font: inherit;
+		font-size: 0.78rem;
+		font-weight: 650;
+		cursor: pointer;
+	}
+	.fe-chip:hover {
+		border-color: var(--kb-accent);
+	}
+	.fe-chip-x {
+		font-weight: 800;
+		line-height: 1;
+	}
+	.fe-chip-clear {
+		padding: 0.24rem 0.55rem;
+		border: 1px solid transparent;
+		border-radius: var(--kb-radius-pill);
+		background: transparent;
+		color: var(--kb-muted);
+		font: inherit;
+		font-size: 0.78rem;
+		font-weight: 700;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+	.fe-chip-clear:hover {
+		color: var(--kb-accent);
+	}
+
+	.fe-list {
+		display: grid;
+		gap: 0.9rem;
+	}
+	.fe-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
+		padding: 1.05rem 1.15rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius-lg);
+		background: var(--kb-surface);
+		box-shadow: var(--kb-shadow-sm);
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.fe-card-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.45rem 0.9rem;
+	}
+	.fe-card-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem 0.5rem;
+		min-width: 0;
+	}
+	.fe-comp-link {
+		color: var(--kb-text);
+		font-size: 0.96rem;
+		font-weight: 750;
+		text-decoration: none;
+	}
+	.fe-comp-link:hover {
+		color: var(--kb-accent);
+		text-decoration: underline;
+	}
+	.fe-year {
+		color: var(--kb-muted);
+		font-size: 0.8rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+	.fe-mod-tag {
+		font-size: 0.72rem;
+		padding: 0.14rem 0.5rem;
+	}
+	.fe-solution-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem 0.5rem;
+		font-size: 0.8rem;
+		color: var(--kb-muted);
+	}
+	.fe-rank-badge {
+		font-size: 0.72rem;
+		padding: 0.12rem 0.48rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.fe-team {
+		font-weight: 650;
+		color: var(--kb-text);
+	}
+	.fe-kind-tag {
+		padding: 0.1rem 0.45rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+		font-size: 0.7rem;
+		font-weight: 650;
+	}
+	.fe-description {
+		margin: 0;
+		color: var(--kb-text);
+		font-size: 0.96rem;
+		line-height: 1.55;
+	}
+	.fe-conditions {
+		margin: 0;
+		padding: 0.55rem 0.75rem;
+		border-left: 3px solid var(--kb-border-strong);
+		border-radius: 0 6px 6px 0;
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+		font-size: 0.84rem;
+		line-height: 1.48;
+	}
+	.fe-conditions-label {
+		color: var(--kb-text);
+		font-weight: 700;
+	}
+	.fe-card-foot {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem 1rem;
+		padding-top: 0.55rem;
+		border-top: 1px solid var(--kb-border);
+	}
+	.fe-techniques {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		min-width: 0;
+	}
+	.fe-tech-pill {
+		padding: 0.14rem 0.5rem;
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+		font-size: 0.72rem;
+		font-weight: 600;
+	}
+	.fe-tech-more {
+		padding: 0.14rem 0.35rem;
+		color: var(--kb-muted);
+		font-size: 0.72rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	.fe-links {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		flex-shrink: 0;
+	}
+	.fe-evidence-link {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.32rem 0.72rem;
+		border: 1px solid var(--kb-accent);
+		border-radius: var(--kb-radius);
+		background: var(--kb-accent);
+		color: var(--kb-accent-ink);
+		font-size: 0.8rem;
+		font-weight: 700;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.fe-evidence-link:hover {
+		background: var(--kb-accent-hover);
+		border-color: var(--kb-accent-hover);
+		color: var(--kb-accent-ink);
+	}
+	.fe-guide-link {
+		color: var(--kb-accent);
+		font-size: 0.82rem;
+		font-weight: 700;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.fe-guide-link:hover {
+		text-decoration: underline;
+	}
+
+	.fe-empty {
+		padding: 2rem 1.25rem;
+		border: 1px dashed var(--kb-border-strong);
+		border-radius: var(--kb-radius-lg);
+		background: var(--kb-surface);
+		text-align: center;
+		color: var(--kb-muted);
+	}
+	.fe-empty p {
+		margin: 0 0 1rem;
+		font-size: 0.96rem;
+		font-weight: 600;
+		color: var(--kb-text);
+	}
+	.fe-noscript {
+		margin-top: 1.5rem;
+		padding: 0.9rem 1rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+		font-size: 0.88rem;
+	}
+
+	@media (max-width: 780px) {
+		.fe-control-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 520px) {
+		.fe-shell {
+			width: calc(100% - 1.25rem);
+			padding: 1.25rem 0 2.25rem;
+		}
+		.fe-card {
+			padding: 0.9rem;
+		}
+		.fe-stat {
+			flex: 1 1 calc(50% - 0.5rem);
+			min-width: 0;
+		}
+	}
+</style>
