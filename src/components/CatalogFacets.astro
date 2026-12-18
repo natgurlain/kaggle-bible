@@ -204,7 +204,7 @@ const hardwareOptions = [
 		metrics: string[];
 		validation_strategies: string[];
 		techniques: string[];
-		solutions: { id: string; hardware_class: string; basis: string }[];
+		solutions: { id: string; scope?: string; hardware_class: string; basis: string }[];
 	};
 
 	const guideFacets = document.querySelector<HTMLDetailsElement>('#guide-facets');
@@ -275,6 +275,10 @@ const hardwareOptions = [
 
 	const triggerGuideUpdate = (mode: 'push' | 'replace' = 'push') => {
 		syncWorkbenchChrome();
+		if (!hasActiveGuideFacets(currentGuideFilters())) {
+			requestRender?.(mode);
+			return;
+		}
 		if (!guideIndex) {
 			ensureGuideIndex().then((loaded) => {
 				if (loaded && !lastArchiveView) requestRender?.(mode);
@@ -759,7 +763,7 @@ const hardwareOptions = [
 		font-variant-numeric: tabular-nums;
 	}
 	.modality-pill[aria-pressed='true'] .modality-count {
-		background: color-mix(in srgb, var(--kb-accent-ink) 20%, transparent);
+		background: var(--kb-accent-hover);
 		color: var(--kb-accent-ink);
 	}
 	.facet-grid {

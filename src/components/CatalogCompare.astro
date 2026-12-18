@@ -74,7 +74,7 @@ const labelMaps = {
 		metrics: string[];
 		validation_strategies: string[];
 		techniques: string[];
-		solutions: { id: string; hardware_class: string; basis: string }[];
+		solutions: { id: string; scope: string; hardware_class: string; basis: string }[];
 	};
 
 	type LabelMaps = {
@@ -139,37 +139,76 @@ const labelMaps = {
 			unknown: 4,
 		};
 
-		const describePerSolutionHardware = (solutions: GuideIndexRow['solutions']): string[] => {
-			if (!solutions || solutions.length === 0) return ['No linked solution resources documented'];
-			const classesBySolution = new Map<string, Set<string>>();
-			for (const sol of solutions) {
-				const hw = sol.hardware_class || 'unknown';
-				const set = classesBySolution.get(sol.id) ?? new Set<string>();
-				set.add(hw);
-				classesBySolution.set(sol.id, set);
-			}
-			const solutionCountsByClass = new Map<string, number>();
-			for (const set of classesBySolution.values()) {
-				for (const hw of set) {
-					solutionCountsByClass.set(hw, (solutionCountsByClass.get(hw) ?? 0) + 1);
-				}
-			}
-			return [...solutionCountsByClass.entries()]
-				.sort((a, b) => (hardwareOrder[a[0]] ?? 99) - (hardwareOrder[b[0]] ?? 99))
-				.map(([hw, count]) => {
-					const label = labels.hardware[hw] ?? hw;
-					return `${label} (${count} ${count === 1 ? 'solution' : 'solutions'})`;
-				});
+		const scopeOrder: Record<string, number> = {
+			training: 0,
+			'full-pipeline': 1,
+			inference: 2,
+			unknown: 3,
 		};
 
-		const bestHardwareHeadline = (solutions: GuideIndexRow['solutions']): string => {
-			if (!solutions || solutions.length === 0) return 'Unknown';
-			const documented = solutions
+		const scopeLabels: Record<string, string> = {
+			training: 'training',
+			'full-pipeline': 'full-pipeline',
+			inference: 'inference',
+			unknown: 'scope unknown',
+		};
+
+		// Keep hardware_class, scope, and basis paired per individual solution record.
+		const describePerSolutionHardware = (solutions: GuideIndexRow['solutions']): string[] => {
+			if (!solutions || solutions.length === 0) return ['No linked solution resources documented'];
+			const entriesBySolution = new Map<string, Map<string, { hw: string; scope: string; basis: string }>>();
+			for (const sol of solutions) {
+				const hw = sol.hardware_class || 'unknown';
+				const scope = sol.scope || 'unknown';
+				const basis = sol.basis || 'unknown';
+				const key = `${scope}|${hw}|${basis}`;
+				const solEntries = entriesBySolution.get(sol.id) ?? new Map<string, { hw: string; scope: string; basis: string }>();
+				if (!solEntries.has(key)) solEntries.set(key, { hw, scope, basis });
+				entriesBySolution.set(sol.id, solEntries);
+			}
+			return [...entriesBySolution.entries()].map(([solId, solEntries]) => {
+				const sorted = [...solEntries.values()].sort(
+					(a, b) =>
+						(scopeOrder[a.scope] ?? 99) - (scopeOrder[b.scope] ?? 99) ||
+						(hardwareOrder[a.hw] ?? 99) - (hardwareOrder[b.hw] ?? 99) ||
+						a.basis.localeCompare(b.basis),
+				);
+				const summary = sorted
+					.map((entry) => `${labels.hardware[entry.hw] ?? entry.hw} (${scopeLabels[entry.scope] ?? entry.scope} · ${entry.basis})`)
+					.join('; ');
+				return `${solId}: ${summary}`;
+			});
+		};
+
+		// Headline strictly reflects documented training / full-pipeline hardware (never inference-only CPU).
+		const bestTrainingHardwareHeadline = (solutions: GuideIndexRow['solutions']): string => {
+			if (!solutions || solutions.length === 0) return 'Not reported';
+			const trainingClasses = solutions
+				.filter((s) => s.scope === 'training' || s.scope === 'full-pipeline')
 				.map((s) => s.hardware_class)
 				.filter((hw): hw is string => Boolean(hw && hw !== 'unknown'));
-			if (documented.length === 0) return 'Unknown';
-			const lowest = [...new Set(documented)].sort((a, b) => (hardwareOrder[a] ?? 99) - (hardwareOrder[b] ?? 99))[0];
+			if (trainingClasses.length === 0) return 'Not reported';
+			const lowest = [...new Set(trainingClasses)].sort((a, b) => (hardwareOrder[a] ?? 99) - (hardwareOrder[b] ?? 99))[0];
 			return labels.hardware[lowest] ?? lowest;
+		};
+
+		const inferenceOnlyHardwareClasses = (solutions: GuideIndexRow['solutions']): string[] => {
+			if (!solutions || solutions.length === 0) return [];
+			const trainingClasses = new Set(
+				solutions
+					.filter((s) => s.scope === 'training' || s.scope === 'full-pipeline')
+					.map((s) => s.hardware_class)
+					.filter((hw): hw is string => Boolean(hw && hw !== 'unknown')),
+			);
+			const inferenceClasses = new Set(
+				solutions
+					.filter((s) => s.scope === 'inference')
+					.map((s) => s.hardware_class)
+					.filter((hw): hw is string => Boolean(hw && hw !== 'unknown' && !trainingClasses.has(hw))),
+			);
+			return [...inferenceClasses]
+				.sort((a, b) => (hardwareOrder[a] ?? 99) - (hardwareOrder[b] ?? 99))
+				.map((hw) => labels.hardware[hw] ?? hw);
 		};
 
 		const isArchiveHidden = (): boolean => {
@@ -237,9 +276,10 @@ const labelMaps = {
 					if (!response.ok) throw new Error('Failed to load guides index');
 					return response.json();
 				})
-				.then((rows: GuideIndexRow[]) => {
-					guideIndex = rows;
-					return rows;
+				.then((rows: unknown) => {
+					if (!Array.isArray(rows)) throw new Error('Invalid guides index payload');
+					guideIndex = rows as GuideIndexRow[];
+					return guideIndex;
 				})
 				.catch(() => {
 					indexLoad = null;
@@ -322,14 +362,22 @@ const labelMaps = {
 				const tr = document.createElement('tr');
 				const th = document.createElement('th');
 				th.scope = 'row';
-				th.textContent = 'Best Documented Hardware (per solution)';
+				th.textContent = 'Best training / full-pipeline hardware (per solution)';
 				tr.append(th);
 				for (const row of rows) {
 					const td = document.createElement('td');
 					const headline = document.createElement('div');
 					headline.className = 'compare-hw-headline';
-					headline.textContent = bestHardwareHeadline(row.solutions);
+					headline.textContent = bestTrainingHardwareHeadline(row.solutions);
 					td.append(headline);
+
+					const inferenceOnly = inferenceOnlyHardwareClasses(row.solutions);
+					if (inferenceOnly.length > 0) {
+						const infNote = document.createElement('div');
+						infNote.className = 'compare-hw-inference';
+						infNote.textContent = `Inference-only documented: ${inferenceOnly.join(', ')}`;
+						td.append(infNote);
+					}
 
 					const breakdown = document.createElement('ul');
 					breakdown.className = 'compare-hw-list';
@@ -446,6 +494,7 @@ const labelMaps = {
 		clearBtn.addEventListener('click', () => {
 			selected.clear();
 			syncUI();
+			document.querySelector<HTMLElement>('#summary')?.focus();
 		});
 
 		openBtn.addEventListener('click', () => {
@@ -717,6 +766,11 @@ const labelMaps = {
 	.compare-hw-headline {
 		font-weight: 700;
 		color: var(--kb-text);
+	}
+	.compare-hw-inference {
+		margin-top: 0.2rem;
+		font-size: 0.78rem;
+		color: var(--kb-muted);
 	}
 	.compare-dialog .kb-level-badge {
 		display: inline-flex;

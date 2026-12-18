@@ -141,6 +141,7 @@ const getGuideMeta = (entry: (typeof library.guides)[number]) => {
 								type="checkbox"
 								data-compare-slug={guideEntry.data.slug}
 								data-compare-title={guideEntry.data.title}
+								aria-label={`Compare ${guideEntry.data.title}`}
 							/>
 							<span>Compare</span>
 						</label>
