@@ -1,6 +1,5 @@
 ---
-import SocialMeta from '../../components/SocialMeta.astro';
-import SiteNav from '../../components/SiteNav.astro';
+import AppLayout from '../../layouts/AppLayout.astro';
 import PublishedLibrary from '../../components/PublishedLibrary.astro';
 import CatalogFacets from '../../components/CatalogFacets.astro';
 import manifest from '../../../data/competition-inventory.manifest.json';
@@ -27,14 +26,18 @@ const bootstrapFacets = completeFacets(catalog, bootstrapSelection(catalog));
 const bootstrapMeta = JSON.stringify(bootstrapFacets);
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<title>Competition catalog · Kaggle Bible</title>
-		<SocialMeta title="Competition catalog · Kaggle Bible" description="Browse the Kaggle Bible competition catalog by task, metric, status, and guide completeness." type="website" />
+<AppLayout
+	title="Competition catalog · Kaggle Bible"
+	description="Browse the Kaggle Bible competition catalog by task, metric, status, and guide completeness."
+	ogType="website"
+	mainClass="catalog-shell"
+	mainDataAttrs={{
+		'data-catalog-asset': bootstrapCatalogAsset,
+		'data-catalog-full-asset': fullCatalogAsset,
+		'data-catalog-bootstrap-meta': bootstrapMeta,
+	}}
+>
+	<Fragment slot="head">
 		<script is:inline>
 			const loadingParams = new URLSearchParams(location.search);
 			// Level 1 resolves to the archive view (it has no guide rows), so it
@@ -43,14 +46,8 @@ const bootstrapMeta = JSON.stringify(bootstrapFacets);
 				document.documentElement.dataset.archivePending = '';
 			}
 		</script>
-		<meta
-			name="description"
-			content="Browse the Kaggle Bible competition catalog by task, metric, status, and guide completeness."
-		/>
-	</head>
-	<body>
-		<SiteNav />
-		<main id="main-content" tabindex="-1" class="catalog-shell" data-catalog-asset={bootstrapCatalogAsset} data-catalog-full-asset={fullCatalogAsset} data-catalog-bootstrap-meta={bootstrapMeta}>
+		<noscript><style>:root[data-archive-pending] #published-guides{display:block}#archive-placeholder{display:none!important}</style></noscript>
+	</Fragment>
 			<header class="catalog-header">
 				<a class="back-link" href="/">← Kaggle Bible</a>
 				<p class="eyebrow">Browse the archive</p>
@@ -110,8 +107,6 @@ const bootstrapMeta = JSON.stringify(bootstrapFacets);
 				<nav id="pagination" aria-label="Result pages" hidden><button id="previous" type="button">Previous page</button> <span id="page-label"></span> <button id="next" type="button">Next page</button> <button id="last" type="button">Last page</button></nav>
 				<noscript><p>The reviewed guides above work without JavaScript. Archive filtering requires JavaScript; you can also <a href="/data/competition-catalog.json">download the complete snapshot</a>.</p></noscript>
 			</section>
-		</main>
-
 		<script>
 			import { createLatestTask } from '../../content/loading-policy.js';
 			import { bootstrapCovers, expandCatalog, paginateCatalog } from '../../content/discovery-index.js';
@@ -421,72 +416,60 @@ const bootstrapMeta = JSON.stringify(bootstrapFacets);
 			updateResults();
 
 		</script>
-	</body>
-</html>
+</AppLayout>
 
 <style is:global>
-	:root {
-		font-family: system-ui, sans-serif;
-		color: #1c1b22;
-		background: #f7f7f8;
-	}
-	* { box-sizing: border-box; }
-	body { margin: 0; }
-	.catalog-shell { max-width: 1180px; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+	.catalog-shell { max-width: 1180px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 	.catalog-header { max-width: 760px; padding: 1rem 0 2.5rem; }
-	.back-link, a { color: #5b21b6; }
+	.catalog-shell a { color: var(--kb-accent); }
 	.back-link { font-weight: 650; text-decoration: none; }
-	.eyebrow { margin: 3rem 0 .5rem; color: #6b21a8; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-	h1 { margin: 0; font-size: clamp(2.5rem, 6vw, 4.75rem); letter-spacing: -.055em; line-height: .98; }
-	h2 { margin: 0; font-size: 1.35rem; }
-	.lede { color: #55525f; font-size: 1.1rem; line-height: 1.65; }
-	.controls { margin-bottom: 2rem; padding: 1.25rem; border: 1px solid #e4e0ea; border-radius: 1rem; background: white; box-shadow: 0 10px 30px #2d174d0d; }
+	.eyebrow { margin: 2.25rem 0 .5rem; color: var(--kb-accent); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+	.catalog-shell h1 { margin: 0; font-size: clamp(2.5rem, 6vw, 4.5rem); letter-spacing: -.045em; line-height: 1.02; color: var(--kb-text); }
+	.catalog-shell h2 { margin: 0; font-size: 1.35rem; color: var(--kb-text); }
+	.lede { color: var(--kb-muted); font-size: 1.1rem; line-height: 1.65; }
+	.controls { margin-bottom: 2rem; padding: 1.25rem; border: 1px solid var(--kb-border); border-radius: var(--kb-radius-lg); background: var(--kb-surface); box-shadow: var(--kb-shadow-sm); }
 	.control-grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 1rem; margin-top: 1rem; }
-	label span { display: block; margin-bottom: .4rem; color: #625e6b; font-size: .82rem; font-weight: 700; }
-	input, select { width: 100%; min-height: 2.65rem; padding: .6rem .7rem; border: 1px solid #cfc9d8; border-radius: .55rem; background: white; color: inherit; font: inherit; }
-	input:focus, select:focus { outline: 3px solid #c4b5fd; outline-offset: 1px; }
-	.summary { margin: 1rem 0 0; color: #625e6b; font-size: .9rem; }
-	.freshness-note { margin: 1rem 0 0; color: #55525f; font-size: .9rem; }
+	.catalog-shell label span { display: block; margin-bottom: .4rem; color: var(--kb-muted); font-size: .82rem; font-weight: 700; }
+	.catalog-shell input, .catalog-shell select { width: 100%; min-height: 2.65rem; padding: .6rem .7rem; border: 1px solid var(--kb-border-strong); border-radius: var(--kb-radius); background: var(--kb-surface); color: var(--kb-text); font: inherit; }
+	.catalog-shell input:focus, .catalog-shell select:focus { outline: 2px solid var(--kb-accent); outline-offset: 1px; }
+	.summary { margin: 1rem 0 0; color: var(--kb-muted); font-size: .9rem; }
+	.freshness-note { margin: 1rem 0 0; color: var(--kb-muted); font-size: .9rem; }
 	.results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
-	.card { display: flex; min-height: 295px; flex-direction: column; padding: 1.15rem; border: 1px solid #e4e0ea; border-radius: 1rem; background: white; }
+	.card { display: flex; min-height: 295px; flex-direction: column; padding: 1.15rem; border: 1px solid var(--kb-border); border-radius: var(--kb-radius-lg); background: var(--kb-surface); box-shadow: var(--kb-shadow-sm); }
 	.card-topline, .card-links { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-	.card-topline { color: #625e6b; font-size: .78rem; }
-	.pill, .state { border-radius: 999px; padding: .25rem .55rem; font-weight: 700; }
-	.pill { background: #f0eafa; color: #5b21b6; }
-	.state { background: #f1f0f3; }
-	.state-active { background: #dcfce7; color: #166534; }
-	.state-upcoming { background: #fef3c7; color: #92400e; }
-	.card h3 { margin: 1.1rem 0 .15rem; font-size: 1.15rem; line-height: 1.25; }
-	.card p { color: #625e6b; line-height: 1.45; }
-	.card .slug { margin: 0; color: #8b8495; font-family: ui-monospace, monospace; font-size: .78rem; overflow-wrap: anywhere; }
-	dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: auto 0 1rem; }
-	dl > div { min-width: 0; }
-	dt { color: #8b8495; font-size: .72rem; }
-	dd { min-width: 0; margin: .2rem 0 0; font-size: .82rem; overflow-wrap:anywhere; }
+	.card-topline { color: var(--kb-muted); font-size: .78rem; }
+	.pill, .state { border-radius: var(--kb-radius-pill); padding: .25rem .6rem; font-weight: 700; }
+	.pill { background: var(--kb-accent-soft); color: var(--kb-accent-soft-ink); }
+	.state { background: var(--kb-surface-2); color: var(--kb-text); }
+	.state-active { background: var(--kb-success-bg); color: var(--kb-success-text); }
+	.state-upcoming { background: var(--kb-warn-bg); color: var(--kb-warn-text); }
+	.card h3 { margin: 1.1rem 0 .15rem; font-size: 1.15rem; line-height: 1.25; color: var(--kb-text); }
+	.card p { color: var(--kb-muted); line-height: 1.45; }
+	.card .slug { margin: 0; color: var(--kb-muted); font-family: var(--kb-font-mono); font-size: .78rem; overflow-wrap: anywhere; }
+	.catalog-shell dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: auto 0 1rem; }
+	.catalog-shell dl > div { min-width: 0; }
+	.catalog-shell dt { color: var(--kb-muted); font-size: .72rem; }
+	.catalog-shell dd { min-width: 0; margin: .2rem 0 0; font-size: .82rem; color: var(--kb-text); overflow-wrap: anywhere; }
 	.card-links { justify-content: flex-start; font-size: .86rem; font-weight: 700; }
 	.guide-link { margin-left: auto; }
-	.pending { color: #8b8495; font-size: .82rem; font-weight: 600; }
-	.empty { padding: 2rem; border: 1px dashed #cfc9d8; border-radius: 1rem; color: #625e6b; text-align: center; }
-	.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; clip-path: inset(50%); }
+	.pending { color: var(--kb-muted); font-size: .82rem; font-weight: 600; }
+	.empty { padding: 2rem; border: 1px dashed var(--kb-border-strong); border-radius: var(--kb-radius-lg); color: var(--kb-muted); text-align: center; }
 	@media (max-width: 800px) { .control-grid { grid-template-columns: 1fr 1fr; } }
-	@media (max-width: 520px) { .catalog-shell { padding-inline: .9rem; } .control-grid { grid-template-columns: 1fr; } dl { gap: .35rem; } }
+	@media (max-width: 520px) { .catalog-shell { padding-inline: .9rem; } .control-grid { grid-template-columns: 1fr; } .catalog-shell dl { gap: .35rem; } }
 </style>
 
-<style is:global> #pagination { margin-top:1.5rem; } #pagination button { padding:.65rem; font:inherit; } #pagination[hidden], #published-guides[hidden], #published-guides .library-card[hidden] { display:none; } .guide-evidence { margin:.5rem 0; font-size:.9rem; } .guide-evidence summary { cursor:pointer; font-weight:600; } .guide-evidence[open] summary { margin-bottom:.4rem; } </style>
+<style is:global> #pagination { margin-top:1.5rem; } #pagination button { padding:.55rem .85rem; border:1px solid var(--kb-border-strong); border-radius:var(--kb-radius); background:var(--kb-surface); color:var(--kb-text); font:inherit; cursor:pointer; } #pagination button:disabled { opacity:.5; cursor:not-allowed; } #pagination[hidden], #published-guides[hidden], #published-guides .library-card[hidden] { display:none; } .guide-evidence { margin:.5rem 0; font-size:.9rem; } .guide-evidence summary { cursor:pointer; font-weight:600; } .guide-evidence[open] summary { margin-bottom:.4rem; } </style>
 
 <style is:global>
   #archive-placeholder { display:none; }
   :root[data-archive-pending] #archive-placeholder { display:grid; }
   :root[data-archive-pending] #published-guides { display:none; }
-  .loading-card { min-height:295px; box-sizing:border-box; padding:1.25rem; border:1px solid #d8d0e2; border-radius:.75rem; background:#f8f6fb; }
-  .loading-card span { display:block; height:1rem; margin:1rem 0; border-radius:.3rem; background:#e4dfec; }
+  .loading-card { min-height:295px; box-sizing:border-box; padding:1.25rem; border:1px solid var(--kb-border); border-radius:var(--kb-radius-lg); background:var(--kb-surface); }
+  .loading-card span { display:block; height:1rem; margin:1rem 0; border-radius:6px; background:var(--kb-surface-2); }
   .loading-card span:first-child { width:65%; height:1.5rem; }
   .loading-card span:last-child { width:45%; }
   #summary { min-height:3em; }
   #result-region[aria-busy="true"] { opacity:.75; }
   #result-region { transition:opacity 140ms ease-out; }
-  :root[data-theme="dark"] .loading-card { background:#24232b; border-color:#45414e; }
-  :root[data-theme="dark"] .loading-card span { background:#45414e; }
   @media(prefers-reduced-motion:reduce) { #result-region { transition:none; } }
 </style>
-<noscript><style>:root[data-archive-pending] #published-guides{display:block}#archive-placeholder{display:none!important}</style></noscript>

@@ -1,0 +1,63 @@
+---
+import '../styles/theme.css';
+import SocialMeta from '../components/SocialMeta.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import CodeEnhancer from '../components/CodeEnhancer.astro';
+
+interface Props {
+	title: string;
+	description: string;
+	ogType?: 'website' | 'article';
+	ogImage?: string;
+	noindex?: boolean;
+	mainClass?: string;
+	pagefindBody?: boolean;
+	mainDataAttrs?: Record<string, string | undefined>;
+}
+
+const {
+	title,
+	description,
+	ogType = 'website',
+	ogImage,
+	noindex = false,
+	mainClass,
+	pagefindBody = false,
+	mainDataAttrs = {},
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		{noindex && <meta name="robots" content="noindex" />}
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+		/>
+		<SocialMeta title={title} description={description} type={ogType} image={ogImage} />
+		<slot name="head" />
+	</head>
+	<body>
+		<SiteNav />
+		<main
+			id="main-content"
+			tabindex="-1"
+			class={mainClass}
+			data-pagefind-body={pagefindBody ? '' : undefined}
+			{...mainDataAttrs}
+		>
+			<slot />
+		</main>
+		<SiteFooter />
+		<CodeEnhancer />
+	</body>
+</html>

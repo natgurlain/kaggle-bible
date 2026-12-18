@@ -476,9 +476,9 @@ const hardwareOptions = [
 	.guide-facets {
 		margin-top: 1rem;
 		padding: .85rem 1rem;
-		border: 1px solid #e4e0ea;
-		border-radius: .75rem;
-		background: #faf9fc;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface-2);
 	}
 	.guide-facets[hidden],
 	.archive-controls[hidden],
@@ -490,7 +490,7 @@ const hardwareOptions = [
 		cursor: pointer;
 		font-weight: 700;
 		font-size: .92rem;
-		color: #3f226d;
+		color: var(--kb-text);
 	}
 	.facet-grid {
 		display: grid;
@@ -511,7 +511,7 @@ const hardwareOptions = [
 		gap: .45rem;
 		font-size: .88rem;
 		font-weight: 600;
-		color: #3b3345;
+		color: var(--kb-text);
 		cursor: pointer;
 	}
 	.checkbox-control input[type="checkbox"] {
@@ -520,15 +520,15 @@ const hardwareOptions = [
 		min-height: 0;
 		margin: 0;
 		padding: 0;
-		accent-color: #5b21b6;
+		accent-color: var(--kb-accent);
 	}
 	.facet-clear,
 	.empty-action-btn {
 		padding: .45rem .8rem;
-		border: 1px solid #cfc9d8;
-		border-radius: .5rem;
-		background: #fff;
-		color: #3f226d;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface);
+		color: var(--kb-text);
 		font: inherit;
 		font-size: .85rem;
 		font-weight: 700;
@@ -536,17 +536,18 @@ const hardwareOptions = [
 	}
 	.facet-clear:hover,
 	.empty-action-btn:hover {
-		border-color: #5b21b6;
-		background: #f3eefb;
+		border-color: var(--kb-accent);
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
 	}
 	.facet-status {
 		font-size: .84rem;
-		color: #625e6b;
+		color: var(--kb-muted);
 	}
 	.facet-note {
 		margin: .6rem 0 0;
 		font-size: .8rem;
-		color: #625e6b;
+		color: var(--kb-muted);
 	}
 	.archive-controls {
 		display: flex;
@@ -555,9 +556,9 @@ const hardwareOptions = [
 		gap: 1rem 1.5rem;
 		margin-top: 1rem;
 		padding: .85rem 1rem;
-		border: 1px solid #e4e0ea;
-		border-radius: .75rem;
-		background: #faf9fc;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface-2);
 	}
 	.archive-sort-label {
 		min-width: 190px;
@@ -565,7 +566,7 @@ const hardwareOptions = [
 	.community-note {
 		margin: 0;
 		font-size: .86rem;
-		color: #55525f;
+		color: var(--kb-muted);
 	}
 	.empty-actions {
 		display: flex;
@@ -579,30 +580,6 @@ const hardwareOptions = [
 		margin-top: .75rem;
 		font-size: .86rem;
 		font-weight: 700;
-	}
-	:root[data-theme="dark"] .guide-facets,
-	:root[data-theme="dark"] .archive-controls {
-		background: #1d1b24;
-		border-color: #45414e;
-	}
-	:root[data-theme="dark"] .guide-facets summary,
-	:root[data-theme="dark"] .checkbox-control {
-		color: #e8e5ed;
-	}
-	:root[data-theme="dark"] .facet-note,
-	:root[data-theme="dark"] .facet-status,
-	:root[data-theme="dark"] .community-note {
-		color: #c8c3d1;
-	}
-	:root[data-theme="dark"] .facet-clear,
-	:root[data-theme="dark"] .empty-action-btn {
-		background: #302c3a;
-		border-color: #635775;
-		color: #e8e5ed;
-	}
-	:root[data-theme="dark"] .facet-clear:hover,
-	:root[data-theme="dark"] .empty-action-btn:hover {
-		background: #3f3850;
-		border-color: #c4b5fd;
+		color: var(--kb-accent);
 	}
 </style>

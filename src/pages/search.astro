@@ -1,6 +1,5 @@
 ---
-import SocialMeta from '../components/SocialMeta.astro';
-import SiteNav from '../components/SiteNav.astro';
+import AppLayout from '../layouts/AppLayout.astro';
 import PublishedLibrary from '../components/PublishedLibrary.astro';
 import { learningLibrary } from '../content/learning-library';
 import { taxonomy } from '../content/taxonomy';
@@ -22,19 +21,17 @@ for (const row of catalog) {
 }
 const modalityOptions = taxonomy.modalities.map((m) => ({ id: m.id, label: m.label }));
 ---
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<title>Search · Kaggle Bible</title>
-		<meta name="robots" content="noindex" />
-		<SocialMeta title="Search · Kaggle Bible" description="Search competition guides, practices, and learning projects." type="website" />
-	</head>
-	<body>
-		<SiteNav />
-		<main data-guide-cards={JSON.stringify(cardsByPath)} data-guide-completeness={JSON.stringify(completenessByGuideRoute)} id="main-content" tabindex="-1">
+<AppLayout
+	title="Search · Kaggle Bible"
+	description="Search competition guides, practices, and learning projects."
+	ogType="website"
+	noindex={true}
+	mainClass="search-shell"
+	mainDataAttrs={{
+		'data-guide-cards': JSON.stringify(cardsByPath),
+		'data-guide-completeness': JSON.stringify(completenessByGuideRoute),
+	}}
+>
 			<h1>Search the learning library</h1>
 			<label for="library-query">Find a guide, practice, or lesson</label>
 			<input id="library-query" type="search" placeholder="Search by competition, metric, leakage trap, or alias (e.g. OOF, LoRA, GBDT)…" autocomplete="off" />
@@ -59,9 +56,7 @@ const modalityOptions = taxonomy.modalities.map((m) => ({ id: m.id, label: m.lab
 				<h2>Published guide projects</h2>
 				<PublishedLibrary />
 			</noscript>
-		</main>
-	</body>
-</html>
+</AppLayout>
 <script>
 	import { renderGuideCardDetails } from '../content/guide-card-policy.js';
 	import { createLatestTask } from '../content/loading-policy.js';
@@ -192,40 +187,31 @@ const modalityOptions = taxonomy.modalities.map((m) => ({ id: m.id, label: m.lab
 	search();
 </script>
 <style>
-	main { max-width: 850px; margin: 2rem auto; padding: 0 1.2rem 4rem; font-family: system-ui, sans-serif; line-height: 1.6; }
-	label { font-weight: 600; }
-	input { display: block; width: 100%; padding: .8rem; margin: .6rem 0; border: 1px solid #cfc9d8; border-radius: .55rem; background: #fff; color: #1c1b22; font: inherit; box-sizing: border-box; }
+	.search-shell { max-width: 860px; margin: 2rem auto; padding: 0 1.2rem 4rem; line-height: 1.6; }
+	h1 { letter-spacing: -.03em; color: var(--kb-text); }
+	label { font-weight: 600; color: var(--kb-text); }
+	input { display: block; width: 100%; padding: .8rem .95rem; margin: .6rem 0; border: 1px solid var(--kb-border-strong); border-radius: var(--kb-radius); background: var(--kb-surface); color: var(--kb-text); font: inherit; box-sizing: border-box; }
 	.search-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.25rem; margin: .75rem 0 1rem; }
 	.search-type-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
-	.search-filter-chip { padding: .35rem .85rem; border: 1px solid #cfc9d8; border-radius: 999px; background: #fff; color: #3b3345; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
-	.search-filter-chip[aria-pressed="true"] { border-color: #56309d; background: #56309d; color: #fff; }
+	.search-filter-chip { padding: .35rem .85rem; border: 1px solid var(--kb-border-strong); border-radius: var(--kb-radius-pill); background: var(--kb-surface); color: var(--kb-text); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease; }
+	.search-filter-chip:hover { border-color: var(--kb-accent); color: var(--kb-accent); }
+	.search-filter-chip[aria-pressed="true"] { border-color: var(--kb-accent); background: var(--kb-accent); color: var(--kb-accent-ink); }
 	.search-modality-label { display: inline-flex; align-items: center; gap: .5rem; font-size: .88rem; }
-	.search-modality-label select { padding: .4rem .6rem; border: 1px solid #cfc9d8; border-radius: .45rem; background: #fff; color: #1c1b22; font: inherit; }
-	li { padding: 1rem 0; border-bottom: 1px solid #eeeaf2; overflow-wrap: anywhere; }
-	a { color: #56309d; font-weight: 600; }
-	:global(.result-type-badge) { display: inline-block; padding: .1rem .5rem; border-radius: 999px; background: #ede9fe; color: #4c1d95; font-size: .74rem; font-weight: 700; vertical-align: middle; }
-	:global(.result-completeness) { margin: .2rem 0; color: #6d6478; font-size: .85rem; }
+	.search-modality-label select { padding: .42rem .65rem; border: 1px solid var(--kb-border-strong); border-radius: var(--kb-radius); background: var(--kb-surface); color: var(--kb-text); font: inherit; }
+	:global(#search-results li) { padding: 1rem 0; border-bottom: 1px solid var(--kb-border); overflow-wrap: anywhere; }
+	a { color: var(--kb-accent); font-weight: 600; }
+	:global(.result-type-badge) { display: inline-block; padding: .1rem .55rem; border-radius: var(--kb-radius-pill); background: var(--kb-accent-soft); color: var(--kb-accent-soft-ink); font-size: .74rem; font-weight: 700; vertical-align: middle; }
+	:global(.result-completeness) { margin: .2rem 0; color: var(--kb-muted); font-size: .85rem; }
 	:global(.guide-learning-details) { line-height: 1.55; }
 	:global(.guide-projects) { padding-left: 1.2rem; }
 	:global(.guide-evidence) { margin: .5rem 0; font-size: .9rem; }
 	:global(.guide-evidence summary) { cursor: pointer; font-weight: 600; }
 	:global(.guide-evidence[open] summary) { margin-bottom: .4rem; }
-	#search-retry { padding: .5rem .9rem; border: 1px solid #cfc9d8; border-radius: .5rem; background: #fff; color: #3f226d; font: inherit; font-weight: 600; cursor: pointer; }
-	#search-status { min-height: 2.2em; color: #55525f; }
+	#search-retry { padding: .5rem .9rem; border: 1px solid var(--kb-border-strong); border-radius: var(--kb-radius); background: var(--kb-surface); color: var(--kb-text); font: inherit; font-weight: 600; cursor: pointer; }
+	#search-retry:hover { border-color: var(--kb-accent); color: var(--kb-accent); }
+	#search-status { min-height: 2.2em; color: var(--kb-muted); }
 	#search-results { min-height: 24rem; padding-left: 1.5rem; transition: opacity 140ms ease-out; }
 	#search-results[aria-busy="true"] { opacity: .65; }
-	#search-results[aria-busy="true"]:empty::before { content: ""; display: block; height: 20rem; border-radius: .5rem; background: repeating-linear-gradient(to bottom, #e4dfec 0 1rem, transparent 1rem 3rem); }
-	:global(:root[data-theme="dark"]) main { color: #e8e5ed; }
-	:global(:root[data-theme="dark"]) input,
-	:global(:root[data-theme="dark"]) .search-modality-label select,
-	:global(:root[data-theme="dark"]) .search-filter-chip,
-	:global(:root[data-theme="dark"]) #search-retry { background: #302c3a; border-color: #635775; color: #e8e5ed; }
-	:global(:root[data-theme="dark"]) .search-filter-chip[aria-pressed="true"] { background: #7c3aed; border-color: #7c3aed; color: #fff; }
-	:global(:root[data-theme="dark"]) li { border-color: #3a3642; }
-	:global(:root[data-theme="dark"]) #search-status,
-	:global(:root[data-theme="dark"] .result-completeness) { color: #c8c3d1; }
-	:global(:root[data-theme="dark"] .result-type-badge) { background: #3f2e63; color: #e9d5ff; }
-	:global(:root[data-theme="dark"]) a { color: #c4b5fd; }
-	:global(:root[data-theme="dark"]) #search-results[aria-busy="true"]:empty::before { background: repeating-linear-gradient(to bottom, #45414e 0 1rem, transparent 1rem 3rem); }
+	#search-results[aria-busy="true"]:empty::before { content: ""; display: block; height: 20rem; border-radius: var(--kb-radius); background: repeating-linear-gradient(to bottom, var(--kb-surface-2) 0 1rem, transparent 1rem 3rem); }
 	@media (prefers-reduced-motion: reduce) { #search-results { transition: none; } }
 </style>
