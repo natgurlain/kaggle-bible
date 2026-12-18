@@ -174,7 +174,7 @@ const uniqueSlugCount = new Set(tracks.flatMap((t) => t.guides.map((g) => g.slug
 	</div>
 
 	<div class="tc-panels">
-		{tracks.map((track, idx) => (
+		{tracks.map((track) => (
 			<section
 				class="tc-panel"
 				id={`panel-${track.id}`}
@@ -182,7 +182,6 @@ const uniqueSlugCount = new Set(tracks.flatMap((t) => t.guides.map((g) => g.slug
 				aria-labelledby={`tab-${track.id}`}
 				data-track-panel={track.id}
 				data-track-total={track.guides.length}
-				data-initial-active={idx === 0 ? '1' : '0'}
 			>
 				<header class="tc-panel-header">
 					<div class="tc-panel-copy">
@@ -477,7 +476,7 @@ const uniqueSlugCount = new Set(tracks.flatMap((t) => t.guides.map((g) => g.slug
 		font-variant-numeric: tabular-nums;
 	}
 	.tc-tab[aria-selected='true'] .tc-tab-count {
-		background: color-mix(in srgb, var(--kb-accent-ink) 20%, transparent);
+		background: var(--kb-accent-hover);
 		color: var(--kb-accent-ink);
 	}
 

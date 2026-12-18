@@ -20,7 +20,7 @@ const failedExperimentCount = library.solutions
 		0,
 	);
 const practiceCount = library.practices.length;
-const synthesisCount = docsEntries.filter((entry) => entry.id.startsWith('guides/')).length;
+const synthesisCount = docsEntries.filter((entry) => entry.id.startsWith('guides/') && !entry.data.draft).length;
 
 const stats = [
 	{ value: guideCount, label: 'Reviewed Guides', href: '/competitions/' },
@@ -111,12 +111,11 @@ const quickMatchPayload = {
 		.sort((a, b) => a.title.localeCompare(b.title)),
 };
 
-const defaultGuides = quickMatchPayload.guides
-	.filter((g) => g.modalities.includes('tabular'))
-	.slice(0, 3);
+const defaultMatchedGuides = quickMatchPayload.guides.filter((g) => g.modalities.includes('tabular'));
+const defaultGuides = defaultMatchedGuides.slice(0, 3);
 
 const defaultPracticeScores = new Map<string, number>();
-for (const g of defaultGuides) {
+for (const g of defaultMatchedGuides) {
 	for (const pSlug of g.practices) {
 		defaultPracticeScores.set(pSlug, (defaultPracticeScores.get(pSlug) ?? 0) + 2);
 	}
@@ -335,14 +334,14 @@ const defaultPractices = [...quickMatchPayload.practices]
 
 						const heading = makeEl('h3', 'qm-guide-title');
 						const titleLink = makeEl('a', '', g.title);
-						titleLink.setAttribute('href', `/competitions/${g.slug}/`);
+						titleLink.setAttribute('href', `/competitions/${encodeURIComponent(g.slug)}/`);
 						heading.appendChild(titleLink);
 						card.appendChild(heading);
 
 						card.appendChild(makeEl('p', 'qm-guide-summary', g.summary || ''));
 
 						const readLink = makeEl('a', 'qm-read-link', 'Read guide →');
-						readLink.setAttribute('href', `/competitions/${g.slug}/`);
+						readLink.setAttribute('href', `/competitions/${encodeURIComponent(g.slug)}/`);
 						card.appendChild(readLink);
 
 						guidesEl.appendChild(card);
@@ -376,7 +375,7 @@ const defaultPractices = [...quickMatchPayload.practices]
 					practicesWrapEl.hidden = false;
 					for (const { p } of scoredPractices) {
 						const link = makeEl('a', 'qm-practice-card');
-						link.setAttribute('href', `/practices/${p.slug}/`);
+						link.setAttribute('href', `/practices/${encodeURIComponent(p.slug)}/`);
 						link.appendChild(makeEl('span', 'qm-practice-topic', p.topic));
 						link.appendChild(makeEl('span', 'qm-practice-title', p.title));
 						link.appendChild(makeEl('span', 'qm-practice-cta', 'Read practice →'));
@@ -398,8 +397,6 @@ const defaultPractices = [...quickMatchPayload.practices]
 				render();
 			});
 		}
-
-		render();
 	})();
 </script>
 
