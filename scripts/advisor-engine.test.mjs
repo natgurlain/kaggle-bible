@@ -460,10 +460,9 @@ test('built /advisor/ route contains SSR content, inline JSON payload, controls,
 	assert.match(html, /data-language="markdown"/);
 	assert.match(html, /data-language="python"/);
 	assert.doesNotMatch(html, /class="advisor-results"[^>]*aria-live=/);
-	assert.doesNotMatch(html, /\/failed-experiments\//);
-	assert.doesNotMatch(html, /\/playgrounds\//);
-	assert.doesNotMatch(html, /\/metrics\//);
-	assert.doesNotMatch(html, /\/techniques\//);
+	for (const toolkitRoute of ['/advisor/', '/failed-experiments/', '/metrics/', '/techniques/', '/playgrounds/']) {
+		assert.ok(html.includes(`href="${toolkitRoute}"`), `expected unified Toolkit nav link to ${toolkitRoute}`);
+	}
 
 	const dataMatch = html.match(/<script[^>]*id="advisor-data"[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/)
 		?? html.match(/<script[^>]*type="application\/json"[^>]*id="advisor-data"[^>]*>([\s\S]*?)<\/script>/);

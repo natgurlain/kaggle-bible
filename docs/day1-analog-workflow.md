@@ -21,7 +21,7 @@ Every historical claim in Kaggle Bible stays separated into source-reported resu
 Fill Section 1 of the brief from the official competition description and evaluation page:
 
 - Identify the exact prediction unit (row, patient, store-day, clip, query-item pair).
-- Record the metric formula, direction, and edge cases (empty masks, probability clipping, ties, or sample weights).
+- Record the metric formula, direction, and edge cases using the [Metric encyclopedia](/metrics/) (empty masks, probability clipping, ties, or sample weights).
 - Note any submission runtime limits or external-data restrictions right away.
 - Compare against [When the public leaderboard lies](/guides/when-public-lb-lies/) if the public split is small, placeholder-based, or temporally shifted.
 
@@ -37,14 +37,14 @@ Freeze the fold assignment file to disk before comparing two models.
 
 ### 3. Pick 3 analogs and a watchlist (15 minutes)
 
-Browse the [Competition catalog](/competitions/) and choose three published guides. In Section 4, write down:
+Run the [Competition advisor](/advisor/) to shortlist published guides matching your modality, metric family, compute budget, and data quirks, browse the [Technique matrix](/techniques/) for cross-guide coverage, or inspect the full [Competition catalog](/competitions/). In Section 4, write down:
 
 1. **Shared structure** (why this analog actually applies).
 2. **Key difference** (what changed — dataset size, metric twist, compute era).
 3. **First idea to borrow** (small enough to test in Day 1–2).
 4. **What did NOT transfer** (explicitly populate Section 6, the Failed-Experiment Watchlist).
 
-Favor guides whose **unsuccessful attempts** warn you away from dead ends that consume GPU hours without moving local CV.
+Check [What didn’t work](/failed-experiments/) to filter documented dead ends and regressions before spending GPU hours on ideas that already failed under similar conditions.
 
 ### 4. Budget compute and ship a boring baseline (10 minutes)
 

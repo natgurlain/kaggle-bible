@@ -323,8 +323,8 @@ test('built /failed-experiments/index.html renders all 148 SSR cards, required c
 		);
 	}
 
-	for (const forbidden of ['/advisor/', '/metrics/', '/techniques/', '/playgrounds/']) {
-		assert.ok(!html.includes(`href="${forbidden}"`), `must not cross-link to ${forbidden} in R7`);
+	for (const toolkitRoute of ['/advisor/', '/failed-experiments/', '/metrics/', '/techniques/', '/playgrounds/']) {
+		assert.ok(html.includes(`href="${toolkitRoute}"`), `expected unified Toolkit nav link to ${toolkitRoute}`);
 	}
 	assert.match(html, /<noscript>/);
 });

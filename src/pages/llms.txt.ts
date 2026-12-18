@@ -19,6 +19,34 @@ const LEARNING_PATH_PAGES = [
 	{ docId: 'contribute', route: '/contribute/' },
 ] as const;
 
+const TOOLKIT_PAGES = [
+	{
+		route: '/advisor/',
+		title: 'Competition advisor',
+		description: 'Interactive Day-1 triage matching modality, metric family, compute budget, and data quirks to published guides, CV skeletons, and experiment plans.',
+	},
+	{
+		route: '/failed-experiments/',
+		title: 'What didn’t work',
+		description: 'Filterable explorer of documented unsuccessful attempts and dead ends across published Kaggle solutions, linked directly to supporting evidence anchors.',
+	},
+	{
+		route: '/metrics/',
+		title: 'Metric encyclopedia',
+		description: 'Reference across 9 metric families detailing formulas, directions, edge-case traps, and linked competition guides and practices.',
+	},
+	{
+		route: '/techniques/',
+		title: 'Technique matrix',
+		description: 'Cross-guide coverage matrix mapping 44 canonical ML techniques across published competition guides and validation setups.',
+	},
+	{
+		route: '/playgrounds/',
+		title: 'Interactive ML Playgrounds',
+		description: 'Synthetic illustrative labs covering split leakage visualization, 6 spot-the-leakage Python drills, threshold tuning, LogLoss clipping, and blend-vs-rank AUC.',
+	},
+] as const;
+
 const cleanText = (value: string): string => value.replace(/\s+/g, ' ').trim();
 
 const formatList = (values: readonly string[]): string =>
@@ -65,6 +93,7 @@ export const GET: APIRoute = async ({ site }) => {
 		'## Machine-Readable Endpoints',
 		'',
 		`- [Knowledge Graph JSON](${origin}/data/knowledge-graph.json): Published guides, solutions, practices, documented unsuccessful attempts with evidence anchors, and guide-to-practice edges.`,
+		`- [Failed Experiments JSON](${origin}/data/failed-experiments.json): Flattened published unsuccessful attempts with modality, technique, competition, and claim-anchor metadata.`,
 		`- [Guides Index JSON](${origin}/data/guides-index.json): Faceted metadata for published competition guides, including metrics, validation strategies, techniques, and per-resource hardware entries.`,
 		`- [Competition Discovery Bootstrap JSON](${origin}/data/competition-discovery.json): Slim archive snapshot covering open competitions and every published guide row.`,
 		`- [Competition Discovery Full JSON](${origin}/data/competition-discovery-full.json): Complete reconciled competition inventory snapshot.`,
@@ -98,6 +127,12 @@ export const GET: APIRoute = async ({ site }) => {
 	for (const { route, entry } of syntheses) {
 		const description = entry.data.description ? cleanText(entry.data.description) : 'Cross-competition synthesis.';
 		lines.push(`- [${cleanText(entry.data.title)}](${origin}${route}): ${description}`);
+	}
+
+	lines.push('', `## Interactive Toolkit (${TOOLKIT_PAGES.length})`, '');
+
+	for (const tool of TOOLKIT_PAGES) {
+		lines.push(`- [${tool.title}](${origin}${tool.route}): ${tool.description}`);
 	}
 
 	lines.push('', '## Learning Path & Exercises', '');

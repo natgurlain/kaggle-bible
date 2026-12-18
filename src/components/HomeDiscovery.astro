@@ -888,6 +888,71 @@ const defaultPractices = [...quickMatchPayload.practices]
 		}
 	}
 
+	/* Compact Toolkit strip */
+	:global(.kb-toolkit-grid) {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+		gap: 0.85rem;
+		list-style: none;
+		padding: 0;
+		margin: 1rem 0 2.25rem;
+	}
+	:global(.kb-toolkit-grid > li) {
+		margin: 0;
+		display: flex;
+	}
+	:global(.kb-toolkit-card) {
+		display: flex;
+		flex-direction: column;
+		gap: 0.42rem;
+		width: 100%;
+		padding: 1.05rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-lg);
+		background: var(--kb-surface);
+		box-shadow: var(--kb-shadow-sm);
+		color: var(--kb-text);
+		text-decoration: none;
+		transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+	}
+	:global(.kb-toolkit-card:hover) {
+		border-color: var(--kb-accent);
+		transform: translateY(-2px);
+		box-shadow: var(--kb-shadow-md);
+	}
+	:global(.kb-toolkit-eyebrow) {
+		align-self: flex-start;
+		padding: 0.16rem 0.52rem;
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-accent-soft);
+		border: 1px solid color-mix(in srgb, var(--kb-accent) 28%, var(--kb-border));
+		color: var(--kb-accent-soft-ink);
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		font-variant-numeric: tabular-nums;
+	}
+	:global(.kb-toolkit-title) {
+		margin: 0.15rem 0 0;
+		font-size: 1rem;
+		line-height: 1.25;
+		color: var(--kb-text);
+	}
+	:global(.kb-toolkit-desc) {
+		margin: 0;
+		font-size: 0.85rem;
+		line-height: 1.48;
+		color: var(--kb-muted);
+		flex: 1 1 auto;
+	}
+	:global(.kb-toolkit-cta) {
+		margin-top: 0.3rem;
+		font-size: 0.82rem;
+		font-weight: 700;
+		color: var(--kb-accent);
+	}
+
 	:global(.home-decision-table-wrap) {
 		overflow-x: auto;
 		margin: 1rem 0 2rem;
