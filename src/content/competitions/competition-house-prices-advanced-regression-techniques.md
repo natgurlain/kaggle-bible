@@ -5,6 +5,7 @@
   "status": "published",
   "title": "House Prices: Advanced Regression Techniques",
   "summary": "A comparative guide to two original House Prices workflows: stacking with target encoding versus PCA and ensembling, with fold-isolation audits, author-reported scores, documented unsuccessful attempts, and transfer limits.",
+  "short_summary": "Two House Prices regression workflows: stacking with target encoding versus PCA ensembling, with fold audits and transfer limits.",
   "reviewed_by": "review-house subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)",
   "reviewed_at": "2026-12-05",
   "learning_goals": [

@@ -13,6 +13,7 @@ summary: >-
   data-cleaned XGBoost with outlier reversion, a GRU month-ratio multiplier model with
   leaderboard-probing post-processing, and handcrafted trend constants — converging on simple
   models plus probing and data-quality handling, with official final SMAPE scores available.
+short_summary: "US county microbusiness density forecasting: linear trends, outlier-cleaned XGBoost, GRU ratios, and post-processing under SMAPE."
 reviewed_by: review-godaddy-213 subagent qwen4-35b-a3b
 reviewed_at: '2026-12-07'
 meta_kaggle_id: '41881'

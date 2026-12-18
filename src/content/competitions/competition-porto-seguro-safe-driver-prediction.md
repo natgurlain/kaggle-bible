@@ -6,6 +6,7 @@ slug: porto-seguro-safe-driver-prediction
 status: published
 title: "Porto Seguro's Safe Driver Prediction"
 summary: "A full guide to the three inspected top-three solution reports for this anonymized, imbalanced claim-prediction competition: calc-feature removal, representation learning versus categorical embeddings, and simple averaging over nonlinear stacking, with every score labeled by split and source."
+short_summary: "Three Porto Seguro claim-prediction reports covering calc-feature removal, autoencoders vs embeddings, and simple averaging."
 learning_goals:
   - Practice fixed-split validation on an anonymized, imbalanced tabular problem.
   - Compare how three top teams handle calc features, categorical encoding, and ensembling.

@@ -26,6 +26,7 @@ summary: >-
   unhelpful for ranking. Verified final private scores are tight (0.03792 /
   0.03741 / 0.03623 for ranks 1-3), so adjacent-rank gaps cannot be read as
   model-quality differences.
+short_summary: "H&M fashion recommendations under MAP@12: two-stage candidate generation, popularity signals, and GBDT ranking ensembles."
 learning_card:
   outcome: "Explain how the top H&M teams converged on candidate-generation + GBDT ranking while separating on recall coverage, postal-code popularity counters, and ensemble scale — and why deep-learning rankers and image/text features did not reach the final systems."
   prerequisites:

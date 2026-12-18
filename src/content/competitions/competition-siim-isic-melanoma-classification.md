@@ -13,6 +13,7 @@ summary: >-
   winning moves were pooling prior-year ISIC data, stabilizing validation
   across years, enriching the binary target, pseudo-labeling the test set,
   and combining heterogeneous models by rank-averaging.
+short_summary: "Melanoma lesion classification: pooling prior ISIC years, cross-year validation, pseudo-labeling, and rank-averaged ensembles."
 learning_card:
   outcome: "Explain how four top teams handled a rare-positive image task: pooled multi-year validation, target enrichment, pseudo-labeling, and rank-averaged ensembling — and why their CV numbers are not comparable across teams."
   prerequisites:

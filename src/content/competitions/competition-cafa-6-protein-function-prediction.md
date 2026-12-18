@@ -17,6 +17,7 @@ summary: >-
   (fourth), and a tri-head Conv1D with True Path Rule propagation (41st) — converging on protein
   language models, homology/structure label transfer, GO hierarchy consistency, and
   multi-source ensembling, with official final scores available for the top six.
+short_summary: "Top CAFA 6 protein-function solutions: protein LMs, homology transfer, GO hierarchy consistency, and ensembling under weighted F-max."
 reviewed_by: review-cafa6-243 subagent qwen4-35b-a3b
 reviewed_at: '2026-12-09'
 meta_kaggle_id: '116062'

@@ -6,6 +6,7 @@ slug: birdsong-recognition
 status: published
 title: "Cornell Birdsong Recognition: weak labels, soundscape shift, and leaderboard-dependent validation"
 summary: A full guide to how the 1st- and 3rd-place teams handled weakly labeled bird soundscapes under a micro-F1 metric — noise-only augmentation with a DenseNet121 sound-event ensemble selected by vote-threshold rules in one case, external audio, modified mixup and confidence-based cropping in the other — both under validation that did not track the leaderboard.
+short_summary: "Weakly labeled bird soundscapes under micro-F1: noise augmentation, DenseNet121 ensembles, and validation that diverged from LB."
 learning_card:
   outcome: "Explain how two top teams handled weakly labeled, multi-species bird soundscapes under a micro-F1 metric, and why one team's leaderboard-selected ensemble beat its own cross-validation."
   prerequisites:

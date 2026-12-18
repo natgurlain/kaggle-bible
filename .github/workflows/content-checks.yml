@@ -2,7 +2,7 @@ name: Content checks
 
 on:
   push:
-    branches: [main, epic/evidence-pilot]
+    branches: [main]
   pull_request: {}
 
 permissions:
@@ -73,10 +73,10 @@ jobs:
           echo "Catalog freshness gate passed: committed outputs match regeneration."
       - run: pnpm install --frozen-lockfile
       - run: python3 -m unittest discover -s scripts -p 'test_*.py'
-      - run: pnpm test:content
       - run: pnpm check-content
       - run: pnpm check
       - run: pnpm build
+      - run: pnpm test:content
       - run: pnpm check-content
         env:
           CHECK_BUILT_CONTENT: '1'

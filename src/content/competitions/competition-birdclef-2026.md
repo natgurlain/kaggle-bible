@@ -6,6 +6,7 @@ slug: birdclef-2026
 status: published
 title: "BirdCLEF+ 2026: Perch v2 distillation, capped noisy-student self-training, and shared-recipe assembly under a ROC AUC metric"
 summary: "An evidence map of the 2026 Pantanal acoustic species identification competition: the 1st-place team distilled Perch v2 embeddings and ran capped multi-iterative noisy-student self-training into a rank-blended ten-member ensemble, while the 3rd-place team assembled a past competition's recipe and a public distilled baseline into a three-model weighted ensemble — both under a Birdclef ROC AUC metric scored on hidden test soundscapes delivered at submission time."
+short_summary: "Perch v2 distillation, capped noisy-student self-training, and weighted ensembles for Pantanal bird audio under ROC AUC."
 reviewed_by: review-birdclef-210 subagent qwen4-35b-a3b
 reviewed_at: '2026-12-07'
 learning_card:

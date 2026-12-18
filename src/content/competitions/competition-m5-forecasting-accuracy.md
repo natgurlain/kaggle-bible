@@ -5,6 +5,7 @@ meta_kaggle_id: '18599'
 status: published
 title: M5 Forecasting – Accuracy
 summary: A comparative full guide to two author-reported top-four M5 solutions — a hierarchical LightGBM/N-BEATS ensemble and a partitioned single LightGBM model with a linked reproduction repository — compared on validation, techniques, compute, and code, without inventing comparable scores.
+short_summary: "Two top-four M5 forecasting solutions—hierarchical LightGBM/N-BEATS and partitioned LightGBM—compared on validation and code."
 learning_card:
   outcome: "Compare simple forecasts across frozen rolling origins and explain why a small mean-absolute-error exercise does not reproduce hierarchical WRMSSE."
   prerequisites:

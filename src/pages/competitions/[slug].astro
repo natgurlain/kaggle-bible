@@ -1,7 +1,6 @@
 ---
 import SocialMeta from '../../components/SocialMeta.astro';
 import GuideJsonLd from '../../components/GuideJsonLd.astro';
-import LearningActivity from '../../components/LearningActivity.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import EvidenceDisclosure from '../../components/EvidenceDisclosure.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
@@ -106,6 +105,7 @@ const firstExperimentId = experimentMatch?.[1] ?? null;
 const guideBodyHTML = firstExperimentHTML ? renderedGuideHTML.replace(firstExperimentHTML, '') : renderedGuideHTML;
 const guideSections = [...guideBodyHTML.matchAll(/<h2[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(match => ({ id: match[1], title: match[2].replace(/<[^>]*>/g, '') }));
 
+const cardSummary = competition.data.short_summary ?? competition.data.summary;
 const levelLabel = {
 	1: 'Catalog',
 	2: 'Evidence map',
@@ -163,16 +163,16 @@ const citationSource = (reference: unknown) => {
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
-		<meta name="description" content={competition.data.summary} />
-		<link rel="icon" type="image/x-icon" href="https://www.kaggle.com/static/images/favicon.ico" />
+		<meta name="description" content={cardSummary} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<title>{competition.data.title} · Kaggle Bible</title>
-		<SocialMeta title={`${competition.data.title} · Kaggle Bible`} description={competition.data.summary} />
+		<SocialMeta title={`${competition.data.title} · Kaggle Bible`} description={cardSummary} />
 		{/* Issue #186: JSON-LD (Article + BreadcrumbList) from frontmatter only;
 			datePublished is the record's reviewed_at, and fields the record lacks
 			(dateModified, author, image) are omitted by the component. */}
 		<GuideJsonLd
 			title={competition.data.title}
-			description={competition.data.summary}
+			description={cardSummary}
 			slug={competition.data.slug}
 			reviewedAt={competition.data.reviewed_at}
 		/>
@@ -194,7 +194,7 @@ const citationSource = (reference: unknown) => {
 					<h1 data-pagefind-meta="title">{competition.data.title}</h1>
 					<span class="level-badge">Level {competition.data.kaggle_bible_completeness_level} · {levelLabel}</span>
 				</div>
-				<p class="lede">{competition.data.summary}</p>
+				<p class="lede">{cardSummary}</p>
 				<p class="review-note">Coverage: {statusLabel(competition.data.coverage)}.</p>
 				<a class="official-link" href={competition.data.competition_url} target="_blank" rel="noreferrer">Open official Kaggle competition ↗</a>
 			</header>
@@ -418,7 +418,6 @@ const citationSource = (reference: unknown) => {
 				<a href="/competitions/">← Back to the competition catalog</a>
 				<p>This is a Level {competition.data.kaggle_bible_completeness_level} · {levelLabel} guide; it does not imply that any approach has been reproduced.</p>
 			</footer>
-		<LearningActivity />
 		</main>
 		<EvidenceDisclosure />
 	</body>

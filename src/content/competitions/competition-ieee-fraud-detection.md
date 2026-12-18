@@ -12,6 +12,7 @@ summary: >-
   anonymized e-commerce transactions: predicting unseen clients rather than
   unseen transactions, reconstructing identifiers from anonymized columns, and
   validating under temporal and entity shift.
+short_summary: "E-commerce fraud detection on unseen clients: reconstructing entity identifiers and validating under temporal and client shift."
 reviewed_by: review-practice-ieee subagent qwen4-35b-a3b (policy-named Claude Sonnet unavailable)
 reviewed_at: '2026-12-06'
 meta_kaggle_id: "14242"

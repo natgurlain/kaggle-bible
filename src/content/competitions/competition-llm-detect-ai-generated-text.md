@@ -23,6 +23,7 @@ summary: >-
   >2 hours to ~8 minutes with small measured ablations. The public and private
   test data are split by prompt, so public-LB ranks mislead, and the separate
   runtime-weighted Efficiency Prize is not comparable to main-track ranks.
+short_summary: "AI-generated text detection across prompt splits: synthetic datamixes, Mistral QLoRA, DeBERTa ensembles, and a fast CPU track."
 learning_card:
   outcome: "Explain how the winners of an AI-text detection competition used diverse synthetic data and domain adaptation under a prompt-split leaderboard, and why the separate CPU-only Efficiency Prize track rewards runtime ablations instead of model scale."
   prerequisites:
