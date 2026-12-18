@@ -155,6 +155,7 @@ test('llms.txt lists epistemic policy, machine-readable endpoints, and all publi
 
 	for (const endpoint of [
 		'/data/knowledge-graph.json',
+		'/data/failed-experiments.json',
 		'/data/guides-index.json',
 		'/data/competition-discovery.json',
 		'/data/competition-discovery-full.json',
@@ -165,7 +166,18 @@ test('llms.txt lists epistemic policy, machine-readable endpoints, and all publi
 	assert.ok(llms.includes(`## Competition Guides (${graph.guides.length})`));
 	assert.ok(llms.includes(`## Best Practices (${graph.practices.length})`));
 	assert.ok(llms.includes('## Cross-Competition Syntheses (4)'));
+	assert.ok(llms.includes('## Interactive Toolkit (5)'));
 	assert.ok(llms.includes('## Learning Path & Exercises'));
+
+	for (const toolUrl of [
+		'/advisor/',
+		'/failed-experiments/',
+		'/metrics/',
+		'/techniques/',
+		'/playgrounds/',
+	]) {
+		assert.ok(llms.includes(`](${graph.site}${toolUrl})`), `llms.txt missing absolute toolkit URL ${graph.site}${toolUrl}`);
+	}
 
 	for (const guide of graph.guides) {
 		assert.ok(llms.includes(`](${graph.site}${guide.url})`), `llms.txt missing absolute guide URL ${graph.site}${guide.url}`);

@@ -10,9 +10,17 @@ const navLinks = [
   { href: '/contribute/', label: 'Contribute' },
   { href: '/search/', label: 'Search' },
 ];
+const toolkitLinks = [
+  { href: '/advisor/', label: 'Competition advisor', desc: 'Triage new problems' },
+  { href: '/failed-experiments/', label: 'What didn’t work', desc: 'Documented dead ends' },
+  { href: '/metrics/', label: 'Metric encyclopedia', desc: 'Formulas & traps' },
+  { href: '/techniques/', label: 'Technique matrix', desc: 'Cross-guide coverage' },
+  { href: '/playgrounds/', label: 'Playgrounds', desc: 'Leakage & metric labs' },
+];
 // Exact-path matching so at most one link per navigation landmark is current.
 const normalizePath = (value: string) => value.replace(/\/{2,}/g, '/').replace(/\/$/, '') || '/';
 const currentPath = normalizePath(Astro.url.pathname);
+const isToolkitActive = toolkitLinks.some(({ href }) => normalizePath(href) === currentPath);
 ---
 {showSkip && <a class="skip-link" href={`#${skipTarget}`}>Skip to content</a>}
 <header class="site-nav" data-pagefind-ignore>
@@ -26,7 +34,28 @@ const currentPath = normalizePath(Astro.url.pathname);
     <span>Kaggle Bible</span>
   </a>
   <nav aria-label="Main">
-    {navLinks.map(({ href, label }) => (
+    {navLinks.slice(0, 4).map(({ href, label }) => (
+      <a href={href} aria-current={normalizePath(href) === currentPath ? 'page' : undefined}>{label}</a>
+    ))}
+    <details class="site-nav-dropdown" data-toolkit-menu>
+      <summary class:list={['site-nav-dropdown-trigger', isToolkitActive && 'is-active']}>
+        <span>Toolkit</span>
+        <svg class="site-nav-chevron" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </summary>
+      <ul class="site-nav-dropdown-menu" aria-label="Toolkit pages">
+        {toolkitLinks.map(({ href, label, desc }) => (
+          <li>
+            <a href={href} aria-current={normalizePath(href) === currentPath ? 'page' : undefined}>
+              <span class="site-nav-dd-label">{label}</span>
+              <span class="site-nav-dd-desc">{desc}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+    {navLinks.slice(4).map(({ href, label }) => (
       <a href={href} aria-current={normalizePath(href) === currentPath ? 'page' : undefined}>{label}</a>
     ))}
   </nav>
@@ -59,6 +88,22 @@ const currentPath = normalizePath(Astro.url.pathname);
     });
     media.addEventListener('change', apply);
     apply();
+
+    const toolkitMenu = document.querySelector('[data-toolkit-menu]');
+    if (toolkitMenu) {
+      const summary = toolkitMenu.querySelector('summary');
+      toolkitMenu.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && toolkitMenu.hasAttribute('open')) {
+          toolkitMenu.removeAttribute('open');
+          if (summary) summary.focus();
+        }
+      });
+      document.addEventListener('click', (event) => {
+        if (toolkitMenu.hasAttribute('open') && !toolkitMenu.contains(event.target)) {
+          toolkitMenu.removeAttribute('open');
+        }
+      });
+    }
   })();
 </script>
 <style is:global>
@@ -131,6 +176,86 @@ const currentPath = normalizePath(Astro.url.pathname);
     background: var(--kb-accent-soft);
     font-weight: 700;
   }
+  .site-nav-dropdown {
+    position: relative;
+  }
+  .site-nav-dropdown-trigger {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: var(--kb-radius-pill);
+    color: var(--kb-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color 140ms ease, background-color 140ms ease;
+  }
+  .site-nav-dropdown-trigger::-webkit-details-marker {
+    display: none;
+  }
+  .site-nav-dropdown-trigger:hover,
+  .site-nav-dropdown[open] > .site-nav-dropdown-trigger {
+    color: var(--kb-text);
+    background: var(--kb-surface-2);
+  }
+  .site-nav-dropdown-trigger.is-active {
+    color: var(--kb-accent-soft-ink);
+    background: var(--kb-accent-soft);
+    font-weight: 700;
+  }
+  .site-nav-chevron {
+    transition: transform 140ms ease;
+  }
+  .site-nav-dropdown[open] .site-nav-chevron {
+    transform: rotate(180deg);
+  }
+  .site-nav-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    left: 0;
+    z-index: 55;
+    min-width: 232px;
+    margin: 0;
+    padding: 0.35rem;
+    list-style: none;
+    border: 1px solid var(--kb-border-strong);
+    border-radius: var(--kb-radius-lg);
+    background: var(--kb-surface);
+    box-shadow: var(--kb-shadow-md);
+    display: grid;
+    gap: 0.1rem;
+  }
+  .site-nav nav .site-nav-dropdown-menu a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.08rem;
+    padding: 0.48rem 0.65rem;
+    border-radius: var(--kb-radius);
+    white-space: normal;
+  }
+  .site-nav-dd-label {
+    color: var(--kb-text);
+    font-size: 0.86rem;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+  .site-nav-dd-desc {
+    color: var(--kb-muted);
+    font-size: 0.74rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .site-nav nav .site-nav-dropdown-menu a[aria-current="page"] .site-nav-dd-label {
+    color: var(--kb-accent-soft-ink);
+  }
+  .site-nav nav .site-nav-dropdown-menu a[aria-current="page"] .site-nav-dd-desc {
+    color: var(--kb-accent-soft-ink);
+    opacity: 0.88;
+  }
   .site-nav-actions {
     margin-left: auto;
     display: flex;
@@ -157,9 +282,20 @@ const currentPath = normalizePath(Astro.url.pathname);
   .site-nav select:hover { border-color: var(--kb-accent); }
   @media (max-width: 1080px) {
     .site-nav { gap: 0.55rem 0.85rem; }
-    .site-nav nav { order: 3; width: 100%; overflow-x: auto; padding-bottom: 0.1rem; }
+    .site-nav nav { order: 3; width: 100%; overflow: visible; padding-bottom: 0.1rem; gap: 0.18rem 0.2rem; }
+  }
+  @media (max-width: 720px) {
+    .site-nav-dropdown[open] { flex-basis: 100%; }
+    .site-nav-dropdown-menu {
+      position: static;
+      width: 100%;
+      min-width: 0;
+      margin-top: 0.35rem;
+      box-shadow: var(--kb-shadow-sm);
+    }
   }
   @media (max-width: 520px) {
-    .site-nav nav a { font-size: 0.82rem; padding: 0.3rem 0.55rem; }
+    .site-nav nav a,
+    .site-nav-dropdown-trigger { font-size: 0.82rem; padding: 0.3rem 0.55rem; }
   }
 </style>

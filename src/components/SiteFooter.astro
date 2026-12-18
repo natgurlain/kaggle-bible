@@ -17,6 +17,16 @@ const footerGroups = [
 		],
 	},
 	{
+		heading: 'Toolkit',
+		links: [
+			{ href: '/advisor/', label: 'Competition advisor' },
+			{ href: '/failed-experiments/', label: 'What didn’t work' },
+			{ href: '/metrics/', label: 'Metric encyclopedia' },
+			{ href: '/techniques/', label: 'Technique matrix' },
+			{ href: '/playgrounds/', label: 'Playgrounds' },
+		],
+	},
+	{
 		heading: 'Learn',
 		links: [
 			{ href: '/path/', label: 'Learning path' },
@@ -82,7 +92,7 @@ const footerGroups = [
 		width: min(1120px, 100%);
 		margin: 0 auto;
 		display: grid;
-		grid-template-columns: minmax(220px, 1.4fr) minmax(0, 2fr);
+		grid-template-columns: minmax(200px, 1fr) minmax(0, 2.4fr);
 		gap: 2rem;
 		align-items: start;
 	}
@@ -111,7 +121,7 @@ const footerGroups = [
 	}
 	.site-footer-links {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 1.25rem 1.5rem;
 	}
 	.site-footer-heading {

@@ -50,13 +50,19 @@ export default defineConfig({
 					label: 'Browse',
 					items: [
 						{ label: 'Competition catalog', link: '/competitions/' },
+						{ label: 'Best practices', slug: 'practices' },
+						{ label: 'Learning projects', slug: 'exercises' },
+						{ label: 'Milestones', slug: 'milestones' },
+					],
+				},
+				{
+					label: 'Toolkit',
+					items: [
 						{ label: 'Competition advisor', link: '/advisor/' },
 						{ label: 'What didn’t work', link: '/failed-experiments/' },
 						{ label: 'Metric encyclopedia', link: '/metrics/' },
 						{ label: 'Technique matrix', link: '/techniques/' },
-						{ label: 'Best practices', slug: 'practices' },
-						{ label: 'Learning projects', slug: 'exercises' },
-						{ label: 'Milestones', slug: 'milestones' },
+						{ label: 'Playgrounds', link: '/playgrounds/' },
 					],
 				},
 				{
