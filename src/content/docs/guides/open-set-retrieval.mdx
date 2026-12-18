@@ -16,53 +16,53 @@ Beginners often spend most of their budget swapping backbones while leaving the 
     viewBox="0 0 820 270"
     style={{ width: '100%', height: 'auto', display: 'block', color: 'currentColor' }}
   >
-    <rect x="8" y="8" width="804" height="254" rx="12" fill="currentColor" fillOpacity="0.03" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
-    <text x="28" y="36" fontSize="14" fontWeight="700" fill="currentColor">The shared retrieval → rerank → decision pipeline</text>
-    <text x="28" y="54" fontSize="11" fill="currentColor" fillOpacity="0.68">Optimize each stage for its own objective — recall first, precision and cutoff rules second</text>
+    <rect x="8" y="8" width="804" height="254" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">The shared retrieval → rerank → decision pipeline</text>
+    <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Optimize each stage for its own objective — recall first, precision and cutoff rules second</text>
 
     {/* Stage 1 */}
-    <rect x="26" y="74" width="234" height="162" rx="10" fill="currentColor" fillOpacity="0.06" stroke="currentColor" strokeOpacity="0.24" strokeWidth="1.2" />
-    <text x="42" y="98" fontSize="12" fontWeight="700" fill="currentColor">Stage 1: Candidate recall</text>
-    <text x="42" y="116" fontSize="10.5" fill="currentColor" fillOpacity="0.72">Objective: maximize recall@K</text>
-    <line x1="42" y1="126" x2="244" y2="126" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
-    <text x="42" y="146" fontSize="10.5" fill="currentColor">• Happywhale / Humpback:</text>
-    <text x="50" y="161" fontSize="10" fill="currentColor" fillOpacity="0.78">BBox crops + ArcFace embeddings</text>
-    <text x="42" y="182" fontSize="10.5" fill="currentColor">• Eedi (math misconceptions):</text>
-    <text x="50" y="197" fontSize="10" fill="currentColor" fillOpacity="0.78">Top-32+ dynamic LLM retriever</text>
-    <text x="42" y="218" fontSize="10.5" fill="currentColor">• H&amp;M (fashion):</text>
-    <text x="50" y="232" fontSize="10" fill="currentColor" fillOpacity="0.78">100–600 recency/postal candidates</text>
+    <rect x="26" y="74" width="234" height="162" rx="10" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.2" />
+    <text x="42" y="98" font-size="12" font-weight="700" fill="currentColor">Stage 1: Candidate recall</text>
+    <text x="42" y="116" font-size="10.5" fill="currentColor" fill-opacity="0.72">Objective: maximize recall@K</text>
+    <line x1="42" y1="126" x2="244" y2="126" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="42" y="146" font-size="10.5" fill="currentColor">• Happywhale / Humpback:</text>
+    <text x="50" y="161" font-size="10" fill="currentColor" fill-opacity="0.78">BBox crops + ArcFace embeddings</text>
+    <text x="42" y="182" font-size="10.5" fill="currentColor">• Eedi (math misconceptions):</text>
+    <text x="50" y="197" font-size="10" fill="currentColor" fill-opacity="0.78">Top-32+ dynamic LLM retriever</text>
+    <text x="42" y="218" font-size="10.5" fill="currentColor">• H&amp;M (fashion):</text>
+    <text x="50" y="232" font-size="10" fill="currentColor" fill-opacity="0.78">100–600 recency/postal candidates</text>
 
     {/* Arrow 1 -> 2 */}
-    <line x1="264" y1="155" x2="286" y2="155" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.5" />
-    <polygon points="292,155 282,149 282,161" fill="currentColor" fillOpacity="0.55" />
+    <line x1="264" y1="155" x2="286" y2="155" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" />
+    <polygon points="292,155 282,149 282,161" fill="currentColor" fill-opacity="0.55" />
 
     {/* Stage 2 */}
-    <rect x="296" y="74" width="234" height="162" rx="10" fill="currentColor" fillOpacity="0.06" stroke="currentColor" strokeOpacity="0.24" strokeWidth="1.2" />
-    <text x="312" y="98" fontSize="12" fontWeight="700" fill="currentColor">Stage 2: Score / rerank</text>
-    <text x="312" y="116" fontSize="10.5" fill="currentColor" fillOpacity="0.72">Objective: separate true hits</text>
-    <line x1="312" y1="126" x2="514" y2="126" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
-    <text x="312" y="146" fontSize="10.5" fill="currentColor">• Happywhale:</text>
-    <text x="320" y="161" fontSize="10" fill="currentColor" fillOpacity="0.78">kNN + logit blend &amp; pseudo-labels</text>
-    <text x="312" y="182" fontSize="10.5" fill="currentColor">• Humpback 1st vs 3rd:</text>
-    <text x="320" y="197" fontSize="10" fill="currentColor" fillOpacity="0.78">Per-ID BCE vs identity centers</text>
-    <text x="312" y="218" fontSize="10.5" fill="currentColor">• Eedi / H&amp;M:</text>
-    <text x="320" y="232" fontSize="10" fill="currentColor" fillOpacity="0.78">14B→32B→72B LLMs / GBDT rankers</text>
+    <rect x="296" y="74" width="234" height="162" rx="10" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.2" />
+    <text x="312" y="98" font-size="12" font-weight="700" fill="currentColor">Stage 2: Score / rerank</text>
+    <text x="312" y="116" font-size="10.5" fill="currentColor" fill-opacity="0.72">Objective: separate true hits</text>
+    <line x1="312" y1="126" x2="514" y2="126" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="312" y="146" font-size="10.5" fill="currentColor">• Happywhale:</text>
+    <text x="320" y="161" font-size="10" fill="currentColor" fill-opacity="0.78">kNN + logit blend &amp; pseudo-labels</text>
+    <text x="312" y="182" font-size="10.5" fill="currentColor">• Humpback 1st vs 3rd:</text>
+    <text x="320" y="197" font-size="10" fill="currentColor" fill-opacity="0.78">Per-ID BCE vs identity centers</text>
+    <text x="312" y="218" font-size="10.5" fill="currentColor">• Eedi / H&amp;M:</text>
+    <text x="320" y="232" font-size="10" fill="currentColor" fill-opacity="0.78">14B→32B→72B LLMs / GBDT rankers</text>
 
     {/* Arrow 2 -> 3 */}
-    <line x1="534" y1="155" x2="556" y2="155" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.5" />
-    <polygon points="562,155 552,149 552,161" fill="currentColor" fillOpacity="0.55" />
+    <line x1="534" y1="155" x2="556" y2="155" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" />
+    <polygon points="562,155 552,149 552,161" fill="currentColor" fill-opacity="0.55" />
 
     {/* Stage 3 */}
-    <rect x="566" y="74" width="228" height="162" rx="10" fill="currentColor" fillOpacity="0.09" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.2" />
-    <text x="582" y="98" fontSize="12" fontWeight="700" fill="currentColor">Stage 3: Decision &amp; cutoff</text>
-    <text x="582" y="116" fontSize="10.5" fill="currentColor" fillOpacity="0.72">Objective: match MAP@K rules</text>
-    <line x1="582" y1="126" x2="778" y2="126" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
-    <text x="582" y="146" fontSize="10.5" fill="currentColor">• Open-set rejection:</text>
-    <text x="590" y="161" fontSize="10" fill="currentColor" fillOpacity="0.78">0.165 ratio / 0.5 cosine / per-species</text>
-    <text x="582" y="182" fontSize="10.5" fill="currentColor">• Humpback priors &amp; balance:</text>
-    <text x="590" y="197" fontSize="10" fill="currentColor" fillOpacity="0.78">0.276 prior or top-1/top-2 swap</text>
-    <text x="582" y="218" fontSize="10.5" fill="currentColor">• Ranking output packing:</text>
-    <text x="590" y="232" fontSize="10" fill="currentColor" fillOpacity="0.78">Full 12 or 25 unique IDs, dedup</text>
+    <rect x="566" y="74" width="228" height="162" rx="10" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2" />
+    <text x="582" y="98" font-size="12" font-weight="700" fill="currentColor">Stage 3: Decision &amp; cutoff</text>
+    <text x="582" y="116" font-size="10.5" fill="currentColor" fill-opacity="0.72">Objective: match MAP@K rules</text>
+    <line x1="582" y1="126" x2="778" y2="126" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="582" y="146" font-size="10.5" fill="currentColor">• Open-set rejection:</text>
+    <text x="582" y="161" font-size="10" fill="currentColor" fill-opacity="0.78">0.165 ratio / 0.5 cos / per-species</text>
+    <text x="582" y="182" font-size="10.5" fill="currentColor">• Humpback priors &amp; balance:</text>
+    <text x="590" y="197" font-size="10" fill="currentColor" fill-opacity="0.78">0.276 prior or top-1/top-2 swap</text>
+    <text x="582" y="218" font-size="10.5" fill="currentColor">• Ranking output packing:</text>
+    <text x="590" y="232" font-size="10" fill="currentColor" fill-opacity="0.78">Full 12 or 25 unique IDs, dedup</text>
   </svg>
   <figcaption style={{ fontSize: '0.85rem', opacity: 0.78, marginTop: '0.5rem' }}>
     Editorial synthesis of the shared three-stage anatomy across Happywhale, Humpback Whale Identification, Eedi, and H&amp;M.
@@ -87,7 +87,7 @@ Beginners often spend most of their budget swapping backbones while leaving the 
 - **Source-reported convergence:** All four reviewed top teams (ranks 1, 2, 3, and 4) converged on ArcFace-style metric-learning retrieval over community bounding-box crops — leaning on shared datasets such as `jpbremer`, `phalanx`, and `awsaf49` ([external-data-01](/competitions/happy-whale-and-dolphin/#evidence-external-data-01), [lesson-01](/competitions/happy-whale-and-dolphin/#evidence-lesson-01)).
 - **Pseudo-labeling depth separated runs:**
   - **1st place (Preferred Dolphin, private 0.87579)** ran two late-competition rounds that moved public/private from `0.88589 / 0.85959` → `0.89343 / 0.87062` → `0.89680 / 0.87579` ([pseudo-01](/competitions/happy-whale-and-dolphin/#evidence-solution-happywhale-1st-pseudo-01)). A post-competition **2-model** check scored `0.87336` private — still ahead of 2nd place's `0.87262` — showing that ensemble scale (~50 models) was not the sole driver ([ensemble-01](/competitions/happy-whale-and-dolphin/#evidence-solution-happywhale-1st-ensemble-01), [comparability-01](/competitions/happy-whale-and-dolphin/#evidence-comparability-01)).
-  - **2nd place (Rist Whales, private 0.87262)** called pseudo-labeling "the key to getting a high score", progressing over 5 rounds plus YOLOX fine-tuning from `0.846 / 0.812` to `0.891 / 0.870` ([approach-2nd-01](/competitions/happy-whale-and-dolphin/#evidence-approach-2nd-01)).
+  - **2nd place (Rist Whales, private 0.87262)** called pseudo-labeling "the key to getting a high score", progressing through baseline + 4 pseudo-label rounds + YOLOX fine-tune from `0.846 / 0.812` to `0.891 / 0.870` ([approach-2nd-01](/competitions/happy-whale-and-dolphin/#evidence-approach-2nd-01)).
   - **4th place (All Data Are Ext, private 0.86517)** ran 3 rounds (average single-model public `0.855 / 0.862 / 0.865`) after 9 rounds of manual OOF bbox fixing to IoU `0.93863` ([training-01](/competitions/happy-whale-and-dolphin/#evidence-solution-happywhale-4th-training-01), [detection-01](/competitions/happy-whale-and-dolphin/#evidence-solution-happywhale-4th-detection-01)).
 - **Four incompatible `new_individual` rules:** 1st set a threshold so **0.165** of first predictions were `new_individual` (after blending kNN and logits at `knn_ratio = 0.8`); 2nd used a fixed **0.5** cosine similarity; 3rd searched thresholds with a `0.15 * True + 0.85 * False` mix; 4th combined CV per-species relative thresholds with an LB-tuned overall level, lifting public LB from `0.882/0.883` to `0.888` ([newindividual-01](/competitions/happy-whale-and-dolphin/#evidence-newindividual-01), [threshold-01](/competitions/happy-whale-and-dolphin/#evidence-solution-happywhale-4th-threshold-01)).
 - **Direct disagreement &amp; unknown:** 1st place reported ConvNeXt and DOLG did not work for them while 4th place made DOLG ConvNeXt its core backbone; conversely, 4th place reported sub-center ArcFace did not work while 1st place used `k=2` sub-center ArcFace ([notworked-01](/competitions/happy-whale-and-dolphin/#evidence-solution-happywhale-1st-notworked-01), [model-01](/competitions/happy-whale-and-dolphin/#evidence-solution-happywhale-4th-model-01)). Also, the rank-3 row (`lafe`, author-observed `0.86974`) rendered intermittently and is not independently verified ([final-01](/competitions/happy-whale-and-dolphin/#evidence-final-01)).

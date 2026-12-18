@@ -16,50 +16,50 @@ Audio models frequently post near-perfect local validation scores while failing 
     viewBox="0 0 820 265"
     style={{ width: '100%', height: 'auto', display: 'block', color: 'currentColor' }}
   >
-    <rect x="8" y="8" width="804" height="249" rx="12" fill="currentColor" fillOpacity="0.03" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
-    <text x="28" y="36" fontSize="14" fontWeight="700" fill="currentColor">Six years of weak-label bioacoustics: how the winning lever moved</text>
+    <rect x="8" y="8" width="804" height="249" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">Six years of weak-label bioacoustics: how the winning lever moved</text>
 
     {/* Connecting timeline line */}
-    <line x1="145" y1="68" x2="675" y2="68" stroke="currentColor" strokeOpacity="0.32" strokeWidth="2" />
+    <line x1="145" y1="68" x2="675" y2="68" stroke="currentColor" stroke-opacity="0.32" stroke-width="2" />
     <circle cx="145" cy="68" r="6" fill="currentColor" />
     <circle cx="410" cy="68" r="6" fill="currentColor" />
     <circle cx="675" cy="68" r="6" fill="currentColor" />
-    <text x="145" y="56" fontSize="11" fontWeight="700" textAnchor="middle" fill="currentColor">2020</text>
-    <text x="410" y="56" fontSize="11" fontWeight="700" textAnchor="middle" fill="currentColor">2021</text>
-    <text x="675" y="56" fontSize="11" fontWeight="700" textAnchor="middle" fill="currentColor">2026</text>
+    <text x="145" y="56" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">2020</text>
+    <text x="410" y="56" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">2021</text>
+    <text x="675" y="56" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">2026</text>
 
     {/* Card 1: Birdsong 2020 */}
-    <rect x="26" y="88" width="238" height="150" rx="10" fill="currentColor" fillOpacity="0.06" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.2" />
-    <text x="42" y="112" fontSize="12" fontWeight="700" fill="currentColor">Birdsong Recognition</text>
-    <text x="42" y="129" fontSize="10.5" fill="currentColor" fillOpacity="0.7">Metric: Micro-F1 (thresholded)</text>
-    <line x1="42" y1="138" x2="248" y2="138" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
-    <text x="42" y="158" fontSize="10.5" fontWeight="600" fill="currentColor">Bottleneck: No reliable CV</text>
-    <text x="42" y="176" fontSize="10" fill="currentColor" fillOpacity="0.8">• Focal xeno-canto → noisy sites</text>
-    <text x="42" y="193" fontSize="10" fill="currentColor" fillOpacity="0.8">• Dual clip+frame thresholds (0.3)</text>
-    <text x="42" y="210" fontSize="10" fill="currentColor" fillOpacity="0.8">• 4-of-13 vote beat public best</text>
-    <text x="42" y="227" fontSize="10" fill="currentColor" fillOpacity="0.65">1st: 0.681 · 3rd: 0.675</text>
+    <rect x="26" y="88" width="238" height="150" rx="10" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+    <text x="42" y="112" font-size="12" font-weight="700" fill="currentColor">Birdsong Recognition</text>
+    <text x="42" y="129" font-size="10.5" fill="currentColor" fill-opacity="0.7">Metric: Micro-F1 (thresholded)</text>
+    <line x1="42" y1="138" x2="248" y2="138" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="42" y="158" font-size="10.5" font-weight="600" fill="currentColor">Bottleneck: No reliable CV</text>
+    <text x="42" y="176" font-size="10" fill="currentColor" fill-opacity="0.8">• Focal xeno-canto → noisy sites</text>
+    <text x="42" y="193" font-size="10" fill="currentColor" fill-opacity="0.8">• Dual clip+frame thresholds (0.3)</text>
+    <text x="42" y="210" font-size="10" fill="currentColor" fill-opacity="0.8">• 4-of-13 vote beat public best</text>
+    <text x="42" y="227" font-size="10" fill="currentColor" fill-opacity="0.65">1st: 0.681 · 3rd: 0.675</text>
 
     {/* Card 2: RFCx 2021 */}
-    <rect x="291" y="88" width="238" height="150" rx="10" fill="currentColor" fillOpacity="0.06" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.2" />
-    <text x="307" y="112" fontSize="12" fontWeight="700" fill="currentColor">RFCx Species Audio</text>
-    <text x="307" y="129" fontSize="10.5" fill="currentColor" fillOpacity="0.7">Metric: WLRLAP (row-wise rank)</text>
-    <line x1="307" y1="138" x2="513" y2="138" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
-    <text x="307" y="158" fontSize="10.5" fontWeight="600" fill="currentColor">Bottleneck: Label prior shift</text>
-    <text x="307" y="176" fontSize="10" fill="currentColor" fillOpacity="0.8">• Sparse TP/FP boxes (~6× FP)</text>
-    <text x="307" y="193" fontSize="10" fill="currentColor" fillOpacity="0.8">• Masked BCE + noisy-student PL</text>
-    <text x="307" y="210" fontSize="10" fill="currentColor" fillOpacity="0.8">• Odds scaling: +0.037 private (9th)</text>
-    <text x="307" y="227" fontSize="10" fill="currentColor" fillOpacity="0.65">1st: 0.98189 · 9th: 0.96306</text>
+    <rect x="291" y="88" width="238" height="150" rx="10" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+    <text x="307" y="112" font-size="12" font-weight="700" fill="currentColor">RFCx Species Audio</text>
+    <text x="307" y="129" font-size="10.5" fill="currentColor" fill-opacity="0.7">Metric: WLRLAP (row-wise rank)</text>
+    <line x1="307" y1="138" x2="513" y2="138" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="307" y="158" font-size="10.5" font-weight="600" fill="currentColor">Bottleneck: Label prior shift</text>
+    <text x="307" y="176" font-size="10" fill="currentColor" fill-opacity="0.8">• Sparse TP/FP boxes (~6× FP)</text>
+    <text x="307" y="193" font-size="10" fill="currentColor" fill-opacity="0.8">• Masked BCE + noisy-student PL</text>
+    <text x="307" y="210" font-size="10" fill="currentColor" fill-opacity="0.8">• Odds scaling: +0.037 private (9th)</text>
+    <text x="307" y="227" font-size="10" fill="currentColor" fill-opacity="0.65">1st: 0.98189 · 9th: 0.96306</text>
 
     {/* Card 3: BirdCLEF+ 2026 */}
-    <rect x="556" y="88" width="238" height="150" rx="10" fill="currentColor" fillOpacity="0.09" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.2" />
-    <text x="572" y="112" fontSize="12" fontWeight="700" fill="currentColor">BirdCLEF+ 2026</text>
-    <text x="572" y="129" fontSize="10.5" fill="currentColor" fillOpacity="0.7">Metric: Birdclef ROC AUC</text>
-    <line x1="572" y1="138" x2="778" y2="138" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
-    <text x="572" y="158" fontSize="10.5" fontWeight="600" fill="currentColor">Bottleneck: Distillation + caps</text>
-    <text x="572" y="176" fontSize="10" fill="currentColor" fillOpacity="0.8">• 234 multi-taxon Pantanal classes</text>
-    <text x="572" y="193" fontSize="10" fill="currentColor" fillOpacity="0.8">• Perch v2 teacher distillation</text>
-    <text x="572" y="210" fontSize="10" fill="currentColor" fillOpacity="0.8">• Capped PL sum (0.75) + LSS splits</text>
-    <text x="572" y="227" fontSize="10" fill="currentColor" fillOpacity="0.65">1st: 0.96574 · 3rd: 0.95992</text>
+    <rect x="556" y="88" width="238" height="150" rx="10" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2" />
+    <text x="572" y="112" font-size="12" font-weight="700" fill="currentColor">BirdCLEF+ 2026</text>
+    <text x="572" y="129" font-size="10.5" fill="currentColor" fill-opacity="0.7">Metric: Birdclef ROC AUC</text>
+    <line x1="572" y1="138" x2="778" y2="138" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="572" y="158" font-size="10.5" font-weight="600" fill="currentColor">Bottleneck: Distillation + caps</text>
+    <text x="572" y="176" font-size="10" fill="currentColor" fill-opacity="0.8">• 234 multi-taxon Pantanal classes</text>
+    <text x="572" y="193" font-size="10" fill="currentColor" fill-opacity="0.8">• Perch v2 teacher distillation</text>
+    <text x="572" y="210" font-size="10" fill="currentColor" fill-opacity="0.8">• Capped PL sum (0.75) + LSS splits</text>
+    <text x="572" y="227" font-size="10" fill="currentColor" fill-opacity="0.65">1st: 0.96574 · 3rd: 0.95992</text>
   </svg>
   <figcaption style={{ fontSize: '0.85rem', opacity: 0.78, marginTop: '0.5rem' }}>
     Editorial synthesis across Birdsong Recognition (2020), RFCx Species Audio Detection (2021), and BirdCLEF+ 2026. Scores are on distinct metrics and datasets.

@@ -16,47 +16,47 @@ Reading a winning Kaggle notebook runtime (for example, `2m 48s` or `25m 15s` on
     viewBox="0 0 820 260"
     style={{ width: '100%', height: 'auto', display: 'block', color: 'currentColor' }}
   >
-    <rect x="8" y="8" width="804" height="244" rx="12" fill="currentColor" fillOpacity="0.03" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
-    <text x="28" y="36" fontSize="14" fontWeight="700" fill="currentColor">The LLM-era compute asymmetry: offline phase vs. submission envelope</text>
-    <text x="28" y="54" fontSize="11" fill="currentColor" fillOpacity="0.68">Notebook runtimes measure only the right-hand box — never the data synthesis, extraction, or teacher training on the left</text>
+    <rect x="8" y="8" width="804" height="244" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">The LLM-era compute asymmetry: offline phase vs. submission envelope</text>
+    <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Notebook runtimes measure only the right-hand box — never the data synthesis, extraction, or teacher training on the left</text>
 
     {/* Left: Offline heavy phase */}
-    <rect x="26" y="72" width="268" height="160" rx="10" fill="currentColor" fillOpacity="0.08" stroke="currentColor" strokeOpacity="0.26" strokeWidth="1.2" />
-    <text x="42" y="96" fontSize="12" fontWeight="700" fill="currentColor">Offline training &amp; data factory</text>
-    <line x1="42" y1="106" x2="278" y2="106" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
-    <text x="42" y="126" fontSize="10.5" fill="currentColor">• LMSYS: 4–8× A100 80GB (70B teachers)</text>
-    <text x="42" y="145" fontSize="10.5" fill="currentColor">• Eedi 1st: 2× H100 + Claude / GPT-4o</text>
-    <text x="42" y="164" fontSize="10.5" fill="currentColor">• Detect AI 1st: 4× A100/A6000 + APIs</text>
-    <text x="42" y="183" fontSize="10.5" fill="currentColor">• Nemotron: 44–170 GPU-h (A100 / PRO 6000)</text>
-    <text x="42" y="202" fontSize="10.5" fill="currentColor">• Deep Past: 8× H20 / DGX Spark + Gemini</text>
-    <text x="42" y="220" fontSize="9.8" fill="currentColor" fillOpacity="0.65">Rarely disclosed in full dollar / GPU-hour cost</text>
+    <rect x="24" y="72" width="280" height="160" rx="10" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.26" stroke-width="1.2" />
+    <text x="40" y="96" font-size="12" font-weight="700" fill="currentColor">Offline training &amp; data factory</text>
+    <line x1="40" y1="106" x2="288" y2="106" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="40" y="126" font-size="10.2" fill="currentColor">• LMSYS: 4–8× A100 80GB (70B teachers)</text>
+    <text x="40" y="145" font-size="10.2" fill="currentColor">• Eedi 1st: 2× H100 + Claude / GPT-4o</text>
+    <text x="40" y="164" font-size="10.2" fill="currentColor">• Detect AI 1st: 4× A100/A6000 + APIs</text>
+    <text x="40" y="183" font-size="10.2" fill="currentColor">• Nemotron: 44–170 GPU-h (A100/PRO 6000)</text>
+    <text x="40" y="202" font-size="10.2" fill="currentColor">• Deep Past: 8× H20 / DGX Spark + Gemini</text>
+    <text x="40" y="220" font-size="9.8" fill="currentColor" fill-opacity="0.65">Full dollar / GPU-h cost rarely disclosed</text>
 
     {/* Arrow */}
-    <line x1="298" y1="152" x2="320" y2="152" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.5" />
-    <polygon points="326,152 316,146 316,158" fill="currentColor" fillOpacity="0.55" />
+    <line x1="309" y1="152" x2="325" y2="152" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" />
+    <polygon points="331,152 321,146 321,158" fill="currentColor" fill-opacity="0.55" />
 
     {/* Middle: Compression */}
-    <rect x="330" y="92" width="170" height="120" rx="10" fill="currentColor" fillOpacity="0.05" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.2" strokeDasharray="5 3" />
-    <text x="415" y="118" fontSize="11.5" fontWeight="700" textAnchor="middle" fill="currentColor">Compress &amp; pack</text>
-    <text x="415" y="139" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">Distillation / pseudo-labels</text>
-    <text x="415" y="156" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">GPTQ / AutoAWQ / ct2 int8</text>
-    <text x="415" y="173" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">LoRA r≤32 · SLERP merge</text>
-    <text x="415" y="190" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">Prefix cache · Triton pack</text>
+    <rect x="335" y="92" width="160" height="120" rx="10" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="5 3" />
+    <text x="415" y="118" font-size="11.5" font-weight="700" text-anchor="middle" fill="currentColor">Compress &amp; pack</text>
+    <text x="415" y="139" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.8">Distillation / pseudo-labels</text>
+    <text x="415" y="156" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.8">GPTQ / AutoAWQ / ct2 int8</text>
+    <text x="415" y="173" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.8">LoRA r≤32 · SLERP merge</text>
+    <text x="415" y="190" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.8">Prefix cache · Triton pack</text>
 
     {/* Arrow */}
-    <line x1="504" y1="152" x2="526" y2="152" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.5" />
-    <polygon points="532,152 522,146 522,158" fill="currentColor" fillOpacity="0.55" />
+    <line x1="500" y1="152" x2="516" y2="152" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" />
+    <polygon points="522,152 512,146 512,158" fill="currentColor" fill-opacity="0.55" />
 
     {/* Right: Fixed submission envelope */}
-    <rect x="536" y="72" width="258" height="160" rx="10" fill="currentColor" fillOpacity="0.06" stroke="currentColor" strokeOpacity="0.24" strokeWidth="1.2" />
-    <text x="552" y="96" fontSize="12" fontWeight="700" fill="currentColor">Fixed submission envelope</text>
-    <line x1="552" y1="106" x2="778" y2="106" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
-    <text x="552" y="126" fontSize="10.5" fill="currentColor">• LMSYS: 8B–9B on 2× T4 (&lt;9h)</text>
-    <text x="552" y="145" fontSize="10.5" fill="currentColor">• Eedi 1st: 25m 15s on 2× T4 (vLLM)</text>
-    <text x="552" y="164" fontSize="10.5" fill="currentColor">• Eedi Eff.: 74s CPU (0.5B embedder)</text>
-    <text x="552" y="183" fontSize="10.5" fill="currentColor">• Nemotron: vLLM 7,680 tok, no tools</text>
-    <text x="552" y="202" fontSize="10.5" fill="currentColor">• Deep Past 9th: 2m 48s on 2× T4</text>
-    <text x="552" y="220" fontSize="9.8" fill="currentColor" fillOpacity="0.65">What Kaggle evaluates (internet off)</text>
+    <rect x="526" y="72" width="270" height="160" rx="10" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.2" />
+    <text x="542" y="96" font-size="12" font-weight="700" fill="currentColor">Fixed submission envelope</text>
+    <line x1="542" y1="106" x2="780" y2="106" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="542" y="126" font-size="10.2" fill="currentColor">• LMSYS: 8B–9B on 2× T4 (&lt;9h)</text>
+    <text x="542" y="145" font-size="10.2" fill="currentColor">• Eedi 1st: 25m 15s on 2× T4 (vLLM)</text>
+    <text x="542" y="164" font-size="10.2" fill="currentColor">• Eedi Eff.: 74s CPU (0.5B embedder)</text>
+    <text x="542" y="183" font-size="10.2" fill="currentColor">• Nemotron: vLLM 7,680 tok, no tools</text>
+    <text x="542" y="202" font-size="10.2" fill="currentColor">• Deep Past 9th: 2m 48s on 2× T4</text>
+    <text x="542" y="220" font-size="9.8" fill="currentColor" fill-opacity="0.65">What Kaggle evaluates (internet off)</text>
   </svg>
   <figcaption style={{ fontSize: '0.85rem', opacity: 0.78, marginTop: '0.5rem' }}>
     Editorial synthesis of training/API inputs versus Kaggle inference envelopes across five LLM-era guides.
@@ -89,7 +89,7 @@ Across four of the five competitions, the official training set was far too smal
 
 ### 2. Distillation, symmetry, and "what to memorize vs. compute"
 
-- **Distillation into submission-sized models:** LMSYS 1st place (`0.96898` private) distilled `Llama3-70B` and `Qwen2-72B` probabilities into one LoRA `Gemma2-9B` student merged across 5 folds and 8-bit GPTQ-quantized; 2nd place (`0.97425` private) full-parameter fine-tuned `Gemma2-9B`/`27B` and `ArmoRM-Llama3-8B` using ~240k pseudo-labeled external conversations — and isolated a **0.003 log-loss gain** from **paired original+swapped response gradients** over random swapping ([distill-01](/competitions/lmsys-chatbot-arena/#evidence-solution-lmsys-1st-distill-01), [swap-01](/competitions/lmsys-chatbot-arena/#evidence-solution-lmsys-2nd-swap-01), [pseudo-01](/competitions/lmsys-chatbot-arena/#evidence-solution-lmsys-2nd-pseudo-01)).
+- **Distillation into submission-sized models:** LMSYS 1st place (`0.96898` private) distilled `Llama3-70B` and `Qwen2-72B` probabilities into one LoRA `Gemma2-9B` student merged across 5 folds and 8-bit GPTQ-quantized; 2nd place (`0.97425` private) full-parameter fine-tuned `Gemma2-9B`/`27B` (27B not in final sub) and `ArmoRM-Llama3-8B` using ~240k pseudo-labeled external conversations — and isolated a **0.003 log-loss gain** from **paired original+swapped response gradients** over random swapping ([distill-01](/competitions/lmsys-chatbot-arena/#evidence-solution-lmsys-1st-distill-01), [swap-01](/competitions/lmsys-chatbot-arena/#evidence-solution-lmsys-2nd-swap-01), [pseudo-01](/competitions/lmsys-chatbot-arena/#evidence-solution-lmsys-2nd-pseudo-01)).
 - **Memorization + execution split (Nemotron 2026):** 1st place (`0.920` private; unselected `0.932`) memorized a 4,205-signature cryptarithm catalog and a 5,238-sequence bit-manipulation catalog with in-trace DFS/repair ([signature-catalog-01](/competitions/nvidia-nemotron-model-reasoning-challenge/#evidence-solution-nemotron-1st-signature-catalog-01), [bit-repair-01](/competitions/nvidia-nemotron-model-reasoning-challenge/#evidence-solution-nemotron-1st-bit-repair-01)). 3rd place (`0.900` private) explicitly split training into **stage 1 memorization drills** + **stage 2 execution**, reporting **`+0.012` private** (`0.888 → 0.900`) in a post-competition ablation ([two-stage-01](/competitions/nvidia-nemotron-model-reasoning-challenge/#evidence-solution-nemotron-3rd-two-stage-01)). 2nd place (`0.908` private) reverse-engineered the generator grammar with plain cross-entropy and estimated half its 159.3M tokens (~80M) might have sufficed ([token-ceiling-01](/competitions/nvidia-nemotron-model-reasoning-challenge/#evidence-solution-nemotron-2nd-token-ceiling-01)).
 - **Bigger models are not automatic wins:** In Deep Past, 1st place scaled `base → large → xl` on cleaner extracted corpora while 9th place's single `ByT5-large` run *underperformed* `ByT5-base` on noisier data, and 1st place abandoned decoder-only Qwen/TranslateGemma (though cross-referencing 25th place's fine-tuned Qwen) ([convergence-01](/competitions/deep-past-initiative-machine-translation/#evidence-convergence-01), [abandoned-01](/competitions/deep-past-initiative-machine-translation/#evidence-solution-deeppast-1st-abandoned-01)). In Eedi, `QwQ-32B-Preview` naively fine-tuned underperformed `Qwen2.5-32B` ([unsuccessful-qwq-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-solution-eedi-1st-unsuccessful-qwq-01)).
 
