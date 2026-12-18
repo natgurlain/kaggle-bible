@@ -91,6 +91,7 @@ const hardwareOptions = [
 		<label>
 			<span>Sort guides</span>
 			<select id="facet-sort">
+				<option value="">Default (A–Z)</option>
 				<option value="recently-reviewed">Recently reviewed</option>
 				<option value="year-desc">Year (newest first)</option>
 				<option value="teams-desc">Most teams</option>
@@ -180,10 +181,13 @@ const hardwareOptions = [
 	const summary = document.querySelector<HTMLElement>('#summary');
 	const categorySelect = document.querySelector<HTMLSelectElement>('#category');
 
+	const initialGrid = publishedGuides?.querySelector<HTMLElement>('.library-grid') ?? null;
+	const initialCards = initialGrid ? Array.from(initialGrid.querySelectorAll<HTMLElement>('.library-card')) : [];
 	let guideIndex: GuideIndexRow[] | null = null;
 	let indexLoad: Promise<GuideIndexRow[] | null> | null = null;
 	let requestRender: ((mode?: 'push' | 'replace') => void) | null = null;
 	let lastArchiveView = false;
+	let userHideCommunity = true;
 
 	const currentGuideFilters = () => ({
 		modality: facetModality?.value ?? '',
@@ -193,7 +197,7 @@ const hardwareOptions = [
 		hw: facetHw?.value ?? '',
 		includeUnknownHw: Boolean(facetHwUnknown?.checked),
 		year: facetYear?.value ?? '',
-		sort: facetSort?.value || DEFAULT_GUIDE_SORT,
+		sort: facetSort?.value ?? DEFAULT_GUIDE_SORT,
 	});
 
 	const applyGuideFiltersToControls = (filters: ReturnType<typeof readGuideFilters>) => {
@@ -211,8 +215,10 @@ const hardwareOptions = [
 	const applyArchiveExtrasToControls = () => {
 		const cat = categorySelect?.value ?? '';
 		const extras = readArchiveExtras(window.location.search, cat);
+		const urlHasCommunity = new URLSearchParams(window.location.search).get('community') === '1';
+		userHideCommunity = cat === 'Community' ? !urlHasCommunity : extras.hideCommunity;
 		if (hideCommunityInput) {
-			hideCommunityInput.checked = cat === 'Community' ? false : extras.hideCommunity;
+			hideCommunityInput.checked = cat === 'Community' ? false : userHideCommunity;
 			hideCommunityInput.disabled = cat === 'Community';
 		}
 		if (archiveSortSelect) archiveSortSelect.value = extras.archiveSort;
@@ -256,6 +262,7 @@ const hardwareOptions = [
 			sort: DEFAULT_GUIDE_SORT,
 		});
 		requestRender?.(mode);
+		summary?.focus();
 	};
 
 	// Initialize controls from URL before the catalog script runs its first render().
@@ -288,7 +295,7 @@ const hardwareOptions = [
 			if (archiveView && hideCommunityInput && categorySelect) {
 				const isCommunity = categorySelect.value === 'Community';
 				hideCommunityInput.disabled = isCommunity;
-				if (isCommunity) hideCommunityInput.checked = false;
+				hideCommunityInput.checked = isCommunity ? false : userHideCommunity;
 			}
 			if (!archiveView && communityNote) {
 				communityNote.hidden = true;
@@ -299,7 +306,7 @@ const hardwareOptions = [
 			const params = new URLSearchParams();
 			if (archiveView) {
 				const cat = categorySelect?.value ?? '';
-				if (hideCommunityInput && !hideCommunityInput.checked && cat !== 'Community') {
+				if (!userHideCommunity && cat !== 'Community') {
 					params.set('community', '1');
 				}
 				if (archiveSortSelect?.value) {
@@ -337,7 +344,12 @@ const hardwareOptions = [
 			const filters = currentGuideFilters();
 			syncClearButton();
 			const active = hasActiveGuideFacets(filters);
-			if (!active) return false;
+			if (!active) {
+				if (initialGrid && initialCards.length > 0) {
+					for (const card of initialCards) initialGrid.append(card);
+				}
+				return false;
+			}
 
 			if (!guideIndex) {
 				ensureGuideIndex().then((loaded) => {
@@ -379,6 +391,7 @@ const hardwareOptions = [
 						includeBtn.addEventListener('click', () => {
 							if (facetHwUnknown) facetHwUnknown.checked = true;
 							requestRender?.('push');
+							summary?.focus();
 						});
 						actions.append(includeBtn);
 					}
@@ -441,7 +454,7 @@ const hardwareOptions = [
 			syncClearButton();
 			if (!guideIndex) {
 				ensureGuideIndex().then((loaded) => {
-					if (loaded) requestRender?.('push');
+					if (loaded && !lastArchiveView) requestRender?.('push');
 				});
 				return;
 			}
@@ -450,7 +463,12 @@ const hardwareOptions = [
 	}
 
 	facetClear?.addEventListener('click', () => clearGuideFilters('push'));
-	hideCommunityInput?.addEventListener('change', () => requestRender?.('push'));
+	hideCommunityInput?.addEventListener('change', () => {
+		if (categorySelect?.value !== 'Community') {
+			userHideCommunity = Boolean(hideCommunityInput.checked);
+		}
+		requestRender?.('push');
+	});
 	archiveSortSelect?.addEventListener('change', () => requestRender?.('push'));
 </script>
 

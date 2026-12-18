@@ -51,7 +51,7 @@
 	type PagefindData = { url: string; meta?: { title?: string }; excerpt?: string; filters?: Record<string, string[]> };
 	type PagefindResult = { data: () => Promise<PagefindData> };
 	type PagefindModule = {
-		search: (query: string | null, options?: { filters?: Record<string, string> }) => Promise<{ results: PagefindResult[] }>;
+		search: (query: string | null, options?: { filters?: Record<string, string[]> }) => Promise<{ results: PagefindResult[] }>;
 	};
 
 	const trigger = document.querySelector<HTMLButtonElement>('#site-search-trigger');
@@ -73,6 +73,7 @@
 	let activeType = '';
 	let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 	let requestSeq = 0;
+	let previousFocus: HTMLElement | null = null;
 
 	const loadPagefind = () => {
 		if (!pagefindPromise) {
@@ -110,7 +111,7 @@
 		try {
 			const pagefind = await loadPagefind();
 			if (seq !== requestSeq) return;
-			const options = activeType ? { filters: { type: activeType } } : undefined;
+			const options = activeType ? { filters: { type: [activeType] } } : undefined;
 			const found = await pagefind.search(q || null, options);
 			if (seq !== requestSeq) return;
 			const pages = await Promise.all(found.results.slice(0, 12).map((item) => item.data()));
@@ -119,7 +120,7 @@
 			const items = pages.map((page) => {
 				const li = document.createElement('li');
 				const link = document.createElement('a');
-				link.href = page.url;
+				link.href = page.url.startsWith('/') && !page.url.startsWith('//') ? page.url : '/';
 				link.className = 'search-result-link';
 
 				const title = document.createElement('span');
@@ -157,6 +158,7 @@
 
 	const openDialog = () => {
 		if (!dialog || dialog.open) return;
+		previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		dialog.showModal();
 		loadPagefind().catch(() => {});
 		input?.focus();
@@ -186,7 +188,12 @@
 	});
 
 	dialog?.addEventListener('close', () => {
-		trigger?.focus();
+		if (previousFocus && previousFocus.isConnected) {
+			previousFocus.focus();
+		} else {
+			trigger?.focus();
+		}
+		previousFocus = null;
 	});
 
 	// Explicit Tab focus trap inside the modal dialog.
@@ -221,7 +228,7 @@
 	}
 
 	window.addEventListener('keydown', (event) => {
-		if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+		if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && !event.isComposing && event.key.toLowerCase() === 'k') {
 			event.preventDefault();
 			if (dialog?.open) {
 				closeDialog();
@@ -276,6 +283,7 @@
 		backdrop-filter: blur(2px);
 	}
 	.search-dialog-inner {
+		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
 		max-height: min(80vh, 680px);
@@ -403,6 +411,12 @@
 		background: #302c3a;
 		border-color: #635775;
 		color: #e8e5ed;
+	}
+	:root[data-theme="dark"] .search-trigger:hover,
+	:root[data-theme="dark"] .search-dialog-close:hover,
+	:root[data-theme="dark"] .search-chip:hover {
+		border-color: #c4b5fd;
+		color: #e4dbff;
 	}
 	:root[data-theme="dark"] .search-kbd {
 		background: #1d1b24;

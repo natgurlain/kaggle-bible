@@ -101,9 +101,9 @@ const modalityOptions = taxonomy.modalities.map((m) => ({ id: m.id, label: m.lab
 		const modality = modalitySelect.value;
 		syncUrl();
 
-		const filters: Record<string, string> = {};
-		if (activeType) filters.type = activeType;
-		if (modality) filters.modality = modality;
+		const filters: Record<string, string[]> = {};
+		if (activeType) filters.type = [activeType];
+		if (modality) filters.modality = [modality];
 		const hasFilters = Object.keys(filters).length > 0;
 
 		if (!query && !hasFilters) {
@@ -128,7 +128,8 @@ const modalityOptions = taxonomy.modalities.map((m) => ({ id: m.id, label: m.lab
 				const items = pages.map((page) => {
 					const item = document.createElement('li');
 					const link = document.createElement('a');
-					link.href = page.url;
+					const safeUrl = page.url.startsWith('/') && !page.url.startsWith('//') ? page.url : '/';
+					link.href = safeUrl;
 					link.textContent = page.meta.title;
 					const excerpt = document.createElement('p');
 					excerpt.textContent = page.excerpt.replace(/<[^>]*>/g, '');

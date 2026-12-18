@@ -7,13 +7,14 @@
  */
 
 export const VALID_GUIDE_SORTS = Object.freeze([
+	'',
 	'recently-reviewed',
 	'year-desc',
 	'teams-desc',
 	'title-asc',
 ]);
 
-export const DEFAULT_GUIDE_SORT = 'recently-reviewed';
+export const DEFAULT_GUIDE_SORT = '';
 
 export const VALID_ARCHIVE_SORTS = Object.freeze(['', 'popular', 'newest', 'title']);
 
@@ -54,7 +55,6 @@ export function hasActiveGuideFacets(filters) {
 		filters?.char ||
 		filters?.val ||
 		filters?.hw ||
-		filters?.includeUnknownHw ||
 		filters?.year ||
 		(filters?.sort && filters.sort !== DEFAULT_GUIDE_SORT),
 	);
@@ -112,6 +112,7 @@ function compareNullableDesc(a, b) {
 export function sortGuides(rows, sortKey = DEFAULT_GUIDE_SORT) {
 	const copy = [...rows];
 	const effectiveKey = VALID_GUIDE_SORTS.includes(sortKey) ? sortKey : DEFAULT_GUIDE_SORT;
+	if (!effectiveKey) return copy;
 
 	copy.sort((a, b) => {
 		if (effectiveKey === 'year-desc') {

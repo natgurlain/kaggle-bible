@@ -283,7 +283,7 @@ const bootstrapMeta = JSON.stringify(bootstrapFacets);
 				}
 
 				if (!archiveView) {
-					if (hooks?.applyGuideFacets?.(visible)) {
+					if (hooks?.applyGuideFacets?.(filtered)) {
 						pagination.hidden = true;
 						updateUrl(historyMode);
 						return;

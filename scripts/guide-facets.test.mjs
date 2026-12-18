@@ -104,6 +104,10 @@ test('readGuideFilters and serializeGuideFilters round-trip all facets and defau
 	assert.equal(empty.includeUnknownHw, false);
 	assert.equal(serializeGuideFilters(empty), '');
 	assert.equal(hasActiveGuideFacets(empty), false);
+	assert.equal(hasActiveGuideFacets({ includeUnknownHw: true }), false);
+	assert.equal(hasActiveGuideFacets({ hw: 'single-gpu', includeUnknownHw: true }), true);
+	assert.equal(serializeGuideFilters({ sort: 'recently-reviewed' }), 'sort=recently-reviewed');
+	assert.equal(readGuideFilters('?sort=recently-reviewed').sort, 'recently-reviewed');
 });
 
 test('filterGuides matches modality, task, characteristic, validation, and year facets', () => {
@@ -169,6 +173,10 @@ test('sortGuides sorts deterministically without mutating input', () => {
 	assert.deepEqual(
 		sortGuides(sampleGuides, 'title-asc').map((g) => g.slug),
 		['alpha', 'beta', 'delta', 'gamma'],
+	);
+	assert.deepEqual(
+		sortGuides(sampleGuides, '').map((g) => g.slug),
+		snapshot,
 	);
 	assert.deepEqual(sampleGuides.map((g) => g.slug), snapshot);
 });
