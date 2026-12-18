@@ -1,0 +1,1312 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import { learningLibrary } from '../content/learning-library';
+import { taxonomy } from '../content/taxonomy';
+
+type TechniqueEntry = (typeof taxonomy.techniques)[number];
+type TechniqueId = TechniqueEntry['id'];
+
+type TechniqueCategory =
+	| 'Validation & Splitting'
+	| 'Feature Engineering & Data'
+	| 'Tabular & Linear Models'
+	| 'Deep Learning & Architectures'
+	| 'Retrieval & Metric Learning'
+	| 'Training & Compression'
+	| 'Ensembling & Post-Processing'
+	| 'RL & Sequential Control';
+
+// Exhaustive compile-time mapping for all 44 authoritative techniques in src/content/taxonomy.ts
+const TECHNIQUE_CATEGORIES: Record<TechniqueId, TechniqueCategory> = {
+	'out-of-fold': 'Validation & Splitting',
+	'stratified-cross-validation': 'Validation & Splitting',
+	'data-deduplication': 'Validation & Splitting',
+	'tf-idf': 'Feature Engineering & Data',
+	pca: 'Feature Engineering & Data',
+	'target-encoding': 'Feature Engineering & Data',
+	'groupby-aggregation': 'Feature Engineering & Data',
+	'feature-selection': 'Feature Engineering & Data',
+	'synthetic-data': 'Feature Engineering & Data',
+	'training-augmentation': 'Feature Engineering & Data',
+	'gradient-boosting': 'Tabular & Linear Models',
+	'random-forest': 'Tabular & Linear Models',
+	'adaptive-boosting': 'Tabular & Linear Models',
+	'linear-classifier': 'Tabular & Linear Models',
+	'logistic-regression': 'Tabular & Linear Models',
+	'regularized-linear-regression': 'Tabular & Linear Models',
+	'support-vector-machine': 'Tabular & Linear Models',
+	'tabular-neural-network': 'Tabular & Linear Models',
+	'convolutional-network': 'Deep Learning & Architectures',
+	'dense-neural-network': 'Deep Learning & Architectures',
+	'recurrent-network': 'Deep Learning & Architectures',
+	transformer: 'Deep Learning & Architectures',
+	'parameter-efficient-fine-tuning': 'Deep Learning & Architectures',
+	'object-detection': 'Deep Learning & Architectures',
+	'semantic-segmentation': 'Deep Learning & Architectures',
+	'sound-event-detection': 'Deep Learning & Architectures',
+	'metric-learning': 'Retrieval & Metric Learning',
+	'embedding-retrieval': 'Retrieval & Metric Learning',
+	'retrieve-and-rerank': 'Retrieval & Metric Learning',
+	'knowledge-distillation': 'Training & Compression',
+	'pseudo-labeling': 'Training & Compression',
+	'weight-quantization': 'Training & Compression',
+	blending: 'Ensembling & Post-Processing',
+	stacking: 'Ensembling & Post-Processing',
+	'rank-averaging': 'Ensembling & Post-Processing',
+	'test-time-augmentation': 'Ensembling & Post-Processing',
+	'hierarchical-reconciliation': 'Ensembling & Post-Processing',
+	'probability-calibration': 'Ensembling & Post-Processing',
+	'prediction-clipping': 'Ensembling & Post-Processing',
+	'post-processing': 'Ensembling & Post-Processing',
+	'threshold-tuning': 'Ensembling & Post-Processing',
+	'portfolio-construction': 'Ensembling & Post-Processing',
+	'reinforcement-learning': 'RL & Sequential Control',
+	'imitation-learning': 'RL & Sequential Control',
+};
+
+const CATEGORY_ORDER: readonly TechniqueCategory[] = [
+	'Tabular & Linear Models',
+	'Deep Learning & Architectures',
+	'Ensembling & Post-Processing',
+	'Feature Engineering & Data',
+	'Validation & Splitting',
+	'Training & Compression',
+	'Retrieval & Metric Learning',
+	'RL & Sequential Control',
+];
+
+const library = await learningLibrary();
+
+const modalityLabels = new Map<string, string>(
+	taxonomy.modalities.map((item) => [item.id, item.label]),
+);
+
+const guidesById = new Map(library.guides.map((guide) => [guide.id, guide]));
+
+// Derive active modalities dynamically from published guides in canonical taxonomy order.
+const guideCountByModality = new Map<string, number>();
+for (const guide of library.guides) {
+	for (const mod of new Set(guide.data.modalities)) {
+		guideCountByModality.set(mod, (guideCountByModality.get(mod) ?? 0) + 1);
+	}
+}
+const activeModalities = taxonomy.modalities
+	.filter((mod) => (guideCountByModality.get(mod.id) ?? 0) > 0)
+	.map((mod) => ({
+		id: mod.id,
+		label: mod.label,
+		guideCount: guideCountByModality.get(mod.id) ?? 0,
+	}));
+
+interface LinkedGuideRef {
+	slug: string;
+	title: string;
+	modalities: string[];
+	solutionIds: string[];
+}
+
+interface FailedExpSolutionRef {
+	solutionId: string;
+	team: string;
+	competitionSlug: string;
+	competitionTitle: string;
+	attemptCount: number;
+	firstEvidenceHref: string;
+}
+
+interface LinkedPracticeRef {
+	slug: string;
+	title: string;
+}
+
+interface TechniqueRow {
+	id: TechniqueId;
+	label: string;
+	aliases: readonly string[];
+	definition: string;
+	category: TechniqueCategory;
+	guideCount: number;
+	solutionCount: number;
+	modalityCounts: Record<string, number>;
+	modalitySpread: number;
+	failedExpSolutionCount: number;
+	failedExpAttemptCount: number;
+	failedExpSolutions: FailedExpSolutionRef[];
+	linkedGuides: LinkedGuideRef[];
+	linkedPractices: LinkedPracticeRef[];
+	searchText: string;
+}
+
+const practicesByTechnique = new Map<string, LinkedPracticeRef[]>();
+for (const practice of library.practices) {
+	for (const techId of practice.data.techniques) {
+		const list = practicesByTechnique.get(techId) ?? [];
+		list.push({ slug: practice.data.slug, title: practice.data.title });
+		practicesByTechnique.set(techId, list);
+	}
+}
+for (const list of practicesByTechnique.values()) {
+	list.sort((a, b) => a.title.localeCompare(b.title));
+}
+
+const rows: TechniqueRow[] = taxonomy.techniques.map((tech) => {
+	const matchingSolutions = library.solutions.filter((sol) =>
+		sol.data.techniques.includes(tech.id),
+	);
+
+	const guideMap = new Map<string, LinkedGuideRef>();
+	const modalityGuideSets = new Map<string, Set<string>>();
+	for (const mod of activeModalities) {
+		modalityGuideSets.set(mod.id, new Set<string>());
+	}
+
+	const failedExpSolutions: FailedExpSolutionRef[] = [];
+	let failedExpAttemptCount = 0;
+
+	for (const sol of matchingSolutions) {
+		const guide = guidesById.get(sol.data.competition_id.id);
+		if (!guide) continue;
+
+		const existing = guideMap.get(guide.id);
+		if (existing) {
+			if (!existing.solutionIds.includes(sol.id)) existing.solutionIds.push(sol.id);
+		} else {
+			guideMap.set(guide.id, {
+				slug: guide.data.slug,
+				title: guide.data.title,
+				modalities: [...guide.data.modalities],
+				solutionIds: [sol.id],
+			});
+		}
+
+		for (const mod of guide.data.modalities) {
+			modalityGuideSets.get(mod)?.add(guide.id);
+		}
+
+		const attempts = sol.data.unsuccessful_attempts ?? [];
+		if (attempts.length > 0) {
+			failedExpAttemptCount += attempts.length;
+			failedExpSolutions.push({
+				solutionId: sol.id,
+				team: sol.data.team,
+				competitionSlug: guide.data.slug,
+				competitionTitle: guide.data.title,
+				attemptCount: attempts.length,
+				firstEvidenceHref: `/competitions/${encodeURIComponent(guide.data.slug)}/#evidence-${sol.id}-${attempts[0].claim_id}`,
+			});
+		}
+	}
+
+	const modalityCounts: Record<string, number> = {};
+	let modalitySpread = 0;
+	for (const mod of activeModalities) {
+		const count = modalityGuideSets.get(mod.id)?.size ?? 0;
+		modalityCounts[mod.id] = count;
+		if (count > 0) modalitySpread += 1;
+	}
+
+	const linkedGuides = [...guideMap.values()].sort((a, b) => a.title.localeCompare(b.title));
+	failedExpSolutions.sort((a, b) => b.attemptCount - a.attemptCount || a.competitionTitle.localeCompare(b.competitionTitle));
+	const linkedPractices = practicesByTechnique.get(tech.id) ?? [];
+	const category = TECHNIQUE_CATEGORIES[tech.id];
+
+	const searchText = [
+		tech.id,
+		tech.label,
+		category,
+		...tech.aliases,
+		tech.definition,
+		...linkedGuides.map((g) => g.title),
+		...linkedPractices.map((p) => p.title),
+	]
+		.join(' ')
+		.toLowerCase();
+
+	return {
+		id: tech.id,
+		label: tech.label,
+		aliases: tech.aliases,
+		definition: tech.definition,
+		category,
+		guideCount: linkedGuides.length,
+		solutionCount: matchingSolutions.length,
+		modalityCounts,
+		modalitySpread,
+		failedExpSolutionCount: failedExpSolutions.length,
+		failedExpAttemptCount,
+		failedExpSolutions,
+		linkedGuides,
+		linkedPractices,
+		searchText,
+	};
+});
+
+// Default sort: most-guides desc, then most-transferable, then solutionCount, then alphabetical.
+const sortDefault = (a: TechniqueRow, b: TechniqueRow) =>
+	b.guideCount - a.guideCount ||
+	b.modalitySpread - a.modalitySpread ||
+	b.solutionCount - a.solutionCount ||
+	a.label.localeCompare(b.label);
+
+const activeRows = rows.filter((row) => row.guideCount > 0).sort(sortDefault);
+const untaggedRows = rows.filter((row) => row.guideCount === 0).sort((a, b) => a.label.localeCompare(b.label));
+
+const solutionsWithFailedExp = library.solutions.filter(
+	(sol) => (sol.data.unsuccessful_attempts ?? []).length > 0,
+).length;
+
+const heatLevel = (count: number): string => {
+	if (count <= 0) return '0';
+	if (count === 1) return '1';
+	if (count <= 3) return '2';
+	if (count <= 6) return '3';
+	return '4';
+};
+
+const usedCategories = CATEGORY_ORDER.filter((cat) =>
+	activeRows.some((row) => row.category === cat),
+);
+---
+
+<AppLayout
+	title="Technique Transferability Matrix · Kaggle Bible"
+	description="Cross-modality transferability matrix auto-generated from Kaggle Bible's published competition guides, solution records, practices, and authoritative taxonomy."
+	mainClass="tech-shell"
+>
+	<header class="tech-hero">
+		<a class="back-link" href="/competitions/">← Back to competition catalog</a>
+		<p class="eyebrow">Cross-modality evidence</p>
+		<h1>Technique Transferability Matrix</h1>
+		<p class="lede">
+			Every technique in the authoritative taxonomy cross-tabulated against published Kaggle Bible
+			guides, solution records, modalities, and documented unsuccessful attempts — so you can see
+			which ideas transfer across domains and where they ran into trouble.
+		</p>
+
+		<dl class="tech-stats">
+			<div>
+				<dt>Techniques active / total</dt>
+				<dd>{activeRows.length} / {rows.length}</dd>
+			</div>
+			<div>
+				<dt>Published guides</dt>
+				<dd>{library.guides.length}</dd>
+			</div>
+			<div>
+				<dt>Published solutions</dt>
+				<dd>{library.solutions.length}</dd>
+			</div>
+			<div>
+				<dt>Solutions w/ failed exp.</dt>
+				<dd>{solutionsWithFailedExp}</dd>
+			</div>
+			<div>
+				<dt>Modalities covered</dt>
+				<dd>{activeModalities.length}</dd>
+			</div>
+		</dl>
+	</header>
+
+	<section class="tech-controls kb-card" aria-labelledby="tech-filter-heading">
+		<h2 id="tech-filter-heading" class="visually-hidden">Filter technique matrix</h2>
+		<div class="controls-top">
+			<label class="search-field">
+				<span>Search techniques, aliases, or guides</span>
+				<input
+					id="tech-query"
+					type="search"
+					placeholder="e.g. GBDT, LightGBM, LoRA, TTA, OOF, ArcFace, BirdCLEF…"
+					autocomplete="off"
+				/>
+			</label>
+			<label class="select-field">
+				<span>Category</span>
+				<select id="tech-category">
+					<option value="">All categories</option>
+					{usedCategories.map((cat) => (
+						<option value={cat}>{cat}</option>
+					))}
+				</select>
+			</label>
+			<label class="select-field">
+				<span>Sort by</span>
+				<select id="tech-sort">
+					<option value="most-guides">Most guides</option>
+					<option value="most-transferable">Most transferable (modalities)</option>
+					<option value="most-failed-exp">Most failed-exp solutions</option>
+					<option value="alphabetical">Alphabetical (A–Z)</option>
+				</select>
+			</label>
+			<button id="tech-clear" type="button" class="kb-btn" hidden>Clear filters</button>
+		</div>
+
+		<div class="filter-row">
+			<span class="filter-label">Modality</span>
+			<div class="pill-group" role="group" aria-label="Filter techniques by modality">
+				<button type="button" class="filter-pill" data-modality-pill="" aria-pressed="true">
+					<span>All modalities</span>
+					<span class="pill-count">{activeRows.length}</span>
+				</button>
+				{activeModalities.map((mod) => {
+					const techCountInMod = activeRows.filter((row) => (row.modalityCounts[mod.id] ?? 0) > 0).length;
+					return (
+						<button
+							type="button"
+							class="filter-pill"
+							data-modality-pill={mod.id}
+							aria-pressed="false"
+						>
+							<span>{mod.label}</span>
+							<span class="pill-count">{techCountInMod}</span>
+						</button>
+					);
+				})}
+			</div>
+		</div>
+
+		<div class="legend-row" aria-label="Heatmap color scale">
+			<span class="filter-label">Guides per cell:</span>
+			<span class="legend-chip heat-0">0</span>
+			<span class="legend-chip heat-1">1</span>
+			<span class="legend-chip heat-2">2–3</span>
+			<span class="legend-chip heat-3">4–6</span>
+			<span class="legend-chip heat-4">7+</span>
+			<span class="legend-note">Note: H&amp;M spans Tabular, Text, and Image, so modality counts sum across overlapping guides.</span>
+		</div>
+
+		<p id="tech-summary" class="summary" role="status" aria-live="polite">
+			Showing {activeRows.length} active techniques ({untaggedRows.length} additional taxonomy entries have 0 tagged solutions so far).
+		</p>
+		<noscript>
+			<p class="noscript-note">The full matrix table and expandable guide lists below work without JavaScript. Live search, filtering, and sorting require JavaScript.</p>
+		</noscript>
+	</section>
+
+	<div id="tech-empty" class="empty-state kb-card" hidden>
+		<p>No active techniques match your current search and filters.</p>
+		<button id="tech-empty-clear" type="button" class="kb-btn">Reset all filters</button>
+	</div>
+
+	<section class="matrix-card kb-card" aria-labelledby="matrix-heading">
+		<h2 id="matrix-heading" class="visually-hidden">Technique transferability matrix table</h2>
+		<div class="table-scroll">
+			<table id="tech-matrix" class="tech-table">
+				<thead>
+					<tr>
+						<th scope="col" class="col-technique">Technique</th>
+						<th scope="col" class="col-num">Guides</th>
+						<th scope="col" class="col-num">Solutions</th>
+						{activeModalities.map((mod) => (
+							<th scope="col" class="col-mod">{mod.label}</th>
+						))}
+						<th scope="col" class="col-num">Failed exp.</th>
+						<th scope="col" class="col-guides">Linked evidence</th>
+					</tr>
+				</thead>
+				<tbody id="tech-tbody">
+					{activeRows.map((row) => (
+						<tr
+							data-tech-row
+							data-id={row.id}
+							data-label={row.label.toLowerCase()}
+							data-category={row.category}
+							data-guides={String(row.guideCount)}
+							data-solutions={String(row.solutionCount)}
+							data-spread={String(row.modalitySpread)}
+							data-failed={String(row.failedExpSolutionCount)}
+							data-modalities={activeModalities
+								.filter((m) => (row.modalityCounts[m.id] ?? 0) > 0)
+								.map((m) => m.id)
+								.join(' ')}
+							data-search={row.searchText}
+						>
+							<th scope="row" class="tech-cell">
+								<div class="tech-title-row">
+									<span class="tech-name">{row.label}</span>
+									<span class="cat-badge">{row.category}</span>
+								</div>
+								<div class="tech-meta-line">
+									<code class="tech-id">{row.id}</code>
+									{row.aliases.length > 0 && (
+										<span class="alias-inline">
+											Also: {row.aliases.join(', ')}
+										</span>
+									)}
+								</div>
+								<p class="tech-def">{row.definition}</p>
+								{row.linkedPractices.length > 0 && (
+									<div class="inline-practices">
+										{row.linkedPractices.map((practice) => (
+											<a href={`/practices/${practice.slug}/`}>Practice: {practice.title}</a>
+										))}
+									</div>
+								)}
+							</th>
+
+							<td class="num-cell">
+								<strong class="metric-big">{row.guideCount}</strong>
+								<span class="metric-sub">{row.modalitySpread} {row.modalitySpread === 1 ? 'mod' : 'mods'}</span>
+							</td>
+
+							<td class="num-cell">
+								<span class="metric-med">{row.solutionCount}</span>
+							</td>
+
+							{activeModalities.map((mod) => {
+								const count = row.modalityCounts[mod.id] ?? 0;
+								return (
+									<td class="heat-cell">
+										<span
+											class={`heat-chip heat-${heatLevel(count)}`}
+											aria-label={`${row.label} in ${mod.label}: ${count} ${count === 1 ? 'guide' : 'guides'}`}
+										>
+											{count}
+										</span>
+									</td>
+								);
+							})}
+
+							<td class="num-cell failed-cell">
+								{row.failedExpSolutionCount > 0 ? (
+									<details class="cell-details">
+										<summary>
+											<span class="failed-badge">{row.failedExpSolutionCount}</span>
+											<span class="metric-sub">
+												{row.failedExpAttemptCount} {row.failedExpAttemptCount === 1 ? 'attempt' : 'attempts'}
+											</span>
+										</summary>
+										<ul class="details-list">
+											{row.failedExpSolutions.map((sol) => (
+												<li>
+													<a href={`/competitions/${sol.competitionSlug}/#solution-${sol.solutionId}`}>
+														{sol.team} — {sol.competitionTitle}
+													</a>
+													<span class="attempt-meta">
+														{sol.attemptCount} {sol.attemptCount === 1 ? 'attempt' : 'attempts'} ·{' '}
+														<a href={sol.firstEvidenceHref}>First claim</a>
+													</span>
+												</li>
+											))}
+										</ul>
+									</details>
+								) : (
+									<span class="zero-dash" aria-label="0 solutions with unsuccessful attempts">0</span>
+								)}
+							</td>
+
+							<td class="guides-cell">
+								<details class="cell-details">
+									<summary>
+										View {row.guideCount} {row.guideCount === 1 ? 'guide' : 'guides'}
+									</summary>
+									<ul class="details-list">
+										{row.linkedGuides.map((guide) => (
+											<li>
+												<a href={`/competitions/${guide.slug}/`}>{guide.title}</a>
+												<span class="guide-mods">
+													{guide.modalities.map((mod) => modalityLabels.get(mod) ?? mod).join(' · ')}
+												</span>
+											</li>
+										))}
+									</ul>
+								</details>
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	{untaggedRows.length > 0 && (
+		<section id="untagged-taxonomy" class="untagged-section kb-card" aria-labelledby="untagged-heading">
+			<details id="untagged-details">
+				<summary>
+					<span id="untagged-heading">
+						Defined in taxonomy, not yet tagged on published solutions ({untaggedRows.length})
+					</span>
+				</summary>
+				<p class="untagged-note">
+					These {untaggedRows.length} authoritative entries from <code>src/content/taxonomy.ts</code> exist
+					in the controlled vocabulary for upcoming guides and solution reviews, so none of them have
+					published solution counts yet.
+				</p>
+				<ul class="untagged-grid">
+					{untaggedRows.map((row) => (
+						<li
+							data-untagged-row
+							data-category={row.category}
+							data-search={row.searchText}
+						>
+							<div class="tech-title-row">
+								<span class="tech-name">{row.label}</span>
+								<span class="cat-badge">{row.category}</span>
+							</div>
+							<div class="tech-meta-line">
+								<code class="tech-id">{row.id}</code>
+								{row.aliases.length > 0 && (
+									<span class="alias-inline">Also: {row.aliases.join(', ')}</span>
+								)}
+							</div>
+							<p class="tech-def">{row.definition}</p>
+						</li>
+					))}
+				</ul>
+			</details>
+		</section>
+	)}
+
+	<script>
+		const queryInput = document.getElementById('tech-query') as HTMLInputElement | null;
+		const categorySelect = document.getElementById('tech-category') as HTMLSelectElement | null;
+		const sortSelect = document.getElementById('tech-sort') as HTMLSelectElement | null;
+		const clearBtn = document.getElementById('tech-clear') as HTMLButtonElement | null;
+		const emptyClearBtn = document.getElementById('tech-empty-clear') as HTMLButtonElement | null;
+		const emptyState = document.getElementById('tech-empty') as HTMLElement | null;
+		const summary = document.getElementById('tech-summary') as HTMLElement | null;
+		const tbody = document.getElementById('tech-tbody') as HTMLTableSectionElement | null;
+		const matrixCard = document.querySelector<HTMLElement>('.matrix-card');
+		const untaggedDetails = document.getElementById('untagged-details') as HTMLDetailsElement | null;
+		const untaggedSection = document.getElementById('untagged-taxonomy') as HTMLElement | null;
+
+		const rows = [...document.querySelectorAll<HTMLTableRowElement>('[data-tech-row]')];
+		const untaggedItems = [...document.querySelectorAll<HTMLElement>('[data-untagged-row]')];
+		const modalityPills = [...document.querySelectorAll<HTMLButtonElement>('[data-modality-pill]')];
+
+		let activeModality = '';
+		let untaggedAutoOpened = false;
+
+		function readUrlState() {
+			const params = new URLSearchParams(window.location.search);
+			if (queryInput) queryInput.value = params.get('q') ?? '';
+			const modParam = params.get('modality') ?? '';
+			activeModality = modalityPills.some((p) => (p.dataset.modalityPill ?? '') === modParam) ? modParam : '';
+			const catParam = params.get('category') ?? '';
+			if (categorySelect && [...categorySelect.options].some((o) => o.value === catParam)) {
+				categorySelect.value = catParam;
+			}
+			const sortParam = params.get('sort') ?? 'most-guides';
+			if (sortSelect && [...sortSelect.options].some((o) => o.value === sortParam)) {
+				sortSelect.value = sortParam;
+			}
+		}
+
+		function writeUrlState() {
+			const params = new URLSearchParams();
+			const q = queryInput?.value.trim() ?? '';
+			const cat = categorySelect?.value ?? '';
+			const sort = sortSelect?.value ?? 'most-guides';
+			if (q) params.set('q', q);
+			if (activeModality) params.set('modality', activeModality);
+			if (cat) params.set('category', cat);
+			if (sort !== 'most-guides') params.set('sort', sort);
+			const next = params.toString();
+			const url = next ? `${window.location.pathname}?${next}${window.location.hash}` : `${window.location.pathname}${window.location.hash}`;
+			history.replaceState(null, '', url);
+		}
+
+		function syncPills() {
+			for (const pill of modalityPills) {
+				const pressed = (pill.dataset.modalityPill ?? '') === activeModality;
+				pill.setAttribute('aria-pressed', String(pressed));
+			}
+		}
+
+		function sortRows(mode: string) {
+			if (!tbody) return;
+			const sorted = [...rows].sort((a, b) => {
+				const gA = Number(a.dataset.guides ?? 0);
+				const gB = Number(b.dataset.guides ?? 0);
+				const sA = Number(a.dataset.spread ?? 0);
+				const sB = Number(b.dataset.spread ?? 0);
+				const solA = Number(a.dataset.solutions ?? 0);
+				const solB = Number(b.dataset.solutions ?? 0);
+				const fA = Number(a.dataset.failed ?? 0);
+				const fB = Number(b.dataset.failed ?? 0);
+				const lA = a.dataset.label ?? '';
+				const lB = b.dataset.label ?? '';
+
+				if (mode === 'most-transferable') {
+					return sB - sA || gB - gA || solB - solA || lA.localeCompare(lB);
+				}
+				if (mode === 'most-failed-exp') {
+					return fB - fA || gB - gA || solB - solA || lA.localeCompare(lB);
+				}
+				if (mode === 'alphabetical') {
+					return lA.localeCompare(lB);
+				}
+				return gB - gA || sB - sA || solB - solA || lA.localeCompare(lB);
+			});
+
+			for (const row of sorted) tbody.appendChild(row);
+		}
+
+		function applyFilters(persist = true) {
+			const q = (queryInput?.value ?? '').trim().toLowerCase();
+			const cat = categorySelect?.value ?? '';
+			const sort = sortSelect?.value ?? 'most-guides';
+
+			if (persist || sort !== 'most-guides') {
+				sortRows(sort);
+			}
+
+			let visibleRows = 0;
+			for (const row of rows) {
+				const mods = (row.dataset.modalities ?? '').split(/\s+/).filter(Boolean);
+				const matchesMod = !activeModality || mods.includes(activeModality);
+				const matchesCat = !cat || row.dataset.category === cat;
+				const matchesQuery = !q || (row.dataset.search ?? '').includes(q);
+				const show = matchesMod && matchesCat && matchesQuery;
+				row.hidden = !show;
+				if (show) visibleRows += 1;
+			}
+
+			let visibleUntagged = 0;
+			for (const item of untaggedItems) {
+				const matchesCat = !cat || item.dataset.category === cat;
+				const matchesQuery = !q || (item.dataset.search ?? '').includes(q);
+				const show = !activeModality && matchesCat && matchesQuery;
+				item.hidden = !show;
+				if (show) visibleUntagged += 1;
+			}
+
+			if (untaggedSection) {
+				untaggedSection.hidden = Boolean(activeModality) || visibleUntagged === 0;
+			}
+			if (untaggedDetails && (q || cat) && visibleUntagged > 0 && !untaggedDetails.open) {
+				untaggedDetails.open = true;
+				untaggedAutoOpened = true;
+			}
+
+			const hasAnyFilter = Boolean(q || activeModality || cat || sort !== 'most-guides');
+			if (clearBtn) clearBtn.hidden = !hasAnyFilter;
+			if (matrixCard) matrixCard.hidden = visibleRows === 0;
+			if (emptyState) emptyState.hidden = visibleRows > 0 || visibleUntagged > 0;
+
+			if (summary && (persist || hasAnyFilter)) {
+				const nextText = !q && !activeModality && !cat
+					? `Showing ${visibleRows} active techniques (${untaggedItems.length} additional taxonomy entries have 0 tagged solutions so far).`
+					: `Showing ${visibleRows} active ${visibleRows === 1 ? 'technique' : 'techniques'}${!activeModality && visibleUntagged > 0 ? ` and ${visibleUntagged} untagged taxonomy ${visibleUntagged === 1 ? 'entry' : 'entries'}` : ''}.`;
+				if (summary.textContent?.trim() !== nextText) {
+					summary.textContent = nextText;
+				}
+			}
+
+			syncPills();
+			if (persist) writeUrlState();
+		}
+
+		function resetAll() {
+			if (queryInput) queryInput.value = '';
+			if (categorySelect) categorySelect.value = '';
+			if (sortSelect) sortSelect.value = 'most-guides';
+			activeModality = '';
+			if (untaggedDetails && untaggedAutoOpened) {
+				untaggedDetails.open = false;
+				untaggedAutoOpened = false;
+			}
+			applyFilters(true);
+			queryInput?.focus();
+		}
+
+		for (const pill of modalityPills) {
+			pill.addEventListener('click', () => {
+				activeModality = pill.dataset.modalityPill ?? '';
+				applyFilters(true);
+			});
+		}
+
+		queryInput?.addEventListener('input', () => applyFilters(true));
+		categorySelect?.addEventListener('change', () => applyFilters(true));
+		sortSelect?.addEventListener('change', () => applyFilters(true));
+		clearBtn?.addEventListener('click', resetAll);
+		emptyClearBtn?.addEventListener('click', resetAll);
+
+		readUrlState();
+		applyFilters(false);
+	</script>
+</AppLayout>
+
+<style>
+	.tech-shell {
+		width: min(1240px, calc(100% - 2rem));
+		margin: 0 auto;
+		padding: 2rem 0 3rem;
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	.tech-hero {
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
+	}
+
+	.back-link {
+		width: fit-content;
+		color: var(--kb-muted);
+		font-size: 0.88rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.back-link:hover {
+		color: var(--kb-accent);
+	}
+
+	.eyebrow {
+		margin: 0;
+		color: var(--kb-accent);
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.tech-hero h1 {
+		margin: 0;
+		font-size: clamp(2rem, 4vw, 2.75rem);
+		line-height: 1.1;
+		letter-spacing: -0.03em;
+		color: var(--kb-text);
+	}
+
+	.lede {
+		margin: 0;
+		max-width: 72ch;
+		color: var(--kb-muted);
+		font-size: 1.03rem;
+		line-height: 1.6;
+	}
+
+	.tech-stats {
+		margin: 0.6rem 0 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+		gap: 0.75rem;
+	}
+
+	.tech-stats > div {
+		padding: 0.85rem 1rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface);
+	}
+
+	.tech-stats dt {
+		color: var(--kb-muted);
+		font-size: 0.74rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+
+	.tech-stats dd {
+		margin: 0.2rem 0 0;
+		font-size: 1.38rem;
+		font-weight: 800;
+		color: var(--kb-text);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.tech-controls {
+		padding: 1.25rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.95rem;
+	}
+
+	.controls-top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 0.75rem;
+	}
+
+	.search-field {
+		flex: 2 1 260px;
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.select-field {
+		flex: 1 1 180px;
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.search-field span,
+	.select-field span,
+	.filter-label {
+		color: var(--kb-muted);
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
+
+	.search-field input,
+	.select-field select {
+		width: 100%;
+		padding: 0.6rem 0.8rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		font: inherit;
+		font-size: 0.9rem;
+	}
+
+	.search-field input:hover,
+	.select-field select:hover {
+		border-color: var(--kb-accent);
+	}
+
+	.filter-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 0.75rem;
+	}
+
+	.filter-label {
+		min-width: 4.5rem;
+	}
+
+	.pill-group {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+	}
+
+	.filter-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.36rem 0.75rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		font: inherit;
+		font-size: 0.82rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+	}
+
+	.filter-pill:hover {
+		border-color: var(--kb-accent);
+		color: var(--kb-accent);
+	}
+
+	.filter-pill[aria-pressed='true'] {
+		border-color: var(--kb-accent);
+		background: var(--kb-accent);
+		color: var(--kb-accent-ink);
+	}
+
+	.pill-count {
+		padding: 0.06rem 0.42rem;
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+		font-size: 0.74rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.filter-pill[aria-pressed='true'] .pill-count {
+		background: var(--kb-accent-hover);
+		color: var(--kb-accent-ink);
+	}
+
+	.legend-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.8rem;
+	}
+
+	.legend-chip,
+	.heat-chip {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 2.2rem;
+		height: 1.85rem;
+		padding: 0 0.45rem;
+		border-radius: 7px;
+		font-size: 0.82rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.legend-note {
+		margin-left: 0.4rem;
+		color: var(--kb-muted);
+		font-size: 0.78rem;
+	}
+
+	/* Light-mode WCAG AA heatmap scale (>= 5.4:1 contrast at every step) */
+	:root .heat-0,
+	:root[data-theme='light'] .heat-0 {
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+	}
+	:root .heat-1,
+	:root[data-theme='light'] .heat-1 {
+		background: #e6f7f5;
+		color: #0d5f59;
+	}
+	:root .heat-2,
+	:root[data-theme='light'] .heat-2 {
+		background: #99f6e4;
+		color: #072624;
+	}
+	:root .heat-3,
+	:root[data-theme='light'] .heat-3 {
+		background: #0f766e;
+		color: #ffffff;
+	}
+	:root .heat-4,
+	:root[data-theme='light'] .heat-4 {
+		background: #0d5f59;
+		color: #ffffff;
+	}
+
+	/* Dark-mode WCAG AA heatmap scale (>= 7.2:1 contrast at every step) */
+	:root[data-theme='dark'] .heat-0 {
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+	}
+	:root[data-theme='dark'] .heat-1 {
+		background: #112d2d;
+		color: #99f6e4;
+	}
+	:root[data-theme='dark'] .heat-2 {
+		background: #0f4c49;
+		color: #ccfbf1;
+	}
+	:root[data-theme='dark'] .heat-3 {
+		background: #2dd4bf;
+		color: #072624;
+	}
+	:root[data-theme='dark'] .heat-4 {
+		background: #5eead4;
+		color: #072624;
+	}
+
+	.summary,
+	.noscript-note {
+		margin: 0;
+		color: var(--kb-muted);
+		font-size: 0.88rem;
+	}
+
+	.empty-state {
+		padding: 2rem;
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.empty-state p {
+		margin: 0;
+		color: var(--kb-muted);
+	}
+
+	.matrix-card {
+		overflow: hidden;
+	}
+
+	.table-scroll {
+		overflow-x: auto;
+	}
+
+	.tech-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.88rem;
+		min-width: 880px;
+	}
+
+	.tech-table thead th {
+		position: sticky;
+		top: 0;
+		padding: 0.75rem 0.65rem;
+		border-bottom: 2px solid var(--kb-border-strong);
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		text-align: left;
+		white-space: nowrap;
+	}
+
+	.tech-table thead .col-num,
+	.tech-table thead .col-mod {
+		text-align: center;
+	}
+
+	.tech-table tbody tr {
+		border-bottom: 1px solid var(--kb-border);
+		vertical-align: top;
+	}
+
+	.tech-table tbody tr:last-child {
+		border-bottom: 0;
+	}
+
+	.tech-table tbody tr:hover {
+		background: color-mix(in srgb, var(--kb-surface-2) 55%, transparent);
+	}
+
+	.tech-cell {
+		padding: 0.85rem 0.9rem;
+		text-align: left;
+		font-weight: 400;
+		min-width: 270px;
+		max-width: 390px;
+	}
+
+	.tech-title-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem;
+	}
+
+	.tech-name {
+		font-size: 0.98rem;
+		font-weight: 700;
+		color: var(--kb-text);
+	}
+
+	.cat-badge {
+		padding: 0.1rem 0.45rem;
+		border-radius: var(--kb-radius-pill);
+		border: 1px solid var(--kb-border);
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+		font-size: 0.7rem;
+		font-weight: 600;
+	}
+
+	.tech-meta-line {
+		margin-top: 0.25rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.45rem;
+		font-size: 0.76rem;
+	}
+
+	.tech-id {
+		padding: 0.05rem 0.35rem;
+		border-radius: 5px;
+		background: var(--kb-code-bg);
+		color: var(--kb-code-text);
+		font-size: 0.73rem;
+	}
+
+	.alias-inline {
+		color: var(--kb-muted);
+		font-weight: 500;
+	}
+
+	.tech-def {
+		margin: 0.38rem 0 0;
+		color: var(--kb-muted);
+		font-size: 0.82rem;
+		line-height: 1.45;
+	}
+
+	.inline-practices {
+		margin-top: 0.42rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 0.65rem;
+	}
+
+	.inline-practices a {
+		color: var(--kb-accent);
+		font-size: 0.77rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.inline-practices a:hover {
+		text-decoration: underline;
+	}
+
+	.num-cell,
+	.heat-cell {
+		padding: 0.85rem 0.5rem;
+		text-align: center;
+		white-space: nowrap;
+	}
+
+	.metric-big {
+		display: block;
+		font-size: 1.1rem;
+		font-weight: 800;
+		color: var(--kb-text);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.metric-med {
+		font-size: 0.96rem;
+		font-weight: 700;
+		color: var(--kb-text);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.metric-sub {
+		display: block;
+		margin-top: 0.1rem;
+		color: var(--kb-muted);
+		font-size: 0.7rem;
+		font-weight: 500;
+	}
+
+	.failed-cell {
+		white-space: normal;
+		min-width: 96px;
+		max-width: 240px;
+	}
+
+	.failed-badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 1.9rem;
+		padding: 0.14rem 0.45rem;
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-warn-bg);
+		color: var(--kb-warn-text);
+		font-weight: 800;
+		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.zero-dash {
+		color: var(--kb-muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.guides-cell {
+		padding: 0.85rem 0.8rem;
+		min-width: 185px;
+		max-width: 290px;
+	}
+
+	.cell-details summary {
+		cursor: pointer;
+		color: var(--kb-accent);
+		font-size: 0.8rem;
+		font-weight: 700;
+		list-style-position: inside;
+	}
+
+	.cell-details summary:hover {
+		text-decoration: underline;
+	}
+
+	.failed-cell .cell-details summary {
+		list-style: none;
+		display: inline-flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.12rem;
+	}
+
+	.failed-cell .cell-details summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.details-list {
+		margin: 0.5rem 0 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		text-align: left;
+	}
+
+	.details-list li {
+		padding: 0.4rem 0.55rem;
+		border: 1px solid var(--kb-border);
+		border-radius: 7px;
+		background: var(--kb-surface);
+		font-size: 0.78rem;
+		line-height: 1.38;
+	}
+
+	.details-list a {
+		color: var(--kb-accent);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.details-list a:hover {
+		text-decoration: underline;
+	}
+
+	.guide-mods,
+	.attempt-meta {
+		display: block;
+		margin-top: 0.15rem;
+		color: var(--kb-muted);
+		font-size: 0.72rem;
+	}
+
+	.untagged-section {
+		padding: 1.15rem 1.3rem;
+	}
+
+	.untagged-section summary {
+		cursor: pointer;
+		font-size: 1rem;
+		font-weight: 700;
+		color: var(--kb-text);
+	}
+
+	.untagged-note {
+		margin: 0.75rem 0 1rem;
+		color: var(--kb-muted);
+		font-size: 0.88rem;
+		line-height: 1.55;
+		max-width: 72ch;
+	}
+
+	.untagged-grid {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+		gap: 0.75rem;
+	}
+
+	.untagged-grid li {
+		padding: 0.85rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface-2);
+	}
+
+	@media (max-width: 520px) {
+		.tech-shell {
+			width: min(100% - 1.25rem, 1240px);
+			padding-top: 1.25rem;
+		}
+	}
+</style>
