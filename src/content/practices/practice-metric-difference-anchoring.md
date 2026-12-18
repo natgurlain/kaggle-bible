@@ -126,6 +126,71 @@ Magnitude-sensitive metrics such as log loss, RMSE, SMAPE or an IoU-sweep MAP re
 7. If the metric is ordering-only, do not read probability calibration from it. Check calibration separately, for example with log loss or a reliability plot on held-out rows, and only when a downstream decision uses probability magnitudes.
 8. Record beside every score the split, the seed protocol, the anchors used, and what the metric cannot see: magnitude, calibration, and per-class behaviour.
 
+<figure style="margin: 1.5rem 0;">
+  <svg role="img" aria-label="Metric anchoring diagram showing a no-skill reference, baseline score with fold-spread noise band, an unresolved candidate inside the band, an established candidate beyond the band, and a separate public leaderboard axis" viewBox="0 0 820 245" style="width:100%;height:auto;display:block;color:currentColor">
+    <rect x="8" y="8" width="804" height="229" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">Anchor candidate deltas to fold spread inside one split</text>
+    <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Schematic only (not measured scores): compare deltas against reference points computed on identical folds</text>
+    <!-- Main local CV axis -->
+    <text x="28" y="84" font-size="10.5" font-weight="600" fill="currentColor" fill-opacity="0.7">LOCAL FROZEN FOLDS (higher = better example)</text>
+    <line x1="60" y1="126" x2="760" y2="126" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5" />
+    <!-- Fold spread band around baseline -->
+    <rect x="275" y="106" width="170" height="40" rx="4" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="4 2" />
+    <text x="360" y="100" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">baseline fold-to-fold spread</text>
+    <!-- No-skill marker -->
+    <circle cx="110" cy="126" r="6" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1" />
+    <text x="110" y="154" font-size="10.5" font-weight="600" text-anchor="middle" fill="currentColor">No-skill ref</text>
+    <text x="110" y="168" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.65">(shuffled order)</text>
+    <!-- Baseline marker -->
+    <circle cx="360" cy="126" r="6" fill="currentColor" fill-opacity="0.75" />
+    <text x="360" y="158" font-size="10.5" font-weight="600" text-anchor="middle" fill="currentColor">Baseline</text>
+    <!-- Candidate A (unresolved) -->
+    <circle cx="415" cy="126" r="6" fill="none" stroke="currentColor" stroke-width="2" />
+    <text x="452" y="158" font-size="10.5" text-anchor="middle" fill="currentColor">Cand A (unresolved)</text>
+    <text x="452" y="172" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.65">inside noise band</text>
+    <!-- Candidate B (established) -->
+    <circle cx="660" cy="126" r="6.5" fill="currentColor" />
+    <text x="660" y="158" font-size="10.5" font-weight="600" text-anchor="middle" fill="currentColor">Cand B (established)</text>
+    <text x="660" y="172" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.65">exceeds spread</text>
+    <!-- Separate public LB note -->
+    <rect x="28" y="190" width="764" height="32" rx="6" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="4 3" />
+    <text x="410" y="210" font-size="10.5" text-anchor="middle" fill="currentColor">Separate split: keep public LB and private LB on their own split-local anchors — never mix a public delta with a local noise band</text>
+  </svg>
+  <figcaption style="font-size:0.85rem;opacity:0.78;margin-top:0.5rem;">Editorial reference diagram illustrating noise-anchored comparisons. Set the materiality rule before inspecting candidate scores.</figcaption>
+</figure>
+
+**Editorial reference pattern (not a competition reproduction):**
+
+```python
+import numpy as np
+
+
+def paired_fold_summary(baseline_folds, candidate_folds, min_material_delta=0.0):
+    """Compare paired fold scores against fold spread and a pre-set threshold."""
+    base = np.asarray(baseline_folds, dtype=float)
+    cand = np.asarray(candidate_folds, dtype=float)
+    assert base.shape == cand.shape and base.ndim == 1, "Provide aligned 1D fold arrays"
+
+    deltas = cand - base
+    mean_delta = float(deltas.mean())
+    base_spread = float(base.std(ddof=1)) if len(base) > 1 else 0.0
+    delta_std = float(deltas.std(ddof=1)) if len(deltas) > 1 else 0.0
+
+    # Paired bootstrap interval over folds (small n_folds => treat cautiously).
+    rng = np.random.default_rng(42)
+    boots = rng.choice(deltas, size=(2000, len(deltas)), replace=True).mean(axis=1)
+    ci_low, ci_high = np.quantile(boots, [0.025, 0.975])
+
+    established = (mean_delta > max(min_material_delta, base_spread)) and (ci_low > 0.0)
+    return {
+        "mean_delta": mean_delta,
+        "baseline_fold_std": base_spread,
+        "delta_fold_std": delta_std,
+        "bootstrap_95_ci": (float(ci_low), float(ci_high)),
+        "status": "established" if established else "unresolved",
+    }
+```
+
 ## Diagnostics and success criteria
 
 The no-skill reference should reproduce the value the metric definition implies for informationless predictions on your folds; if it does not, the metric implementation or the split is wrong before any comparison starts. Every compared row should name the split, protocol, seeds, and per-fold values, because a summary number without per-fold spread cannot pass this check. A claimed difference must exceed the recorded fold spread to count; these sources contain no universal threshold, so set the materiality rule before running, as the guide stop condition implies [experiment anchor](/competitions/porto-seguro-safe-driver-prediction/#evidence-experiment-01). Negative results quoted without magnitude are diagnostics gaps, not evidence: the third-place author reports feature interactions and target encoding did not work and CatBoost could not scrape anything from categorical features, with no published configurations or numbers [third-place negatives](/competitions/porto-seguro-safe-driver-prediction/#evidence-solution-porto-seguro-3rd-unsuccessful-01).

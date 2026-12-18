@@ -292,6 +292,93 @@ The Keith Tyser blog solution is a modest-compute deep-learning case. The model 
 
 All three regimes exist because the public leaderboard could not be trusted. The organizers said so directly — the data page states the public test set was a copy of the last 180 train date ids and that training-phase leaderboard scores "are not meaningful", and the Keith Tyser blog quotes the organizers' warning that direct training on the full training set "may overfit, resulting in inflated leaderboard scores" [claim:validation-lesson-01]. The API corroborates the effect empirically: every public row scores 0.000, and the eventual private top four were public-ranked 2246, 2989, 2964 and 3164 [claim:leaderboard-01]. YannFb's validation was walk-forward with almost no hyperparameter optimization — the deterministic pipeline itself was the overfitting defence [View evidence](#evidence-solution-hull-4th-yannfb-validation-01). Nikitas used four-fold time-series cross-validation with chronological folds and Optuna selection on mean Spearman rank correlation across folds, then treated the monthly live-data batches of the forecasting phase as the true external test [View evidence](#evidence-solution-hull-61st-nikitas-rank-tuning-01). Keith's scheme is the most explicitly documented: 756-day training windows, 84-day out-of-sample windows, a 7-day embargo between train and test, rolled forward into 11 non-overlapping periods; the trust criterion was the Sharpe of the per-period competition metric — "A model with mean=2.0 and std=0.5 (Sharpe=4.0) is more trustworthy than a mean=2.5 and std=1.5 (Sharpe=1.67)" — and every experiment was judged by WFO Sharpe, "not by any leaderboard score" [View evidence](#evidence-solution-hull-keithtyser-tabm-wfo-validation-01). No two regimes are directly comparable and none reports a controlled correlation study; the 61st place's own caveat is that offline validation cannot fully reproduce deployment uncertainty.
 
+<figure style="margin: 1.5rem 0;">
+  <svg role="img" aria-label="Hull Tactical walk-forward temporal validation diagram with 756-day training window, 7-day embargo gap, and 84-day out-of-sample window stepping forward, contrasted with the non-informative public leaderboard slice copied from the last 180 training date_ids" viewBox="0 0 820 264" style="width:100%;height:auto;display:block;color:currentColor">
+    <rect x="8" y="8" width="804" height="248" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">Walk-forward validation with embargo (Hull Tactical)</text>
+    <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Separate train and out-of-sample periods with an embargo gap; ignore the copied public LB slice</text>
+    <!-- Period 1 -->
+    <text x="28" y="88" font-size="10.5" font-weight="600" fill="currentColor">Period 1</text>
+    <rect x="104" y="74" width="248" height="22" rx="4" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-opacity="0.24" stroke-width="1" />
+    <text x="228" y="89" font-size="9.5" text-anchor="middle" fill="currentColor">756d train</text>
+    <rect x="356" y="74" width="24" height="22" rx="3" fill="none" stroke="currentColor" stroke-opacity="0.52" stroke-width="1" stroke-dasharray="3 2" />
+    <text x="368" y="89" font-size="7.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">7d</text>
+    <rect x="384" y="74" width="86" height="22" rx="4" fill="currentColor" fill-opacity="0.30" stroke="currentColor" stroke-opacity="0.58" stroke-width="1.1" />
+    <text x="427" y="89" font-size="9.5" text-anchor="middle" font-weight="600" fill="currentColor">84d OOS</text>
+    <!-- Period 2 -->
+    <text x="28" y="118" font-size="10.5" font-weight="600" fill="currentColor">Period 2</text>
+    <rect x="190" y="104" width="248" height="22" rx="4" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-opacity="0.24" stroke-width="1" />
+    <text x="314" y="119" font-size="9.5" text-anchor="middle" fill="currentColor">756d train</text>
+    <rect x="442" y="104" width="24" height="22" rx="3" fill="none" stroke="currentColor" stroke-opacity="0.52" stroke-width="1" stroke-dasharray="3 2" />
+    <text x="454" y="119" font-size="7.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">7d</text>
+    <rect x="470" y="104" width="86" height="22" rx="4" fill="currentColor" fill-opacity="0.30" stroke="currentColor" stroke-opacity="0.58" stroke-width="1.1" />
+    <text x="513" y="119" font-size="9.5" text-anchor="middle" font-weight="600" fill="currentColor">84d OOS</text>
+    <!-- Period k -->
+    <text x="28" y="148" font-size="10.5" font-weight="600" fill="currentColor">Period 11</text>
+    <rect x="336" y="134" width="248" height="22" rx="4" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-opacity="0.24" stroke-width="1" />
+    <text x="460" y="149" font-size="9.5" text-anchor="middle" fill="currentColor">756d train</text>
+    <rect x="588" y="134" width="24" height="22" rx="3" fill="none" stroke="currentColor" stroke-opacity="0.52" stroke-width="1" stroke-dasharray="3 2" />
+    <text x="600" y="149" font-size="7.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">7d</text>
+    <rect x="616" y="134" width="86" height="22" rx="4" fill="currentColor" fill-opacity="0.30" stroke="currentColor" stroke-opacity="0.58" stroke-width="1.1" />
+    <text x="659" y="149" font-size="9.5" text-anchor="middle" font-weight="600" fill="currentColor">84d OOS</text>
+    <rect x="712" y="104" width="80" height="52" rx="6" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" />
+    <text x="752" y="126" font-size="9" font-weight="700" text-anchor="middle" fill="currentColor">Live API</text>
+    <text x="752" y="140" font-size="8.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">private eval</text>
+    <!-- Public LB warning strip -->
+    <rect x="28" y="172" width="764" height="32" rx="6" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.36" stroke-width="1" stroke-dasharray="5 3" />
+    <text x="410" y="192" font-size="10.5" text-anchor="middle" fill="currentColor">Public LB placeholder = copy of last 180 train date_ids — excluded from model selection (displayScore 0.000 in API)</text>
+    <!-- Bottom exposure & scoring pipeline -->
+    <rect x="28" y="214" width="764" height="30" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.20" stroke-width="1" />
+    <text x="410" y="233" font-size="10.5" text-anchor="middle" fill="currentColor">Exposure step: pred_return -&gt; vol-scaled position clipped to [0, 2] -&gt; penalized Sharpe on concatenated OOS stream</text>
+  </svg>
+  <figcaption style="font-size:0.85rem;opacity:0.78;margin-top:0.5rem;">Editorial reference diagram of the documented 756/84/7 walk-forward design (widths illustrative, not to scale). Exact official metric kernel code was not inspected.</figcaption>
+</figure>
+
+**Editorial reference pattern (not a reproduction; metric helper approximates author-reported mechanics because the official evaluation kernel body was not inspected):**
+
+```python
+import numpy as np
+
+
+def walk_forward_embargo_splits(n_rows, train_len=756, val_len=84, embargo=7):
+    """Generate non-overlapping walk-forward slices separated by an embargo gap."""
+    splits = []
+    start = 0
+    while start + train_len + embargo + val_len <= n_rows:
+        tr_end = start + train_len
+        va_start = tr_end + embargo
+        va_end = va_start + val_len
+        assert tr_end < va_start, "Embargo gap must be positive"
+        splits.append((np.arange(start, tr_end), np.arange(va_start, va_end)))
+        start += val_len
+    return splits
+
+
+def vol_scaled_exposure(pred_returns, rolling_vol, target_vol, scale=1.0, low=0.0, high=2.0):
+    """Map predicted returns to volatility-scaled exposures clipped to [low, high]."""
+    vol_safe = np.maximum(np.asarray(rolling_vol, dtype=float), 1e-8)
+    raw_pos = 1.0 + scale * np.asarray(pred_returns, dtype=float) * (target_vol / vol_safe)
+    return np.clip(raw_pos, low, high)
+
+
+def approx_penalized_sharpe(positions, forward_returns, risk_free_rate, annualize=252.0):
+    """Approximate author-reported penalized Sharpe (NOT confirmed official kernel formula)."""
+    pos = np.clip(np.asarray(positions, dtype=float), 0.0, 2.0)
+    fwd = np.asarray(forward_returns, dtype=float)
+    rf = np.asarray(risk_free_rate, dtype=float)
+    strat = rf * (1.0 - pos) + pos * fwd
+    excess = strat - rf
+    strat_vol = strat.std(ddof=1)
+    mkt_vol = max(fwd.std(ddof=1), 1e-8)
+    if strat_vol <= 1e-12:
+        return 0.0
+    sharpe = (excess.mean() / strat_vol) * np.sqrt(annualize)
+    vol_penalty = 1.0 + max(0.0, (strat_vol / mkt_vol) - 1.2)
+    return_gap = max(0.0, fwd.mean() - strat.mean())
+    return_penalty = 1.0 + (return_gap ** 2) / 100.0
+    return float(min(sharpe / (vol_penalty * return_penalty), 1_000_000.0))
+```
+
 ## Top-solution comparison
 
 | Rank | Account | Private score | Base recipe | Validation | Decisive lever |

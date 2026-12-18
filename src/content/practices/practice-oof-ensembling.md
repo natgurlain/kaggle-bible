@@ -106,6 +106,86 @@ Skip the ensemble while the single-model pipeline is still changing; weights fit
 5. Fit blend weights or a meta-model on out-of-fold predictions, evaluating it with an outer split or a fold-wise scheme so the combiner is also tested on rows it did not fit. This step follows from general machine-learning reasoning about fitting on held-out predictions; it is an editorial design, not a measured Kaggle result.
 6. Compare with the best single component on identical rows, and record the added cost. [claim:recommendation-02]
 
+<figure style="margin: 1.5rem 0;">
+  <svg role="img" aria-label="Out-of-fold stacking flow from base models trained on identical fold IDs into an aligned OOF matrix, fold-wise meta-learner, outer evaluation against the best single model, and test-prediction average" viewBox="0 0 820 240" style="width:100%;height:auto;display:block;color:currentColor">
+    <rect x="8" y="8" width="804" height="224" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">Aligned out-of-fold ensembling pipeline</text>
+    <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Every base model produces held-out predictions on the exact same row IDs and fold assignments</text>
+    <!-- Base models -->
+    <rect x="28" y="76" width="150" height="36" rx="6" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="103" y="98" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">Model 1 (e.g. GBDT)</text>
+    <rect x="28" y="120" width="150" height="36" rx="6" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="103" y="142" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">Model 2 (e.g. Linear)</text>
+    <rect x="28" y="164" width="150" height="36" rx="6" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="103" y="186" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">Model 3 (e.g. MLP)</text>
+    <polygon points="188,138 199,133 199,143" transform="rotate(180 193.5 138)" fill="currentColor" fill-opacity="0.45" />
+    <!-- OOF matrix -->
+    <rect x="208" y="80" width="174" height="116" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.2" />
+    <text x="295" y="102" font-size="11.5" font-weight="700" text-anchor="middle" fill="currentColor">Aligned OOF Matrix</text>
+    <text x="295" y="122" font-size="10.5" text-anchor="middle" fill="currentColor" fill-opacity="0.78">rows = identical train IDs</text>
+    <text x="295" y="139" font-size="10.5" text-anchor="middle" fill="currentColor" fill-opacity="0.78">cols = [p1, p2, p3]</text>
+    <line x1="224" y1="152" x2="366" y2="152" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="295" y="170" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.72">assert same fold IDs</text>
+    <text x="295" y="184" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.72">&amp; check error corr</text>
+    <polygon points="392,138 403,133 403,143" transform="rotate(180 397.5 138)" fill="currentColor" fill-opacity="0.45" />
+    <!-- Meta learner -->
+    <rect x="412" y="92" width="176" height="92" rx="8" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.2" stroke-dasharray="4 3" />
+    <text x="500" y="118" font-size="11.5" font-weight="700" text-anchor="middle" fill="currentColor">Fold-wise Combiner</text>
+    <text x="500" y="138" font-size="10.5" text-anchor="middle" fill="currentColor" fill-opacity="0.8">equal blend / rank avg</text>
+    <text x="500" y="155" font-size="10.5" text-anchor="middle" fill="currentColor" fill-opacity="0.8">or meta-model fit</text>
+    <text x="500" y="172" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.65">on outer train folds only</text>
+    <polygon points="598,118 609,113 609,123" transform="rotate(180 603.5 118)" fill="currentColor" fill-opacity="0.45" />
+    <polygon points="598,164 609,159 609,169" transform="rotate(180 603.5 164)" fill="currentColor" fill-opacity="0.45" />
+    <!-- Outputs -->
+    <rect x="618" y="90" width="172" height="44" rx="6" fill="currentColor" fill-opacity="0.11" stroke="currentColor" stroke-opacity="0.32" stroke-width="1" />
+    <text x="704" y="109" font-size="10.5" font-weight="600" text-anchor="middle" fill="currentColor">Compare per fold vs</text>
+    <text x="704" y="124" font-size="10.5" text-anchor="middle" fill="currentColor">best single component</text>
+    <rect x="618" y="144" width="172" height="44" rx="6" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="704" y="163" font-size="10.5" font-weight="600" text-anchor="middle" fill="currentColor">Average test predictions</text>
+    <text x="704" y="178" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.72">apply same fold combiners</text>
+  </svg>
+  <figcaption style="font-size:0.85rem;opacity:0.78;margin-top:0.5rem;">Editorial reference diagram for out-of-fold ensembling. Always evaluate the combiner on the same held-out rows as the best single component.</figcaption>
+</figure>
+
+**Editorial reference pattern (not a competition reproduction):**
+
+```python
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
+
+
+def check_and_stack_oof(oof_frames, y, fold_ids):
+    """Verify OOF alignment across components and evaluate a fold-wise stacker."""
+    ref_ids = oof_frames[0]["row_id"].to_numpy()
+    cols = []
+    for name_idx, df in enumerate(oof_frames):
+        assert np.array_equal(df["row_id"].to_numpy(), ref_ids), f"ID mismatch at {name_idx}"
+        assert np.array_equal(df["fold"].to_numpy(), fold_ids), f"Fold mismatch at {name_idx}"
+        pred = df["pred"].to_numpy(dtype=float)
+        assert np.isfinite(pred).all(), f"Non-finite OOF predictions at {name_idx}"
+        cols.append(pred)
+
+    X_oof = np.column_stack(cols)
+    meta_oof = np.zeros(len(y), dtype=float)
+    for fold in np.unique(fold_ids):
+        tr = fold_ids != fold
+        va = fold_ids == fold
+        meta = LogisticRegression(C=1.0, max_iter=1000)
+        meta.fit(X_oof[tr], y[tr])
+        meta_oof[va] = meta.predict_proba(X_oof[va])[:, 1]
+
+    single_aucs = [roc_auc_score(y, X_oof[:, j]) for j in range(X_oof.shape[1])]
+    blend_auc = roc_auc_score(y, X_oof.mean(axis=1))
+    stack_auc = roc_auc_score(y, meta_oof)
+    return {
+        "best_single_auc": max(single_aucs),
+        "equal_blend_auc": blend_auc,
+        "stack_auc": stack_auc,
+        "meta_oof": meta_oof,
+    }
+```
+
 ## Diagnostics and success criteria
 
 The combiner should beat the best single component on most folds, not only in the pooled score. As an editorial heuristic, a highly correlated component may add little while costing as much to run; treat that as a reason to test dropping it, not as a rule. Check that no preprocessing upstream of the components was fitted on all rows, as the companion practice record `practice-leakage-boundaries` describes. Set the keep/drop rule before fitting.

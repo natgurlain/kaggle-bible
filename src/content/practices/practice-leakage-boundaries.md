@@ -94,6 +94,83 @@ Fixed, row-local transformations such as dividing pixels by a constant or taking
 4. Write down which rows each step may see at inference, including whether test inputs are used for unsupervised fitting.
 5. Apply the same boundary to external data: list each dataset's source, licence or permission, the competition rule that allows it, and when its values would have been known relative to the prediction, so it cannot import information the model would not have had. [claim:recommendation-02]
 
+<figure style="margin: 1.5rem 0;">
+  <svg role="img" aria-label="Leakage boundary diagram contrasting global preprocessing before splitting against fold-isolated pipeline fitting inside each training fold" viewBox="0 0 820 260" style="width:100%;height:auto;display:block;color:currentColor">
+    <rect x="8" y="8" width="804" height="244" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">Where data-dependent fitting must sit</text>
+    <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Any step that learns statistics or target relationships belongs strictly inside the training fold</text>
+    <!-- Lane 1: Wrong -->
+    <text x="28" y="84" font-size="11" font-weight="700" fill="currentColor" fill-opacity="0.82">AVOID — global fit before split (held-out rows inform fit)</text>
+    <rect x="28" y="96" width="126" height="44" rx="6" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="91" y="122" font-size="11.5" text-anchor="middle" fill="currentColor">Raw train table</text>
+    <polygon points="164,118 175,113 175,123" transform="rotate(180 169.5 118)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="184" y="96" width="214" height="44" rx="6" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="5 3" />
+    <text x="291" y="116" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">Global fit: scaler / target enc</text>
+    <text x="291" y="131" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">sees val targets &amp; distribution</text>
+    <polygon points="408,118 419,113 419,123" transform="rotate(180 413.5 118)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="428" y="96" width="144" height="44" rx="6" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="500" y="122" font-size="11.5" text-anchor="middle" fill="currentColor">Fold split</text>
+    <polygon points="582,118 593,113 593,123" transform="rotate(180 587.5 118)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="602" y="96" width="188" height="44" rx="6" fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-opacity="0.35" stroke-width="1" />
+    <text x="696" y="116" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">Optimistic CV score</text>
+    <text x="696" y="131" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.68">boundary crossed</text>
+    <line x1="24" y1="158" x2="796" y2="158" stroke="currentColor" stroke-opacity="0.12" stroke-width="1" />
+    <!-- Lane 2: Right -->
+    <text x="28" y="180" font-size="11" font-weight="700" fill="currentColor">PREFER — split first, fit every learned step inside the training fold</text>
+    <rect x="28" y="192" width="110" height="46" rx="6" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="83" y="219" font-size="11.5" text-anchor="middle" fill="currentColor">Raw train</text>
+    <polygon points="148,215 159,210 159,220" transform="rotate(180 153.5 215)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="168" y="192" width="118" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.26" stroke-width="1" />
+    <text x="227" y="219" font-size="11.5" font-weight="600" text-anchor="middle" fill="currentColor">Fold split</text>
+    <polygon points="296,215 307,210 307,220" transform="rotate(180 301.5 215)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="316" y="188" width="276" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="4 3" />
+    <text x="454" y="206" font-size="10" font-weight="700" text-anchor="middle" fill="currentColor">TRAIN-FOLD FIT BOUNDARY</text>
+    <text x="454" y="226" font-size="11" text-anchor="middle" fill="currentColor">Imputer -&gt; Scaler / TargetEnc -&gt; Model</text>
+    <polygon points="602,215 613,210 613,220" transform="rotate(180 607.5 215)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="622" y="192" width="168" height="46" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity="0.34" stroke-width="1.2" />
+    <text x="706" y="213" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">Transform val only</text>
+    <text x="706" y="228" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.68">leak-isolated OOF score</text>
+  </svg>
+  <figcaption style="font-size:0.85rem;opacity:0.78;margin-top:0.5rem;">Editorial reference diagram contrasting global pre-split fitting with inside-fold fitting. Place target encodings, scalers, imputers, and selectors inside the fold pipeline.</figcaption>
+</figure>
+
+**Editorial reference pattern (not a competition reproduction):**
+
+```python
+import numpy as np
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler, TargetEncoder
+
+
+def evaluate_leak_safe_pipeline(X, y, num_cols, cat_cols, n_splits=5, seed=42):
+    """Fit imputers, scaling, and target encoding strictly inside each fold."""
+    cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    oof = np.zeros(len(y), dtype=float)
+
+    num_pipe = Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
+        ("scaler", StandardScaler()),
+    ])
+    cat_pipe = Pipeline([
+        ("imputer", SimpleImputer(strategy="most_frequent")),
+        # TargetEncoder cross-fits internally on each outer training fold only.
+        ("target_enc", TargetEncoder(cv=5, smooth="auto", random_state=seed)),
+    ])
+    model = Pipeline([
+        ("prep", ColumnTransformer([("num", num_pipe, num_cols), ("cat", cat_pipe, cat_cols)])),
+        ("clf", LogisticRegression(max_iter=1000)),
+    ])
+
+    for train_idx, val_idx in cv.split(X, y):
+        model.fit(X.iloc[train_idx], y.iloc[train_idx])
+        oof[val_idx] = model.predict_proba(X.iloc[val_idx])[:, 1]
+    return oof
+```
+
 ## Diagnostics and success criteria
 
 Read the code order, not only the description: the fit call for each learned step should sit after the split and inside the fold loop. Compare the fold-isolated score with the earlier score on identical folds; a drop suggests the earlier estimate was optimistic, but no fixed size proves or disproves leakage. A feature whose importance is implausibly high, or whose value would not exist at prediction time, needs an availability check before further tuning.

@@ -254,6 +254,70 @@ The sources use different validation designs, and the difference matters more th
 
 A split is leakage-safe only for the transformations inside it. Wehrley passes SVM center/scale into caret resampling; Conti's README describes K-fold while the inspected SVM block uses one 90/10 holdout. These differences do not establish equivalent generalization estimates, and no source reports a fold-isolated end-to-end protocol with an untouched model-selection test. The [validation checks practice](/practices/validation-checks/) is the canonical checklist for this decision: choose folds that recreate the information boundary the predictions will face. The Titanic exercise deliberately keeps group decisions inside each training fold. Random stratification still does not answer how well a model transfers to unseen passenger families.
 
+<figure style="margin: 1.5rem 0;">
+  <svg role="img" aria-label="Titanic leak-safe baseline validation pipeline from train.csv into 5-fold StratifiedKFold, inside-fold imputation and encoding, baseline classifier fitting, and per-fold accuracy and ROC AUC evaluation" viewBox="0 0 820 220" style="width:100%;height:auto;display:block;color:currentColor">
+    <rect x="8" y="8" width="804" height="204" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">Titanic leak-safe baseline validation loop</text>
+    <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Keep imputation, encoding, and model fitting inside every fold — not before the split</text>
+    <rect x="28" y="82" width="128" height="68" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="92" y="110" font-size="11.5" font-weight="600" text-anchor="middle" fill="currentColor">train.csv</text>
+    <text x="92" y="128" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.7">891 labeled rows</text>
+    <polygon points="166,116 177,111 177,121" transform="rotate(180 171.5 116)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="186" y="82" width="136" height="68" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" />
+    <text x="254" y="110" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">StratifiedKFold</text>
+    <text x="254" y="128" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.7">5 folds, fixed seed</text>
+    <polygon points="332,116 343,111 343,121" transform="rotate(180 337.5 116)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="352" y="74" width="256" height="84" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.52" stroke-width="1.3" stroke-dasharray="4 3" />
+    <text x="480" y="94" font-size="9.5" font-weight="700" text-anchor="middle" fill="currentColor">INSIDE EACH TRAINING FOLD</text>
+    <text x="480" y="116" font-size="11" text-anchor="middle" fill="currentColor">SimpleImputer + OneHotEncoder</text>
+    <text x="480" y="136" font-size="11" text-anchor="middle" fill="currentColor">+ LogisticRegression baseline</text>
+    <polygon points="618,116 629,111 629,121" transform="rotate(180 623.5 116)" fill="currentColor" fill-opacity="0.45" />
+    <rect x="638" y="82" width="152" height="68" rx="8" fill="currentColor" fill-opacity="0.11" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.2" />
+    <text x="714" y="109" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">Val fold metrics</text>
+    <text x="714" y="127" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.75">Accuracy + ROC AUC</text>
+    <text x="410" y="190" font-size="10.5" text-anchor="middle" fill="currentColor" fill-opacity="0.68">Caveat: random stratification preserves survival rate, not unseen passenger families or ticket groups</text>
+  </svg>
+  <figcaption style="font-size:0.85rem;opacity:0.78;margin-top:0.5rem;">Editorial reference pipeline for Titanic. This contrasts with the two reviewed tutorials, which ran key preprocessing before splitting.</figcaption>
+</figure>
+
+**Editorial reference pattern (not a reproduction of either tutorial):**
+
+```python
+import numpy as np
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, roc_auc_score
+from sklearn.model_selection import StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+
+def titanic_stratified_baseline(df, target_col="Survived", n_splits=5, seed=42):
+    """Run a fold-isolated logistic baseline reporting per-fold accuracy and ROC AUC."""
+    num_cols = ["Age", "Fare", "SibSp", "Parch"]
+    cat_cols = ["Pclass", "Sex", "Embarked"]
+    X = df[num_cols + cat_cols]
+    y = df[target_col].to_numpy(dtype=int)
+
+    prep = ColumnTransformer([
+        ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num_cols),
+        ("cat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")), ("ohe", OneHotEncoder(handle_unknown="ignore"))]), cat_cols),
+    ])
+    pipe = Pipeline([("prep", prep), ("clf", LogisticRegression(max_iter=1000))])
+
+    cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    acc_scores, auc_scores = [], []
+    for fold, (tr, va) in enumerate(cv.split(X, y)):
+        pipe.fit(X.iloc[tr], y[tr])
+        prob = pipe.predict_proba(X.iloc[va])[:, 1]
+        pred = (prob >= 0.5).astype(int)
+        acc_scores.append(accuracy_score(y[va], pred))
+        auc_scores.append(roc_auc_score(y[va], prob))
+        print(f"fold={fold} acc={acc_scores[-1]:.4f} auc={auc_scores[-1]:.4f}")
+    return np.asarray(acc_scores), np.asarray(auc_scores)
+```
+
 ## Top-solution comparison
 
 The table below compares the two reviewed solution records; every value is source-reported from the pinned text, and neither record includes a reproduced result.
