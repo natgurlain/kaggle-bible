@@ -296,7 +296,33 @@ test('built /failed-experiments/index.html renders all 148 SSR cards, required c
 	assert.match(html, /id="failed-summary"[^>]*aria-live="polite"/);
 	assert.match(html, /href="\/data\/failed-experiments\.json"/);
 	assert.ok(!html.includes('innerHTML'), 'built page must not use innerHTML');
-	assert.ok(!html.includes('color-mix(in srgb, var(--kb-accent-ink)'), 'must not use low-contrast color-mix badge');
+	assert.ok(!/color-mix\([^)]*--kb-accent-ink/.test(html), 'must not use low-contrast color-mix badge in inline styles');
+
+	const scriptAssets = [...new Set(
+		[...html.matchAll(/<script\b[^>]*\bsrc="(\/_astro\/[^"]+\.js)"/g)].map((match) => match[1]),
+	)];
+	assert.ok(scriptAssets.length > 0, 'expected at least one built /_astro/*.js bundle referenced by /failed-experiments/');
+	for (const assetUrl of scriptAssets) {
+		const assetPath = path.join(distDir, assetUrl.replace(/^\/+/, ''));
+		const js = await readFile(assetPath, 'utf8');
+		assert.ok(!js.includes('innerHTML'), `built script bundle ${assetUrl} must not use innerHTML`);
+	}
+
+	const styleAssets = [...new Set(
+		[...html.matchAll(/<link\b[^>]*\bhref="(\/_astro\/[^"]+\.css)"[^>]*>/g)]
+			.filter((match) => /\brel="stylesheet"/.test(match[0]))
+			.map((match) => match[1]),
+	)];
+	assert.ok(styleAssets.length > 0, 'expected at least one built /_astro/*.css bundle referenced by /failed-experiments/');
+	for (const assetUrl of styleAssets) {
+		const assetPath = path.join(distDir, assetUrl.replace(/^\/+/, ''));
+		const css = await readFile(assetPath, 'utf8');
+		assert.ok(
+			!/color-mix\([^)]*--kb-accent-ink/.test(css),
+			`built stylesheet ${assetUrl} must not use low-contrast color-mix with --kb-accent-ink`,
+		);
+	}
+
 	for (const forbidden of ['/advisor/', '/metrics/', '/techniques/', '/playgrounds/']) {
 		assert.ok(!html.includes(`href="${forbidden}"`), `must not cross-link to ${forbidden} in R7`);
 	}

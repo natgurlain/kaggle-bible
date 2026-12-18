@@ -264,11 +264,18 @@ const initialSummary = `Showing ${counts.total_attempts.toLocaleString()} docume
 
 	const totalCount = items.length;
 	let selectedModality = '';
+	let selectedComp = '';
+	let searchTimer: number | undefined;
+
+	const cancelPendingSearch = () => {
+		window.clearTimeout(searchTimer);
+		searchTimer = undefined;
+	};
 
 	const getState = () => ({
 		q: queryInput?.value ?? '',
 		modality: selectedModality,
-		comp: compSelect?.value ?? '',
+		comp: selectedComp,
 		sort: sortSelect?.value ?? DEFAULT_SORT,
 	});
 
@@ -295,6 +302,7 @@ const initialSummary = `Showing ${counts.total_attempts.toLocaleString()} docume
 
 	const syncControls = (state: ReturnType<typeof getState>, syncQueryInput = true) => {
 		selectedModality = state.modality;
+		selectedComp = state.comp;
 		if (syncQueryInput && queryInput && queryInput.value !== state.q) queryInput.value = state.q;
 		if (compSelect) compSelect.value = state.comp;
 		if (sortSelect) sortSelect.value = state.sort;
@@ -333,6 +341,7 @@ const initialSummary = `Showing ${counts.total_attempts.toLocaleString()} docume
 				text: `Competition: ${label}`,
 				ariaLabel: `Remove competition filter ${label}`,
 				onRemove: () => {
+					selectedComp = '';
 					if (compSelect) compSelect.value = '';
 				},
 			});
@@ -372,6 +381,7 @@ const initialSummary = `Showing ${counts.total_attempts.toLocaleString()} docume
 			btn.append(xSpan);
 
 			btn.addEventListener('click', () => {
+				cancelPendingSearch();
 				chip.onRemove();
 				applyState(getState(), { updateUrl: true, updateSummary: true });
 				summaryEl?.focus();
@@ -393,6 +403,7 @@ const initialSummary = `Showing ${counts.total_attempts.toLocaleString()} docume
 		rawState: ReturnType<typeof parseFilterState>,
 		{ updateUrl = true, updateSummary = true, syncQueryInput = true } = {},
 	) => {
+		cancelPendingSearch();
 		const state = parseFilterState(serializeFilterState(rawState));
 		syncControls(state, syncQueryInput);
 
@@ -443,6 +454,7 @@ const initialSummary = `Showing ${counts.total_attempts.toLocaleString()} docume
 	};
 
 	const clearFilters = () => {
+		cancelPendingSearch();
 		applyState(
 			{ q: '', modality: '', comp: '', sort: DEFAULT_SORT },
 			{ updateUrl: true, updateSummary: true },
@@ -456,24 +468,27 @@ const initialSummary = `Showing ${counts.total_attempts.toLocaleString()} docume
 		applyState(initialState, { updateUrl: false, updateSummary: true });
 	}
 
-	let searchTimer: number | undefined;
 	queryInput?.addEventListener('input', () => {
-		window.clearTimeout(searchTimer);
+		cancelPendingSearch();
 		searchTimer = window.setTimeout(() => {
 			applyState(getState(), { updateUrl: true, updateSummary: true, syncQueryInput: false });
 		}, 90);
 	});
 
 	compSelect?.addEventListener('change', () => {
+		cancelPendingSearch();
+		selectedComp = compSelect.value;
 		applyState(getState(), { updateUrl: true, updateSummary: true });
 	});
 
 	sortSelect?.addEventListener('change', () => {
+		cancelPendingSearch();
 		applyState(getState(), { updateUrl: true, updateSummary: true });
 	});
 
 	for (const pill of modalityPills) {
 		pill.addEventListener('click', () => {
+			cancelPendingSearch();
 			selectedModality = pill.dataset.modalityPill ?? '';
 			applyState(getState(), { updateUrl: true, updateSummary: true });
 		});
@@ -483,6 +498,7 @@ const initialSummary = `Showing ${counts.total_attempts.toLocaleString()} docume
 	emptyClearBtn?.addEventListener('click', () => clearFilters());
 
 	window.addEventListener('popstate', () => {
+		cancelPendingSearch();
 		applyState(parseFilterState(window.location.search), { updateUrl: false, updateSummary: true });
 	});
 </script>
