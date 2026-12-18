@@ -7,3 +7,13 @@ import LearningExercises from '../../../components/LearningExercises.astro';
 Download an experiment, run its documented command, and compare the baseline with one controlled change. Read the [milestone definitions](/milestones/) before interpreting its recorded result.
 
 <LearningExercises />
+
+## Bring-your-own-CSV starter template
+
+For a new binary tabular competition outside the recorded exercises above, download the reusable GBDT starter kit:
+
+- [tabular-gbdt-starter.py](/exercises/tabular-gbdt-starter.py) — CLI script with inside-fold preprocessing, `StratifiedKFold`/`StratifiedGroupKFold`, `HistGradientBoostingClassifier` (optional `--backend lightgbm`), OOF AUC/log-loss, permutation importance, and submission checks
+- [tabular-gbdt-starter.ipynb](/exercises/tabular-gbdt-starter.ipynb) — minimal notebook wrapper (nbformat 4)
+- [tabular-gbdt-starter-requirements.txt](/exercises/tabular-gbdt-starter-requirements.txt) — minimal dependency pins
+
+*Starter template — bring your own Kaggle CSV; not a verified execution receipt.*
