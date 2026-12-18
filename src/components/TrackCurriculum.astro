@@ -1,0 +1,665 @@
+---
+// Tabbed specialty tracks covering all published competition guides (Ticket R5 / #277).
+// Progressive enhancement: zero-JS renders all tracks sequentially; with JS, switches
+// to accessible keyboard-navigable tabs + localStorage checklists (`kb-track-done:<slug>`).
+import { learningLibrary } from '../content/learning-library';
+
+interface TrackDef {
+	id: string;
+	label: string;
+	subtitle: string;
+	slugs: string[];
+}
+
+const TRACK_DEFS: TrackDef[] = [
+	{
+		id: 'tabular-mastery',
+		label: 'Tabular Mastery',
+		subtitle: 'Core classification, regression, rare targets, entity audits, and two-stage GBDT ranking.',
+		slugs: [
+			'titanic',
+			'house-prices-advanced-regression-techniques',
+			'porto-seguro-safe-driver-prediction',
+			'home-credit-default-risk',
+			'ieee-fraud-detection',
+			'h-and-m-personalized-fashion-recommendations',
+		],
+	},
+	{
+		id: 'forecasting-time-series',
+		label: 'Forecasting & Time-Series',
+		subtitle: 'Temporal holdouts, hierarchical reconciliation, wearable event detection, and calibrated returns.',
+		slugs: [
+			'ashrae-energy-prediction',
+			'm5-forecasting-accuracy',
+			'godaddy-microbusiness-density-forecasting',
+			'child-mind-institute-detect-sleep-states',
+			'hull-tactical-market-prediction',
+			'march-machine-learning-mania-2026',
+		],
+	},
+	{
+		id: 'vision-retrieval',
+		label: 'Vision & Retrieval',
+		subtitle: 'Image classification, segmentation, cross-region detection, and open-set embedding retrieval.',
+		slugs: [
+			'digit-recognizer',
+			'cassava-leaf-disease-classification',
+			'siim-isic-melanoma-classification',
+			'tgs-salt-identification-challenge',
+			'siim-acr-pneumothorax-segmentation',
+			'global-wheat-detection',
+			'humpback-whale-identification',
+			'happy-whale-and-dolphin',
+		],
+	},
+	{
+		id: 'nlp-llms',
+		label: 'NLP & LLMs',
+		subtitle: 'Text baselines, subgroup fairness, preference ranking, retrieve-and-rerank, LoRA, and translation.',
+		slugs: [
+			'nlp-getting-started',
+			'jigsaw-unintended-bias-in-toxicity-classification',
+			'lmsys-chatbot-arena',
+			'llm-detect-ai-generated-text',
+			'eedi-mining-misconceptions-in-mathematics',
+			'nvidia-nemotron-model-reasoning-challenge',
+			'deep-past-initiative-machine-translation',
+			'cafa-6-protein-function-prediction',
+		],
+	},
+	{
+		id: 'audio-weak-labels',
+		label: 'Audio & Weak Labels',
+		subtitle: 'Focal-to-soundscape shift, sparse-label ranking metrics, calibration, and teacher distillation.',
+		slugs: [
+			'birdsong-recognition',
+			'rfcx-species-audio-detection',
+			'birdclef-2026',
+		],
+	},
+	{
+		id: 'simulation-rl',
+		label: 'Simulation & RL',
+		subtitle: 'Sequential environments comparing self-play reinforcement learning and imitation baselines.',
+		slugs: [
+			'orbit-wars',
+		],
+	},
+];
+
+const library = await learningLibrary();
+const guidesBySlug = new Map(library.guides.map((g) => [g.data.slug, g]));
+const practicesById = new Map(library.practices.map((p) => [p.id, p]));
+
+const PRACTICE_SHORT_LABELS: Record<string, string> = {
+	'compute-resource-planning': 'Compute planning',
+	'ensemble-from-oof': 'OOF ensembling',
+	'experiment-receipts': 'Experiment receipts',
+	'feature-family-ablation': 'Feature ablation',
+	'fold-scheme-comparability': 'Fold comparability',
+	'identity-column-audit': 'Identity audit',
+	'leakage-fit-boundaries': 'Leakage boundaries',
+	'metric-difference-anchoring': 'Metric anchoring',
+	'model-comparison': 'Model comparison',
+	'rare-positive-rebalancing': 'Rare rebalancing',
+	'sparse-label-metric-alignment': 'Sparse-label metrics',
+	'submission-checks': 'Submission checks',
+	'validation-checks': 'Validation checks',
+};
+
+function shortTitle(fullTitle: string): string {
+	const colonIdx = fullTitle.indexOf(':');
+	if (colonIdx > 0 && colonIdx <= 66) {
+		return fullTitle.slice(0, colonIdx).trim();
+	}
+	return fullTitle.trim();
+}
+
+function firstSentence(text: string): string {
+	const trimmed = text.trim();
+	const match = trimmed.match(/^(.+?[.!?])(\s|$)/);
+	const candidate = match ? match[1] : trimmed;
+	return candidate.length > 160 ? `${candidate.slice(0, 157).trimEnd()}…` : candidate;
+}
+
+const tracks = TRACK_DEFS.map((def) => {
+	const guides = def.slugs
+		.map((slug) => guidesBySlug.get(slug))
+		.filter((g): g is NonNullable<typeof g> => g !== undefined)
+		.map((g) => ({
+			slug: g.data.slug,
+			title: shortTitle(g.data.title),
+			level: g.data.kaggle_bible_completeness_level,
+			summary: g.data.short_summary ?? firstSentence(g.data.summary),
+			practices: g.data.practice_ids
+				.map((ref) => practicesById.get(ref.id))
+				.filter((p): p is NonNullable<typeof p> => p !== undefined)
+				.map((p) => ({
+					slug: p.data.slug,
+					label: PRACTICE_SHORT_LABELS[p.data.slug] ?? p.data.title,
+				})),
+		}));
+	return { ...def, guides };
+});
+
+const uniqueSlugCount = new Set(tracks.flatMap((t) => t.guides.map((g) => g.slug))).size;
+---
+
+<section class="track-curriculum" id="track-curriculum" aria-label="Specialty curriculum tracks">
+	<div class="tc-top-bar">
+		<p class="tc-overall">
+			<strong id="tc-total-done">0</strong> / <span id="tc-total-count">{uniqueSlugCount}</span> guides checked across {tracks.length} tracks
+			<span class="tc-local-note"> · Optional browser-only checklist, never a gate</span>
+		</p>
+		<button type="button" class="tc-reset-btn" id="tc-reset-all" hidden>Reset checks</button>
+	</div>
+
+	<div class="tc-tablist" role="tablist" aria-label="Specialty tracks">
+		{tracks.map((track, idx) => (
+			<button
+				type="button"
+				role="tab"
+				class="tc-tab"
+				id={`tab-${track.id}`}
+				aria-selected={idx === 0 ? 'true' : 'false'}
+				aria-controls={`panel-${track.id}`}
+				tabindex={idx === 0 ? 0 : -1}
+				data-track-tab={track.id}
+			>
+				<span class="tc-tab-label">{track.label}</span>
+				<span class="tc-tab-count" data-track-tab-count={track.id}>0/{track.guides.length}</span>
+			</button>
+		))}
+	</div>
+
+	<div class="tc-panels">
+		{tracks.map((track) => (
+			<section
+				class="tc-panel"
+				id={`panel-${track.id}`}
+				role="tabpanel"
+				aria-labelledby={`tab-${track.id}`}
+				data-track-panel={track.id}
+				data-track-total={track.guides.length}
+			>
+				<header class="tc-panel-header">
+					<div class="tc-panel-copy">
+						<h3 class="tc-panel-title">{track.label}</h3>
+						<p class="tc-panel-subtitle">{track.subtitle}</p>
+					</div>
+					<div class="tc-progress-wrap">
+						<div class="tc-progress-meta">
+							<span class="tc-progress-label" data-track-progress-text={track.id}>
+								0 / {track.guides.length} completed
+							</span>
+						</div>
+						<div
+							class="tc-progress-bar"
+							role="progressbar"
+							aria-label={`${track.label} progress`}
+							aria-valuemin="0"
+							aria-valuemax={track.guides.length}
+							aria-valuenow="0"
+							data-track-progressbar={track.id}
+						>
+							<span class="tc-progress-fill" data-track-progressfill={track.id} style="width: 0%;"></span>
+						</div>
+					</div>
+				</header>
+
+				<ol class="tc-grid">
+					{track.guides.map((guide) => (
+						<li class="tc-card" data-track-card={guide.slug}>
+							<div class="tc-card-head">
+								<label class="tc-check-label">
+									<input
+										type="checkbox"
+										class="tc-checkbox"
+										data-track-check={guide.slug}
+										data-track-id={track.id}
+										aria-label={`Mark ${guide.title} as studied`}
+									/>
+									<span class="tc-check-text">Studied</span>
+								</label>
+								<span
+									class={`tc-level tc-level-${guide.level}`}
+									title={guide.level === 3 ? 'Level 3 full guide' : 'Level 2 evidence map'}
+								>
+									L{guide.level}
+								</span>
+							</div>
+
+							<h4 class="tc-card-title">
+								<a href={`/competitions/${guide.slug}/`}>{guide.title}</a>
+							</h4>
+							<p class="tc-card-summary">{guide.summary}</p>
+
+							{guide.practices.length > 0 && (
+								<div class="tc-practice-pills" aria-label="Linked practices">
+									{guide.practices.map((p) => (
+										<a class="tc-practice-pill" href={`/practices/${p.slug}/`}>
+											{p.label}
+										</a>
+									))}
+								</div>
+							)}
+						</li>
+					))}
+				</ol>
+			</section>
+		))}
+	</div>
+</section>
+
+<script is:inline>
+	(() => {
+		const root = document.getElementById('track-curriculum');
+		if (!root) return;
+
+		const KEY_PREFIX = 'kb-track-done:';
+		const tabs = Array.from(root.querySelectorAll('[data-track-tab]'));
+		const panels = Array.from(root.querySelectorAll('[data-track-panel]'));
+		const checkboxes = Array.from(root.querySelectorAll('[data-track-check]'));
+		const totalDoneEl = document.getElementById('tc-total-done');
+		const resetBtn = document.getElementById('tc-reset-all');
+
+		const safeGet = (slug) => {
+			try {
+				return window.localStorage.getItem(KEY_PREFIX + slug) === '1';
+			} catch {
+				return false;
+			}
+		};
+
+		const safeSet = (slug, done) => {
+			try {
+				if (done) {
+					window.localStorage.setItem(KEY_PREFIX + slug, '1');
+				} else {
+					window.localStorage.removeItem(KEY_PREFIX + slug);
+				}
+			} catch {
+				// localStorage may be unavailable in private browsing or restricted contexts.
+			}
+		};
+
+		const activateTab = (trackId, focusTab = false) => {
+			for (const tab of tabs) {
+				const isMatch = tab.getAttribute('data-track-tab') === trackId;
+				tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+				tab.setAttribute('tabindex', isMatch ? '0' : '-1');
+				if (isMatch && focusTab) tab.focus();
+			}
+			for (const panel of panels) {
+				const isMatch = panel.getAttribute('data-track-panel') === trackId;
+				panel.hidden = !isMatch;
+			}
+		};
+
+		const syncProgress = () => {
+			const doneSlugs = new Set();
+
+			for (const cb of checkboxes) {
+				const slug = cb.getAttribute('data-track-check') || '';
+				const card = cb.closest('[data-track-card]');
+				if (card) {
+					card.classList.toggle('is-done', cb.checked);
+				}
+				if (cb.checked && slug) doneSlugs.add(slug);
+			}
+
+			for (const panel of panels) {
+				const trackId = panel.getAttribute('data-track-panel') || '';
+				const total = Number(panel.getAttribute('data-track-total') || '0');
+				const panelBoxes = Array.from(panel.querySelectorAll('[data-track-check]'));
+				const done = panelBoxes.filter((cb) => cb.checked).length;
+				const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+				const tabCountEl = root.querySelector(`[data-track-tab-count="${trackId}"]`);
+				if (tabCountEl) tabCountEl.textContent = `${done}/${total}`;
+
+				const textEl = root.querySelector(`[data-track-progress-text="${trackId}"]`);
+				if (textEl) textEl.textContent = `${done} / ${total} completed`;
+
+				const barEl = root.querySelector(`[data-track-progressbar="${trackId}"]`);
+				if (barEl) barEl.setAttribute('aria-valuenow', String(done));
+
+				const fillEl = root.querySelector(`[data-track-progressfill="${trackId}"]`);
+				if (fillEl) fillEl.style.width = `${pct}%`;
+			}
+
+			if (totalDoneEl) totalDoneEl.textContent = String(doneSlugs.size);
+			if (resetBtn) resetBtn.hidden = doneSlugs.size === 0;
+		};
+
+		// Restore persisted state from localStorage
+		for (const cb of checkboxes) {
+			const slug = cb.getAttribute('data-track-check') || '';
+			cb.checked = safeGet(slug);
+			cb.addEventListener('change', () => {
+				safeSet(slug, cb.checked);
+				// Sync duplicate checkboxes if a slug ever appears in more than one track
+				for (const other of checkboxes) {
+					if (other !== cb && other.getAttribute('data-track-check') === slug) {
+						other.checked = cb.checked;
+					}
+				}
+				syncProgress();
+			});
+		}
+
+		if (resetBtn) {
+			resetBtn.addEventListener('click', () => {
+				const slugs = new Set(checkboxes.map((cb) => cb.getAttribute('data-track-check') || '').filter(Boolean));
+				for (const slug of slugs) safeSet(slug, false);
+				for (const cb of checkboxes) cb.checked = false;
+				syncProgress();
+			});
+		}
+
+		// Enable interactive tab UI (progressive enhancement over sequential zero-JS fallback)
+		root.setAttribute('data-js-enhanced', '1');
+		const firstTrackId = tabs[0]?.getAttribute('data-track-tab') || '';
+		if (firstTrackId) activateTab(firstTrackId, false);
+
+		for (const tab of tabs) {
+			tab.addEventListener('click', () => {
+				const id = tab.getAttribute('data-track-tab');
+				if (id) activateTab(id, false);
+			});
+
+			tab.addEventListener('keydown', (event) => {
+				const currentIndex = tabs.indexOf(tab);
+				if (currentIndex < 0) return;
+
+				let nextIndex = -1;
+				if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabs.length;
+				else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+				else if (event.key === 'Home') nextIndex = 0;
+				else if (event.key === 'End') nextIndex = tabs.length - 1;
+
+				if (nextIndex >= 0) {
+					event.preventDefault();
+					const nextId = tabs[nextIndex].getAttribute('data-track-tab');
+					if (nextId) activateTab(nextId, true);
+				}
+			});
+		}
+
+		syncProgress();
+	})();
+</script>
+
+<style>
+	.track-curriculum {
+		margin: 1.25rem 0 2rem;
+	}
+
+	.tc-top-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-bottom: 0.85rem;
+	}
+	.tc-overall {
+		margin: 0;
+		font-size: 0.9rem;
+		color: var(--kb-text);
+	}
+	.tc-local-note {
+		color: var(--kb-muted);
+		font-size: 0.84rem;
+	}
+	.tc-reset-btn {
+		padding: 0.3rem 0.72rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface);
+		color: var(--kb-muted);
+		font: inherit;
+		font-size: 0.78rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.tc-reset-btn:hover {
+		border-color: var(--kb-accent);
+		color: var(--kb-accent);
+	}
+
+	/* Tab bar: hidden when JS is absent so zero-JS fallback stays clean */
+	.tc-tablist {
+		display: none;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		margin: 0 0 1rem;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--kb-border-strong);
+	}
+	.track-curriculum[data-js-enhanced='1'] .tc-tablist {
+		display: flex;
+	}
+	.tc-tab {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.48rem 0.82rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		font: inherit;
+		font-size: 0.84rem;
+		font-weight: 600;
+		line-height: 1.2;
+		cursor: pointer;
+		transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+	}
+	.tc-tab:hover {
+		border-color: var(--kb-accent);
+		color: var(--kb-accent);
+	}
+	.tc-tab[aria-selected='true'] {
+		border-color: var(--kb-accent);
+		background: var(--kb-accent);
+		color: var(--kb-accent-ink);
+	}
+	.tc-tab-count {
+		padding: 0.1rem 0.42rem;
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface-2);
+		color: var(--kb-muted);
+		font-size: 0.72rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	.tc-tab[aria-selected='true'] .tc-tab-count {
+		background: var(--kb-accent-hover);
+		color: var(--kb-accent-ink);
+	}
+
+	/* Track panels (stacked sequentially without JS, single visible panel with JS) */
+	.tc-panel {
+		padding: 1.15rem;
+		margin: 0 0 1.25rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-lg);
+		background: var(--kb-surface);
+		box-shadow: var(--kb-shadow-sm);
+	}
+	.track-curriculum[data-js-enhanced='1'] .tc-panel {
+		margin-bottom: 0;
+	}
+	.tc-panel-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 0.85rem 1.25rem;
+		padding-bottom: 0.9rem;
+		margin-bottom: 1rem;
+		border-bottom: 1px solid var(--kb-border);
+	}
+	.tc-panel-copy {
+		flex: 1 1 280px;
+	}
+	.tc-panel-title {
+		margin: 0;
+		font-size: 1.16rem;
+		color: var(--kb-text);
+	}
+	.tc-panel-subtitle {
+		margin: 0.25rem 0 0;
+		font-size: 0.88rem;
+		color: var(--kb-muted);
+		line-height: 1.45;
+	}
+
+	.tc-progress-wrap {
+		flex: 0 0 auto;
+		min-width: 190px;
+	}
+	.tc-progress-meta {
+		display: flex;
+		justify-content: flex-end;
+		margin-bottom: 0.3rem;
+	}
+	.tc-progress-label {
+		font-size: 0.78rem;
+		font-weight: 700;
+		color: var(--kb-muted);
+		font-variant-numeric: tabular-nums;
+	}
+	.tc-progress-bar {
+		width: 100%;
+		height: 8px;
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface-2);
+		border: 1px solid var(--kb-border);
+		overflow: hidden;
+	}
+	.tc-progress-fill {
+		display: block;
+		height: 100%;
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-accent);
+		transition: width 180ms ease;
+	}
+
+	/* Card grid */
+	.tc-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+		gap: 0.8rem;
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.tc-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		padding: 0.95rem;
+		margin: 0;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius);
+		background: var(--kb-bg);
+		overflow-wrap: anywhere;
+		transition: border-color 140ms ease, background-color 140ms ease;
+	}
+	.tc-card:hover {
+		border-color: var(--kb-accent);
+	}
+	.tc-card.is-done {
+		border-color: color-mix(in srgb, var(--kb-accent) 45%, var(--kb-border));
+		background: color-mix(in srgb, var(--kb-accent-soft) 35%, var(--kb-surface));
+	}
+	.tc-card-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+	.tc-check-label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.42rem;
+		font-size: 0.78rem;
+		font-weight: 700;
+		color: var(--kb-muted);
+		cursor: pointer;
+	}
+	.tc-checkbox {
+		width: 1rem;
+		height: 1rem;
+		margin: 0;
+		accent-color: var(--kb-accent);
+		cursor: pointer;
+	}
+	.tc-card.is-done .tc-check-text {
+		color: var(--kb-accent-soft-ink);
+	}
+	.tc-level {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.14rem 0.48rem;
+		border-radius: var(--kb-radius-pill);
+		font-size: 0.72rem;
+		font-weight: 800;
+		letter-spacing: 0.03em;
+	}
+	.tc-level-3 {
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
+		border: 1px solid color-mix(in srgb, var(--kb-accent) 35%, var(--kb-border));
+	}
+	.tc-level-2 {
+		background: var(--kb-surface-2);
+		color: var(--kb-text);
+		border: 1px solid var(--kb-border-strong);
+	}
+	.tc-card-title {
+		margin: 0;
+		font-size: 0.98rem;
+		line-height: 1.3;
+	}
+	.tc-card-title a {
+		color: var(--kb-text);
+		text-decoration: none;
+	}
+	.tc-card-title a:hover {
+		color: var(--kb-accent);
+		text-decoration: underline;
+	}
+	.tc-card-summary {
+		margin: 0;
+		font-size: 0.84rem;
+		line-height: 1.48;
+		color: var(--kb-muted);
+		flex: 1 1 auto;
+	}
+	.tc-practice-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin-top: 0.2rem;
+	}
+	.tc-practice-pill {
+		display: inline-block;
+		padding: 0.16rem 0.52rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface);
+		color: var(--kb-accent);
+		font-size: 0.72rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.tc-practice-pill:hover {
+		border-color: var(--kb-accent);
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
+	}
+</style>
