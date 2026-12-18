@@ -48,6 +48,15 @@ export default defineConfig({
 					],
 				},
 				{
+					label: 'Syntheses',
+					items: [
+						{ label: 'When the public LB lies', slug: 'guides/when-public-lb-lies' },
+						{ label: 'Open-set retrieval', slug: 'guides/open-set-retrieval' },
+						{ label: 'Weak-label audio', slug: 'guides/weak-label-audio' },
+						{ label: 'LLM-era Kaggle', slug: 'guides/llm-era-kaggle' },
+					],
+				},
+				{
 					label: 'Project',
 					items: [
 						{ label: 'About the project', slug: 'about' },

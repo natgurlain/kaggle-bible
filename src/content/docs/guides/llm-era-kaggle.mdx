@@ -1,0 +1,123 @@
+---
+title: LLM-era Kaggle patterns
+description: Five LLM-era competitions showing where synthetic data, distillation, LoRA adapters, extraction pipelines, and compute fit decide outcomes.
+---
+
+Between 2024 and 2026, large language models turned Kaggle's hardest text, reasoning, and low-resource translation competitions into **data-manufacturing and compute-asymmetry problems**. Across five published Kaggle Bible guides, the winning pipelines share a new blueprint: spend heavy offline compute or frontier APIs to **create, label, or clean training data and distill teachers**, then compress the result into a **fixed Kaggle inference envelope**.
+
+## Why this pattern matters
+
+Reading a winning Kaggle notebook runtime (for example, `2m 48s` or `25m 15s` on `2× T4`) makes an LLM-era solution look cheap — **it isn't**. The notebook only reflects the quantized inference artifact, hiding rented `A100` / `H100` / `H20` / `RTX PRO 6000` training runs and paid API synthesis costs. At the same time, the *conceptual* levers — paired symmetry, recall-first retrieval, invariant-gated cleaning, and export verification — transfer across budgets.
+
+<figure style={{ margin: '1.5rem 0' }}>
+  <svg
+    role="img"
+    aria-label="LLM-era Kaggle compute asymmetry diagram showing heavy offline synthesis and training compressed into a fixed Kaggle inference envelope"
+    viewBox="0 0 820 260"
+    style={{ width: '100%', height: 'auto', display: 'block', color: 'currentColor' }}
+  >
+    <rect x="8" y="8" width="804" height="244" rx="12" fill="currentColor" fillOpacity="0.03" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
+    <text x="28" y="36" fontSize="14" fontWeight="700" fill="currentColor">The LLM-era compute asymmetry: offline phase vs. submission envelope</text>
+    <text x="28" y="54" fontSize="11" fill="currentColor" fillOpacity="0.68">Notebook runtimes measure only the right-hand box — never the data synthesis, extraction, or teacher training on the left</text>
+
+    {/* Left: Offline heavy phase */}
+    <rect x="26" y="72" width="268" height="160" rx="10" fill="currentColor" fillOpacity="0.08" stroke="currentColor" strokeOpacity="0.26" strokeWidth="1.2" />
+    <text x="42" y="96" fontSize="12" fontWeight="700" fill="currentColor">Offline training &amp; data factory</text>
+    <line x1="42" y1="106" x2="278" y2="106" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
+    <text x="42" y="126" fontSize="10.5" fill="currentColor">• LMSYS: 4–8× A100 80GB (70B teachers)</text>
+    <text x="42" y="145" fontSize="10.5" fill="currentColor">• Eedi 1st: 2× H100 + Claude / GPT-4o</text>
+    <text x="42" y="164" fontSize="10.5" fill="currentColor">• Detect AI 1st: 4× A100/A6000 + APIs</text>
+    <text x="42" y="183" fontSize="10.5" fill="currentColor">• Nemotron: 44–170 GPU-h (A100 / PRO 6000)</text>
+    <text x="42" y="202" fontSize="10.5" fill="currentColor">• Deep Past: 8× H20 / DGX Spark + Gemini</text>
+    <text x="42" y="220" fontSize="9.8" fill="currentColor" fillOpacity="0.65">Rarely disclosed in full dollar / GPU-hour cost</text>
+
+    {/* Arrow */}
+    <line x1="298" y1="152" x2="320" y2="152" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.5" />
+    <polygon points="326,152 316,146 316,158" fill="currentColor" fillOpacity="0.55" />
+
+    {/* Middle: Compression */}
+    <rect x="330" y="92" width="170" height="120" rx="10" fill="currentColor" fillOpacity="0.05" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.2" strokeDasharray="5 3" />
+    <text x="415" y="118" fontSize="11.5" fontWeight="700" textAnchor="middle" fill="currentColor">Compress &amp; pack</text>
+    <text x="415" y="139" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">Distillation / pseudo-labels</text>
+    <text x="415" y="156" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">GPTQ / AutoAWQ / ct2 int8</text>
+    <text x="415" y="173" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">LoRA r≤32 · SLERP merge</text>
+    <text x="415" y="190" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">Prefix cache · Triton pack</text>
+
+    {/* Arrow */}
+    <line x1="504" y1="152" x2="526" y2="152" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.5" />
+    <polygon points="532,152 522,146 522,158" fill="currentColor" fillOpacity="0.55" />
+
+    {/* Right: Fixed submission envelope */}
+    <rect x="536" y="72" width="258" height="160" rx="10" fill="currentColor" fillOpacity="0.06" stroke="currentColor" strokeOpacity="0.24" strokeWidth="1.2" />
+    <text x="552" y="96" fontSize="12" fontWeight="700" fill="currentColor">Fixed submission envelope</text>
+    <line x1="552" y1="106" x2="778" y2="106" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
+    <text x="552" y="126" fontSize="10.5" fill="currentColor">• LMSYS: 8B–9B on 2× T4 (&lt;9h)</text>
+    <text x="552" y="145" fontSize="10.5" fill="currentColor">• Eedi 1st: 25m 15s on 2× T4 (vLLM)</text>
+    <text x="552" y="164" fontSize="10.5" fill="currentColor">• Eedi Eff.: 74s CPU (0.5B embedder)</text>
+    <text x="552" y="183" fontSize="10.5" fill="currentColor">• Nemotron: vLLM 7,680 tok, no tools</text>
+    <text x="552" y="202" fontSize="10.5" fill="currentColor">• Deep Past 9th: 2m 48s on 2× T4</text>
+    <text x="552" y="220" fontSize="9.8" fill="currentColor" fillOpacity="0.65">What Kaggle evaluates (internet off)</text>
+  </svg>
+  <figcaption style={{ fontSize: '0.85rem', opacity: 0.78, marginTop: '0.5rem' }}>
+    Editorial synthesis of training/API inputs versus Kaggle inference envelopes across five LLM-era guides.
+  </figcaption>
+</figure>
+
+## Side-by-side comparison
+
+| Competition | Task &amp; metric | Dominant data lever | Model &amp; compression | Offline training vs. inference |
+| --- | --- | --- | --- | --- |
+| [LMSYS Chatbot Arena](/competitions/lmsys-chatbot-arena/) (2024) | 3-way preference (log loss, min) | External prefs + ~240k pseudo-labels (2nd) | 1st: 70B→9B distill + 8-bit GPTQ; 2nd: full-FT 9B+8B | 4–8× A100 80GB → 2× T4 (&lt;9h) |
+| [Eedi](/competitions/eedi-mining-misconceptions-in-mathematics/) (2024) | Math misconception retrieval (MAP@25, max) | ~10.6k Claude MCQs, GPT-4o judged + CoT | 1st: AWQ 14B/32B/72B rankers; Eff.: 0.5B SLERP | 2× H100 + APIs → 25m 15s (2× T4) / 74s CPU (Eff.) |
+| [LLM Detect AI Text](/competitions/llm-detect-ai-generated-text/) (2024) | Essay detection (ROC AUC, max) | ~160k multi-LLM mix (1st) / ~500k pairs (2nd) | Mistral-7B (Q)LoRA + DeBERTa + Ghostbuster + rank avg | 4× A100/A6000 → 37m 20s notebook / ~6h best sub |
+| [NVIDIA Nemotron](/competitions/nvidia-nemotron-model-reasoning-challenge/) (2026) | Rule induction (accuracy, max) | 57.6k–360k synthetic solver traces | LoRA r≤32 on Nemotron-3-Nano-30B (no tool use) | ~44–170 GPU-h (A100 / PRO 6000) → vLLM 7,680 tok |
+| [Deep Past](/competitions/deep-past-initiative-machine-translation/) (2026) | Akkadian→English (DPI BLEU / chrF++, max) | OCR PDFs extracted &amp; cleaned via Gemini | 1st: 11× ByT5-XL ct2; 9th: 4× ByT5-base FP32 + MBR | 8× H20 / DGX Spark → ~9h (1st) / 2m 48s (9th) |
+
+*Note: Eedi and LLM Detect AI also ran separate CPU-only runtime-weighted Efficiency tracks whose scores and ranks cannot be compared with main-track standings.*
+
+## Four recurring patterns backed by evidence
+
+### 1. Synthetic data and LLM-assisted corpus building replaced scarce labels
+
+Across four of the five competitions, the official training set was far too small or narrow to cover the hidden test set — so winners built their own datasets:
+
+- **LLM Detect AI Text (2024):** 1st place (private `0.987824`) credited an incrementally curated **~160k-example** datamix across all 15 PERSUADE prompts using proprietary LLMs (`gpt-3.5`, `gpt-4`, `claude`, `cohere`, `gemini`, `palm`), open LLMs, and fine-tuned PERSUADE generators — noting modeling choices mattered less than datamix quality ([datamix-01](/competitions/llm-detect-ai-generated-text/#evidence-solution-llmdetect-1st-datamix-01), [rank-ensemble-01](/competitions/llm-detect-ai-generated-text/#evidence-solution-llmdetect-1st-rank-ensemble-01)). 2nd place (`0.983412`) generated ~500k SlimPajama continuation pairs and fine-tuned LLMs on student essays to mimic source-cited writing ([second-approach-01](/competitions/llm-detect-ai-generated-text/#evidence-second-approach-01)).
+  - *Rules ambiguity:* No official ruling on releasing self-generated proprietary-LLM training data appeared in the inspected threads ([rules-ambiguity-01](/competitions/llm-detect-ai-generated-text/#evidence-rules-ambiguity-01)).
+- **Eedi (2024):** 1st place (`0.63881` private) combined `1.8k` competition MCQs with **`10.6k` Claude 3.5 Sonnet synthetic MCQs** curated by GPT-4o (0–10 rubric). In sequential author-reported ablations on the 14B ranker, **72B teacher pseudo-labeling** gave the largest single jump (`0.531 → 0.575`, **`+0.044`**), followed by few-shot references (`+0.036`), more negatives+synthetic data (`+0.021`), and distilled CoT (`+0.019`) ([data-synthetic-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-solution-eedi-1st-data-synthetic-01), [ablation-distillation-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-solution-eedi-1st-ablation-distillation-01), [ablation-cot-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-solution-eedi-1st-ablation-cot-01)).
+- **Deep Past (2026):** Faced with ~1,500 document-level training pairs vs ~4,000 sentence-level test segments, **1st place (author-reported `42.8` selected, `43.2` unselected)** discarded `train.csv` and extracted sentence pairs from host scholarly PDFs via GLM-OCR + Gemini, labeling OARE texts and synthesizing dictionary-gap pairs ([approach-01](/competitions/deep-past-initiative-machine-translation/#evidence-solution-deeppast-1st-approach-01), [score-02](/competitions/deep-past-initiative-machine-translation/#evidence-solution-deeppast-1st-score-02)). **9th place (verified `40.1770`)** extracted ~95K pairs with Gemini and ran **30+ invariant-gated cleaning passes (91 invariants)** ([approach-01](/competitions/deep-past-initiative-machine-translation/#evidence-solution-deeppast-9th-approach-01), [approach-02](/competitions/deep-past-initiative-machine-translation/#evidence-solution-deeppast-9th-approach-02)).
+- **Nemotron (2026):** All three reviewed podium solutions generated synthetic problems with deterministic **solver-generated traces** because no program could run at evaluation time ([lesson-01](/competitions/nvidia-nemotron-model-reasoning-challenge/#evidence-lesson-01)).
+
+### 2. Distillation, symmetry, and "what to memorize vs. compute"
+
+- **Distillation into submission-sized models:** LMSYS 1st place (`0.96898` private) distilled `Llama3-70B` and `Qwen2-72B` probabilities into one LoRA `Gemma2-9B` student merged across 5 folds and 8-bit GPTQ-quantized; 2nd place (`0.97425` private) full-parameter fine-tuned `Gemma2-9B`/`27B` and `ArmoRM-Llama3-8B` using ~240k pseudo-labeled external conversations — and isolated a **0.003 log-loss gain** from **paired original+swapped response gradients** over random swapping ([distill-01](/competitions/lmsys-chatbot-arena/#evidence-solution-lmsys-1st-distill-01), [swap-01](/competitions/lmsys-chatbot-arena/#evidence-solution-lmsys-2nd-swap-01), [pseudo-01](/competitions/lmsys-chatbot-arena/#evidence-solution-lmsys-2nd-pseudo-01)).
+- **Memorization + execution split (Nemotron 2026):** 1st place (`0.920` private; unselected `0.932`) memorized a 4,205-signature cryptarithm catalog and a 5,238-sequence bit-manipulation catalog with in-trace DFS/repair ([signature-catalog-01](/competitions/nvidia-nemotron-model-reasoning-challenge/#evidence-solution-nemotron-1st-signature-catalog-01), [bit-repair-01](/competitions/nvidia-nemotron-model-reasoning-challenge/#evidence-solution-nemotron-1st-bit-repair-01)). 3rd place (`0.900` private) explicitly split training into **stage 1 memorization drills** + **stage 2 execution**, reporting **`+0.012` private** (`0.888 → 0.900`) in a post-competition ablation ([two-stage-01](/competitions/nvidia-nemotron-model-reasoning-challenge/#evidence-solution-nemotron-3rd-two-stage-01)). 2nd place (`0.908` private) reverse-engineered the generator grammar with plain cross-entropy and estimated half its 159.3M tokens (~80M) might have sufficed ([token-ceiling-01](/competitions/nvidia-nemotron-model-reasoning-challenge/#evidence-solution-nemotron-2nd-token-ceiling-01)).
+- **Bigger models are not automatic wins:** In Deep Past, 1st place scaled `base → large → xl` on cleaner extracted corpora while 9th place's single `ByT5-large` run *underperformed* `ByT5-base` on noisier data, and 1st place abandoned decoder-only Qwen/TranslateGemma (though cross-referencing 25th place's fine-tuned Qwen) ([convergence-01](/competitions/deep-past-initiative-machine-translation/#evidence-convergence-01), [abandoned-01](/competitions/deep-past-initiative-machine-translation/#evidence-solution-deeppast-1st-abandoned-01)). In Eedi, `QwQ-32B-Preview` naively fine-tuned underperformed `Qwen2.5-32B` ([unsuccessful-qwq-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-solution-eedi-1st-unsuccessful-qwq-01)).
+
+### 3. Inference engineering is now a medal-level skill
+
+- **Deep Past 1st:** `ctranslate2` pre-compilation saved 30 minutes — without which the 11-model quantized ByT5-XL ensemble would have timed out of the 9-hour budget ([approach-02](/competitions/deep-past-initiative-machine-translation/#evidence-solution-deeppast-1st-approach-02), [compute-02](/competitions/deep-past-initiative-machine-translation/#evidence-solution-deeppast-1st-compute-02)).
+- **LMSYS 2nd:** Custom Triton kernels and padding-free sequence packing fit `Gemma2-9B` + `Llama3-8B` (up to ~4,340 tokens) on `2× T4` in fp16 ([resources-inference-01](/competitions/lmsys-chatbot-arena/#evidence-solution-lmsys-2nd-resources-inference-01)).
+- **Eedi Efficiency 1st:** Decoder-only prefix caching reused shared question/subject/construct KV caches across the three distractors, and SLERP weight merging delivered free score at zero runtime (`0.305 → 0.330` public for 2 models) ([approach-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-solution-eedi-efficiency-1st-approach-01), [merging-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-solution-eedi-efficiency-1st-merging-01)).
+
+### 4. New silent failure modes: export bugs, leakage, and proxy drift
+
+- **Adapter export bug masked by internal validation (Nemotron 2nd):** A Megatron-to-HF-PEFT extractor bug sliced interleaved fused QKV rows contiguously, mixing Q/K/V LoRA weights — yet internal validation stayed high until late discovery (public moved `0.884 → 0.880`, private stayed `0.908`) ([peft-bug-01](/competitions/nvidia-nemotron-model-reasoning-challenge/#evidence-solution-nemotron-2nd-peft-bug-01)).
+- **Training-set leakage in solver coverage:** Nemotron 1st explicitly warned its `92.00%` model / `93.16%` solver table on `train.csv` "essentially includes leakage" because rule design followed inspecting all of `train.csv`; 2nd place used `train.csv` directly as validation after reverse-engineering hypotheses from it ([leakage-01](/competitions/nvidia-nemotron-model-reasoning-challenge/#evidence-leakage-01)).
+- **Overfitting post-processing and merging to proxy metrics:** In Deep Past 9th, single-model 3-checkpoint MBR inflated on public (`39.6 → 38.4` private, `-1.2`) and sampling MBR gained `+2.95` local GeoMean while dropping `2.7` on LB; in Deep Past 1st, the deadline-day repeated-n-gram step beat the cleaner ensemble on public (`41.6` vs `41.5`) but lost on private (`42.8` vs `43.2`) ([lb-private-drift-01](/competitions/deep-past-initiative-machine-translation/#evidence-lb-private-drift-01)). In Eedi Efficiency 1st, CV and public LB improved through 4 SLERP merges while private peaked at 3 ([caveats-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-solution-eedi-efficiency-1st-caveats-01)).
+
+## Source gaps to keep honest
+
+- **Non-comparable compute:** Total GPU hours and API spend are unreported for LMSYS, Eedi, LLM Detect AI, and Deep Past.
+- **Unverified or missing official rows:** Deep Past's rank-1 and rank-2 rows did not render (1st place is author-reported); LMSYS's test-set replacement completion is not directly confirmed; Eedi and LLM Detect AI Efficiency standings tables were unreadable ([gaps-01](/competitions/deep-past-initiative-machine-translation/#evidence-gaps-01), [score-context-01](/competitions/lmsys-chatbot-arena/#evidence-score-context-01), [gaps-01](/competitions/eedi-mining-misconceptions-in-mathematics/#evidence-gaps-01)).
+- **Few isolated ablations:** Except for specific author-reported checks (LMSYS paired swap, Eedi sequential chain, Nemotron two-stage ablation), most headline scores bundle data, model, decoding, and quantization together.
+
+*Related syntheses:* [When the public leaderboard lies](/guides/when-public-lb-lies/) · [Open-set retrieval and two-stage ranking](/guides/open-set-retrieval/).
+
+## Decision checklist for your next competition
+
+1. **Audit rules for synthetic data and external APIs first.** Record whether self-generated data (especially from proprietary APIs) must be disclosed or open-sourced.
+2. **Budget offline training separately from the submission envelope.** Never assume a fast Kaggle inference notebook means the winning recipe fits on free-tier GPUs.
+3. **Invest in data quality and invariant tests before scaling model size.** Deep Past's `ByT5-base` vs `ByT5-large` divergence and Nemotron's trace-design wins show clean, learnable data gates parameter scaling.
+4. **Build exact problem symmetry into training and evaluation** (e.g., paired response swaps on pairwise preference tasks) and keep swapped copies inside the same fold.
+5. **Test the *exported* inference artifact end-to-end early.** Validate quantized, merged, or converted LoRA adapters directly against known inputs so fused-QKV or AWQ bugs cannot hide behind trainer-side metrics.
+6. **Guard decoding and merging against proxy overfitting.** Verify MBR rewards, checkpoint soups, and SLERP schedules on diverse out-of-sample models rather than tuning on small local sets or public LB alone.
