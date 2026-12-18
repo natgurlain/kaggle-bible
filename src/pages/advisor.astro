@@ -1,0 +1,1132 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import { learningLibrary } from '../content/learning-library';
+import {
+	COMPUTE_BUDGET_OPTIONS,
+	DATA_QUIRK_OPTIONS,
+	DEFAULT_ADVISOR_INPUTS,
+	METRIC_FAMILY_OPTIONS,
+	MODALITY_OPTIONS,
+	TIMELINE_OPTIONS,
+	adviseCompetition,
+	generateCvSkeletonPython,
+	generateExperimentPlanMarkdown,
+} from '../content/advisor-engine.js';
+
+// learningLibrary() filters strictly through filterPublicGuides() and filterPublicContent()
+// so no draft guides, solutions, or practices can ever appear in /advisor/.
+const library = await learningLibrary();
+const solutionsById = new Map(library.solutions.map((entry) => [entry.id, entry]));
+
+const advisorGuides = library.guides.map((guide) => {
+	const data = guide.data;
+	const linkedSolutions = data.solution_ids
+		.map((ref) => solutionsById.get(ref.id))
+		.filter((entry): entry is NonNullable<typeof entry> => entry !== undefined);
+
+	const validationStrategies = [
+		...new Set(
+			linkedSolutions
+				.map((sol) => sol.data.validation?.strategy)
+				.filter((value): value is NonNullable<typeof value> => typeof value === 'string' && value.length > 0),
+		),
+	].sort();
+
+	const techniques = [
+		...new Set(linkedSolutions.flatMap((sol) => sol.data.techniques ?? [])),
+	].sort();
+
+	// Preserve per-resource scope, hardware_class, and basis without merging across solutions.
+	const solutions = linkedSolutions.flatMap((sol) => {
+		const resources = sol.data.resources ?? [];
+		if (resources.length === 0) {
+			return [
+				{
+					id: sol.id,
+					team: sol.data.team,
+					scope: 'unknown',
+					hardware_class: 'unknown',
+					basis: 'unknown',
+				},
+			];
+		}
+		return resources.map((resource) => ({
+			id: sol.id,
+			team: sol.data.team,
+			scope: resource.scope,
+			hardware_class: resource.hardware_class,
+			basis: resource.basis,
+		}));
+	});
+
+	return {
+		id: data.id,
+		slug: data.slug,
+		title: data.title,
+		short_summary: data.short_summary ?? data.summary,
+		url: `/competitions/${encodeURIComponent(data.slug)}/`,
+		level: data.kaggle_bible_completeness_level,
+		reviewed_at: data.reviewed_at ?? null,
+		modalities: [...(data.modalities ?? [])],
+		tasks: [...(data.tasks ?? [])],
+		characteristics: [...(data.dataset_characteristics ?? [])],
+		metrics: (data.metrics ?? []).map((metric) => metric.name),
+		validation_strategies: validationStrategies,
+		techniques,
+		practice_ids: (data.practice_ids ?? []).map((ref) => ref.id),
+		solutions,
+	};
+});
+
+const advisorPractices = library.practices.map((practice) => ({
+	id: practice.data.id,
+	slug: practice.data.slug,
+	title: practice.data.title,
+	url: `/practices/${encodeURIComponent(practice.data.slug)}/`,
+	topic: practice.data.topic,
+}));
+
+const payload = {
+	guides: advisorGuides,
+	practices: advisorPractices,
+};
+
+// Render default profile server-side for instant paint and noscript usability.
+const initialResult = adviseCompetition(DEFAULT_ADVISOR_INPUTS, payload);
+const initialPlanMd = generateExperimentPlanMarkdown(DEFAULT_ADVISOR_INPUTS, initialResult);
+const initialCvPy = generateCvSkeletonPython(DEFAULT_ADVISOR_INPUTS, initialResult);
+---
+
+<AppLayout
+	title="Competition Advisor · Kaggle Bible"
+	description="Interactive deterministic competition advisor: get a validation split, top leakage traps, hardware-scoped historical guide analogs, and downloadable experiment plan and CV skeleton."
+	ogType="website"
+	mainClass="advisor-shell"
+	pagefindBody={true}
+>
+	<header class="advisor-hero">
+		<div class="advisor-hero-copy">
+			<p class="advisor-eyebrow">Deterministic starter toolkit</p>
+			<h1>Competition Advisor</h1>
+			<p class="advisor-lead">
+				Pick five constraints of your problem to get a recommended validation split, top leakage traps,
+				closest published Kaggle Bible analogs, and downloadable starter files — all computed locally in your browser.
+			</p>
+		</div>
+		<aside class="advisor-honesty" aria-label="Methodology note">
+			<strong>Evidence-grounded heuristic — not an ML oracle</strong>
+			<p>
+				Every rule is deterministic and traced to {advisorGuides.length} published guides and {advisorPractices.length} published practices.
+				Hardware matching counts only <code>training</code> and <code>full-pipeline</code> resources — never inference-only notebooks.
+			</p>
+		</aside>
+	</header>
+
+	<div class="advisor-layout">
+		<section class="advisor-panel kb-card" aria-labelledby="advisor-form-title">
+			<div class="advisor-panel-head">
+				<h2 id="advisor-form-title">1. Describe your competition</h2>
+				<button id="advisor-reset" type="button" class="advisor-link-btn">Reset</button>
+			</div>
+
+			<form id="advisor-form" class="advisor-form" autocomplete="off">
+				<fieldset class="advisor-group">
+					<legend>Modality</legend>
+					<div class="advisor-pills">
+						{MODALITY_OPTIONS.map((opt) => (
+							<label class="advisor-pill-label" title={opt.description}>
+								<input
+									type="radio"
+									name="modality"
+									value={opt.id}
+									checked={opt.id === DEFAULT_ADVISOR_INPUTS.modality}
+								/>
+								<span>{opt.label}</span>
+							</label>
+						))}
+					</div>
+				</fieldset>
+
+				<div class="advisor-field">
+					<label for="advisor-quirk">Primary data quirk / structure</label>
+					<select id="advisor-quirk" name="data_quirk">
+						{DATA_QUIRK_OPTIONS.map((opt) => (
+							<option value={opt.id} selected={opt.id === DEFAULT_ADVISOR_INPUTS.data_quirk}>
+								{opt.label} — {opt.description}
+							</option>
+						))}
+					</select>
+				</div>
+
+				<div class="advisor-field">
+					<label for="advisor-metric">Evaluation metric family</label>
+					<select id="advisor-metric" name="metric_family">
+						{METRIC_FAMILY_OPTIONS.map((opt) => (
+							<option value={opt.id} selected={opt.id === DEFAULT_ADVISOR_INPUTS.metric_family}>
+								{opt.label} — {opt.description}
+							</option>
+						))}
+					</select>
+				</div>
+
+				<fieldset class="advisor-group">
+					<legend>Training compute budget</legend>
+					<div class="advisor-pills">
+						{COMPUTE_BUDGET_OPTIONS.map((opt) => (
+							<label class="advisor-pill-label" title={opt.description}>
+								<input
+									type="radio"
+									name="compute_budget"
+									value={opt.id}
+									checked={opt.id === DEFAULT_ADVISOR_INPUTS.compute_budget}
+								/>
+								<span>{opt.label}</span>
+							</label>
+						))}
+					</div>
+					<p class="advisor-field-hint">
+						Matched strictly against solution resources scoped to <code>training</code> or <code>full-pipeline</code>.
+					</p>
+				</fieldset>
+
+				<fieldset class="advisor-group">
+					<legend>Available timeline</legend>
+					<div class="advisor-pills advisor-pills-stack">
+						{TIMELINE_OPTIONS.map((opt) => (
+							<label class="advisor-pill-label" title={opt.description}>
+								<input
+									type="radio"
+									name="timeline"
+									value={opt.id}
+									checked={opt.id === DEFAULT_ADVISOR_INPUTS.timeline}
+								/>
+								<span>
+									<strong>{opt.label}</strong>
+									<small>{opt.description}</small>
+								</span>
+							</label>
+						))}
+					</div>
+				</fieldset>
+			</form>
+
+			<div class="advisor-actions">
+				<button id="advisor-dl-plan" type="button" class="kb-btn kb-btn-primary">
+					<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M12 3v12" />
+						<path d="m7 10 5 5 5-5" />
+						<path d="M5 21h14" />
+					</svg>
+					<span>Download experiment-plan.md</span>
+				</button>
+				<button id="advisor-dl-py" type="button" class="kb-btn">
+					<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M12 3v12" />
+						<path d="m7 10 5 5 5-5" />
+						<path d="M5 21h14" />
+					</svg>
+					<span>Download cv_skeleton.py</span>
+				</button>
+				<div class="advisor-actions-row">
+					<button id="advisor-copy-plan" type="button" class="kb-btn advisor-btn-sm">Copy plan</button>
+					<button id="advisor-copy-py" type="button" class="kb-btn advisor-btn-sm">Copy CV code</button>
+					<button id="advisor-copy-link" type="button" class="kb-btn advisor-btn-sm">Copy share link</button>
+				</div>
+				<p id="advisor-status" class="advisor-status" role="status" aria-live="polite"></p>
+			</div>
+		</section>
+
+		<div class="advisor-results" aria-live="polite">
+			<section class="advisor-card advisor-split-card kb-card" aria-labelledby="split-heading">
+				<div class="advisor-card-kicker">Recommended validation split</div>
+				<div class="advisor-split-top">
+					<h2 id="split-heading" class="advisor-split-name">{initialResult.validationSplit.name}</h2>
+					<code id="split-code" class="advisor-splitter-chip">{initialResult.validationSplit.splitter}</code>
+				</div>
+				<p id="split-rationale" class="advisor-body">{initialResult.validationSplit.rationale}</p>
+				<dl class="advisor-split-meta">
+					<div>
+						<dt>Grouping / ordering rule</dt>
+						<dd id="split-grouping">{initialResult.validationSplit.groupingRule}</dd>
+					</div>
+					<div>
+						<dt>Splitter implementation note</dt>
+						<dd id="split-note">{initialResult.validationSplit.splitterNote}</dd>
+					</div>
+					<div>
+						<dt>Compute note</dt>
+						<dd id="compute-guidance">{initialResult.computeGuidance}</dd>
+					</div>
+				</dl>
+			</section>
+
+			<section class="advisor-card kb-card" aria-labelledby="traps-heading">
+				<h2 id="traps-heading">Top 3 leakage traps</h2>
+				<ol id="advisor-traps" class="advisor-traps-list">
+					{initialResult.leakageTraps.map((trap) => (
+						<li class="advisor-trap-item">
+							<strong>{trap.title}</strong>
+							<p>{trap.why}</p>
+							<p class="advisor-trap-guard"><span>Guard:</span> {trap.guard}</p>
+						</li>
+					))}
+				</ol>
+			</section>
+
+			<section class="advisor-card kb-card" aria-labelledby="analogs-heading">
+				<div class="advisor-section-head">
+					<h2 id="analogs-heading">Closest historical guide analogs</h2>
+					<span id="analogs-count" class="kb-badge">{initialResult.analogs.length} matches</span>
+				</div>
+				<p class="advisor-section-note">
+					Ranked deterministically by modality, data quirk, metric family, and scoped training/full-pipeline hardware.
+				</p>
+				<div id="advisor-analogs" class="advisor-analogs-grid">
+					{initialResult.analogs.map((analog) => (
+						<article class="advisor-analog-card">
+							<div class="advisor-analog-top">
+								<a href={analog.url} class="advisor-analog-title">{analog.title}</a>
+								<span class="advisor-score-pill">Score {analog.matchScore}</span>
+							</div>
+							<p class="advisor-analog-summary">{analog.short_summary}</p>
+							<div class="advisor-reason-list">
+								{analog.matchedReasons.map((reason) => (
+									<span class="kb-pill">{reason}</span>
+								))}
+							</div>
+							<p class="advisor-analog-hw">{analog.hardware.summary}</p>
+							{analog.matchedSolutionLabels.length > 0 && (
+								<p class="advisor-analog-sols">
+									Matched: {analog.matchedSolutionLabels.join('; ')}
+								</p>
+							)}
+						</article>
+					))}
+				</div>
+			</section>
+
+			<div class="advisor-two-col">
+				<section class="advisor-card kb-card" aria-labelledby="pp-heading">
+					<h2 id="pp-heading">Metric post-processing rules</h2>
+					<ul id="advisor-postproc" class="advisor-checklist">
+						{initialResult.postProcessing.map((tip) => (
+							<li>{tip}</li>
+						))}
+					</ul>
+				</section>
+
+				<section class="advisor-card kb-card" aria-labelledby="reading-heading">
+					<h2 id="reading-heading">Related practices &amp; syntheses</h2>
+					<div class="advisor-reading-group">
+						<h3>Published practices</h3>
+						<ul id="advisor-practices" class="advisor-link-list">
+							{initialResult.practices.map((practice) => (
+								<li><a href={practice.url}>{practice.title}</a></li>
+							))}
+						</ul>
+					</div>
+					<div class="advisor-reading-group">
+						<h3>Cross-competition syntheses</h3>
+						<ul id="advisor-syntheses" class="advisor-link-list">
+							{initialResult.syntheses.map((synthesis) => (
+								<li><a href={synthesis.href}>{synthesis.title}</a></li>
+							))}
+						</ul>
+					</div>
+				</section>
+			</div>
+
+			<section class="advisor-card kb-card" aria-labelledby="timeline-heading">
+				<h2 id="timeline-heading">Timeline milestones</h2>
+				<ol id="advisor-timeline" class="advisor-timeline-list">
+					{initialResult.timelineChecklist.map((step) => (
+						<li>
+							<strong>{step.phase}</strong>
+							<p>{step.goal}</p>
+							<p class="advisor-exit">Exit: {step.exitCriteria}</p>
+						</li>
+					))}
+				</ol>
+			</section>
+
+			<section class="advisor-card kb-card" aria-labelledby="preview-heading">
+				<h2 id="preview-heading">Starter artifact previews</h2>
+				<details class="advisor-preview" open>
+					<summary><code>experiment-plan.md</code></summary>
+					<pre class="advisor-code" data-lang="markdown"><code id="preview-plan-md">{initialPlanMd}</code></pre>
+				</details>
+				<details class="advisor-preview">
+					<summary><code>cv_skeleton.py</code></summary>
+					<pre class="advisor-code" data-lang="python"><code id="preview-cv-py">{initialCvPy}</code></pre>
+				</details>
+			</section>
+		</div>
+	</div>
+
+	<script
+		id="advisor-data"
+		type="application/json"
+		set:html={JSON.stringify(payload).replaceAll('<', '\\u003c')}
+	/>
+</AppLayout>
+
+<script>
+	import {
+		DEFAULT_ADVISOR_INPUTS,
+		adviseCompetition,
+		generateCvSkeletonPython,
+		generateExperimentPlanMarkdown,
+		normalizeAdvisorInputs,
+		readAdvisorParams,
+		serializeAdvisorParams,
+	} from '../content/advisor-engine.js';
+
+	const form = document.querySelector<HTMLFormElement>('#advisor-form');
+	const dataEl = document.querySelector<HTMLScriptElement>('#advisor-data');
+	const statusEl = document.querySelector<HTMLElement>('#advisor-status');
+
+	if (form && dataEl) {
+		const dataset = JSON.parse(dataEl.textContent || '{"guides":[],"practices":[]}');
+
+		const splitHeading = document.querySelector<HTMLElement>('#split-heading')!;
+		const splitCode = document.querySelector<HTMLElement>('#split-code')!;
+		const splitRationale = document.querySelector<HTMLElement>('#split-rationale')!;
+		const splitGrouping = document.querySelector<HTMLElement>('#split-grouping')!;
+		const splitNote = document.querySelector<HTMLElement>('#split-note')!;
+		const computeGuidance = document.querySelector<HTMLElement>('#compute-guidance')!;
+		const trapsEl = document.querySelector<HTMLElement>('#advisor-traps')!;
+		const analogsCount = document.querySelector<HTMLElement>('#analogs-count')!;
+		const analogsEl = document.querySelector<HTMLElement>('#advisor-analogs')!;
+		const postProcEl = document.querySelector<HTMLElement>('#advisor-postproc')!;
+		const practicesEl = document.querySelector<HTMLElement>('#advisor-practices')!;
+		const synthesesEl = document.querySelector<HTMLElement>('#advisor-syntheses')!;
+		const timelineEl = document.querySelector<HTMLElement>('#advisor-timeline')!;
+		const previewPlanEl = document.querySelector<HTMLElement>('#preview-plan-md')!;
+		const previewPyEl = document.querySelector<HTMLElement>('#preview-cv-py')!;
+
+		const resetBtn = document.querySelector<HTMLButtonElement>('#advisor-reset');
+		const dlPlanBtn = document.querySelector<HTMLButtonElement>('#advisor-dl-plan');
+		const dlPyBtn = document.querySelector<HTMLButtonElement>('#advisor-dl-py');
+		const copyPlanBtn = document.querySelector<HTMLButtonElement>('#advisor-copy-plan');
+		const copyPyBtn = document.querySelector<HTMLButtonElement>('#advisor-copy-py');
+		const copyLinkBtn = document.querySelector<HTMLButtonElement>('#advisor-copy-link');
+
+		let latestPlanMd = '';
+		let latestCvPy = '';
+		let statusTimer: ReturnType<typeof setTimeout> | null = null;
+
+		const announce = (msg: string) => {
+			if (!statusEl) return;
+			statusEl.textContent = msg;
+			if (statusTimer) clearTimeout(statusTimer);
+			statusTimer = setTimeout(() => {
+				if (statusEl.textContent === msg) statusEl.textContent = '';
+			}, 4000);
+		};
+
+		const applyInputsToForm = (inputs: Record<string, string>) => {
+			for (const [key, value] of Object.entries(inputs)) {
+				const radio = form.querySelector<HTMLInputElement>(`input[type="radio"][name="${key}"][value="${value}"]`);
+				if (radio) {
+					radio.checked = true;
+					continue;
+				}
+				const select = form.querySelector<HTMLSelectElement>(`select[name="${key}"]`);
+				if (select) select.value = value;
+			}
+		};
+
+		const readInputsFromForm = () => {
+			const fd = new FormData(form);
+			return normalizeAdvisorInputs({
+				modality: String(fd.get('modality') ?? DEFAULT_ADVISOR_INPUTS.modality) as typeof DEFAULT_ADVISOR_INPUTS.modality,
+				data_quirk: String(fd.get('data_quirk') ?? DEFAULT_ADVISOR_INPUTS.data_quirk) as typeof DEFAULT_ADVISOR_INPUTS.data_quirk,
+				metric_family: String(fd.get('metric_family') ?? DEFAULT_ADVISOR_INPUTS.metric_family) as typeof DEFAULT_ADVISOR_INPUTS.metric_family,
+				compute_budget: String(fd.get('compute_budget') ?? DEFAULT_ADVISOR_INPUTS.compute_budget) as typeof DEFAULT_ADVISOR_INPUTS.compute_budget,
+				timeline: String(fd.get('timeline') ?? DEFAULT_ADVISOR_INPUTS.timeline) as typeof DEFAULT_ADVISOR_INPUTS.timeline,
+			});
+		};
+
+		const safeHref = (raw: string): string => (raw.startsWith('/') ? raw : '/competitions/');
+
+		const render = (syncUrl: boolean) => {
+			const inputs = readInputsFromForm();
+			const result = adviseCompetition(inputs, dataset);
+			latestPlanMd = generateExperimentPlanMarkdown(inputs, result);
+			latestCvPy = generateCvSkeletonPython(inputs, result);
+
+			if (syncUrl) {
+				const qs = serializeAdvisorParams(inputs);
+				history.replaceState({}, '', qs ? `?${qs}` : location.pathname);
+			}
+
+			splitHeading.textContent = result.validationSplit.name;
+			splitCode.textContent = result.validationSplit.splitter;
+			splitRationale.textContent = result.validationSplit.rationale;
+			splitGrouping.textContent = result.validationSplit.groupingRule;
+			splitNote.textContent = result.validationSplit.splitterNote;
+			computeGuidance.textContent = result.computeGuidance;
+
+			trapsEl.replaceChildren(
+				...result.leakageTraps.map((trap) => {
+					const li = document.createElement('li');
+					li.className = 'advisor-trap-item';
+					const title = document.createElement('strong');
+					title.textContent = trap.title;
+					const why = document.createElement('p');
+					why.textContent = trap.why;
+					const guard = document.createElement('p');
+					guard.className = 'advisor-trap-guard';
+					const guardLabel = document.createElement('span');
+					guardLabel.textContent = 'Guard:';
+					guard.append(guardLabel, ` ${trap.guard}`);
+					li.append(title, why, guard);
+					return li;
+				}),
+			);
+
+			analogsCount.textContent = `${result.analogs.length} ${result.analogs.length === 1 ? 'match' : 'matches'}`;
+			analogsEl.replaceChildren(
+				...result.analogs.map((analog) => {
+					const card = document.createElement('article');
+					card.className = 'advisor-analog-card';
+
+					const top = document.createElement('div');
+					top.className = 'advisor-analog-top';
+					const link = document.createElement('a');
+					link.href = safeHref(analog.url);
+					link.className = 'advisor-analog-title';
+					link.textContent = analog.title;
+					const score = document.createElement('span');
+					score.className = 'advisor-score-pill';
+					score.textContent = `Score ${analog.matchScore}`;
+					top.append(link, score);
+
+					const summary = document.createElement('p');
+					summary.className = 'advisor-analog-summary';
+					summary.textContent = analog.short_summary;
+
+					const reasons = document.createElement('div');
+					reasons.className = 'advisor-reason-list';
+					for (const reason of analog.matchedReasons) {
+						const pill = document.createElement('span');
+						pill.className = 'kb-pill';
+						pill.textContent = reason;
+						reasons.append(pill);
+					}
+
+					const hw = document.createElement('p');
+					hw.className = 'advisor-analog-hw';
+					hw.textContent = analog.hardware.summary;
+
+					card.append(top, summary, reasons, hw);
+
+					if (analog.matchedSolutionLabels.length > 0) {
+						const sols = document.createElement('p');
+						sols.className = 'advisor-analog-sols';
+						sols.textContent = `Matched: ${analog.matchedSolutionLabels.join('; ')}`;
+						card.append(sols);
+					}
+					return card;
+				}),
+			);
+
+			postProcEl.replaceChildren(
+				...result.postProcessing.map((tip) => {
+					const li = document.createElement('li');
+					li.textContent = tip;
+					return li;
+				}),
+			);
+
+			practicesEl.replaceChildren(
+				...result.practices.map((practice) => {
+					const li = document.createElement('li');
+					const a = document.createElement('a');
+					a.href = safeHref(practice.url);
+					a.textContent = practice.title;
+					li.append(a);
+					return li;
+				}),
+			);
+
+			synthesesEl.replaceChildren(
+				...result.syntheses.map((synthesis) => {
+					const li = document.createElement('li');
+					const a = document.createElement('a');
+					a.href = safeHref(synthesis.href);
+					a.textContent = synthesis.title;
+					li.append(a);
+					return li;
+				}),
+			);
+
+			timelineEl.replaceChildren(
+				...result.timelineChecklist.map((step) => {
+					const li = document.createElement('li');
+					const phase = document.createElement('strong');
+					phase.textContent = step.phase;
+					const goal = document.createElement('p');
+					goal.textContent = step.goal;
+					const exit = document.createElement('p');
+					exit.className = 'advisor-exit';
+					exit.textContent = `Exit: ${step.exitCriteria}`;
+					li.append(phase, goal, exit);
+					return li;
+				}),
+			);
+
+			previewPlanEl.textContent = latestPlanMd;
+			previewPyEl.textContent = latestCvPy;
+		};
+
+		const triggerBlobDownload = (filename: string, content: string, mimeType: string) => {
+			const blob = new Blob([content], { type: mimeType });
+			const url = URL.createObjectURL(blob);
+			const link = document.createElement('a');
+			link.href = url;
+			link.download = filename;
+			document.body.append(link);
+			link.click();
+			link.remove();
+			setTimeout(() => URL.revokeObjectURL(url), 1000);
+			announce(`Downloaded ${filename}.`);
+		};
+
+		const copyText = async (label: string, text: string) => {
+			try {
+				await navigator.clipboard.writeText(text);
+				announce(`Copied ${label} to clipboard.`);
+			} catch {
+				announce(`Clipboard blocked — expand preview below to copy ${label}.`);
+			}
+		};
+
+		const initialInputs = location.search ? readAdvisorParams(location.search) : DEFAULT_ADVISOR_INPUTS;
+		applyInputsToForm(initialInputs);
+		render(Boolean(location.search));
+
+		form.addEventListener('change', () => render(true));
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			render(true);
+		});
+
+		resetBtn?.addEventListener('click', () => {
+			applyInputsToForm(DEFAULT_ADVISOR_INPUTS);
+			render(true);
+			announce('Reset to default competition profile.');
+		});
+
+		dlPlanBtn?.addEventListener('click', () =>
+			triggerBlobDownload('experiment-plan.md', latestPlanMd, 'text/markdown;charset=utf-8'),
+		);
+		dlPyBtn?.addEventListener('click', () =>
+			triggerBlobDownload('cv_skeleton.py', latestCvPy, 'text/x-python;charset=utf-8'),
+		);
+		copyPlanBtn?.addEventListener('click', () => void copyText('experiment-plan.md', latestPlanMd));
+		copyPyBtn?.addEventListener('click', () => void copyText('cv_skeleton.py', latestCvPy));
+		copyLinkBtn?.addEventListener('click', () => {
+			const qs = serializeAdvisorParams(readInputsFromForm());
+			const shareUrl = `${location.origin}${location.pathname}?${qs}`;
+			void copyText('shareable advisor URL', shareUrl);
+		});
+
+		window.addEventListener('popstate', () => {
+			applyInputsToForm(readAdvisorParams(location.search));
+			render(false);
+		});
+	}
+</script>
+
+<style is:global>
+	.advisor-shell {
+		max-width: 1180px;
+		margin: 0 auto;
+		padding: 2rem 1.25rem 3.5rem;
+	}
+	.advisor-hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+		gap: 1.25rem 2rem;
+		align-items: start;
+		margin-bottom: 1.75rem;
+	}
+	.advisor-eyebrow {
+		margin: 0 0 0.4rem;
+		color: var(--kb-accent-soft-ink);
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.advisor-hero h1 {
+		margin: 0 0 0.55rem;
+		font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+		line-height: 1.12;
+		letter-spacing: -0.03em;
+	}
+	.advisor-lead {
+		margin: 0;
+		color: var(--kb-muted);
+		font-size: 1rem;
+		line-height: 1.58;
+	}
+	.advisor-honesty {
+		padding: 1rem 1.1rem;
+		border: 1px solid var(--kb-infer-border);
+		border-radius: var(--kb-radius-lg);
+		background: var(--kb-infer-bg);
+		color: var(--kb-infer-text);
+		font-size: 0.87rem;
+		line-height: 1.5;
+	}
+	.advisor-honesty strong {
+		display: block;
+		margin-bottom: 0.25rem;
+		font-size: 0.9rem;
+	}
+	.advisor-honesty p {
+		margin: 0;
+	}
+	.advisor-honesty code {
+		padding: 0.06rem 0.3rem;
+		border-radius: 4px;
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		font-size: 0.82em;
+	}
+	.advisor-layout {
+		display: grid;
+		grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+		gap: 1.5rem;
+		align-items: start;
+	}
+	.advisor-panel {
+		position: sticky;
+		top: calc(var(--kb-nav-height, 4.25rem) + 1rem);
+		padding: 1.25rem;
+		min-width: 0;
+	}
+	.advisor-panel-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-bottom: 1rem;
+	}
+	.advisor-panel-head h2 {
+		margin: 0;
+		font-size: 1.05rem;
+	}
+	.advisor-link-btn {
+		padding: 0.2rem 0.45rem;
+		border: 0;
+		border-radius: 6px;
+		background: transparent;
+		color: var(--kb-accent);
+		font: inherit;
+		font-size: 0.84rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.advisor-link-btn:hover {
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
+	}
+	.advisor-form {
+		display: grid;
+		gap: 1.05rem;
+	}
+	.advisor-group {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		min-width: 0;
+	}
+	.advisor-group legend,
+	.advisor-field label {
+		display: block;
+		margin-bottom: 0.45rem;
+		color: var(--kb-text);
+		font-size: 0.84rem;
+		font-weight: 700;
+	}
+	.advisor-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.42rem;
+	}
+	.advisor-pills-stack {
+		flex-direction: column;
+	}
+	.advisor-pill-label {
+		position: relative;
+		display: inline-flex;
+		cursor: pointer;
+		min-width: 0;
+	}
+	.advisor-pill-label input[type="radio"] {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.advisor-pill-label span {
+		display: inline-flex;
+		flex-direction: column;
+		gap: 0.1rem;
+		width: 100%;
+		padding: 0.42rem 0.72rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface-2);
+		color: var(--kb-text);
+		font-size: 0.83rem;
+		font-weight: 600;
+		line-height: 1.3;
+		transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+	}
+	.advisor-pill-label small {
+		color: var(--kb-muted);
+		font-size: 0.74rem;
+		font-weight: 500;
+	}
+	.advisor-pill-label:hover span {
+		border-color: var(--kb-accent);
+	}
+	.advisor-pill-label input[type="radio"]:focus-visible + span {
+		outline: 2px solid var(--kb-accent);
+		outline-offset: 2px;
+	}
+	.advisor-pill-label input[type="radio"]:checked + span {
+		border-color: var(--kb-accent);
+		background: var(--kb-accent);
+		color: var(--kb-accent-ink);
+	}
+	.advisor-pill-label input[type="radio"]:checked + span small {
+		color: var(--kb-accent-ink);
+	}
+	.advisor-field select {
+		width: 100%;
+		min-height: 2.35rem;
+		padding: 0.45rem 0.65rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		font: inherit;
+		font-size: 0.85rem;
+		line-height: 1.35;
+	}
+	.advisor-field select:hover {
+		border-color: var(--kb-accent);
+	}
+	.advisor-field-hint {
+		margin: 0.4rem 0 0;
+		color: var(--kb-muted);
+		font-size: 0.75rem;
+		line-height: 1.4;
+	}
+	.advisor-actions {
+		display: grid;
+		gap: 0.55rem;
+		margin-top: 1.25rem;
+		padding-top: 1.1rem;
+		border-top: 1px solid var(--kb-border);
+	}
+	.advisor-actions-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+	.advisor-btn-sm {
+		flex: 1 1 auto;
+		padding: 0.38rem 0.6rem;
+		font-size: 0.78rem;
+	}
+	.advisor-status {
+		min-height: 1.15rem;
+		margin: 0;
+		color: var(--kb-accent-soft-ink);
+		font-size: 0.8rem;
+		font-weight: 600;
+	}
+	.advisor-results {
+		display: grid;
+		gap: 1.25rem;
+		min-width: 0;
+	}
+	.advisor-card {
+		padding: 1.3rem 1.4rem;
+		min-width: 0;
+	}
+	.advisor-card h2 {
+		margin: 0 0 0.75rem;
+		font-size: 1.15rem;
+		line-height: 1.25;
+	}
+	.advisor-card-kicker {
+		margin-bottom: 0.35rem;
+		color: var(--kb-accent-soft-ink);
+		font-size: 0.76rem;
+		font-weight: 700;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+	}
+	.advisor-split-card {
+		border-color: color-mix(in srgb, var(--kb-accent) 40%, var(--kb-border));
+	}
+	.advisor-split-top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem 1rem;
+		margin-bottom: 0.65rem;
+	}
+	.advisor-split-name {
+		margin: 0 !important;
+		font-size: 1.35rem !important;
+	}
+	.advisor-splitter-chip {
+		padding: 0.28rem 0.65rem;
+		border: 1px solid var(--kb-accent);
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
+		font-size: 0.82rem;
+		font-weight: 700;
+	}
+	.advisor-body {
+		margin: 0 0 1rem;
+		color: var(--kb-muted);
+		font-size: 0.94rem;
+		line-height: 1.55;
+	}
+	.advisor-split-meta {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+		gap: 0.85rem;
+		margin: 0;
+		padding-top: 0.9rem;
+		border-top: 1px solid var(--kb-border);
+	}
+	.advisor-split-meta dt {
+		margin-bottom: 0.2rem;
+		color: var(--kb-muted);
+		font-size: 0.75rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+	.advisor-split-meta dd {
+		margin: 0;
+		font-size: 0.88rem;
+		line-height: 1.48;
+	}
+	.advisor-traps-list {
+		display: grid;
+		gap: 0.8rem;
+		margin: 0;
+		padding-left: 1.35rem;
+	}
+	.advisor-trap-item strong {
+		display: block;
+		margin-bottom: 0.18rem;
+		font-size: 0.95rem;
+	}
+	.advisor-trap-item p {
+		margin: 0.15rem 0;
+		color: var(--kb-muted);
+		font-size: 0.88rem;
+		line-height: 1.48;
+	}
+	.advisor-trap-guard {
+		color: var(--kb-text) !important;
+		font-weight: 500;
+	}
+	.advisor-trap-guard span {
+		color: var(--kb-accent-soft-ink);
+		font-weight: 700;
+	}
+	.advisor-section-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		margin-bottom: 0.35rem;
+	}
+	.advisor-section-head h2 {
+		margin: 0;
+	}
+	.advisor-section-note {
+		margin: 0 0 0.95rem;
+		color: var(--kb-muted);
+		font-size: 0.85rem;
+	}
+	.advisor-analogs-grid {
+		display: grid;
+		gap: 0.8rem;
+	}
+	.advisor-analog-card {
+		padding: 0.95rem 1.05rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface-2);
+		min-width: 0;
+	}
+	.advisor-analog-top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.4rem 0.75rem;
+		margin-bottom: 0.35rem;
+	}
+	.advisor-analog-title {
+		color: var(--kb-accent);
+		font-weight: 700;
+		font-size: 0.96rem;
+		text-decoration: none;
+	}
+	.advisor-analog-title:hover {
+		text-decoration: underline;
+	}
+	.advisor-score-pill {
+		padding: 0.14rem 0.55rem;
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-accent-hover);
+		color: var(--kb-accent-ink);
+		font-size: 0.74rem;
+		font-weight: 700;
+		white-space: nowrap;
+	}
+	.advisor-analog-summary {
+		margin: 0 0 0.55rem;
+		color: var(--kb-muted);
+		font-size: 0.85rem;
+		line-height: 1.45;
+	}
+	.advisor-reason-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin-bottom: 0.5rem;
+	}
+	.advisor-analog-hw {
+		margin: 0;
+		color: var(--kb-text);
+		font-size: 0.8rem;
+		font-weight: 600;
+	}
+	.advisor-analog-sols {
+		margin: 0.2rem 0 0;
+		color: var(--kb-muted);
+		font-size: 0.76rem;
+		line-height: 1.4;
+		overflow-wrap: anywhere;
+	}
+	.advisor-two-col {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem;
+	}
+	.advisor-checklist,
+	.advisor-link-list {
+		margin: 0;
+		padding-left: 1.2rem;
+		display: grid;
+		gap: 0.5rem;
+		font-size: 0.88rem;
+		line-height: 1.48;
+	}
+	.advisor-link-list a {
+		color: var(--kb-accent);
+		text-decoration: none;
+		font-weight: 600;
+	}
+	.advisor-link-list a:hover {
+		text-decoration: underline;
+	}
+	.advisor-reading-group + .advisor-reading-group {
+		margin-top: 1rem;
+		padding-top: 0.9rem;
+		border-top: 1px solid var(--kb-border);
+	}
+	.advisor-reading-group h3 {
+		margin: 0 0 0.45rem;
+		color: var(--kb-muted);
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+	.advisor-timeline-list {
+		margin: 0;
+		padding-left: 1.35rem;
+		display: grid;
+		gap: 0.7rem;
+	}
+	.advisor-timeline-list strong {
+		display: block;
+		font-size: 0.92rem;
+	}
+	.advisor-timeline-list p {
+		margin: 0.14rem 0;
+		color: var(--kb-muted);
+		font-size: 0.86rem;
+		line-height: 1.46;
+	}
+	.advisor-exit {
+		color: var(--kb-text) !important;
+		font-weight: 500;
+	}
+	.advisor-preview {
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius);
+		background: var(--kb-code-bg);
+		overflow: hidden;
+	}
+	.advisor-preview + .advisor-preview {
+		margin-top: 0.75rem;
+	}
+	.advisor-preview summary {
+		padding: 0.65rem 0.9rem;
+		background: var(--kb-surface-2);
+		color: var(--kb-text);
+		font-weight: 700;
+		font-size: 0.86rem;
+		cursor: pointer;
+	}
+	.advisor-code {
+		margin: 0;
+		padding: 0.95rem 1rem;
+		overflow-x: auto;
+		max-height: 22rem;
+		font-family: var(--kb-font-mono);
+		font-size: 0.78rem;
+		line-height: 1.5;
+		color: var(--kb-code-text);
+		white-space: pre;
+	}
+	@media (max-width: 960px) {
+		.advisor-hero,
+		.advisor-layout,
+		.advisor-two-col {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.advisor-panel {
+			position: static;
+		}
+	}
+	@media (max-width: 520px) {
+		.advisor-shell {
+			padding: 1.25rem 0.9rem 2.5rem;
+		}
+		.advisor-card,
+		.advisor-panel {
+			padding: 1rem;
+		}
+	}
+</style>
