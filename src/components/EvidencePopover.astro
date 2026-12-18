@@ -50,7 +50,7 @@
 	const isSafeExternalUrl = (raw: string | null): raw is string => {
 		if (!raw) return false;
 		try {
-			const parsed = new URL(raw, location.origin);
+			const parsed = new URL(raw);
 			return parsed.protocol === 'https:' || parsed.protocol === 'http:';
 		} catch {
 			return false;
@@ -164,7 +164,13 @@
 				const paras = item.querySelectorAll<HTMLParagraphElement>('p');
 				for (const para of paras) {
 					const p = document.createElement('p');
-					p.className = para.classList.contains('source-meta') ? 'ev-source-meta' : 'ev-source-summary';
+					if (para.classList.contains('source-locator')) {
+						p.className = 'ev-source-locator';
+					} else if (para.classList.contains('source-meta')) {
+						p.className = 'ev-source-meta';
+					} else {
+						p.className = 'ev-source-summary';
+					}
 					p.textContent = para.textContent?.trim() ?? '';
 					if (p.textContent) li.appendChild(p);
 				}
@@ -461,6 +467,14 @@
 		color: var(--kb-muted);
 		font-size: .86rem;
 		font-weight: 600;
+	}
+	.ev-source-locator {
+		margin: .28rem 0 0;
+		color: var(--kb-text);
+		font-size: .8rem;
+		font-weight: 600;
+		line-height: 1.4;
+		overflow-wrap: anywhere;
 	}
 	.ev-source-summary {
 		margin: .3rem 0 0;

@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { isHttpUrl } from '../content/url-validation.js';
 
 interface Props {
 	solutions: CollectionEntry<'solutions'>[];
@@ -137,7 +138,9 @@ const matrixRows = solutions.map((solution, index) => {
 		bestResource,
 		hwClass,
 		hwOrder: hardwareOrder(hwClass),
-		codeUrl: solution.data.reproducibility.code_url,
+		codeUrl: solution.data.reproducibility.code_url && isHttpUrl(solution.data.reproducibility.code_url)
+			? solution.data.reproducibility.code_url
+			: null,
 	};
 });
 
@@ -457,7 +460,7 @@ for (const row of matrixRows) {
 		font-weight: 700;
 	}
 	.matrix-pill[aria-pressed="true"] .matrix-pill-count {
-		background: color-mix(in srgb, var(--kb-accent-ink) 20%, transparent);
+		background: var(--kb-accent-hover);
 		color: var(--kb-accent-ink);
 	}
 	.matrix-sort-group {

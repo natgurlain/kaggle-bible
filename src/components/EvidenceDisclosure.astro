@@ -57,6 +57,7 @@
   // Popover-intercepted citation chips preventDefault() in capture phase and skip this.
   document.addEventListener('click', (event) => {
     if (event.defaultPrevented) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (!(event.target instanceof Element)) return;
     const link = event.target.closest('a[href^="#evidence-"]');
     if (!(link instanceof HTMLAnchorElement)) return;

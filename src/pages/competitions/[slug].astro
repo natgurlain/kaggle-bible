@@ -222,6 +222,7 @@ const rankLabel = (rank: CollectionEntry<'solutions'>['data']['rank']) => {
 	const basis = ({
 		unknown: 'basis unknown',
 		'author-report': 'author-reported',
+		'official-final': 'official final leaderboard',
 		'official-final-private': 'official final private leaderboard',
 	} as Record<string, string>)[rank.basis] ?? 'basis not recorded';
 	return `Rank ${rank.value} · ${basis}`;
@@ -612,7 +613,7 @@ const citationSource = (reference: unknown) => {
 														return (
 															<li>
 																{source ? <a href={source.data.url} target="_blank" rel="noreferrer">{source.data.title} ↗</a> : <span>Source not available</span>}
-																<strong>Locator:</strong> {item.locator}
+																<p class="source-locator"><strong>Locator:</strong> {item.locator}</p>
 																<p>{item.support_summary}</p>
 																{source && <p class="source-meta">{source.data.authors.join(', ') || 'Author not reported'} · source reviewed {source.data.accessed_at} · {statusLabel(source.data.access_status)}</p>}
 															</li>
@@ -741,6 +742,7 @@ const citationSource = (reference: unknown) => {
 
 					document.addEventListener('click', (event) => {
 						if (event.defaultPrevented) return;
+						if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 						if (!(event.target instanceof Element)) return;
 						const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
 						if (!link || link.closest('#evidence-popover')) return;
@@ -911,6 +913,8 @@ const citationSource = (reference: unknown) => {
 	.citations { display: grid; gap: .75rem; margin: 1rem 0; padding-left: 1.15rem; }
 	.citations li { padding-left: .2rem; line-height: 1.5; }
 	.citations strong { margin-left: .4rem; }
+	.citations .source-locator { color: var(--kb-text); font-size: .86rem; }
+	.citations .source-locator strong { margin-left: 0; }
 	.citations p { margin: .35rem 0; color: var(--kb-muted); }
 	.citations .source-meta { color: var(--kb-muted); font-size: .82rem; }
 	.claim-links { color: var(--kb-muted); line-height: 1.5; }
