@@ -21,6 +21,7 @@ import {
 	rankHistoricalAnalogs,
 	readAdvisorParams,
 	recommendValidationSplit,
+	selectLinkedGuidance,
 	selectLeakageTraps,
 	selectPostProcessingRules,
 	serializeAdvisorParams,
@@ -333,6 +334,114 @@ test('generated cv_skeleton.py parses cleanly with Python ast.parse across split
 	);
 });
 
+test('selectLinkedGuidance only uses KNOWN_PRACTICE_INDEX when practices argument is omitted', async () => {
+	const dataset = await loadPublishedDataset();
+	const analogs = rankHistoricalAnalogs(DEFAULT_ADVISOR_INPUTS, dataset.guides);
+
+	const explicitEmpty = selectLinkedGuidance(DEFAULT_ADVISOR_INPUTS, analogs, dataset.guides, []);
+	assert.deepEqual(explicitEmpty.practices, []);
+
+	const omittedFallback = selectLinkedGuidance(DEFAULT_ADVISOR_INPUTS, analogs, dataset.guides);
+	assert.ok(omittedFallback.practices.length > 0);
+});
+
+test('all modality x quirk x metric combinations generate splitter-compatible Python CV code', async (t) => {
+	const dataset = await loadPublishedDataset();
+	const pyAvailable = hasPython3();
+	const binaryMetrics = new Set(['roc-auc', 'logloss', 'f1-threshold', 'segmentation-detection']);
+	const checkedContinuousStratified = new Set();
+
+	for (const mod of MODALITY_OPTIONS) {
+		for (const quirk of DATA_QUIRK_OPTIONS) {
+			for (const metric of METRIC_FAMILY_OPTIONS) {
+				const inputs = {
+					modality: mod.id,
+					data_quirk: quirk.id,
+					metric_family: metric.id,
+					compute_budget: 'single-gpu',
+					timeline: '2-4-weeks',
+				};
+				const result = adviseCompetition(inputs, dataset);
+				const splitter = result.validationSplit.splitter;
+				const py = generateCvSkeletonPython(inputs, result);
+				const isStratified = splitter === 'StratifiedKFold' || splitter === 'StratifiedGroupKFold';
+				const isBinary = binaryMetrics.has(metric.id);
+
+				if (isBinary) {
+					assert.ok(py.includes('y_demo = rng.integers(0, 2, size=n_rows)'), `expected discrete target for ${metric.id}`);
+				}
+				if (isStratified && !isBinary) {
+					assert.ok(
+						py.includes('def make_stratify_labels(') && py.includes('strat_y = make_stratify_labels(y, N_SPLITS)'),
+						`stratified splitter ${splitter} with continuous metric ${metric.id} (${mod.id}/${quirk.id}) must bin targets`,
+					);
+					assert.ok(
+						py.includes('splitter.split(X, strat_y'),
+						`stratified splitter ${splitter} with continuous metric ${metric.id} must pass strat_y`,
+					);
+					checkedContinuousStratified.add(`${splitter}:${metric.id}`);
+				}
+			}
+		}
+	}
+
+	assert.ok(checkedContinuousStratified.size > 0, 'expected to exercise stratified + continuous combinations');
+
+	if (pyAvailable) {
+		const sample = {
+			modality: 'audio',
+			data_quirk: 'noisy-weak-labels',
+			metric_family: 'ranking-retrieval',
+			compute_budget: 'single-gpu',
+			timeline: '2-4-weeks',
+		};
+		const res = adviseCompetition(sample, dataset);
+		assert.equal(res.validationSplit.splitter, 'StratifiedGroupKFold');
+		const py = generateCvSkeletonPython(sample, res);
+		assert.ok(py.includes('def make_stratify_labels('));
+		execFileSync(
+			'python3',
+			['-c', 'import ast, sys; ast.parse(sys.stdin.read())'],
+			{ input: py, encoding: 'utf8' },
+		);
+
+		const stratifiedReg = {
+			modality: 'tabular',
+			data_quirk: 'severe-imbalance',
+			metric_family: 'regression-error',
+			compute_budget: 'cpu-only',
+			timeline: '2-4-weeks',
+		};
+		const regRes = adviseCompetition(stratifiedReg, dataset);
+		assert.equal(regRes.validationSplit.splitter, 'StratifiedKFold');
+		const regPy = generateCvSkeletonPython(stratifiedReg, regRes);
+		assert.ok(regPy.includes('def make_stratify_labels('));
+		execFileSync(
+			'python3',
+			['-c', 'import ast, sys; ast.parse(sys.stdin.read())'],
+			{ input: regPy, encoding: 'utf8' },
+		);
+
+		// Verify segmentation-detection uses discrete targets and parses cleanly.
+		const segProfile = {
+			modality: 'vision',
+			data_quirk: 'spatial',
+			metric_family: 'segmentation-detection',
+			compute_budget: 'single-gpu',
+			timeline: '2-4-weeks',
+		};
+		const segPy = generateCvSkeletonPython(segProfile, adviseCompetition(segProfile, dataset));
+		assert.ok(segPy.includes('y_demo = rng.integers(0, 2, size=n_rows)'));
+		execFileSync(
+			'python3',
+			['-c', 'import ast, sys; ast.parse(sys.stdin.read())'],
+			{ input: segPy, encoding: 'utf8' },
+		);
+	} else {
+		t.diagnostic('python3 unavailable; skipped ast.parse for continuous stratified sample');
+	}
+});
+
 test('built /advisor/ route contains SSR content, inline JSON payload, controls, and zero draft leaks', async (t) => {
 	if (!(await exists(distSentinel))) {
 		t.skip('dist/index.html not built yet');
@@ -348,8 +457,56 @@ test('built /advisor/ route contains SSR content, inline JSON payload, controls,
 	assert.match(html, /Download experiment-plan\.md/);
 	assert.match(html, /Download cv_skeleton\.py/);
 	assert.match(html, /StratifiedGroupKFold/);
+	assert.match(html, /data-language="markdown"/);
+	assert.match(html, /data-language="python"/);
+	assert.doesNotMatch(html, /class="advisor-results"[^>]*aria-live=/);
 	assert.doesNotMatch(html, /\/failed-experiments\//);
 	assert.doesNotMatch(html, /\/playgrounds\//);
 	assert.doesNotMatch(html, /\/metrics\//);
 	assert.doesNotMatch(html, /\/techniques\//);
+
+	const dataMatch = html.match(/<script[^>]*id="advisor-data"[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/)
+		?? html.match(/<script[^>]*type="application\/json"[^>]*id="advisor-data"[^>]*>([\s\S]*?)<\/script>/);
+	assert.ok(dataMatch, 'expected inline #advisor-data JSON script');
+	const embedded = JSON.parse(dataMatch[1]);
+
+	const parseMd = (raw) => {
+		const m = raw.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
+		return m ? parse(m[1]) : {};
+	};
+	const draftCompIds = new Set();
+	const draftCompSlugs = new Set();
+	for (const file of (await readdir(path.join(root, 'src/content/competitions'))).filter((f) => f.endsWith('.md'))) {
+		const d = parseMd(await readFile(path.join(root, 'src/content/competitions', file), 'utf8'));
+		if (d.status !== 'published') {
+			if (d.id) draftCompIds.add(d.id);
+			if (d.slug) draftCompSlugs.add(d.slug);
+		}
+	}
+	const draftPracticeIds = new Set();
+	const draftPracticeSlugs = new Set();
+	for (const file of (await readdir(path.join(root, 'src/content/practices'))).filter((f) => f.endsWith('.md'))) {
+		const d = parseMd(await readFile(path.join(root, 'src/content/practices', file), 'utf8'));
+		if (d.status !== 'published') {
+			if (d.id) draftPracticeIds.add(d.id);
+			if (d.slug) draftPracticeSlugs.add(d.slug);
+		}
+	}
+	const draftSolIds = new Set();
+	for (const file of (await readdir(path.join(root, 'src/content/solutions'))).filter((f) => f.endsWith('.yaml'))) {
+		const d = parse(await readFile(path.join(root, 'src/content/solutions', file), 'utf8'));
+		if (d.status !== 'published' && d.id) draftSolIds.add(d.id);
+	}
+
+	for (const g of embedded.guides) {
+		assert.ok(!draftCompIds.has(g.id), `draft competition ID leaked: ${g.id}`);
+		assert.ok(!draftCompSlugs.has(g.slug), `draft competition slug leaked: ${g.slug}`);
+		for (const s of g.solutions ?? []) {
+			assert.ok(!draftSolIds.has(s.id), `draft solution ID leaked: ${s.id}`);
+		}
+	}
+	for (const p of embedded.practices) {
+		assert.ok(!draftPracticeIds.has(p.id), `draft practice ID leaked: ${p.id}`);
+		assert.ok(!draftPracticeSlugs.has(p.slug), `draft practice slug leaked: ${p.slug}`);
+	}
 });

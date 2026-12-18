@@ -1071,19 +1071,22 @@ export function rankHistoricalAnalogs(inputs, guides = [], options = {}) {
  * @param {AdvisorGuideRecord[]} guides
  * @param {AdvisorPracticeRecord[]} [practices]
  */
-export function selectLinkedGuidance(inputs, analogs, guides = [], practices = []) {
+export function selectLinkedGuidance(inputs, analogs, guides = [], practices = undefined) {
 	const practiceMap = new Map();
-	for (const [id, meta] of Object.entries(KNOWN_PRACTICE_INDEX)) {
-		practiceMap.set(id, meta);
-	}
-	for (const practice of Array.isArray(practices) ? practices : []) {
-		if (practice?.id && practice?.slug) {
-			practiceMap.set(practice.id, {
-				id: practice.id,
-				slug: practice.slug,
-				title: practice.title,
-				url: practice.url ?? `/practices/${encodeURIComponent(practice.slug)}/`,
-			});
+	if (practices === undefined) {
+		for (const [id, meta] of Object.entries(KNOWN_PRACTICE_INDEX)) {
+			practiceMap.set(id, meta);
+		}
+	} else if (Array.isArray(practices)) {
+		for (const practice of practices) {
+			if (practice?.id && practice?.slug) {
+				practiceMap.set(practice.id, {
+					id: practice.id,
+					slug: practice.slug,
+					title: practice.title,
+					url: practice.url ?? `/practices/${encodeURIComponent(practice.slug)}/`,
+				});
+			}
 		}
 	}
 
@@ -1170,7 +1173,7 @@ export function selectLinkedGuidance(inputs, analogs, guides = [], practices = [
 export function adviseCompetition(rawInputs, dataset = {}) {
 	const inputs = normalizeAdvisorInputs(rawInputs);
 	const guides = Array.isArray(dataset.guides) ? dataset.guides : [];
-	const practices = Array.isArray(dataset.practices) ? dataset.practices : [];
+	const practices = Array.isArray(dataset.practices) ? dataset.practices : undefined;
 
 	const validationSplit = recommendValidationSplit(inputs);
 	const leakageTraps = selectLeakageTraps(inputs);
@@ -1455,9 +1458,12 @@ export function generateCvSkeletonPython(rawInputs, result) {
 	const isBinaryLike =
 		inputs.metric_family === 'roc-auc' ||
 		inputs.metric_family === 'logloss' ||
-		inputs.metric_family === 'f1-threshold';
+		inputs.metric_family === 'f1-threshold' ||
+		inputs.metric_family === 'segmentation-detection';
 	const isTemporal = splitter === 'TimeSeriesSplit';
 	const isGrouped = splitter === 'GroupKFold' || splitter === 'StratifiedGroupKFold';
+	const isStratified = splitter === 'StratifiedKFold' || splitter === 'StratifiedGroupKFold';
+	const needsQuantileBins = isStratified && !isBinaryLike;
 
 	const splitterInit = (() => {
 		if (splitter === 'TimeSeriesSplit') {
@@ -1475,9 +1481,10 @@ export function generateCvSkeletonPython(rawInputs, result) {
 		return 'splitter = KFold(n_splits=N_SPLITS, shuffle=True, random_state=SEED)';
 	})();
 
+	const splitTargetExpr = needsQuantileBins ? 'strat_y' : 'y';
 	const splitCall = (() => {
-		if (isGrouped) return 'splitter.split(X, y, groups=groups)';
-		if (splitter === 'StratifiedKFold') return 'splitter.split(X, y)';
+		if (isGrouped) return `splitter.split(X, ${splitTargetExpr}, groups=groups)`;
+		if (splitter === 'StratifiedKFold') return `splitter.split(X, ${splitTargetExpr})`;
 		return 'splitter.split(X)';
 	})();
 
@@ -1527,6 +1534,22 @@ export function generateCvSkeletonPython(rawInputs, result) {
 		'        ("imputer", SimpleImputer(strategy="median")),',
 		'        ("scaler", StandardScaler()),',
 		'    ])',
+		...(needsQuantileBins
+			? [
+					'',
+					'',
+					'def make_stratify_labels(y: np.ndarray, n_splits: int) -> np.ndarray:',
+					'    """Bin continuous targets into quantile labels for stratified splitting."""',
+					'    values = np.asarray(y, dtype=float)',
+					'    if len(np.unique(values)) <= 2:',
+					'        return values.astype(int)',
+					'    n_bins = min(n_splits, max(2, len(values) // max(1, n_splits * 2)))',
+					'    edges = np.unique(np.quantile(values, np.linspace(0.0, 1.0, n_bins + 1)[1:-1]))',
+					'    if len(edges) == 0:',
+					'        return np.zeros(len(values), dtype=int)',
+					'    return np.digitize(values, edges)',
+				]
+			: []),
 		'',
 		'',
 		'def run_cv(',
@@ -1537,6 +1560,7 @@ export function generateCvSkeletonPython(rawInputs, result) {
 		`    ${splitterInit}`,
 		'    oof_preds = np.full(shape=len(y), fill_value=np.nan, dtype=float)',
 		'    fold_scores: list[float] = []',
+		...(needsQuantileBins ? ['    strat_y = make_stratify_labels(y, N_SPLITS)'] : []),
 		'',
 		...(isGrouped
 			? [

@@ -236,7 +236,7 @@ const initialCvPy = generateCvSkeletonPython(DEFAULT_ADVISOR_INPUTS, initialResu
 			</div>
 		</section>
 
-		<div class="advisor-results" aria-live="polite">
+		<div class="advisor-results">
 			<section class="advisor-card advisor-split-card kb-card" aria-labelledby="split-heading">
 				<div class="advisor-card-kicker">Recommended validation split</div>
 				<div class="advisor-split-top">
@@ -353,11 +353,11 @@ const initialCvPy = generateCvSkeletonPython(DEFAULT_ADVISOR_INPUTS, initialResu
 				<h2 id="preview-heading">Starter artifact previews</h2>
 				<details class="advisor-preview" open>
 					<summary><code>experiment-plan.md</code></summary>
-					<pre class="advisor-code" data-lang="markdown"><code id="preview-plan-md">{initialPlanMd}</code></pre>
+					<pre class="advisor-code" data-language="markdown"><code id="preview-plan-md">{initialPlanMd}</code></pre>
 				</details>
 				<details class="advisor-preview">
 					<summary><code>cv_skeleton.py</code></summary>
-					<pre class="advisor-code" data-lang="python"><code id="preview-cv-py">{initialCvPy}</code></pre>
+					<pre class="advisor-code" data-language="python"><code id="preview-cv-py">{initialCvPy}</code></pre>
 				</details>
 			</section>
 		</div>
@@ -447,9 +447,9 @@ const initialCvPy = generateCvSkeletonPython(DEFAULT_ADVISOR_INPUTS, initialResu
 			});
 		};
 
-		const safeHref = (raw: string): string => (raw.startsWith('/') ? raw : '/competitions/');
+		const safeHref = (raw: string): string => (raw.startsWith('/') && !raw.startsWith('//') ? raw : '/competitions/');
 
-		const render = (syncUrl: boolean) => {
+		const render = (syncUrl: boolean, announceUpdate = false) => {
 			const inputs = readInputsFromForm();
 			const result = adviseCompetition(inputs, dataset);
 			latestPlanMd = generateExperimentPlanMarkdown(inputs, result);
@@ -578,6 +578,12 @@ const initialCvPy = generateCvSkeletonPython(DEFAULT_ADVISOR_INPUTS, initialResu
 
 			previewPlanEl.textContent = latestPlanMd;
 			previewPyEl.textContent = latestCvPy;
+
+			if (announceUpdate) {
+				announce(
+					`Updated: ${result.validationSplit.name}, ${result.analogs.length} guide ${result.analogs.length === 1 ? 'analog' : 'analogs'}.`,
+				);
+			}
 		};
 
 		const triggerBlobDownload = (filename: string, content: string, mimeType: string) => {
@@ -602,19 +608,26 @@ const initialCvPy = generateCvSkeletonPython(DEFAULT_ADVISOR_INPUTS, initialResu
 			}
 		};
 
-		const initialInputs = location.search ? readAdvisorParams(location.search) : DEFAULT_ADVISOR_INPUTS;
-		applyInputsToForm(initialInputs);
-		render(Boolean(location.search));
+		if (location.search) {
+			const initialInputs = readAdvisorParams(location.search);
+			applyInputsToForm(initialInputs);
+			render(false, false);
+		} else {
+			// Keep the server-rendered DOM and status region untouched on default load.
+			const defaultResult = adviseCompetition(DEFAULT_ADVISOR_INPUTS, dataset);
+			latestPlanMd = generateExperimentPlanMarkdown(DEFAULT_ADVISOR_INPUTS, defaultResult);
+			latestCvPy = generateCvSkeletonPython(DEFAULT_ADVISOR_INPUTS, defaultResult);
+		}
 
-		form.addEventListener('change', () => render(true));
+		form.addEventListener('change', () => render(true, true));
 		form.addEventListener('submit', (event) => {
 			event.preventDefault();
-			render(true);
+			render(true, true);
 		});
 
 		resetBtn?.addEventListener('click', () => {
 			applyInputsToForm(DEFAULT_ADVISOR_INPUTS);
-			render(true);
+			render(true, false);
 			announce('Reset to default competition profile.');
 		});
 
@@ -634,7 +647,7 @@ const initialCvPy = generateCvSkeletonPython(DEFAULT_ADVISOR_INPUTS, initialResu
 
 		window.addEventListener('popstate', () => {
 			applyInputsToForm(readAdvisorParams(location.search));
-			render(false);
+			render(false, true);
 		});
 	}
 </script>
