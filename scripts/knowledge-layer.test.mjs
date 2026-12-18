@@ -8,16 +8,17 @@ import { parse } from 'yaml';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
+const distSentinel = path.join(distDir, 'index.html');
 const llmsPath = path.join(distDir, 'llms.txt');
 const graphPath = path.join(distDir, 'data', 'knowledge-graph.json');
 
 const exists = (target) =>
 	access(target, constants.R_OK).then(() => true, () => false);
 
-async function loadRecordStatuses(relativeDir, extension) {
+async function loadRecordMeta(relativeDir, extension) {
 	const dir = path.join(root, relativeDir);
 	const files = (await readdir(dir)).filter((file) => file.endsWith(extension)).sort();
-	const statuses = new Map();
+	const records = [];
 	for (const file of files) {
 		const raw = await readFile(path.join(dir, file), 'utf8');
 		let data;
@@ -28,9 +29,9 @@ async function loadRecordStatuses(relativeDir, extension) {
 			assert.ok(match, `${relativeDir}/${file}: missing frontmatter`);
 			data = parse(match[1]);
 		}
-		statuses.set(data.id, data.status);
+		records.push({ id: data.id, slug: data.slug ?? null, status: data.status });
 	}
-	return statuses;
+	return records;
 }
 
 const htmlIdsCache = new Map();
@@ -48,10 +49,11 @@ async function getHtmlIds(routePath) {
 }
 
 test('knowledge-graph.json matches schema, exact counts, published-only policy, and built evidence anchors', async (t) => {
-	if (!(await exists(graphPath))) {
-		t.skip('dist/data/knowledge-graph.json not built yet');
+	if (!(await exists(distSentinel))) {
+		t.skip('dist/index.html not built yet');
 		return;
 	}
+	assert.ok(await exists(graphPath), 'dist/data/knowledge-graph.json must exist when dist/ is built');
 
 	const raw = await readFile(graphPath, 'utf8');
 	const graph = JSON.parse(raw);
@@ -78,11 +80,14 @@ test('knowledge-graph.json matches schema, exact counts, published-only policy, 
 	assert.ok(graph.edges.guide_to_practice.length > 0);
 
 	// Zero draft / non-published IDs across competitions, solutions, and practices.
-	const [compStatuses, solStatuses, practiceStatuses] = await Promise.all([
-		loadRecordStatuses('src/content/competitions', '.md'),
-		loadRecordStatuses('src/content/solutions', '.yaml'),
-		loadRecordStatuses('src/content/practices', '.md'),
+	const [compRecords, solRecords, practiceRecords] = await Promise.all([
+		loadRecordMeta('src/content/competitions', '.md'),
+		loadRecordMeta('src/content/solutions', '.yaml'),
+		loadRecordMeta('src/content/practices', '.md'),
 	]);
+	const compStatuses = new Map(compRecords.map((record) => [record.id, record.status]));
+	const solStatuses = new Map(solRecords.map((record) => [record.id, record.status]));
+	const practiceStatuses = new Map(practiceRecords.map((record) => [record.id, record.status]));
 
 	for (const guide of graph.guides) {
 		assert.equal(compStatuses.get(guide.id), 'published', `guide ${guide.id} must be published`);
@@ -128,14 +133,18 @@ test('knowledge-graph.json matches schema, exact counts, published-only policy, 
 });
 
 test('llms.txt lists epistemic policy, machine-readable endpoints, and all published routes', async (t) => {
-	if (!(await exists(llmsPath)) || !(await exists(graphPath))) {
-		t.skip('dist/llms.txt or dist/data/knowledge-graph.json not built yet');
+	if (!(await exists(distSentinel))) {
+		t.skip('dist/index.html not built yet');
 		return;
 	}
+	assert.ok(await exists(llmsPath), 'dist/llms.txt must exist when dist/ is built');
+	assert.ok(await exists(graphPath), 'dist/data/knowledge-graph.json must exist when dist/ is built');
 
-	const [llms, graphRaw] = await Promise.all([
+	const [llms, graphRaw, compRecords, practiceRecords] = await Promise.all([
 		readFile(llmsPath, 'utf8'),
 		readFile(graphPath, 'utf8'),
+		loadRecordMeta('src/content/competitions', '.md'),
+		loadRecordMeta('src/content/practices', '.md'),
 	]);
 	const graph = JSON.parse(graphRaw);
 
@@ -150,7 +159,7 @@ test('llms.txt lists epistemic policy, machine-readable endpoints, and all publi
 		'/data/competition-discovery.json',
 		'/data/competition-discovery-full.json',
 	]) {
-		assert.ok(llms.includes(endpoint), `llms.txt missing endpoint ${endpoint}`);
+		assert.ok(llms.includes(`](${graph.site}${endpoint})`), `llms.txt missing absolute endpoint URL ${graph.site}${endpoint}`);
 	}
 
 	assert.ok(llms.includes(`## Competition Guides (${graph.guides.length})`));
@@ -159,11 +168,11 @@ test('llms.txt lists epistemic policy, machine-readable endpoints, and all publi
 	assert.ok(llms.includes('## Learning Path & Exercises'));
 
 	for (const guide of graph.guides) {
-		assert.ok(llms.includes(guide.url), `llms.txt missing guide URL ${guide.url}`);
+		assert.ok(llms.includes(`](${graph.site}${guide.url})`), `llms.txt missing absolute guide URL ${graph.site}${guide.url}`);
 	}
 
 	for (const practice of graph.practices) {
-		assert.ok(llms.includes(practice.url), `llms.txt missing practice URL ${practice.url}`);
+		assert.ok(llms.includes(`](${graph.site}${practice.url})`), `llms.txt missing absolute practice URL ${graph.site}${practice.url}`);
 	}
 
 	for (const synthesisUrl of [
@@ -172,10 +181,26 @@ test('llms.txt lists epistemic policy, machine-readable endpoints, and all publi
 		'/guides/weak-label-audio/',
 		'/guides/llm-era-kaggle/',
 	]) {
-		assert.ok(llms.includes(synthesisUrl), `llms.txt missing synthesis URL ${synthesisUrl}`);
+		assert.ok(llms.includes(`](${graph.site}${synthesisUrl})`), `llms.txt missing absolute synthesis URL ${graph.site}${synthesisUrl}`);
 	}
 
 	for (const navUrl of ['/start/', '/path/', '/exercises/', '/milestones/', '/contribute/']) {
-		assert.ok(llms.includes(navUrl), `llms.txt missing learning page URL ${navUrl}`);
+		assert.ok(llms.includes(`](${graph.site}${navUrl})`), `llms.txt missing absolute learning page URL ${graph.site}${navUrl}`);
+	}
+
+	// Negative draft-leak check: zero non-published competition/practice IDs or URLs in llms.txt.
+	for (const record of compRecords) {
+		if (record.status === 'published') continue;
+		assert.ok(!llms.includes(record.id), `llms.txt leaked non-published competition id ${record.id}`);
+		if (record.slug) {
+			assert.ok(!llms.includes(`/competitions/${record.slug}/`), `llms.txt leaked non-published competition URL /competitions/${record.slug}/`);
+		}
+	}
+	for (const record of practiceRecords) {
+		if (record.status === 'published') continue;
+		assert.ok(!llms.includes(record.id), `llms.txt leaked non-published practice id ${record.id}`);
+		if (record.slug) {
+			assert.ok(!llms.includes(`/practices/${record.slug}/`), `llms.txt leaked non-published practice URL /practices/${record.slug}/`);
+		}
 	}
 });

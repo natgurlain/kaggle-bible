@@ -40,7 +40,9 @@ export const GET: APIRoute = async ({ site }) => {
 	// so no draft or unreviewed records can ever leak into llms.txt.
 	const [library, docs] = await Promise.all([learningLibrary(), getCollection('docs')]);
 	const origin = (site ?? new URL(FALLBACK_SITE)).origin;
-	const docsById = new Map<string, CollectionEntry<'docs'>>(docs.map((entry) => [entry.id, entry]));
+	const docsById = new Map<string, CollectionEntry<'docs'>>(
+		docs.filter((entry) => !entry.data.draft).map((entry) => [entry.id, entry]),
+	);
 
 	const guides = [...library.guides].sort((a, b) => a.data.title.localeCompare(b.data.title));
 	const practices = [...library.practices].sort((a, b) => a.data.title.localeCompare(b.data.title));
