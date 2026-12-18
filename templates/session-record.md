@@ -1,10 +1,10 @@
 # Learner pilot session record — blank template
 
-Blank per-session record for the voluntary learner pilot ([learner-pilot-protocol.md](../docs/learner-pilot-protocol.md), #69). Fields follow the protocol's "Empty session and aggregate report templates" section (session record, line 58 at origin/main `0c0a9e9`). This file is a blank form only: no participant data, no prefilled results, no observations.
+Blank per-session record for the optional learner pilot. The current lightweight workflow is the 1-page opt-in feedback playbook in [learner-pilot-protocol.md](../docs/learner-pilot-protocol.md); this expanded form mirrors the archived full protocol (#69) retained in Git history at commit `8fe3b1b` (line references below cite `origin/main` `0c0a9e9`). This file is a blank form only: no participant data, no prefilled results, no observations.
 
 **Leave unobserved fields missing; never prefill success or outcomes.** A field left missing means not observed. Do not fill it with assumptions, intentions, or hoped-for results, and do not record completion unless artifacts were verified.
 
-Usage: copy one record per session into the maintainer-controlled notes folder outside every Git checkout (directory permission 0700, files 0600 where supported; protocol line 23). Never commit a filled record to Git, GitHub issues/PRs, analytics, or public exercise receipts. Record only participant codes and sanitized categories — no names, emails, Kaggle usernames, credentials, full URLs/query strings, raw restricted data, screenshots, audio/video, or verbatim responses (protocol lines 19–21). Complete the [Session readiness gate](../docs/learner-pilot-protocol.md#session-readiness-gate) before the session.
+Usage: copy one record per session into the maintainer-controlled notes folder outside every Git checkout (directory permission 0700, files 0600 where supported; archived protocol line 23). Never commit a filled record to Git, GitHub issues/PRs, analytics, or public exercise receipts. Record only participant codes and sanitized categories — no names, emails, Kaggle usernames, credentials, full URLs/query strings, raw restricted data, screenshots, audio/video, or verbatim responses (archived protocol lines 19–21). Follow the opt-in ground rules in [learner-pilot-protocol.md](../docs/learner-pilot-protocol.md) (or the archived Session readiness gate at commit `8fe3b1b` if running the full protocol) before the session.
 
 ## Session identity (protocol :58)
 

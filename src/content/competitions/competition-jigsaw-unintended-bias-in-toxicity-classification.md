@@ -46,7 +46,9 @@ learning_goals:
 solution_ids:
   - solution-jigsaw-odsai
   - solution-jigsaw-vecxoz
-practice_ids: []
+practice_ids:
+  - practice-metric-difference-anchoring
+  - practice-model-comparison
 source_ids:
   - source-jigsaw-official-overview
   - source-jigsaw-official-data
@@ -545,6 +547,10 @@ Jigsaw Unintended Bias in Toxicity Classification (Kaggle id 12500, March–July
 
 **Coverage:** reviewed. Two solution records are registered — ods.ai (1st) and vecxoz (5th) — each backed by its own write-up (ods.ai also by its team's conference slides), plus two further top-ten write-ups (7th and 10th) registered as sources and discussed in the Approaches section, four official competition pages, a 2019 Wayback snapshot of the host posts, the meta-Kaggle inventory row, and the metric paper. Official pages and write-ups were inspected through a rendering proxy on 2026-12-04. The final leaderboard capture is partial (ranks 1–6 missing), so first place is author-reported [claim:leaderboard-01].
 
+## Suggested first experiment — editorial inference
+
+On a fixed local split of an authorized subset of the training comments, build one lightweight text baseline (such as TF-IDF with logistic regression or a small single-fold classifier) and evaluate the official composite Jigsaw Bias AUC alongside its four components — overall ROC AUC and the `p = -5` generalized means of Subgroup, BPSN, and BNSP AUC across the nine evaluated identity columns [claim:metric-01] [claim:data-02]. Then run a single isolated comparison on the same split and budget: plain binary cross-entropy versus subgroup/BPSN/BNSP-weighted cross-entropy [claim:approach-02] [claim:approach-03]. Record overall AUC and the worst-performing identity slice separately, and stop before scaling to transformer ensembles once you know whether reweighting improves the power-mean terms or only shifts trade-offs across slices. This is an editorial design sketch grounded in the registered sources, not a reproduction, and implies no target score.
+
 ## Problem, data, and evaluation
 
 The task is to recognize toxicity while minimizing unintended bias with respect to identity mentions, using a dataset labeled for identity mentions and a metric designed to measure unintended bias [claim:task-01]. The data is an archive of Civil Comments: about 2 million public comments from 2015–2017 on roughly 50 English-language news sites [claim:data-01]. Comment text is in `comment_text`; toxicity attributes (`target` and six subtypes) are fractional values representing the fraction of human raters, and evaluation treats `target >= 0.5` as toxic [claim:data-01]. Identity-mention labels cover only a subset: about 250,000 comments likely to contain identity references plus about 250,000 randomly selected comments, labeled via Figure Eight with up to 10 raters per comment [claim:data-02]. Only identities with more than 500 test examples are evaluated — nine in total: male, female, homosexual_gay_or_lesbian, christian, jewish, muslim, black, white, psychiatric_or_mental_illness [claim:data-02]. Identical text may carry different labels, so text alone does not determine the target [claim:data-03].
@@ -610,4 +616,4 @@ Under a composite bias-aware metric, the documented top teams either built train
 - On which split did the ods.ai team measure the 0.9441 → 0.9452 improvement from their mimic loss? The slides do not say [claim:approach-02].
 - How much of the top-ten performance spread comes from bias-aware losses versus ensemble size and compute? No registered ablation isolates this; the 7th-place team's blend weights are explicitly unexplained.
 - Who authored the 7th-place write-up? The 2026-12-04 rendered page showed no author handle; the author-observed 2026-12-07 re-fetch rendered an author block (Abhishek Thakur/abhishek, pvd/pvduy23, atfujita/atsunorifujita, R0seNb1att/frankrosenblatt), matching the leaderboard row's member link, but independent same-day re-checks could not reproduce it — authorship remains not independently verified.
-- A validation practice cross-link (for example practice-validation-checks or practice-model-comparison) is future work: this record's `practice_ids` is empty until a practice's evidence matches this competition's composite-metric and subgroup-diagnostics setting.
+- Related canonical practices are linked for reading: [metric difference anchoring](/practices/metric-difference-anchoring/) and [model comparison](/practices/model-comparison/). Evidence-registry integration specific to composite bias-aware metrics and subgroup diagnostics remains future work.

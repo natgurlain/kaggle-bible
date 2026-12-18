@@ -63,7 +63,9 @@ metrics:
 solution_ids:
   - solution-siimacr-1st
   - solution-siimacr-3rd
-practice_ids: []
+practice_ids:
+  - practice-rare-positive-rebalancing
+  - practice-oof-ensembling
 source_ids:
   - source-siimacr-official-overview
   - source-siimacr-official-overview-archived

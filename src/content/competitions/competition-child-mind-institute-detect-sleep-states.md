@@ -76,7 +76,9 @@ metrics:
 solution_ids:
   - solution-cmi-1st
   - solution-cmi-2nd
-practice_ids: []
+practice_ids:
+  - practice-validation-checks
+  - practice-feature-families
 source_ids:
   - source-cmi-official-overview
   - source-cmi-official-data

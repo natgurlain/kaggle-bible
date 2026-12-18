@@ -43,7 +43,9 @@ solution_ids:
   - solution-nemotron-1st
   - solution-nemotron-2nd
   - solution-nemotron-3rd
-practice_ids: []
+practice_ids:
+  - practice-compute-planning
+  - practice-experiment-receipts
 source_ids:
   - source-nemotron-official-api
   - source-nemotron-official-leaderboard-api

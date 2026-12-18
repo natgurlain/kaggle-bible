@@ -45,7 +45,9 @@ solution_ids:
   - solution-cassava-golddiggaz-1st
   - solution-cassava-devon-stanfield-2nd
   - solution-cassava-t0m-3rd
-practice_ids: []
+practice_ids:
+  - practice-oof-ensembling
+  - practice-model-comparison
 source_ids:
   - source-cassava-official
   - source-cassava-data
@@ -542,7 +544,7 @@ Editorial design, not measured [claim:experiment-01]: on a frozen stratified 5-f
 
 What a participant in a future vision competition could test: (a) whether a task-specific pretrained checkpoint exists and outperforms generic pretraining on a frozen split before investing in ensembles [claim:lesson-01]; (b) whether TTA helps per model rather than per system [claim:tta-01]; (c) whether duplicate images across related competitions and label noise distort CV [claim:data-curation-01] [claim:cv-lb-01]. Likely failure modes: assuming a public checkpoint is clean (the CropNet provenance question [claim:cropnet-concern-01]), trusting CV without checking for fold leakage (the 11th-place pseudo-labeling case), and reading public leaderboard movement as final placement [claim:lb-split-01]. A disconfirming experiment for lesson 01: run the same frozen-split comparison with a domain-pretrained checkpoint whose provenance is verifiably disjoint from the test set; if the advantage disappears, the documented gains were partly leakage artifacts.
 
-Canonical practice cross-links (OOF-based ensembling, validation checks, leakage-fit boundaries) are future work: this record's `practice_ids` is empty until a practice's evidence registry matches this competition's evidence. Competition-specific tricks (CropNet's 224-vs-512 center-crop handling, the 448x448 ViT split adaptation) should not be assumed to transfer.
+Linked canonical practices for related reading: [aligned OOF ensembling](/practices/ensemble-from-oof/) and [model comparison](/practices/model-comparison/); their evidence registries are maintained independently of this guide. Further cross-links (validation checks, leakage-fit boundaries) remain future work. Competition-specific tricks (CropNet's 224-vs-512 center-crop handling, the 448x448 ViT split adaptation) should not be assumed to transfer.
 
 ## Unresolved questions
 
@@ -553,7 +555,7 @@ Canonical practice cross-links (OOF-based ensembling, validation checks, leakage
 5. What explains the 14th-place repository README's "91.06%" figure versus the official 0.9016 private entry? Unresolved; not used as evidence.
 6. The inventory hint's reference to "CassavaNet-style weights" is not corroborated by any inspected source; the documented domain-specific pretraining is CropNet and PlantVillage [claim:gaps-01].
 7. Exact `train.csv` row counts and the precise public/private image split were not independently verified (data not downloaded) [claim:data-02] [claim:lb-split-01].
-8. Practice cross-links are future work: this record's `practice_ids` is empty until a practice's evidence matches this competition's setting — for example OOF stacking/blending evidence for practice-oof-ensembling, CV–leaderboard misalignment evidence for practice-validation-checks, and pseudo-labeling/pretraining-provenance evidence for practice-leakage-boundaries.
+8. Related practices (`practice-oof-ensembling`, `practice-model-comparison`) are linked for reader navigation; deeper evidence-registry integration for CV–leaderboard misalignment (`practice-validation-checks`) and pseudo-labeling/pretraining-provenance (`practice-leakage-boundaries`) remains future work.
 
 ## Sources, gaps, and corrections
 

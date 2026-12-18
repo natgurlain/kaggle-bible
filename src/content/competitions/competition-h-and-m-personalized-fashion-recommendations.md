@@ -83,7 +83,9 @@ metrics:
 solution_ids:
   - solution-hm-1st
   - solution-hm-2nd
-practice_ids: []
+practice_ids:
+  - practice-feature-families
+  - practice-validation-checks
 source_ids:
   - source-hm-official-overview
   - source-hm-official-overview-archived
@@ -701,8 +703,9 @@ learning rankers were documented as not working here but may work elsewhere; the
 BPR similarity gain is specific to this interaction structure. A disconfirming
 experiment: run the same ranker with and without recall-strategy features on a
 fixed temporal split — if the gain does not replicate, the recall-coverage lesson
-does not transfer. Canonical practice pages are not linked yet (`practice_ids`
-is empty for this record).
+does not transfer. Related canonical practices are linked for reading:
+[feature families](/practices/feature-family-ablation/) and
+[validation checks](/practices/validation-checks/).
 
 ## Sources, gaps, and corrections
 

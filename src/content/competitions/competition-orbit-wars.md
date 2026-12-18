@@ -49,7 +49,9 @@ solution_ids:
   - solution-orbitwars-2nd
   - solution-orbitwars-3rd
   - solution-orbitwars-5th
-practice_ids: []
+practice_ids:
+  - practice-experiment-receipts
+  - practice-compute-planning
 source_ids:
   - source-orbitwars-official-meta
   - source-orbitwars-official-overview
@@ -649,7 +651,7 @@ Code availability: the first, second, and fifth place authors link public reposi
 
 **Differentiation from the published guides.** This project's published guides at draft time cover tabular, text, image, and audio modalities with fixed-test-set prediction tasks (forecasting, classification, regression, segmentation). Orbit Wars is the first reinforcement-learning/simulation entry: its evidence concerns agent training, self-play stability, and match-based evaluation under environment scoring, and its lessons do not inherit from the tabular CV lessons of the published guides without new evidence. That is the honest differentiation — a modality gap filled, not a deeper version of an existing pattern. [claim:differentiation-01]
 
-**Canonical practices.** No practice page is linked for this competition yet (practice_ids: []); the action-space, stability, and IL-pole observations above are single-competition observations and do not inherit from any published practice.
+**Canonical practices.** Linked as general related reading: [experiment receipts](/practices/experiment-receipts/) and [compute planning](/practices/compute-resource-planning/). The action-space, stability, and IL-pole observations above remain single-competition observations and do not inherit from any published practice's evidence registry.
 
 ## Sources, gaps, and corrections
 

@@ -45,7 +45,9 @@ metrics:
 solution_ids:
   - solution-birdclef-2026-1st
   - solution-birdclef-2026-3rd
-practice_ids: []
+practice_ids:
+  - practice-sparse-label-metric-alignment
+  - practice-oof-ensembling
 source_ids:
   - source-birdclef-2026-official-api
   - source-birdclef-2026-official-leaderboard-api
