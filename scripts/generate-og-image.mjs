@@ -3,7 +3,7 @@
 //   node scripts/generate-og-image.mjs
 // Dist mode generates per-page PNGs for every published guide and practice:
 //   node scripts/generate-og-image.mjs --dist
-import { mkdir, readFile, readdir } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { parse } from 'yaml';
@@ -179,6 +179,7 @@ async function writeWithConcurrency(items, concurrency, fn) {
 
 async function generateDistCards() {
 	const outDir = 'dist/og';
+	await rm(outDir, { recursive: true, force: true });
 	await mkdir(outDir, { recursive: true });
 	const [guides, practices] = await Promise.all([
 		readPublishedMarkdown('src/content/competitions'),
@@ -222,6 +223,9 @@ async function generateDistCards() {
 	];
 
 	await writeWithConcurrency(tasks, 6, async ({ slug, svg }) => {
+		if (!/^[a-z0-9-]+$/.test(slug)) {
+			throw new Error(`Invalid OG image slug "${slug}": expected /^[a-z0-9-]+$/`);
+		}
 		const target = path.join(outDir, `${slug}.png`);
 		await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(target);
 	});

@@ -1,21 +1,44 @@
 <script>
-  const revealEvidence = () => {
-    let id: string;
-    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+  const revealById = (id: string) => {
+    if (!id) return;
     const target = document.getElementById(id);
     if (!target) return;
-    let openedAncestor = false;
+    let opened = false;
     let ancestor: HTMLElement | null = target;
     while (ancestor) {
       if (ancestor instanceof HTMLDetailsElement && !ancestor.open) {
         ancestor.open = true;
-        openedAncestor = true;
+        opened = true;
       }
       ancestor = ancestor.parentElement;
     }
-    target.querySelectorAll('details').forEach(details => details.open = true);
-    if (openedAncestor) target.scrollIntoView({ block: 'start' });
+    if (target.classList.contains('evidence-card')) {
+      target.querySelectorAll('details').forEach((details) => {
+        details.open = true;
+      });
+    }
+    if (opened) target.scrollIntoView({ block: 'start' });
   };
-  window.addEventListener('hashchange', revealEvidence);
-  revealEvidence();
+
+  const revealFromHash = () => {
+    let id: string;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    revealById(id);
+  };
+
+  // Delegated click handler so clicking a same-hash #evidence-* link still
+  // re-opens any collapsed drawer (hashchange does not fire when the hash is unchanged).
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest('a[href^="#evidence-"]');
+    if (!(link instanceof HTMLAnchorElement)) return;
+    const href = link.getAttribute('href');
+    if (!href) return;
+    let id: string;
+    try { id = decodeURIComponent(href.slice(1)); } catch { return; }
+    revealById(id);
+  });
+
+  window.addEventListener('hashchange', revealFromHash);
+  revealFromHash();
 </script>

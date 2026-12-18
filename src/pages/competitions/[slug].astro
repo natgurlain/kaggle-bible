@@ -123,23 +123,38 @@ type BestResource = {
 	solutionId: string;
 };
 
+const hardwareClassLabel = (value: ResourceRecord['hardware_class']) => ({
+	'cpu-only': 'CPU only',
+	'single-gpu': 'Single GPU',
+	'multi-gpu': 'Multi-GPU',
+	tpu: 'TPU',
+	unknown: 'Not reported',
+} as Record<string, string>)[value] ?? statusLabel(value);
+
+const scopeRank = (scope: ResourceRecord['scope']) => ({
+	'full-pipeline': 2,
+	training: 1,
+	inference: 0,
+} as Record<string, number>)[scope] ?? 0;
+
 // Evaluate each solution's resource entry individually so hardware class,
 // accelerator count/model, and wall time are always drawn from ONE record.
 function pickBestDocumentedResource(solutions: CollectionEntry<'solutions'>[]): BestResource | null {
-	let best: { score: number; resource: ResourceRecord; solution: CollectionEntry<'solutions'> } | null = null;
+	let best: { score: number; scopeRank: number; resource: ResourceRecord; solution: CollectionEntry<'solutions'> } | null = null;
 	for (const solution of solutions) {
 		for (const resource of solution.data.resources) {
 			if (resource.hardware_class === 'unknown') continue;
+			const rank = scopeRank(resource.scope);
 			const score =
-				(resource.scope === 'full-pipeline' ? 2 : resource.scope === 'training' ? 1 : 0) +
+				rank +
 				(resource.accelerator_model ? 2 : 0) +
 				(resource.accelerator_count != null ? 1 : 0) +
 				(resource.wall_hours != null ? 1 : 0) +
 				(resource.accelerator_hours != null ? 1 : 0) +
 				(resource.vram_gb_per_device != null ? 1 : 0) +
 				(resource.ram_gb != null ? 1 : 0);
-			if (!best || score > best.score) {
-				best = { score, resource, solution };
+			if (!best || score > best.score || (score === best.score && rank > best.scopeRank)) {
+				best = { score, scopeRank: rank, resource, solution };
 			}
 		}
 	}
@@ -157,7 +172,7 @@ function pickBestDocumentedResource(solutions: CollectionEntry<'solutions'>[]): 
 		detailParts.push(`${resource.wall_hours} h wall`);
 	}
 	return {
-		hardwareLabel: statusLabel(resource.hardware_class),
+		hardwareLabel: hardwareClassLabel(resource.hardware_class),
 		details: detailParts.join(' · '),
 		solutionTitle: solution.data.title,
 		solutionId: solution.id,
@@ -573,7 +588,7 @@ const citationSource = (reference: unknown) => {
   .pill-row { display: flex; flex-wrap: wrap; gap: .35rem; }
   .pill { display: inline-block; padding: .2rem .6rem; border: 1px solid #d8c9f0; border-radius: 999px; background: #f3eefb; color: #3f226d; font-size: .82rem; font-weight: 600; text-transform: capitalize; }
   .decision-value { line-height: 1.45; overflow-wrap: anywhere; }
-  .hw-class { text-transform: capitalize; }
+  .hw-class { font-weight: 700; }
   .decision-meta { display: block; color: #5b5266; font-size: .86rem; margin-top: .15rem; }
   .decision-muted { color: #6b6274; font-size: .9rem; }
   .decision-goals { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid #eeeaf2; }
