@@ -52,6 +52,7 @@ export default defineConfig({
 						{ label: 'Competition catalog', link: '/competitions/' },
 						{ label: 'Best practices', slug: 'practices' },
 						{ label: 'Learning projects', slug: 'exercises' },
+						{ label: 'Playgrounds', link: '/playgrounds/' },
 						{ label: 'Milestones', slug: 'milestones' },
 					],
 				},
