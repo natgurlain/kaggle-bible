@@ -73,6 +73,85 @@ Do not use random or stratified folds if the deployment question is about unseen
 4. Record each fold or forecast-origin result separately. Change one design choice at a time and retain the split recipe with the result.
 5. Compare a public leaderboard only after its window and metric are understood; do not tune a split to chase that score.
 
+<figure style="margin: 1.5rem 0;">
+  <svg role="img" aria-label="Validation split matching diagram comparing random stratified folds, group-aware folds, and forward-looking time splits" viewBox="0 0 820 265" style="width:100%;height:auto;display:block;color:currentColor">
+    <rect x="8" y="8" width="804" height="249" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">Match the split to what is unseen at prediction time</text>
+    <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Choose the splitter from the deployment boundary — not from convenience</text>
+    <text x="28" y="79" font-size="10.5" font-weight="600" fill="currentColor" fill-opacity="0.6">SPLIT SCHEME</text>
+    <text x="240" y="79" font-size="10.5" font-weight="600" fill="currentColor" fill-opacity="0.6">FOLD LAYOUT (TRAIN / VAL)</text>
+    <text x="530" y="79" font-size="10.5" font-weight="600" fill="currentColor" fill-opacity="0.6">SAFE WHEN / LEAKS WHEN</text>
+    <line x1="24" y1="87" x2="796" y2="87" stroke="currentColor" stroke-opacity="0.15" stroke-width="1" />
+    <!-- Row 1: Random / Stratified -->
+    <text x="28" y="114" font-size="12" font-weight="600" fill="currentColor">StratifiedKFold</text>
+    <text x="28" y="130" font-size="10.5" fill="currentColor" fill-opacity="0.65">row-level random</text>
+    <rect x="240" y="102" width="44" height="26" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <rect x="290" y="102" width="44" height="26" rx="4" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" />
+    <rect x="340" y="102" width="44" height="26" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <rect x="390" y="102" width="44" height="26" rx="4" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" />
+    <rect x="440" y="102" width="44" height="26" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="312" y="119" font-size="9.5" text-anchor="middle" fill="currentColor">val</text>
+    <text x="412" y="119" font-size="9.5" text-anchor="middle" fill="currentColor">val</text>
+    <text x="530" y="113" font-size="11" fill="currentColor">Safe: independent i.i.d. rows</text>
+    <text x="530" y="129" font-size="10.5" fill="currentColor" fill-opacity="0.65">Leaks: shared groups or future dates</text>
+    <!-- Row 2: StratifiedGroupKFold -->
+    <text x="28" y="166" font-size="12" font-weight="600" fill="currentColor">StratifiedGroupKFold</text>
+    <text x="28" y="182" font-size="10.5" fill="currentColor" fill-opacity="0.65">entity-level boundary</text>
+    <rect x="240" y="154" width="76" height="26" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="278" y="171" font-size="9.5" text-anchor="middle" fill="currentColor">grp A, B</text>
+    <rect x="322" y="154" width="76" height="26" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="360" y="171" font-size="9.5" text-anchor="middle" fill="currentColor">grp C, D</text>
+    <rect x="404" y="154" width="80" height="26" rx="4" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" />
+    <text x="444" y="171" font-size="9.5" text-anchor="middle" font-weight="600" fill="currentColor">val: grp E</text>
+    <text x="530" y="165" font-size="11" fill="currentColor">Safe: unseen users, prompts, families</text>
+    <text x="530" y="181" font-size="10.5" fill="currentColor" fill-opacity="0.65">Check: train &amp; val group IDs disjoint</text>
+    <!-- Row 3: Forward-looking Time Split -->
+    <text x="28" y="218" font-size="12" font-weight="600" fill="currentColor">Rolling / Expanding Time</text>
+    <text x="28" y="234" font-size="10.5" fill="currentColor" fill-opacity="0.65">temporal horizon</text>
+    <rect x="240" y="206" width="138" height="26" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="309" y="223" font-size="9.5" text-anchor="middle" fill="currentColor">past train (t &lt;= c)</text>
+    <rect x="383" y="206" width="26" height="26" rx="2" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 2" />
+    <text x="396" y="223" font-size="8" text-anchor="middle" fill="currentColor" fill-opacity="0.7">gap</text>
+    <rect x="414" y="206" width="70" height="26" rx="4" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" />
+    <text x="449" y="223" font-size="9.5" text-anchor="middle" font-weight="600" fill="currentColor">val (+h)</text>
+    <text x="530" y="217" font-size="11" fill="currentColor">Safe: future horizon prediction</text>
+    <text x="530" y="233" font-size="10.5" fill="currentColor" fill-opacity="0.65">Check: max(train t) &lt; min(val t)</text>
+  </svg>
+  <figcaption style="font-size:0.85rem;opacity:0.78;margin-top:0.5rem;">Editorial reference diagram illustrating the three common prediction boundaries. Verify group disjointness and temporal ordering in code before tuning.</figcaption>
+</figure>
+
+**Editorial reference pattern (not a competition reproduction):**
+
+```python
+import numpy as np
+from sklearn.model_selection import StratifiedGroupKFold
+
+
+def check_group_splits(y, groups, n_splits=5):
+    """Build StratifiedGroupKFold splits and verify zero entity overlap."""
+    splitter = StratifiedGroupKFold(n_splits=n_splits)
+    folds = []
+    groups_arr = np.asarray(groups)
+    for fold_idx, (train_idx, val_idx) in enumerate(splitter.split(groups_arr, y, groups_arr)):
+        overlap = set(groups_arr[train_idx]).intersection(groups_arr[val_idx])
+        assert not overlap, f"Fold {fold_idx} leaks groups: {len(overlap)}"
+        folds.append((train_idx, val_idx))
+    return folds
+
+
+def rolling_time_splits(time_index, cutoffs, horizon, embargo=0):
+    """Yield expanding-window (train_idx, val_idx) pairs with strict time order."""
+    t = np.asarray(time_index)
+    for cutoff in cutoffs:
+        train_idx = np.flatnonzero(t <= cutoff)
+        val_start = cutoff + embargo + 1
+        val_end = cutoff + embargo + horizon
+        val_idx = np.flatnonzero((t >= val_start) & (t <= val_end))
+        assert len(train_idx) > 0 and len(val_idx) > 0, f"Empty split at cutoff={cutoff}"
+        assert t[train_idx].max() < t[val_idx].min(), f"Time leak at cutoff={cutoff}"
+        yield cutoff, train_idx, val_idx
+```
+
 ## Diagnostics and success criteria
 
 Check that prohibited entity overlap and future information do not cross the split. Report fold/origin scores, dispersion, the metric implementation, and the split assignments. Stop and redesign if the split does not match the prediction boundary or if results vary enough across relevant periods that a single summary would conceal instability. There is no universal score-variance threshold in these sources.

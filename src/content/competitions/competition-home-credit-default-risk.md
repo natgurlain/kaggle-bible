@@ -416,6 +416,77 @@ The competition-specific rules restricted accepted competition data to competiti
 
 **What this means.** Neither team used group-held-out or time-forward folds, and neither published its folds. Do not compare their CV values as if they came from shared folds. For model-derived features trained on the target, keep every training applicant's feature out-of-fold. The [validation checks practice](/practices/validation-checks/) gives the general procedure for matching folds to the prediction boundary.
 
+<figure style="margin: 1.5rem 0;">
+  <svg role="img" aria-label="Home Credit multi-table entity aggregation diagram preserving the SK_ID_CURR boundary across bureau, previous_application, and installments_payments tables before left joining onto application rows and splitting into 10 stratified folds" viewBox="0 0 820 250" style="width:100%;height:auto;display:block;color:currentColor">
+    <rect x="8" y="8" width="804" height="234" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">Entity-safe multi-table aggregation on SK_ID_CURR</text>
+    <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Collapse many history rows to one row per application key before joining and splitting folds</text>
+    <!-- History tables -->
+    <rect x="28" y="76" width="182" height="38" rx="6" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="119" y="99" font-size="11" text-anchor="middle" fill="currentColor">bureau.csv (N:1)</text>
+    <rect x="28" y="122" width="182" height="38" rx="6" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="119" y="145" font-size="10" text-anchor="middle" fill="currentColor">previous_application.csv (N:1)</text>
+    <rect x="28" y="168" width="182" height="38" rx="6" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="119" y="191" font-size="10" text-anchor="middle" fill="currentColor">installments_payments.csv</text>
+    <polygon points="220,141 231,136 231,146" transform="rotate(180 225.5 141)" fill="currentColor" fill-opacity="0.45" />
+    <!-- Agg block -->
+    <rect x="240" y="88" width="166" height="106" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.34" stroke-width="1.2" />
+    <text x="323" y="114" font-size="11.5" font-weight="700" text-anchor="middle" fill="currentColor">Filter &amp; Aggregate</text>
+    <text x="323" y="134" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.78">pre-application rows only</text>
+    <text x="323" y="150" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.78">groupby(SK_ID_CURR)</text>
+    <text x="323" y="168" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.65">1 row per SK_ID_CURR</text>
+    <polygon points="416,141 427,136 427,146" transform="rotate(180 421.5 141)" fill="currentColor" fill-opacity="0.45" />
+    <!-- Application left join -->
+    <rect x="436" y="88" width="166" height="106" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2" />
+    <text x="519" y="114" font-size="11.5" font-weight="700" text-anchor="middle" fill="currentColor">Left join onto</text>
+    <text x="519" y="131" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">application_train</text>
+    <text x="519" y="152" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">assert len(out) == len(app)</text>
+    <text x="519" y="168" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">unique SK_ID_CURR</text>
+    <polygon points="612,141 623,136 623,146" transform="rotate(180 617.5 141)" fill="currentColor" fill-opacity="0.45" />
+    <!-- Fold boundary -->
+    <rect x="632" y="88" width="158" height="106" rx="8" fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-opacity="0.48" stroke-width="1.3" stroke-dasharray="4 3" />
+    <text x="711" y="114" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">Fold Boundary</text>
+    <text x="711" y="134" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.8">Stratified 10-fold</text>
+    <text x="711" y="150" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.8">OOF target-derived</text>
+    <text x="711" y="166" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.68">features inside fold</text>
+    <text x="410" y="224" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.66">Note: verify from the data dictionary whether SK_ID_CURR maps 1:1 to distinct customers before claiming person-level generalization</text>
+  </svg>
+  <figcaption style="font-size:0.85rem;opacity:0.78;margin-top:0.5rem;">Editorial reference diagram preserving the application-key boundary when building relational history features.</figcaption>
+</figure>
+
+**Editorial reference pattern (not a competition reproduction):**
+
+```python
+import pandas as pd
+
+
+def aggregate_bureau_by_applicant(app_df, bureau_df, key="SK_ID_CURR"):
+    """Build leak-safe count/summary features per applicant and verify 1:1 left join."""
+    assert app_df[key].is_unique, f"Duplicate {key} in application table"
+
+    # Keep only records verified to exist at prediction time (check data dictionary first).
+    eligible = bureau_df.loc[bureau_df["DAYS_CREDIT"] <= 0].copy()
+    agg = (
+        eligible.groupby(key, as_index=False)
+        .agg(
+            bureau_count=("SK_ID_BUREAU", "count"),
+            days_credit_mean=("DAYS_CREDIT", "mean"),
+            amt_credit_sum=("AMT_CREDIT_SUM", lambda s: s.sum(min_count=1)),
+        )
+    )
+    assert agg[key].is_unique, f"Duplicate {key} after aggregation"
+
+    merged = app_df.merge(agg, on=key, how="left", validate="one_to_one")
+    assert len(merged) == len(app_df), "Row count changed after left join"
+    merged["bureau_count"] = merged["bureau_count"].fillna(0).astype(int)
+    return merged
+
+
+def rank_pct(preds):
+    """Convert raw scores to percentile ranks for AUC-preserving model blending."""
+    return pd.Series(preds).rank(pct=True, method="average").to_numpy(dtype=float)
+```
+
 ## Top-solution comparison
 
 | | Eighth place (七上八下) | Twelfth place |

@@ -102,6 +102,91 @@ Decide how you will choose what to submit before the private split arrives, when
 4. If validation is uninformative, fix the selection criterion before the private split: a decision-rule choice stated as a robustness rule (Birdsong pattern), or distribution-aligned rescaling with the distribution assumption and its provenance written down — host-published distribution, leaderboard probing, or the model's own predictions (RFCx pattern).
 5. Apply a stop rule: stop when two consecutive submission rounds fail to improve the selected rule or variant, and record every candidate's score with its split and configuration.
 
+<figure style="margin: 1.5rem 0;">
+  <svg role="img" aria-label="Weak and sparse label audio pipeline mapping clip-level labels and windowed predictions to two distinct metric-alignment branches: threshold decision rules for micro-F1 and distribution-aligned rescaling for row-wise ranking" viewBox="0 0 820 250" style="width:100%;height:auto;display:block;color:currentColor">
+    <rect x="8" y="8" width="804" height="234" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">Align sparse/weak-label predictions to the official metric</text>
+    <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Do not transplant one metric regime&apos;s post-processing lever into the other without re-deriving it</text>
+    <!-- Stage 1 -->
+    <rect x="28" y="96" width="144" height="72" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="100" y="122" font-size="10.5" font-weight="600" text-anchor="middle" fill="currentColor">Weak / sparse labels</text>
+    <text x="100" y="140" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">clip-level presence or</text>
+    <text x="100" y="153" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">masked TP / FP tags</text>
+    <polygon points="182,132 193,127 193,137" transform="rotate(180 187.5 132)" fill="currentColor" fill-opacity="0.45" />
+    <!-- Stage 2 -->
+    <rect x="202" y="96" width="148" height="72" rx="8" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.24" stroke-width="1" />
+    <text x="276" y="122" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">Window predictions</text>
+    <text x="276" y="140" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">per-frame / per-chunk</text>
+    <text x="276" y="153" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">species probabilities</text>
+    <polygon points="360,132 371,127 371,137" transform="rotate(180 365.5 132)" fill="currentColor" fill-opacity="0.45" />
+    <!-- Stage 3 -->
+    <rect x="380" y="96" width="128" height="72" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.3" stroke-width="1" />
+    <text x="444" y="122" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">Aggregate</text>
+    <text x="444" y="140" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">pool to test row /</text>
+    <text x="444" y="153" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72">soundscape window</text>
+    <!-- Fork arrows -->
+    <polygon points="518,108 529,103 529,113" transform="rotate(180 523.5 108)" fill="currentColor" fill-opacity="0.45" />
+    <polygon points="518,166 529,161 529,171" transform="rotate(180 523.5 166)" fill="currentColor" fill-opacity="0.45" />
+    <!-- Branch A: Threshold metric -->
+    <rect x="538" y="76" width="252" height="58" rx="8" fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-opacity="0.34" stroke-width="1.2" />
+    <text x="664" y="98" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">Threshold metric (e.g. micro-F1)</text>
+    <text x="664" y="116" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.78">select vote / threshold decision rule</text>
+    <!-- Branch B: Ranking metric -->
+    <rect x="538" y="146" width="252" height="58" rx="8" fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-opacity="0.34" stroke-width="1.2" />
+    <text x="664" y="168" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">Ranking metric (e.g. WLRLAP)</text>
+    <text x="664" y="186" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.78">rescale using stated test prior assumption</text>
+    <text x="410" y="226" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.65">Record the selection criterion and prior provenance before the private split arrives</text>
+  </svg>
+  <figcaption style="font-size:0.85rem;opacity:0.78;margin-top:0.5rem;">Editorial reference diagram contrasting the two weak-label metric regimes described in the Birdsong and RFCx guides.</figcaption>
+</figure>
+
+**Editorial reference pattern (not a competition reproduction):**
+
+```python
+import numpy as np
+
+
+def masked_bce_loss(probs, targets, mask, eps=1e-7):
+    """Binary cross-entropy computed only over observed (mask == 1) label cells."""
+    p = np.clip(np.asarray(probs, dtype=float), eps, 1.0 - eps)
+    y = np.asarray(targets, dtype=float)
+    m = np.asarray(mask, dtype=float)
+    assert p.shape == y.shape == m.shape
+    assert np.isin(m, (0.0, 1.0)).all(), "mask must be binary 0/1"
+    sel = m == 1.0
+    assert sel.any(), "mask must select at least one cell"
+    # Slice before multiplying so NaN in masked-out target cells cannot poison the loss.
+    p_sel, y_sel = p[sel], y[sel]
+    assert np.isfinite(p_sel).all() and np.isfinite(y_sel).all(), "selected cells must be finite"
+    bce = -(y_sel * np.log(p_sel) + (1.0 - y_sel) * np.log(1.0 - p_sel))
+    return float(bce.mean())
+
+
+def sweep_threshold_micro_f1(probs, targets, thresholds=None):
+    """Find the global threshold maximizing micro-F1 on binary presence labels."""
+    if thresholds is None:
+        thresholds = np.linspace(0.1, 0.9, 17)
+    y = np.asarray(targets, dtype=bool)
+    best_t, best_f1 = 0.5, -1.0
+    for t in thresholds:
+        pred = probs >= t
+        tp = np.logical_and(pred, y).sum()
+        denom = 2 * tp + np.logical_and(pred, ~y).sum() + np.logical_and(~pred, y).sum()
+        f1 = (2 * tp / denom) if denom > 0 else 0.0
+        if f1 > best_f1:
+            best_t, best_f1 = float(t), float(f1)
+    return best_t, best_f1
+
+
+def odds_rescale(probs, train_prior, target_prior, eps=1e-7):
+    """Shift predicted probabilities from a training prior to a stated target prior."""
+    p = np.clip(np.asarray(probs, dtype=float), eps, 1.0 - eps)
+    odds = p / (1.0 - p)
+    ratio = (target_prior / (1.0 - target_prior)) / (train_prior / (1.0 - train_prior))
+    adj_odds = odds * ratio
+    return adj_odds / (1.0 + adj_odds)
+```
+
 ## Diagnostics and success criteria
 
 The procedure succeeds when every selection decision traces to a criterion stated before the private split, the distribution assumption is written with its provenance, and leaderboard feedback was used as evidence rather than as the criterion. Stop and redesign when the metric's behavior cannot be stated, when the private split reverses the public ordering with no stated assumption that predicts it, or when two candidate rules are indistinguishable within submission noise. The sources supply no universal improvement threshold; RFCx's isolated +0.037 and Birdsong's private +0.002 vote-rule delta are single-team measurements, not targets.

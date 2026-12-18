@@ -123,6 +123,60 @@ Decide whether two solution write-ups, or two of your own experiments, can be ra
 6. Record resource scope per stage beside the table: training hardware per team, inference hardware, and totals that are unknown rather than zero.
 7. If the decision genuinely needs a shared-basis number, plan a recomputation: freeze the recipe that matches the prediction boundary (per `practice-validation-checks`), run both systems or a common proxy on it, and report per-fold results. Label the recomputation as a proposed experiment until it is measured.
 
+<figure style="margin: 1.5rem 0;">
+  <svg role="img" aria-label="Comparison diagram showing when two scores are directly rankable on identical fold IDs and evaluation windows versus incomparable when split or window definitions differ" viewBox="0 0 820 245" style="width:100%;height:auto;display:block;color:currentColor">
+    <rect x="8" y="8" width="804" height="229" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">Rank scores only inside a shared evaluation basis</text>
+    <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Fold IDs, grouping rule, aggregation, and evaluation window must all match before subtracting two scores</text>
+    <!-- Left Panel: Comparable -->
+    <rect x="28" y="72" width="372" height="146" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.2" />
+    <text x="46" y="96" font-size="12" font-weight="700" fill="currentColor">COMPARABLE — identical basis</text>
+    <rect x="46" y="108" width="336" height="30" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" />
+    <text x="58" y="127" font-size="11" fill="currentColor">Model A | fold hash f9a2... | window W1 | mean 5-fold</text>
+    <rect x="46" y="144" width="336" height="30" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" />
+    <text x="58" y="163" font-size="11" fill="currentColor">Model B | fold hash f9a2... | window W1 | mean 5-fold</text>
+    <text x="46" y="201" font-size="11" font-weight="600" fill="currentColor">Direct delta &amp; ranking allowed</text>
+    <!-- Right Panel: Incomparable -->
+    <rect x="420" y="72" width="372" height="146" rx="8" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.26" stroke-width="1.2" stroke-dasharray="5 3" />
+    <text x="438" y="96" font-size="12" font-weight="700" fill="currentColor" fill-opacity="0.85">INCOMPARABLE — basis differs</text>
+    <rect x="438" y="108" width="336" height="30" rx="5" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="450" y="127" font-size="11" fill="currentColor">Sol A | StratifiedKFold (5f) | window W1 (old LB)</text>
+    <rect x="438" y="144" width="336" height="30" rx="5" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+    <text x="450" y="163" font-size="11" fill="currentColor">Sol B | Grouped 20% holdout | window W2 (new)</text>
+    <text x="438" y="201" font-size="11" font-weight="600" fill="currentColor" fill-opacity="0.72">Keep as separately labelled rows (do not rank)</text>
+  </svg>
+  <figcaption style="font-size:0.85rem;opacity:0.78;margin-top:0.5rem;">Editorial reference diagram showing the shared-basis check before comparing two scores. A matching fold fingerprint verifies that every row landed in the same fold across runs.</figcaption>
+</figure>
+
+**Editorial reference pattern (not a competition reproduction):**
+
+```python
+import hashlib
+import json
+
+
+def fold_fingerprint(row_ids, fold_ids):
+    """Return a deterministic SHA-256 hash over canonical sorted (row_id, fold_id) pairs."""
+    pairs = sorted((str(r), int(f)) for r, f in zip(row_ids, fold_ids, strict=True))
+    payload = json.dumps(pairs, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def check_comparable_basis(run_a, run_b):
+    """Raise ValueError unless two runs share exact non-empty folds, metric, and window."""
+    mismatches = []
+    for key in ("fold_hash", "metric", "aggregation", "eval_window"):
+        val_a = run_a.get(key)
+        val_b = run_b.get(key)
+        if val_a in (None, "") or val_b in (None, ""):
+            mismatches.append(f"{key}: missing/empty ({val_a!r}, {val_b!r})")
+        elif val_a != val_b:
+            mismatches.append(f"{key}: {val_a!r} != {val_b!r}")
+    if mismatches:
+        raise ValueError("Incomparable evaluation basis: " + "; ".join(mismatches))
+    return True
+```
+
 ## Diagnostics and success criteria
 
 Check fold boundaries in code, not in prose: does the splitter group the prediction unit? Do augmented copies stay with their source row? Are external rows kept out of the dev side? Check aggregation: a single-holdout number is not a fold average, and a dispersion or stability claim needs fold-level values. Check window labels: an unlabeled measurement time is a recorded gap, not a fact to assume. The comparison succeeds when every ranked row shares recipe and window and every excluded row states why. If the two recipes cannot be reconciled, the honest result is "not comparable from these sources" — which is exactly what the [LMSYS full guide](/competitions/lmsys-chatbot-arena/#validation-strategy) concludes for its top two. Stop and redesign when a source's recipe is unknown rather than different; an unknown recipe supports no comparative claim at all. There is no universal threshold in these sources for how large a protocol difference must be before scores are incomparable.

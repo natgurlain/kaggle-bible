@@ -402,6 +402,85 @@ Because WRMSSE aggregates through the hierarchy with official weights, any reade
 
 These reports do not support a numeric head-to-head comparison. A later reproduction would need identical forecast origins, a fixed 28-day horizon, the same hierarchy roll-up, and the official WRMSSE calculation before scores could be compared. [claim:lesson-01]
 
+<figure style="margin: 1.5rem 0;">
+  <svg role="img" aria-label="M5 expanding-window rolling-origin timeline showing the five documented 28-day holdout cutoffs d_1577 through d_1913, the final training window d_1 to d_1941 for private horizon d_1942 to d_1969, and the direct lag boundary shift greater than or equal to horizon h" viewBox="0 0 820 272" style="width:100%;height:auto;display:block;color:currentColor">
+    <rect x="8" y="8" width="804" height="256" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">M5 expanding-window origins &amp; lag-shift boundary</text>
+    <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Documented 4th-place 28-day holdouts alongside public (d_1914–d_1941) and private (d_1942–d_1969) horizons</text>
+    <!-- Fold bars -->
+    <text x="28" y="88" font-size="10.5" font-weight="600" fill="currentColor">Fold 1</text>
+    <rect x="108" y="74" width="230" height="20" rx="4" fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" />
+    <text x="223" y="88" font-size="9.5" text-anchor="middle" fill="currentColor">train d_1–d_1577</text>
+    <rect x="342" y="74" width="60" height="20" rx="4" fill="currentColor" fill-opacity="0.30" stroke="currentColor" stroke-opacity="0.55" stroke-width="1" />
+    <text x="372" y="88" font-size="8.5" text-anchor="middle" fill="currentColor">d_1578+</text>
+    <text x="28" y="116" font-size="10.5" font-weight="600" fill="currentColor">Fold 2–4</text>
+    <rect x="108" y="102" width="400" height="20" rx="4" fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" />
+    <text x="308" y="116" font-size="9.5" text-anchor="middle" fill="currentColor">expanding cutoffs d_1829, d_1857, d_1885</text>
+    <rect x="512" y="102" width="60" height="20" rx="4" fill="currentColor" fill-opacity="0.30" stroke="currentColor" stroke-opacity="0.55" stroke-width="1" />
+    <text x="542" y="116" font-size="8.5" text-anchor="middle" fill="currentColor">28d val</text>
+    <text x="28" y="144" font-size="10.5" font-weight="600" fill="currentColor">Fold 5</text>
+    <rect x="108" y="130" width="470" height="20" rx="4" fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" />
+    <text x="343" y="144" font-size="9.5" text-anchor="middle" fill="currentColor">train d_1–d_1913</text>
+    <rect x="582" y="130" width="84" height="20" rx="4" fill="currentColor" fill-opacity="0.26" stroke="currentColor" stroke-opacity="0.58" stroke-width="1.2" stroke-dasharray="3 2" />
+    <text x="624" y="144" font-size="8.5" text-anchor="middle" font-weight="600" fill="currentColor">Public 28d</text>
+    <text x="28" y="172" font-size="10.5" font-weight="600" fill="currentColor">Final</text>
+    <rect x="108" y="158" width="558" height="20" rx="4" fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" />
+    <text x="387" y="172" font-size="9.5" text-anchor="middle" fill="currentColor">train d_1–d_1941 (evaluation file)</text>
+    <rect x="670" y="158" width="120" height="20" rx="4" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-opacity="0.65" stroke-width="1.2" />
+    <text x="730" y="172" font-size="8.5" text-anchor="middle" font-weight="700" fill="currentColor">Private d_1942–1969</text>
+    <!-- Lag shift rule box -->
+    <rect x="28" y="196" width="764" height="50" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" />
+    <text x="410" y="216" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">Direct-horizon lag boundary (no recursive leakage)</text>
+    <text x="410" y="234" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.78">Week 1 block (h=7): lags &gt;= 7d  |  Week 2 (h=14): lags &gt;= 14d  |  Week 3 (h=21): lags &gt;= 21d  |  Week 4 (h=28): lags &gt;= 28d</text>
+  </svg>
+  <figcaption style="font-size:0.85rem;opacity:0.78;margin-top:0.5rem;">Editorial reference diagram combining the documented 4th-place expanding cutoffs with the official public/private 28-day horizons (bar widths illustrative, not to scale).</figcaption>
+</figure>
+
+**Editorial reference pattern (not a competition reproduction):**
+
+```python
+import pandas as pd
+
+
+def build_direct_lag_features(df, id_col, day_col, target_col, horizon_days, lags, roll_windows):
+    """Create horizon-safe lags and rolling stats ensuring shift >= horizon_days.
+
+    Assumes a dense 1-row-per-day grid per series; reindex missing dates before calling.
+    """
+    if horizon_days <= 0:
+        raise ValueError(f"horizon_days must be positive, got {horizon_days}")
+    if not lags:
+        raise ValueError("lags must be non-empty")
+    if min(lags) < horizon_days:
+        raise ValueError(f"Lag {min(lags)} leaks future data for horizon={horizon_days}")
+
+    out = df.sort_values([id_col, day_col]).copy()
+    grp = out.groupby(id_col, sort=False)[target_col]
+
+    for lag in lags:
+        out[f"lag_{lag}"] = grp.shift(lag)
+    # Shift by horizon_days BEFORE rolling so no validation-window sales enter the mean.
+    shifted = grp.shift(horizon_days)
+    id_keys = out[id_col].to_numpy()
+    for win in roll_windows:
+        out[f"roll_mean_{win}_h{horizon_days}"] = (
+            shifted.groupby(id_keys, sort=False)
+            .transform(lambda s: s.rolling(win, min_periods=1).mean())
+        )
+    return out
+
+
+def expanding_cutoff_splits(df, day_col, cutoffs=(1577, 1829, 1857, 1885, 1913), horizon=28):
+    """Yield expanding-window (train_mask, val_mask) pairs matching 28-day blocks."""
+    days = df[day_col]
+    for cutoff in cutoffs:
+        tr = days <= cutoff
+        va = (days > cutoff) & (days <= cutoff + horizon)
+        assert tr.any() and va.any(), f"Empty window at cutoff={cutoff}"
+        assert days[tr].max() <= cutoff < days[va].min()
+        yield cutoff, tr, va
+```
+
 ## Top-solution comparison
 
 Compare the documented architecture and validation choices below. Neither report supplies comparable numeric validation results or measured final-system resources.

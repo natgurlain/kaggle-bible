@@ -271,6 +271,80 @@ The second-place write-up labels its public scores "old LB". The first-place wri
 
 The dedicated [fold-scheme comparability practice](/practices/fold-scheme-comparability/) turns this audit into a transferable method: recover each solution's evaluation recipe and window before ranking its scores, and keep scores from different recipes as separately labelled rows.
 
+<figure style="margin: 1.5rem 0;">
+  <svg role="img" aria-label="LMSYS symmetric A/B swap-augmentation and prompt-grouped CV diagram showing original and swapped pairs kept in the same fold, predicted separately, unswapped, and probability-averaged for log loss evaluation" viewBox="0 0 820 248" style="width:100%;height:auto;display:block;color:currentColor">
+    <rect x="8" y="8" width="804" height="232" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+    <text x="28" y="36" font-size="14" font-weight="700" fill="currentColor">Response-order symmetry with prompt-grouped CV</text>
+    <text x="28" y="54" font-size="11" fill="currentColor" fill-opacity="0.68">Keep repeated prompts and their swapped copies in the exact same fold; average unswapped probabilities</text>
+    <!-- Fold container -->
+    <rect x="28" y="74" width="234" height="128" rx="8" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.48" stroke-width="1.3" stroke-dasharray="4 3" />
+    <text x="145" y="94" font-size="10" font-weight="700" text-anchor="middle" fill="currentColor">SAME PROMPT GROUP FOLD</text>
+    <rect x="42" y="106" width="206" height="36" rx="5" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.24" stroke-width="1" />
+    <text x="145" y="128" font-size="9.8" text-anchor="middle" fill="currentColor">Orig: (P, A, B) -&gt; (yA, yB, yT)</text>
+    <rect x="42" y="152" width="206" height="36" rx="5" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.24" stroke-width="1" />
+    <text x="145" y="174" font-size="9.8" text-anchor="middle" fill="currentColor">Swap: (P, B, A) -&gt; (yB, yA, yT)</text>
+    <polygon points="272,124 283,119 283,129" transform="rotate(180 277.5 124)" fill="currentColor" fill-opacity="0.45" />
+    <polygon points="272,170 283,165 283,175" transform="rotate(180 277.5 170)" fill="currentColor" fill-opacity="0.45" />
+    <!-- Model predictions -->
+    <rect x="292" y="106" width="166" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.26" stroke-width="1" />
+    <text x="375" y="128" font-size="10.5" text-anchor="middle" fill="currentColor">p_orig = (pA, pB, pT)</text>
+    <rect x="292" y="152" width="166" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.26" stroke-width="1" />
+    <text x="375" y="174" font-size="10.5" text-anchor="middle" fill="currentColor">p_swap = (pA&apos;, pB&apos;, pT&apos;)</text>
+    <polygon points="468,138 479,133 479,143" transform="rotate(180 473.5 138)" fill="currentColor" fill-opacity="0.45" />
+    <!-- Unswap & average -->
+    <rect x="488" y="104" width="168" height="84" rx="8" fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-opacity="0.34" stroke-width="1.2" />
+    <text x="572" y="128" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">Unswap &amp; Average</text>
+    <text x="572" y="149" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.8">0.5 * (p_orig +</text>
+    <text x="572" y="166" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.8">(pB&apos;, pA&apos;, pT&apos;))</text>
+    <polygon points="666,146 677,141 677,151" transform="rotate(180 671.5 146)" fill="currentColor" fill-opacity="0.45" />
+    <!-- Output -->
+    <rect x="686" y="112" width="106" height="68" rx="8" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.2" />
+    <text x="739" y="140" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">3-way</text>
+    <text x="739" y="156" font-size="10.5" text-anchor="middle" fill="currentColor">log loss</text>
+    <text x="739" y="170" font-size="9" text-anchor="middle" fill="currentColor" fill-opacity="0.65">(lower better)</text>
+    <text x="410" y="224" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.66">Note: exact-text prompt grouping prevents exact prompt repeats across folds, not near-duplicates</text>
+  </svg>
+  <figcaption style="font-size:0.85rem;opacity:0.78;margin-top:0.5rem;">Editorial reference diagram combining prompt-grouped cross-validation with symmetric A/B order-swap averaging.</figcaption>
+</figure>
+
+**Editorial reference pattern (not a reproduction of either winning pipeline):**
+
+```python
+import numpy as np
+from sklearn.metrics import log_loss
+from sklearn.model_selection import StratifiedGroupKFold
+
+
+def prompt_grouped_folds(y_class, prompt_texts, n_splits=5):
+    """Assign folds grouped by exact prompt text to keep repeated prompts together."""
+    splitter = StratifiedGroupKFold(n_splits=n_splits)
+    folds = np.full(len(y_class), -1, dtype=int)
+    for fold_idx, (_, val_idx) in enumerate(splitter.split(prompt_texts, y_class, prompt_texts)):
+        folds[val_idx] = fold_idx
+    assert (folds >= 0).all()
+    return folds
+
+
+def average_swapped_predictions(probs_orig, probs_swap):
+    """Average original [pA, pB, pTie] with unswapped [pB', pA', pTie'] probabilities."""
+    p_orig = np.asarray(probs_orig, dtype=float)
+    p_swap = np.asarray(probs_swap, dtype=float)
+    assert p_orig.shape == p_swap.shape and p_orig.shape[1] == 3
+    p_unswapped = p_swap[:, [1, 0, 2]]
+    p_avg = 0.5 * (p_orig + p_unswapped)
+    p_avg /= p_avg.sum(axis=1, keepdims=True)
+    return p_avg
+
+
+def score_order_symmetry(y_true_onehot, probs_orig, probs_swap):
+    """Compare raw vs order-swap-averaged multiclass log loss on identical rows."""
+    p_avg = average_swapped_predictions(probs_orig, probs_swap)
+    return {
+        "orig_log_loss": float(log_loss(y_true_onehot, probs_orig)),
+        "swap_avg_log_loss": float(log_loss(y_true_onehot, p_avg)),
+    }
+```
+
 ## Top-solution comparison
 
 The structured records below give each team's rank (verified against the final leaderboard), private log loss, author-reported CV and public scores with their splits, hardware and code status. Both teams used open LLM backbones, external labelled data and response-swapped training copies. Only the first-place solution averages over swapped inputs at inference. The second-place team reports no TTA and only swapped the input order for its Llama3-8B model. [claim:symmetry-01] They differ in student-teacher distillation versus full fine-tuning plus pseudo-labelling, and in fold grouping. [claim:approach-01] [claim:validation-compare-01]
