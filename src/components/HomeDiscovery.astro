@@ -1,17 +1,148 @@
 ---
-// Problem-oriented search form + quick-link chips for the homepage (issue #262).
-// Works with zero JavaScript via native GET form submission to /search/?q=...
+// Homepage discovery hub (Ticket #262, upgraded in Ticket R5 / #277):
+// - Auto-computed live stats strip from published content collections
+// - Zero-JS GET search bar -> /search/?q=...
+// - Faceted modality pill chips -> /competitions/?modality=... / ?task=forecasting / /path/
+// - Client-side Quick-Match widget backed by serialized build-time JSON (zero extra fetch)
+import { getCollection } from 'astro:content';
+import { learningLibrary } from '../content/learning-library';
+
+const library = await learningLibrary();
+const docsEntries = await getCollection('docs');
+
+const guideCount = library.guides.length;
+const solutionCount = library.solutions.filter((s) => s.data.status === 'published').length;
+const failedExperimentCount = library.solutions
+	.filter((s) => s.data.status === 'published')
+	.reduce(
+		(sum, s) =>
+			sum + (Array.isArray(s.data.unsuccessful_attempts) ? s.data.unsuccessful_attempts.length : 0),
+		0,
+	);
+const practiceCount = library.practices.length;
+const synthesisCount = docsEntries.filter((entry) => entry.id.startsWith('guides/')).length;
+
+const stats = [
+	{ value: guideCount, label: 'Reviewed Guides', href: '/competitions/' },
+	{ value: solutionCount, label: 'Solutions', href: '/competitions/' },
+	{ value: failedExperimentCount, label: 'Failed Experiments', href: '/competitions/' },
+	{ value: practiceCount, label: 'Practices', href: '/practices/' },
+	{ value: synthesisCount, label: 'Syntheses', href: '/guides/when-public-lb-lies/' },
+];
+
 const chips = [
 	{ label: 'Tabular', href: '/competitions/?modality=tabular' },
 	{ label: 'Time series', href: '/competitions/?task=forecasting' },
 	{ label: 'NLP / LLM', href: '/competitions/?modality=text' },
 	{ label: 'Computer vision', href: '/competitions/?modality=image' },
 	{ label: 'Audio', href: '/competitions/?modality=audio' },
-	{ label: 'Beginner path →', href: '/path/', accent: true },
+	{ label: 'Simulation / RL', href: '/competitions/?modality=simulation' },
+	{ label: 'Learning path →', href: '/path/', accent: true },
 ];
+
+const modalityOptions = [
+	{ id: 'tabular', label: 'Tabular' },
+	{ id: 'text', label: 'Text / NLP' },
+	{ id: 'image', label: 'Image / Vision' },
+	{ id: 'audio', label: 'Audio' },
+	{ id: 'simulation', label: 'Simulation / RL' },
+];
+
+const quirkOptions = [
+	{ id: '', label: 'Any' },
+	{ id: 'temporal', label: 'Temporal' },
+	{ id: 'grouped-entities', label: 'Grouped entities' },
+	{ id: 'imbalanced', label: 'Imbalanced' },
+	{ id: 'distribution-shift', label: 'Distribution shift' },
+	{ id: 'sparse', label: 'Sparse / weak labels' },
+];
+
+const TOPIC_LABELS: Record<string, string> = {
+	validation: 'Validation',
+	leakage: 'Leakage',
+	'feature-engineering': 'Feature engineering',
+	modeling: 'Modeling',
+	ensembling: 'Ensembling',
+	'experiment-tracking': 'Experiment tracking',
+	'compute-efficiency': 'Compute efficiency',
+	submissions: 'Submissions',
+};
+
+function shortTitle(fullTitle: string): string {
+	const colonIdx = fullTitle.indexOf(':');
+	if (colonIdx > 0 && colonIdx <= 64) {
+		return fullTitle.slice(0, colonIdx).trim();
+	}
+	return fullTitle.trim();
+}
+
+function firstSentence(text: string): string {
+	const trimmed = text.trim();
+	const match = trimmed.match(/^(.+?[.!?])(\s|$)/);
+	const candidate = match ? match[1] : trimmed;
+	return candidate.length > 155 ? `${candidate.slice(0, 152).trimEnd()}…` : candidate;
+}
+
+const practiceSlugById = new Map(library.practices.map((p) => [p.id, p.data.slug]));
+
+const quickMatchPayload = {
+	guides: library.guides
+		.map((g) => ({
+			slug: g.data.slug,
+			title: shortTitle(g.data.title),
+			level: g.data.kaggle_bible_completeness_level,
+			metric: g.data.metrics[0]?.name ?? 'Official metric',
+			summary: g.data.short_summary ?? firstSentence(g.data.summary),
+			modalities: g.data.modalities,
+			chars: g.data.dataset_characteristics,
+			practices: g.data.practice_ids
+				.map((ref) => practiceSlugById.get(ref.id))
+				.filter((slug): slug is string => Boolean(slug)),
+		}))
+		.sort((a, b) => b.level - a.level || a.title.localeCompare(b.title)),
+	practices: library.practices
+		.map((p) => ({
+			slug: p.data.slug,
+			title: p.data.title,
+			topic: TOPIC_LABELS[p.data.topic] ?? p.data.topic,
+			modalities: p.data.modalities,
+			chars: p.data.dataset_characteristics,
+		}))
+		.sort((a, b) => a.title.localeCompare(b.title)),
+};
+
+const defaultGuides = quickMatchPayload.guides
+	.filter((g) => g.modalities.includes('tabular'))
+	.slice(0, 3);
+
+const defaultPracticeScores = new Map<string, number>();
+for (const g of defaultGuides) {
+	for (const pSlug of g.practices) {
+		defaultPracticeScores.set(pSlug, (defaultPracticeScores.get(pSlug) ?? 0) + 2);
+	}
+}
+const defaultPractices = [...quickMatchPayload.practices]
+	.map((p) => ({
+		...p,
+		score: (defaultPracticeScores.get(p.slug) ?? 0) + (p.modalities.includes('tabular') ? 1 : 0),
+	}))
+	.filter((p) => p.score > 0)
+	.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
+	.slice(0, 2);
 ---
 
-<section class="home-discovery" aria-label="Search guides and explore by modality">
+<section class="home-discovery" aria-label="Library statistics, search, and quick-match">
+	<ul class="kb-stats-strip" aria-label="Published library counts">
+		{stats.map((stat) => (
+			<li class="kb-stat-item">
+				<a href={stat.href} class="kb-stat-link">
+					<span class="kb-stat-value">{stat.value}</span>
+					<span class="kb-stat-label">{stat.label}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+
 	<form class="home-search" action="/search/" method="get" role="search">
 		<label for="home-search-input" class="sr-only">Search guides, practices, and learning projects</label>
 		<input
@@ -23,21 +154,308 @@ const chips = [
 		/>
 		<button type="submit">Search</button>
 	</form>
+
 	<nav class="modality-chips" aria-label="Explore by topic">
 		{chips.map((chip) => (
 			<a class={chip.accent ? 'chip chip-accent' : 'chip'} href={chip.href}>{chip.label}</a>
 		))}
 	</nav>
+
+	<div
+		class="quick-match"
+		id="kb-quick-match"
+		data-quick-match={JSON.stringify(quickMatchPayload)}
+	>
+		<div class="qm-header">
+			<div>
+				<p class="qm-eyebrow">Quick-Match Finder</p>
+				<h2 class="qm-title">Find the closest competition guides to your problem</h2>
+			</div>
+			<a
+				class="qm-catalog-link"
+				id="qm-catalog-link"
+				href="/competitions/?modality=tabular"
+			>
+				View all matching in catalog →
+			</a>
+		</div>
+
+		<div class="qm-controls">
+			<div class="qm-group" role="group" aria-label="Modality">
+				<span class="qm-group-label">Modality</span>
+				<div class="qm-pills">
+					{modalityOptions.map((opt, idx) => (
+						<button
+							type="button"
+							class="qm-pill"
+							data-qm-modality={opt.id}
+							aria-pressed={idx === 0 ? 'true' : 'false'}
+						>
+							{opt.label}
+						</button>
+					))}
+				</div>
+			</div>
+
+			<div class="qm-group" role="group" aria-label="Data quirk">
+				<span class="qm-group-label">Data quirk</span>
+				<div class="qm-pills">
+					{quirkOptions.map((opt, idx) => (
+						<button
+							type="button"
+							class="qm-pill qm-pill-quirk"
+							data-qm-char={opt.id}
+							aria-pressed={idx === 0 ? 'true' : 'false'}
+						>
+							{opt.label}
+						</button>
+					))}
+				</div>
+			</div>
+		</div>
+
+		<div class="qm-results" id="qm-results" aria-live="polite">
+			<div class="qm-guides-grid" id="qm-guides">
+				{defaultGuides.map((g) => (
+					<article class="qm-guide-card">
+						<div class="qm-guide-top">
+							<span class={`qm-level qm-level-${g.level}`}>L{g.level}</span>
+							<span class="qm-metric">{g.metric}</span>
+						</div>
+						<h3 class="qm-guide-title">
+							<a href={`/competitions/${g.slug}/`}>{g.title}</a>
+						</h3>
+						<p class="qm-guide-summary">{g.summary}</p>
+						<a class="qm-read-link" href={`/competitions/${g.slug}/`}>Read guide →</a>
+					</article>
+				))}
+			</div>
+
+			<div class="qm-practices-bar" id="qm-practices">
+				<span class="qm-practices-heading">Paired practices</span>
+				<div class="qm-practices-list" id="qm-practices-list">
+					{defaultPractices.map((p) => (
+						<a class="qm-practice-card" href={`/practices/${p.slug}/`}>
+							<span class="qm-practice-topic">{p.topic}</span>
+							<span class="qm-practice-title">{p.title}</span>
+							<span class="qm-practice-cta">Read practice →</span>
+						</a>
+					))}
+				</div>
+			</div>
+		</div>
+	</div>
 </section>
+
+<script is:inline>
+	(() => {
+		const root = document.getElementById('kb-quick-match');
+		if (!root) return;
+
+		let payload;
+		try {
+			payload = JSON.parse(root.getAttribute('data-quick-match') || '{}');
+		} catch {
+			return;
+		}
+		const guides = Array.isArray(payload.guides) ? payload.guides : [];
+		const practices = Array.isArray(payload.practices) ? payload.practices : [];
+
+		const guidesEl = document.getElementById('qm-guides');
+		const practicesWrapEl = document.getElementById('qm-practices');
+		const practicesListEl = document.getElementById('qm-practices-list');
+		const catalogLinkEl = document.getElementById('qm-catalog-link');
+		const modButtons = Array.from(root.querySelectorAll('[data-qm-modality]'));
+		const charButtons = Array.from(root.querySelectorAll('[data-qm-char]'));
+
+		let selectedMod = 'tabular';
+		let selectedChar = '';
+
+		const buildCatalogHref = (mod, ch) => {
+			const params = new URLSearchParams();
+			if (mod) params.set('modality', mod);
+			if (ch) params.set('char', ch);
+			const qs = params.toString();
+			return qs ? `/competitions/?${qs}` : '/competitions/';
+		};
+
+		const makeEl = (tag, className, text) => {
+			const el = document.createElement(tag);
+			if (className) el.className = className;
+			if (text !== undefined) el.textContent = text;
+			return el;
+		};
+
+		const render = () => {
+			for (const btn of modButtons) {
+				btn.setAttribute('aria-pressed', btn.getAttribute('data-qm-modality') === selectedMod ? 'true' : 'false');
+			}
+			for (const btn of charButtons) {
+				btn.setAttribute('aria-pressed', (btn.getAttribute('data-qm-char') || '') === selectedChar ? 'true' : 'false');
+			}
+
+			if (catalogLinkEl) {
+				catalogLinkEl.setAttribute('href', buildCatalogHref(selectedMod, selectedChar));
+			}
+
+			const matchedGuides = guides.filter((g) => {
+				const modOk = !selectedMod || (g.modalities || []).includes(selectedMod);
+				const charOk = !selectedChar || (g.chars || []).includes(selectedChar);
+				return modOk && charOk;
+			});
+
+			const topGuides = matchedGuides.slice(0, 3);
+
+			if (guidesEl) {
+				guidesEl.textContent = '';
+				if (topGuides.length === 0) {
+					const empty = makeEl('div', 'qm-empty');
+					empty.appendChild(
+						makeEl(
+							'p',
+							'qm-empty-text',
+							'No published guide matches both selections exactly. Broaden the data quirk to "Any" or inspect all guides in the catalog.',
+						),
+					);
+					const resetBtn = makeEl('button', 'qm-reset-btn', 'Reset quirk to Any');
+					resetBtn.type = 'button';
+					resetBtn.addEventListener('click', () => {
+						selectedChar = '';
+						render();
+					});
+					empty.appendChild(resetBtn);
+					guidesEl.appendChild(empty);
+				} else {
+					for (const g of topGuides) {
+						const card = makeEl('article', 'qm-guide-card');
+						const top = makeEl('div', 'qm-guide-top');
+						top.appendChild(makeEl('span', `qm-level qm-level-${g.level}`, `L${g.level}`));
+						top.appendChild(makeEl('span', 'qm-metric', g.metric || 'Official metric'));
+						card.appendChild(top);
+
+						const heading = makeEl('h3', 'qm-guide-title');
+						const titleLink = makeEl('a', '', g.title);
+						titleLink.setAttribute('href', `/competitions/${g.slug}/`);
+						heading.appendChild(titleLink);
+						card.appendChild(heading);
+
+						card.appendChild(makeEl('p', 'qm-guide-summary', g.summary || ''));
+
+						const readLink = makeEl('a', 'qm-read-link', 'Read guide →');
+						readLink.setAttribute('href', `/competitions/${g.slug}/`);
+						card.appendChild(readLink);
+
+						guidesEl.appendChild(card);
+					}
+				}
+			}
+
+			if (practicesListEl && practicesWrapEl) {
+				const linkedScore = new Map();
+				for (const g of matchedGuides) {
+					for (const pSlug of g.practices || []) {
+						linkedScore.set(pSlug, (linkedScore.get(pSlug) || 0) + 2);
+					}
+				}
+
+				const scoredPractices = practices
+					.map((p) => {
+						const linkPts = linkedScore.get(p.slug) || 0;
+						const charPts = selectedChar && (p.chars || []).includes(selectedChar) ? 2 : 0;
+						const modPts = selectedMod && (p.modalities || []).includes(selectedMod) ? 1 : 0;
+						return { p, score: linkPts + charPts + modPts };
+					})
+					.filter((item) => item.score > 0)
+					.sort((a, b) => b.score - a.score || a.p.title.localeCompare(b.p.title))
+					.slice(0, 2);
+
+				practicesListEl.textContent = '';
+				if (scoredPractices.length === 0) {
+					practicesWrapEl.hidden = true;
+				} else {
+					practicesWrapEl.hidden = false;
+					for (const { p } of scoredPractices) {
+						const link = makeEl('a', 'qm-practice-card');
+						link.setAttribute('href', `/practices/${p.slug}/`);
+						link.appendChild(makeEl('span', 'qm-practice-topic', p.topic));
+						link.appendChild(makeEl('span', 'qm-practice-title', p.title));
+						link.appendChild(makeEl('span', 'qm-practice-cta', 'Read practice →'));
+						practicesListEl.appendChild(link);
+					}
+				}
+			}
+		};
+
+		for (const btn of modButtons) {
+			btn.addEventListener('click', () => {
+				selectedMod = btn.getAttribute('data-qm-modality') || 'tabular';
+				render();
+			});
+		}
+		for (const btn of charButtons) {
+			btn.addEventListener('click', () => {
+				selectedChar = btn.getAttribute('data-qm-char') || '';
+				render();
+			});
+		}
+
+		render();
+	})();
+</script>
 
 <style>
 	.home-discovery {
-		margin: 0.5rem 0 1.75rem;
+		margin: 0.5rem 0 2rem;
 		padding: 1.25rem;
-		border: 1px solid var(--sl-color-gray-5);
-		border-radius: 0.9rem;
-		background: var(--sl-color-bg-nav);
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-lg);
+		background: var(--kb-surface);
+		box-shadow: var(--kb-shadow-sm);
 	}
+
+	/* Auto-computed live stats strip */
+	.kb-stats-strip {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+		gap: 0.65rem;
+		list-style: none;
+		padding: 0 0 1.1rem;
+		margin: 0 0 1.1rem;
+		border-bottom: 1px solid var(--kb-border);
+	}
+	.kb-stat-item {
+		margin: 0;
+	}
+	.kb-stat-link {
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
+		padding: 0.6rem 0.85rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface-2);
+		text-decoration: none;
+		transition: border-color 140ms ease, transform 140ms ease;
+	}
+	.kb-stat-link:hover {
+		border-color: var(--kb-accent);
+		transform: translateY(-1px);
+	}
+	.kb-stat-value {
+		font-size: 1.35rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		line-height: 1.15;
+		color: var(--kb-text);
+		font-variant-numeric: tabular-nums;
+	}
+	.kb-stat-label {
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--kb-muted);
+	}
+
+	/* Search form */
 	.home-search {
 		display: flex;
 		flex-wrap: wrap;
@@ -48,26 +466,32 @@ const chips = [
 		flex: 1 1 240px;
 		min-width: 0;
 		padding: 0.7rem 0.9rem;
-		border: 1px solid var(--sl-color-gray-4);
-		border-radius: 0.55rem;
-		background: var(--sl-color-bg);
-		color: var(--sl-color-text);
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius);
+		background: var(--kb-bg);
+		color: var(--kb-text);
 		font: inherit;
 	}
+	.home-search input::placeholder {
+		color: var(--kb-muted);
+	}
 	.home-search button {
-		padding: 0.7rem 1.25rem;
-		border: 1px solid var(--sl-color-accent);
-		border-radius: 0.55rem;
-		background: var(--sl-color-accent);
-		color: var(--sl-color-text-invert);
+		padding: 0.7rem 1.3rem;
+		border: 1px solid var(--kb-accent);
+		border-radius: var(--kb-radius);
+		background: var(--kb-accent);
+		color: var(--kb-accent-ink);
 		font: inherit;
 		font-weight: 700;
 		cursor: pointer;
+		transition: background-color 140ms ease, border-color 140ms ease;
 	}
 	.home-search button:hover {
-		background: var(--sl-color-accent-high);
-		border-color: var(--sl-color-accent-high);
+		background: var(--kb-accent-hover);
+		border-color: var(--kb-accent-hover);
 	}
+
+	/* Modality quick links */
 	.modality-chips {
 		display: flex;
 		flex-wrap: wrap;
@@ -77,22 +501,288 @@ const chips = [
 	.chip {
 		display: inline-block;
 		padding: 0.35rem 0.85rem;
-		border: 1px solid var(--sl-color-gray-4);
-		border-radius: 999px;
-		background: var(--sl-color-bg);
-		color: var(--sl-color-text);
-		font-size: 0.88rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-bg);
+		color: var(--kb-text);
+		font-size: 0.85rem;
 		font-weight: 600;
 		text-decoration: none;
+		transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
 	}
 	.chip:hover {
-		border-color: var(--sl-color-accent);
-		color: var(--sl-color-text-accent);
+		border-color: var(--kb-accent);
+		color: var(--kb-accent);
 	}
 	.chip-accent {
-		border-color: var(--sl-color-accent);
-		color: var(--sl-color-text-accent);
+		border-color: var(--kb-accent);
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
 	}
+	.chip-accent:hover {
+		background: var(--kb-accent);
+		color: var(--kb-accent-ink);
+	}
+
+	/* Quick-Match Widget */
+	.quick-match {
+		margin-top: 1.25rem;
+		padding: 1.15rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-lg);
+		background: var(--kb-bg);
+	}
+	.qm-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-bottom: 1rem;
+	}
+	.qm-eyebrow {
+		margin: 0 0 0.2rem;
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--kb-accent);
+	}
+	.qm-title {
+		margin: 0;
+		font-size: 1.12rem;
+		line-height: 1.25;
+		color: var(--kb-text);
+	}
+	.qm-catalog-link {
+		font-size: 0.86rem;
+		font-weight: 700;
+		color: var(--kb-accent);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.qm-catalog-link:hover {
+		text-decoration: underline;
+	}
+
+	.qm-controls {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		margin-bottom: 1.1rem;
+	}
+	.qm-group {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 0.75rem;
+	}
+	.qm-group-label {
+		min-width: 4.9rem;
+		font-size: 0.78rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--kb-muted);
+	}
+	.qm-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+	.qm-pill {
+		padding: 0.34rem 0.78rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		font: inherit;
+		font-size: 0.82rem;
+		font-weight: 600;
+		line-height: 1.25;
+		cursor: pointer;
+		transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+	}
+	.qm-pill:hover {
+		border-color: var(--kb-accent);
+		color: var(--kb-accent);
+	}
+	.qm-pill[aria-pressed='true'] {
+		border-color: var(--kb-accent);
+		background: var(--kb-accent);
+		color: var(--kb-accent-ink);
+	}
+
+	:global(.qm-guides-grid) {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+		gap: 0.75rem;
+	}
+	:global(.qm-guide-card) {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		padding: 0.95rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface);
+		box-shadow: var(--kb-shadow-sm);
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+	:global(.qm-guide-top) {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
+	:global(.qm-level) {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.14rem 0.48rem;
+		border-radius: var(--kb-radius-pill);
+		font-size: 0.72rem;
+		font-weight: 800;
+		letter-spacing: 0.03em;
+	}
+	:global(.qm-level-3) {
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
+		border: 1px solid color-mix(in srgb, var(--kb-accent) 35%, var(--kb-border));
+	}
+	:global(.qm-level-2) {
+		background: var(--kb-surface-2);
+		color: var(--kb-text);
+		border: 1px solid var(--kb-border-strong);
+	}
+	:global(.qm-metric) {
+		font-size: 0.74rem;
+		font-weight: 600;
+		color: var(--kb-muted);
+		font-family: var(--kb-font-mono);
+	}
+	:global(.qm-guide-title) {
+		margin: 0.1rem 0 0;
+		font-size: 0.98rem;
+		line-height: 1.3;
+	}
+	:global(.qm-guide-title a) {
+		color: var(--kb-text);
+		text-decoration: none;
+	}
+	:global(.qm-guide-title a:hover) {
+		color: var(--kb-accent);
+		text-decoration: underline;
+	}
+	:global(.qm-guide-summary) {
+		margin: 0;
+		font-size: 0.84rem;
+		line-height: 1.48;
+		color: var(--kb-muted);
+		flex: 1 1 auto;
+	}
+	:global(.qm-read-link) {
+		margin-top: 0.25rem;
+		font-size: 0.82rem;
+		font-weight: 700;
+		color: var(--kb-accent);
+		text-decoration: none;
+	}
+	:global(.qm-read-link:hover) {
+		text-decoration: underline;
+	}
+
+	:global(.qm-empty) {
+		grid-column: 1 / -1;
+		padding: 1rem;
+		border: 1px dashed var(--kb-border-strong);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+	:global(.qm-empty-text) {
+		margin: 0;
+		font-size: 0.88rem;
+		color: var(--kb-muted);
+		max-width: 58ch;
+	}
+	:global(.qm-reset-btn) {
+		padding: 0.42rem 0.85rem;
+		border: 1px solid var(--kb-accent);
+		border-radius: var(--kb-radius);
+		background: var(--kb-accent-soft);
+		color: var(--kb-accent-soft-ink);
+		font: inherit;
+		font-size: 0.82rem;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	:global(.qm-reset-btn:hover) {
+		background: var(--kb-accent);
+		color: var(--kb-accent-ink);
+	}
+
+	:global(.qm-practices-bar) {
+		margin-top: 0.85rem;
+		padding-top: 0.85rem;
+		border-top: 1px solid var(--kb-border);
+	}
+	:global(.qm-practices-heading) {
+		display: block;
+		margin-bottom: 0.5rem;
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--kb-muted);
+	}
+	:global(.qm-practices-list) {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+		gap: 0.65rem;
+	}
+	:global(.qm-practice-card) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 0.6rem;
+		padding: 0.65rem 0.85rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface);
+		color: var(--kb-text);
+		text-decoration: none;
+		transition: border-color 140ms ease;
+	}
+	:global(.qm-practice-card:hover) {
+		border-color: var(--kb-accent);
+	}
+	:global(.qm-practice-topic) {
+		padding: 0.14rem 0.5rem;
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-surface-2);
+		border: 1px solid var(--kb-border);
+		color: var(--kb-muted);
+		font-size: 0.72rem;
+		font-weight: 700;
+	}
+	:global(.qm-practice-title) {
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: var(--kb-text);
+		flex: 1 1 160px;
+	}
+	:global(.qm-practice-cta) {
+		font-size: 0.78rem;
+		font-weight: 700;
+		color: var(--kb-accent);
+		white-space: nowrap;
+	}
+
 	.sr-only {
 		position: absolute;
 		width: 1px;
@@ -104,50 +794,141 @@ const chips = [
 		white-space: nowrap;
 		border: 0;
 	}
+
+	/* Shared homepage styles used by src/content/docs/index.mdx */
 	:global(.home-browse-all-wrap) {
 		margin: 1.25rem 0 2rem;
 	}
 	:global(.home-browse-all-link) {
 		display: inline-block;
 		padding: 0.65rem 1.2rem;
-		border: 1px solid var(--sl-color-accent);
-		border-radius: 0.6rem;
-		background: var(--sl-color-bg-nav);
-		color: var(--sl-color-text-accent);
+		border: 1px solid var(--kb-accent);
+		border-radius: var(--kb-radius);
+		background: var(--kb-surface);
+		color: var(--kb-accent);
 		font-weight: 700;
 		text-decoration: none;
+		transition: background-color 140ms ease, color 140ms ease;
 	}
 	:global(.home-browse-all-link:hover) {
-		background: var(--sl-color-accent);
-		color: var(--sl-color-text-invert);
+		background: var(--kb-accent);
+		color: var(--kb-accent-ink);
 	}
+
+	/* Visual Bento Grid for the 4 cross-competition syntheses */
+	:global(.kb-bento-grid) {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 0.9rem;
+		margin: 1.1rem 0 2.25rem;
+	}
+	:global(.kb-bento-card) {
+		grid-column: span 6;
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+		padding: 1.35rem;
+		border: 1px solid var(--kb-border-strong);
+		border-radius: var(--kb-radius-lg);
+		background: var(--kb-surface);
+		box-shadow: var(--kb-shadow-sm);
+		text-decoration: none;
+		color: var(--kb-text);
+		transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+	}
+	:global(.kb-bento-card:hover) {
+		border-color: var(--kb-accent);
+		transform: translateY(-2px);
+		box-shadow: var(--kb-shadow-md);
+	}
+	:global(.kb-bento-card--wide) {
+		grid-column: span 7;
+	}
+	:global(.kb-bento-card--narrow) {
+		grid-column: span 5;
+	}
+	:global(.kb-bento-tag) {
+		align-self: flex-start;
+		padding: 0.2rem 0.62rem;
+		border-radius: var(--kb-radius-pill);
+		background: var(--kb-accent-soft);
+		border: 1px solid color-mix(in srgb, var(--kb-accent) 30%, var(--kb-border));
+		color: var(--kb-accent-soft-ink);
+		font-size: 0.72rem;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+	:global(.kb-bento-tag--indigo) {
+		background: color-mix(in srgb, var(--kb-indigo) 14%, transparent);
+		border-color: color-mix(in srgb, var(--kb-indigo) 32%, var(--kb-border));
+		color: var(--kb-indigo);
+	}
+	:global(.kb-bento-title) {
+		margin: 0.15rem 0 0;
+		font-size: 1.18rem;
+		line-height: 1.25;
+		color: var(--kb-text);
+	}
+	:global(.kb-bento-hook) {
+		margin: 0;
+		font-size: 0.92rem;
+		line-height: 1.5;
+		color: var(--kb-muted);
+		flex: 1 1 auto;
+	}
+	:global(.kb-bento-cta) {
+		margin-top: 0.35rem;
+		font-size: 0.86rem;
+		font-weight: 700;
+		color: var(--kb-accent);
+	}
+	@media (max-width: 720px) {
+		:global(.kb-bento-card),
+		:global(.kb-bento-card--wide),
+		:global(.kb-bento-card--narrow) {
+			grid-column: span 12;
+		}
+	}
+
 	:global(.home-decision-table-wrap) {
 		overflow-x: auto;
 		margin: 1rem 0 2rem;
+		border: 1px solid var(--kb-border);
+		border-radius: var(--kb-radius-lg);
+		background: var(--kb-surface);
 	}
 	:global(.home-decision-table) {
 		width: 100%;
 		border-collapse: collapse;
 		font-size: 0.95rem;
+		margin: 0;
 	}
 	:global(.home-decision-table th),
 	:global(.home-decision-table td) {
-		padding: 0.75rem 0.85rem;
+		padding: 0.75rem 0.95rem;
 		text-align: left;
 		vertical-align: top;
-		border-bottom: 1px solid var(--sl-color-gray-5);
+		border-bottom: 1px solid var(--kb-border);
+	}
+	:global(.home-decision-table tbody tr:last-child th),
+	:global(.home-decision-table tbody tr:last-child td) {
+		border-bottom: 0;
 	}
 	:global(.home-decision-table thead th) {
-		color: var(--sl-color-gray-2);
-		font-size: 0.8rem;
+		color: var(--kb-muted);
+		background: var(--kb-surface-2);
+		font-size: 0.76rem;
 		text-transform: uppercase;
 		letter-spacing: 0.06em;
 	}
 	:global(.home-decision-table tbody th) {
 		white-space: nowrap;
+		color: var(--kb-text);
 	}
 	:global(.home-decision-table a) {
 		white-space: nowrap;
 		font-weight: 600;
+		color: var(--kb-accent);
 	}
 </style>
