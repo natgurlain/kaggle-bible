@@ -6,7 +6,7 @@
  * Mirrors `python3 scripts/build_competition_inventory.py --catalog-only`.
  */
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -156,14 +156,22 @@ export function parseCsv(input) {
 			fieldStarted = false;
 		} else if (ch === '\r') {
 			if (text[i + 1] === '\n') i += 1;
-			row.push(field);
-			rows.push(row);
+			if (row.length === 0 && !fieldStarted) {
+				rows.push([]);
+			} else {
+				row.push(field);
+				rows.push(row);
+			}
 			row = [];
 			field = '';
 			fieldStarted = false;
 		} else if (ch === '\n') {
-			row.push(field);
-			rows.push(row);
+			if (row.length === 0 && !fieldStarted) {
+				rows.push([]);
+			} else {
+				row.push(field);
+				rows.push(row);
+			}
 			row = [];
 			field = '';
 			fieldStarted = false;
@@ -187,11 +195,16 @@ export function parseCsv(input) {
 
 export function parseCsvRecords(input) {
 	const matrix = parseCsv(input);
-	if (matrix.length === 0) return { fieldnames: [], rows: [] };
-	const fieldnames = matrix[0];
+	let headerIndex = 0;
+	while (headerIndex < matrix.length && matrix[headerIndex].length === 0) {
+		headerIndex += 1;
+	}
+	if (headerIndex >= matrix.length) return { fieldnames: [], rows: [] };
+	const fieldnames = matrix[headerIndex];
 	const rows = [];
-	for (let r = 1; r < matrix.length; r += 1) {
+	for (let r = headerIndex + 1; r < matrix.length; r += 1) {
 		const values = matrix[r];
+		if (values.length === 0) continue;
 		const record = {};
 		for (let c = 0; c < fieldnames.length; c += 1) {
 			record[fieldnames[c]] = values[c] ?? '';
@@ -314,19 +327,42 @@ export async function generateCatalogJson({
 	]);
 	const overlay = overlayText !== null ? parseEditorialOverlay(overlayText) : new Map();
 	const catalogRows = buildCatalogRows(inventoryText, overlay);
-	await mkdir(path.dirname(outputPath), { recursive: true });
-	await writeFile(outputPath, `${JSON.stringify(catalogRows)}\n`, 'utf8');
+	const dir = path.dirname(outputPath);
+	await mkdir(dir, { recursive: true });
+	const tmpPath = path.join(dir, `.${path.basename(outputPath)}.${process.pid}.${Date.now()}.tmp`);
+	try {
+		await writeFile(tmpPath, `${JSON.stringify(catalogRows)}\n`, 'utf8');
+		await rename(tmpPath, outputPath);
+	} catch (error) {
+		await unlink(tmpPath).catch(() => {});
+		throw error;
+	}
 	return catalogRows;
+}
+
+function requireCliValue(argv, index, flag) {
+	if (index + 1 >= argv.length || !argv[index + 1]) {
+		throw new Error(`${flag} requires a value`);
+	}
+	return argv[index + 1];
 }
 
 function parseCliArgs(argv) {
 	const options = {};
 	for (let i = 0; i < argv.length; i += 1) {
 		const arg = argv[i];
-		if (arg === '--inventory') options.inventoryPath = argv[++i];
-		else if (arg === '--editorial-overlay') options.editorialOverlayPath = argv[++i];
-		else if (arg === '--output') options.outputPath = argv[++i];
-		else throw new Error(`Unknown argument: ${arg}`);
+		if (arg === '--inventory') {
+			options.inventoryPath = requireCliValue(argv, i, arg);
+			i += 1;
+		} else if (arg === '--editorial-overlay') {
+			options.editorialOverlayPath = requireCliValue(argv, i, arg);
+			i += 1;
+		} else if (arg === '--output') {
+			options.outputPath = requireCliValue(argv, i, arg);
+			i += 1;
+		} else {
+			throw new Error(`Unknown argument: ${arg}`);
+		}
 	}
 	return options;
 }

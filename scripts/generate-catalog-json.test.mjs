@@ -12,6 +12,7 @@ import {
 	buildCatalogRows,
 	generateCatalogJson,
 	parseCsv,
+	parseCsvRecords,
 	parseEditorialOverlay,
 } from './generate-catalog-json.mjs';
 
@@ -35,6 +36,41 @@ test('parseCsv handles RFC 4180 quoted commas, escaped quotes, embedded newlines
 
 test('parseCsv rejects unterminated quotes', () => {
 	assert.throws(() => parseCsv('a,b\n"unterminated,field'), /Unterminated quoted field/);
+});
+
+test('parseCsv and parseCsvRecords match Python csv.DictReader on blank lines, CRLF/CR, and EOF without newline', () => {
+	const raw = '\na,b\r\n\r\n1,2\r\r"",4\n\n5,6';
+	assert.deepEqual(parseCsv(raw), [
+		[],
+		['a', 'b'],
+		[],
+		['1', '2'],
+		[],
+		['', '4'],
+		[],
+		['5', '6'],
+	]);
+	assert.deepEqual(parseCsv('a\n""\n\n'), [['a'], [''], []]);
+	const parsed = parseCsvRecords(raw);
+	assert.deepEqual(parsed.fieldnames, ['a', 'b']);
+	assert.deepEqual(
+		parsed.rows.map((entry) => entry.record),
+		[
+			{ a: '1', b: '2' },
+			{ a: '', b: '4' },
+			{ a: '5', b: '6' },
+		],
+	);
+});
+
+test('CLI rejects missing flag values with a non-zero exit', async () => {
+	const script = path.join(root, 'scripts', 'generate-catalog-json.mjs');
+	for (const flag of ['--inventory', '--editorial-overlay', '--output']) {
+		await assert.rejects(
+			execFileAsync(process.execPath, [script, flag]),
+			(error) => error.code !== 0 && String(error.stderr).includes(`${flag} requires a value`),
+		);
+	}
 });
 
 test('buildCatalogRows falls back empty title to slug and merges editorial overlay', () => {
@@ -71,7 +107,6 @@ test('generate-catalog-json.mjs matches build_competition_inventory.py --catalog
 		await execFileAsync('python3', [
 			path.join(root, 'scripts', 'build_competition_inventory.py'),
 			'--existing-inventory', inventoryPath,
-			'--snapshot-date', '2026-09-22',
 			'--editorial-overlay', overlayPath,
 			'--catalog-only',
 			'--catalog-json-output', pyOut,

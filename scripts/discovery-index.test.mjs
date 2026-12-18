@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bootstrapCatalog, bootstrapCovers, compactCatalog, expandCatalog, fullCatalogAsset, paginateCatalog } from '../src/content/discovery-index.js';
+import { bootstrapCatalog, bootstrapCovers, compactCatalog, discoveryColumns, expandCatalog, fullCatalogAsset, legacyDiscoveryColumns, paginateCatalog } from '../src/content/discovery-index.js';
 import { getCatalogCardPresentation, usesArchiveView } from '../src/content/catalog-policy.js';
 test('compact archive preserves every identity and publication decision while reducing payload', async () => {
 	const source = await readFile(new URL('../public/data/competition-catalog.json',import.meta.url),'utf8');
@@ -16,6 +16,22 @@ test('compact archive preserves every identity and publication decision while re
 	assert.throws(()=>expandCatalog({...compact,schema_version:3}));
 	// Schema 2 is the trimmed bootstrap; its positional rows expand like schema 1.
 	assert.equal(expandCatalog({...compact,schema_version:2}).length,12296);
+});
+test('expandCatalog accepts legacy 16-column cached payloads and fills missing trailing fields', () => {
+	const sampleRow = legacyDiscoveryColumns.map((col, idx) => `val-${idx}-${col}`);
+	for (const schema_version of [1, 2]) {
+		const expanded = expandCatalog({ schema_version, snapshot_date: '2026-09-22', columns: legacyDiscoveryColumns, rows: [sampleRow] });
+		assert.equal(expanded.length, 1);
+		for (let i = 0; i < legacyDiscoveryColumns.length; i += 1) {
+			assert.equal(expanded[0][legacyDiscoveryColumns[i]], sampleRow[i]);
+		}
+		for (const added of ['total_teams', 'reward_type', 'reward_quantity', 'num_prizes']) {
+			assert.equal(expanded[0][added], '');
+		}
+	}
+	assert.throws(() => expandCatalog({ schema_version: 1, columns: discoveryColumns.slice(0, 15), rows: [] }));
+	assert.throws(() => expandCatalog({ schema_version: 1, columns: discoveryColumns.slice(0, 17), rows: [] }));
+	assert.throws(() => expandCatalog({ schema_version: 1, columns: [...legacyDiscoveryColumns].reverse(), rows: [] }));
 });
 test('pagination reaches the final record without gaps, clamps page, and handles empty results', () => {
 	const rows = Array.from({length:12296},(_,id)=>({id})); const all=[];
