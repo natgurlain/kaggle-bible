@@ -1,6 +1,6 @@
 # Learner pilot aggregate report — blank template
 
-Blank aggregate template for the voluntary learner pilot ([learner-pilot-protocol.md](../docs/learner-pilot-protocol.md), #69). Fields follow the protocol's "Empty session and aggregate report templates" section (aggregate report, line 60 at origin/main `0c0a9e9`). This file is a blank form only: no participant data, no prefilled results.
+Blank aggregate template for the optional learner pilot. The current lightweight workflow is the 1-page opt-in feedback playbook in [learner-pilot-protocol.md](../docs/learner-pilot-protocol.md); this expanded form mirrors the archived full protocol (#69) retained in Git history at commit `8fe3b1b` (line references below cite `origin/main` `0c0a9e9`). This file is a blank form only: no participant data, no prefilled results.
 
 **Leave unobserved fields missing; never prefill success or outcomes.** Do not include identifying or verbatim examples. Prefer counts to percentages for 5–10 learners; suppress small revealing cells and avoid individual combinations that could identify someone (protocol lines 25, 52). Published aggregates include only publication-consenting records and disclose that count. Until a real authorized pilot runs, this report states: "no participant observations."
 

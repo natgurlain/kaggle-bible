@@ -1,7 +1,7 @@
 # Opt-in learner feedback playbook (5 informal 30-minute sessions)
 
 > [!NOTE]
-> The previous long-form protocol draft (including its facilitator fixture rehearsal receipt) is preserved in Git history for reference. No learner sessions have been conducted or published under this playbook.
+> The previous long-form protocol draft (including its facilitator fixture rehearsal receipt) is preserved in Git history at commit `8fe3b1b` for reference. No learner sessions have been conducted or published under this playbook.
 
 This playbook guides **5 informal, opt-in 30-minute feedback sessions** to find confusing wording, broken setup steps, and missing links in Kaggle Bible's published guides and starter exercises. It is a lightweight usability check — not a controlled study, release gate, or claim of measured learning gains.
 
@@ -33,4 +33,4 @@ Suggested fix (ticketable?): <one concrete doc/code change>
 
 ## After 5 sessions
 
-Group recurring friction points by count (e.g., "3/5 missed the `environment.txt` pin"), open one focused GitHub issue per actionable fix, and delete raw session notes. Report findings plainly as observations from 5 informal conversations — never as population rates or proof of comprehension.
+Group recurring friction points by count (e.g., "3/5 missed the `public/exercises/*-environment.txt` pin"), open one focused GitHub issue per actionable fix, and delete raw session notes. Report findings plainly as observations from 5 informal conversations — never as population rates or proof of comprehension.
