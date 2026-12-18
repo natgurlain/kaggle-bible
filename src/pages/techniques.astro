@@ -375,7 +375,7 @@ const usedCategories = CATEGORY_ORDER.filter((cat) =>
 		</div>
 
 		<p id="tech-summary" class="summary" role="status" aria-live="polite">
-			Showing {activeRows.length} active techniques used across {library.guides.length} published guides ({untaggedRows.length} additional taxonomy entries have 0 tagged solutions so far).
+			Showing {activeRows.length} active techniques ({untaggedRows.length} additional taxonomy entries have 0 tagged solutions so far).
 		</p>
 		<noscript>
 			<p class="noscript-note">The full matrix table and expandable guide lists below work without JavaScript. Live search, filtering, and sorting require JavaScript.</p>
@@ -574,12 +574,17 @@ const usedCategories = CATEGORY_ORDER.filter((cat) =>
 		const modalityPills = [...document.querySelectorAll<HTMLButtonElement>('[data-modality-pill]')];
 
 		let activeModality = '';
+		let untaggedAutoOpened = false;
 
 		function readUrlState() {
 			const params = new URLSearchParams(window.location.search);
 			if (queryInput) queryInput.value = params.get('q') ?? '';
-			activeModality = params.get('modality') ?? '';
-			if (categorySelect) categorySelect.value = params.get('category') ?? '';
+			const modParam = params.get('modality') ?? '';
+			activeModality = modalityPills.some((p) => (p.dataset.modalityPill ?? '') === modParam) ? modParam : '';
+			const catParam = params.get('category') ?? '';
+			if (categorySelect && [...categorySelect.options].some((o) => o.value === catParam)) {
+				categorySelect.value = catParam;
+			}
 			const sortParam = params.get('sort') ?? 'most-guides';
 			if (sortSelect && [...sortSelect.options].some((o) => o.value === sortParam)) {
 				sortSelect.value = sortParam;
@@ -641,7 +646,9 @@ const usedCategories = CATEGORY_ORDER.filter((cat) =>
 			const cat = categorySelect?.value ?? '';
 			const sort = sortSelect?.value ?? 'most-guides';
 
-			sortRows(sort);
+			if (persist || sort !== 'most-guides') {
+				sortRows(sort);
+			}
 
 			let visibleRows = 0;
 			for (const row of rows) {
@@ -666,8 +673,9 @@ const usedCategories = CATEGORY_ORDER.filter((cat) =>
 			if (untaggedSection) {
 				untaggedSection.hidden = Boolean(activeModality) || visibleUntagged === 0;
 			}
-			if (untaggedDetails && (q || cat) && visibleUntagged > 0) {
+			if (untaggedDetails && (q || cat) && visibleUntagged > 0 && !untaggedDetails.open) {
 				untaggedDetails.open = true;
+				untaggedAutoOpened = true;
 			}
 
 			const hasAnyFilter = Boolean(q || activeModality || cat || sort !== 'most-guides');
@@ -675,14 +683,12 @@ const usedCategories = CATEGORY_ORDER.filter((cat) =>
 			if (matrixCard) matrixCard.hidden = visibleRows === 0;
 			if (emptyState) emptyState.hidden = visibleRows > 0 || visibleUntagged > 0;
 
-			if (summary) {
-				if (!q && !activeModality && !cat) {
-					summary.textContent = `Showing ${visibleRows} active techniques (${untaggedItems.length} additional taxonomy entries have 0 tagged solutions so far).`;
-				} else {
-					const extra = !activeModality && visibleUntagged > 0
-						? ` and ${visibleUntagged} untagged taxonomy ${visibleUntagged === 1 ? 'entry' : 'entries'}`
-						: '';
-					summary.textContent = `Showing ${visibleRows} active ${visibleRows === 1 ? 'technique' : 'techniques'}${extra}.`;
+			if (summary && (persist || hasAnyFilter)) {
+				const nextText = !q && !activeModality && !cat
+					? `Showing ${visibleRows} active techniques (${untaggedItems.length} additional taxonomy entries have 0 tagged solutions so far).`
+					: `Showing ${visibleRows} active ${visibleRows === 1 ? 'technique' : 'techniques'}${!activeModality && visibleUntagged > 0 ? ` and ${visibleUntagged} untagged taxonomy ${visibleUntagged === 1 ? 'entry' : 'entries'}` : ''}.`;
+				if (summary.textContent?.trim() !== nextText) {
+					summary.textContent = nextText;
 				}
 			}
 
@@ -695,6 +701,10 @@ const usedCategories = CATEGORY_ORDER.filter((cat) =>
 			if (categorySelect) categorySelect.value = '';
 			if (sortSelect) sortSelect.value = 'most-guides';
 			activeModality = '';
+			if (untaggedDetails && untaggedAutoOpened) {
+				untaggedDetails.open = false;
+				untaggedAutoOpened = false;
+			}
 			applyFilters(true);
 			queryInput?.focus();
 		}

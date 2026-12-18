@@ -182,7 +182,7 @@ const unmatchedView = matchResult.unmatched.map((guide) => ({
 		</div>
 
 		<p id="metric-summary" class="summary" role="status" aria-live="polite">
-			Showing {METRIC_FAMILIES.length} of {METRIC_FAMILIES.length} metric families covering {matchedGuideCount} of {totalGuideCount} published guides.
+			Showing {METRIC_FAMILIES.length} of {METRIC_FAMILIES.length} metric families{matchResult.unmatched.length ? ` plus ${matchResult.unmatched.length} additional library metrics` : ''}.
 		</p>
 		<noscript>
 			<p class="noscript-note">All 9 metric families are rendered below and readable without JavaScript. Interactive search and filtering require JavaScript.</p>
@@ -365,8 +365,10 @@ const unmatchedView = matchResult.unmatched.map((guide) => ({
 		function readUrlState() {
 			const params = new URLSearchParams(window.location.search);
 			if (queryInput) queryInput.value = params.get('q') ?? '';
-			activeDirection = params.get('direction') ?? '';
-			activeCategory = params.get('category') ?? '';
+			const dirParam = params.get('direction') ?? '';
+			activeDirection = directionPills.some((p) => (p.dataset.directionPill ?? '') === dirParam) ? dirParam : '';
+			const catParam = params.get('category') ?? '';
+			activeCategory = categoryPills.some((p) => (p.dataset.categoryPill ?? '') === catParam) ? catParam : '';
 		}
 
 		function writeUrlState() {
@@ -420,12 +422,12 @@ const unmatchedView = matchResult.unmatched.map((guide) => ({
 			if (clearBtn) clearBtn.hidden = !hasAnyFilter;
 			if (emptyState) emptyState.hidden = visibleCards > 0 || visibleUnmatched > 0;
 
-			if (summary) {
-				if (!hasAnyFilter) {
-					summary.textContent = `Showing ${visibleCards} of ${cards.length} metric families${unmatchedItems.length ? ` plus ${unmatchedItems.length} additional library metrics` : ''}.`;
-				} else {
-					const extra = visibleUnmatched > 0 ? ` and ${visibleUnmatched} additional library ${visibleUnmatched === 1 ? 'metric' : 'metrics'}` : '';
-					summary.textContent = `Showing ${visibleCards} of ${cards.length} metric ${visibleCards === 1 ? 'family' : 'families'}${extra}.`;
+			if (summary && (persist || hasAnyFilter)) {
+				const nextText = !hasAnyFilter
+					? `Showing ${visibleCards} of ${cards.length} metric families${unmatchedItems.length ? ` plus ${unmatchedItems.length} additional library metrics` : ''}.`
+					: `Showing ${visibleCards} of ${cards.length} metric ${visibleCards === 1 ? 'family' : 'families'}${visibleUnmatched > 0 ? ` and ${visibleUnmatched} additional library ${visibleUnmatched === 1 ? 'metric' : 'metrics'}` : ''}.`;
+				if (summary.textContent?.trim() !== nextText) {
+					summary.textContent = nextText;
 				}
 			}
 

@@ -69,7 +69,7 @@ export const METRIC_FAMILIES: readonly MetricFamily[] = [
 		aliases: ['auc', 'roc auc', 'roc-auc', 'mcauc', 'normalized gini', 'gini', 'bias auc', 'jigsaw bias auc', 'area under roc', 'birdclef roc auc'],
 		direction: 'higher-is-better',
 		directionNote: '0.5 = random ordering · 1.0 = perfect ranking (Gini = 2 × AUC − 1)',
-		formulaPlain: 'AUC = P(score(positive) > score(negative))   |   Normalized Gini = 2 × AUC − 1',
+		formulaPlain: 'AUC = P(score(positive) > score(negative)) + 0.5 × P(score(positive) = score(negative))   |   Normalized Gini = 2 × AUC − 1',
 		intuition:
 			'Measures the probability that a randomly drawn positive example receives a higher predicted score than a randomly drawn negative example. It depends only on relative ordering, not probability calibration or a decision threshold.',
 		topTraps: [
@@ -303,7 +303,7 @@ export const METRIC_FAMILIES: readonly MetricFamily[] = [
 		aliases: ['wrmsse', 'smape', 'pinball', 'weighted mae', 'mase', 'rmsse', 'quantile loss', 'forecasting metric', 'hierarchical forecasting'],
 		direction: 'lower-is-better',
 		directionNote: '0.0 = perfect horizon forecast · scale- and weight-sensitive',
-		formulaPlain: 'SMAPE = (200/N) Σ |ŷ − y| / (|y| + |ŷ|)   |   WRMSSE = Σ_i w_i × √(MSE_i / scale_i)   |   Pinball_q(e) = max(q·e, (q−1)·e)',
+		formulaPlain: 'SMAPE = (200/N) Σ |ŷ − y| / (|y| + |ŷ|)   |   WRMSSE = Σ_i w_i × √(MSE_i / scale_i)   |   Pinball_q(e) = max(q·e, (q−1)·e), e = y − ŷ',
 		intuition:
 			'Evaluates future values ordered strictly in time across horizons, often weighted by revenue/volume or aggregated across hierarchies. Unlike i.i.d. regression, relative error scaling and zero-heavy intermittent series dominate the gradient.',
 		topTraps: [
